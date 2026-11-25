@@ -720,7 +720,7 @@ final class Categories {
 	 * @param int|null $id Category ID, or null for none.
 	 * @return int[]
 	 */
-	private function path_ids( ?int $id ): array {
+	public function path_ids( ?int $id ): array {
 		return null === $id ? array() : array_map( static fn ( Category $ancestor ): int => $ancestor->id, $this->path( $id ) );
 	}
 

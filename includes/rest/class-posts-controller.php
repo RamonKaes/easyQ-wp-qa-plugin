@@ -519,7 +519,7 @@ final class Posts_Controller extends Controller {
 	 */
 	private function reshow( Actor $actor, Post $post, Post $question, Post $parent_post ): bool|WP_Error {
 		$rules  = Services::permissions()->post_rules( $post, $actor );
-		$queued = ! $rules['reshow_at_once'] && null !== Services::permissions()->moderation_reason( $actor );
+		$queued = ! $rules['reshow_at_once'] && null !== Services::permissions()->moderation_reason( $actor, $post );
 
 		return $this->set_status( $actor, $post, $question, $parent_post, $queued ? Post::STATUS_QUEUED : Post::STATUS_NORMAL );
 	}

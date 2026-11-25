@@ -268,7 +268,7 @@ final class Questions_Controller extends Controller {
 			}
 		}
 
-		$queued = null !== Services::permissions()->moderation_reason( $actor );
+		$queued = null !== Services::permissions()->moderation_reason( $actor, category_ids: Services::categories()->path_ids( $category_id ) );
 		$author = Post_Input::author( $actor, $request );
 		$extra  = Post_Input::extra( $request );
 
@@ -364,8 +364,9 @@ final class Questions_Controller extends Controller {
 			return REST_Errors::invalid( $errors );
 		}
 
-		$silent     = self::bool_param( $request, 'silent' );
-		$remoderate = Options::get_bool( 'spam', 'moderate_edited_again' ) && null !== Services::permissions()->moderation_reason( $actor );
+		$silent = self::bool_param( $request, 'silent' );
+		// The level for the category the question ends up in, as Question2Answer takes it.
+		$remoderate = Options::get_bool( 'spam', 'moderate_edited_again' ) && null !== Services::permissions()->moderation_reason( $actor, category_ids: Services::categories()->path_ids( $category_id ) );
 		$notify     = $request->has_param( 'notify' ) ? Post_Input::author( $actor, $request )['notify'] : $question->notify;
 
 		if ( ! Services::post_service()->edit_question( $actor, $question, $title, $content, $format, $tags, $notify, Post_Input::edited_name( $request, $question, $actor ), $remoderate, $silent, Post_Input::extra( $request ) ) ) {

@@ -228,7 +228,7 @@ final class Comments_Controller extends Controller {
 		}
 
 		$actor  = $this->actor();
-		$queued = null !== Services::permissions()->moderation_reason( $actor );
+		$queued = null !== Services::permissions()->moderation_reason( $actor, $parent );
 		$author = Post_Input::author( $actor, $request );
 
 		$id = Duplicates::create(
@@ -307,7 +307,7 @@ final class Comments_Controller extends Controller {
 			return REST_Errors::invalid( $errors );
 		}
 
-		$remoderate = Options::get_bool( 'spam', 'moderate_edited_again' ) && null !== Services::permissions()->moderation_reason( $actor );
+		$remoderate = Options::get_bool( 'spam', 'moderate_edited_again' ) && null !== Services::permissions()->moderation_reason( $actor, $comment );
 		$notify     = $request->has_param( 'notify' ) ? Post_Input::author( $actor, $request )['notify'] : $comment->notify;
 
 		if ( ! Services::post_service()->edit_comment( $actor, $comment, $question, $parent, $content, $format, $notify, Post_Input::edited_name( $request, $comment, $actor ), $remoderate, self::bool_param( $request, 'silent' ) ) ) {

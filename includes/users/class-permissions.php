@@ -170,16 +170,27 @@ final class Permissions {
 	/**
 	 * Returns why a new post of an actor needs moderation.
 	 *
-	 * Experts and users who may moderate posts themselves are never moderated.
+	 * Experts and users who may moderate posts themselves are never moderated. As
+	 * `qa_user_moderation_reason()` of Question2Answer, the level is the one for the
+	 * categories the post is in (`qa_user_level_for_post()`, `qa_user_level_for_categories()`):
+	 * an expert of a category is not moderated there; the right to moderate is the global one.
 	 *
 	 * @since 0.1.0
 	 *
-	 * @param Actor $actor Author.
+	 * @param Actor     $actor        Author.
+	 * @param Post|null $post     Post the level is taken for: the question of a new answer, the
+	 *                            parent of a new comment, the post itself when it is edited or
+	 *                            shown again.
+	 * @param int[]     $category_ids Category and its ancestors of a new or moved question.
 	 * @return string|null `approve`, `confirm`, `points` or `login`, or null if the post can be published right away.
 	 */
-	public function moderation_reason( Actor $actor ): ?string {
+	public function moderation_reason( Actor $actor, ?Post $post = null, array $category_ids = array() ): ?string {
 		$user_id = $actor->user_id;
-		$level   = $this->levels->level( $user_id );
+		$level   = match ( true ) {
+			null !== $post            => $this->levels->level_for_post( $user_id, $post ),
+			array() !== $category_ids => $this->levels->level_for_categories( $user_id, $category_ids ),
+			default                   => $this->levels->level( $user_id ),
+		};
 
 		if ( ( $level ?? Levels::BASIC ) >= Levels::EXPERT || null === $this->error( 'permit_moderate', $actor ) ) {
 			return null;
@@ -189,7 +200,8 @@ final class Permissions {
 			return Options::get_bool( 'spam', 'moderate_anon_post' ) ? 'login' : null;
 		}
 
-		if ( Options::get_bool( 'spam', 'moderate_users' ) && Options::get_bool( 'spam', 'moderate_unapproved' ) && User_Status::awaits_approval( $user_id ) ) {
+		// Approved users and above are approved, as permit_error() and Question2Answer take it.
+		if ( Options::get_bool( 'spam', 'moderate_users' ) && Options::get_bool( 'spam', 'moderate_unapproved' ) && ( $level ?? Levels::BASIC ) < Levels::APPROVED && User_Status::awaits_approval( $user_id ) ) {
 			return 'approve';
 		}
 

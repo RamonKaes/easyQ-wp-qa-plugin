@@ -33,6 +33,102 @@ final class Moderation_REST_Test extends REST_Test_Case {
 		return $user_id;
 	}
 
+	public function test_an_expert_of_a_category_is_not_moderated_there(): void {
+		// As `qa_user_moderation_reason( qa_user_level_for_post() )` of Question2Answer, at every caller.
+		Options::update(
+			'spam',
+			array(
+				'moderate_by_points'    => true,
+				'moderate_points_limit' => 1000,
+				'moderate_edited_again' => true,
+			)
+		);
+		$parent = Services::categories()->create( null, 'Gardening' );
+		$this->assertIsInt( $parent );
+		$child = Services::categories()->create( $parent, 'Roses' );
+		$this->assertIsInt( $child );
+		$other = Services::categories()->create( null, 'Cooking' );
+		$this->assertIsInt( $other );
+		$user = $this->login();
+		$me   = new Actor( $user, null, '192.0.2.1' );
+		// Expert of the parent, so of the child as well; a basic user anywhere else.
+		Services::user_levels()->set_category_level( Actor::system(), $user, $parent, Levels::EXPERT );
+		$status = fn ( \WP_REST_Response $response ): string => (string) ( $response->as_error()?->get_error_code() ?? $this->data( $response )['status'] );
+
+		// Asking.
+		$here = $this->request(
+			'POST',
+			'/questions',
+			array(
+				'title'    => 'How deep do roses need to be planted?',
+				'content'  => 'Asked by an expert of gardening.',
+				'category' => $child,
+			)
+		);
+		$this->assertSame( 'normal', $status( $here ) );
+		$there = array(
+			'title'    => 'How long does pasta need to cook?',
+			'content'  => 'Asked by a basic user of cooking.',
+			'category' => $other,
+		);
+		$this->assertSame( 'queued', $status( $this->request( 'POST', '/questions', $there ) ) );
+		$own = (int) $this->data( $here )['id'];
+
+		// Answering and commenting on the posts of others.
+		$garden  = $this->ask( $this->user(), 'Which soil do roses like best?', 'x', array(), $child );
+		$kitchen = $this->ask( $this->user(), 'Which pan is best for eggs?', 'x', array(), $other );
+		$this->assertSame( 'normal', $status( $this->request( 'POST', '/questions/' . $garden->id . '/answers', array( 'content' => 'Loamy soil, well drained.' ) ) ) );
+		$this->assertSame( 'queued', $status( $this->request( 'POST', '/questions/' . $kitchen->id . '/answers', array( 'content' => 'A non-stick pan.' ) ) ) );
+		$garden_answer  = $this->answer( $this->user(), $garden, 'Sandy soil.' );
+		$kitchen_answer = $this->answer( $this->user(), $kitchen, 'A steel pan.' );
+		$this->assertSame( 'normal', $status( $this->request( 'POST', '/posts/' . $garden_answer->id . '/comments', array( 'content' => 'Good answer about roses.' ) ) ) );
+		$this->assertSame( 'queued', $status( $this->request( 'POST', '/posts/' . $kitchen_answer->id . '/comments', array( 'content' => 'Good answer about eggs.' ) ) ) );
+
+		// Editing, which moderates again: by the post, and a question by where it ends up.
+		$answer_here  = $this->answer( $me, $garden, 'Clay soil works too.' );
+		$answer_there = $this->answer( $me, $kitchen, 'Cast iron works too.' );
+		$comment_here = $this->comment( $me, $garden, $garden_answer, 'A comment on roses.' );
+		$this->assertSame( 'normal', $status( $this->request( 'PUT', '/answers/' . $answer_here->id, array( 'content' => 'Clay soil works too, with sand.' ) ) ) );
+		$this->assertSame( 'queued', $status( $this->request( 'PUT', '/answers/' . $answer_there->id, array( 'content' => 'Cast iron works too, if oiled.' ) ) ) );
+		$this->assertSame( 'normal', $status( $this->request( 'PUT', '/comments/' . $comment_here->id, array( 'content' => 'A comment on roses, edited.' ) ) ) );
+		$this->assertSame( 'normal', $status( $this->request( 'PUT', '/questions/' . $own, array( 'content' => 'Asked by an expert of gardening, edited.' ) ) ) );
+		// A question is taken by the category it ends up in, in both directions.
+		$moved_in = $this->ask( $me, 'Can herbs grow next to roses?', 'Asked in cooking first.', array(), $other );
+		$this->assertSame(
+			'normal',
+			$status(
+				$this->request(
+					'PUT',
+					'/questions/' . $moved_in->id,
+					array(
+						'category' => $child,
+						'content'  => 'Moved to roses.',
+					)
+				)
+			)
+		);
+		$this->assertSame(
+			'queued',
+			$status(
+				$this->request(
+					'PUT',
+					'/questions/' . $own,
+					array(
+						'category' => $other,
+						'content'  => 'Moved to cooking.',
+					)
+				)
+			)
+		);
+
+		// Showing a hidden post again.
+		$this->assertSame( 'hidden', $status( $this->request( 'POST', '/posts/' . $answer_here->id . '/actions/hide' ) ) );
+		$this->assertSame( 'normal', $status( $this->request( 'POST', '/posts/' . $answer_here->id . '/actions/reshow' ) ) );
+		$kept = $this->answer( $me, $kitchen, 'A wok works as well.' );
+		$this->assertSame( 'hidden', $status( $this->request( 'POST', '/posts/' . $kept->id . '/actions/hide' ) ) );
+		$this->assertSame( 'queued', $status( $this->request( 'POST', '/posts/' . $kept->id . '/actions/reshow' ) ) );
+	}
+
 	public function test_lists_posts_for_moderators_only(): void {
 		$queued = $this->ask( $this->user(), 'A question awaiting approval', 'x', array(), null, true );
 		$this->ask( $this->user(), 'A visible question here' );

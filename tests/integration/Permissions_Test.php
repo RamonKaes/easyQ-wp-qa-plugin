@@ -188,6 +188,16 @@ final class Permissions_Test extends Test_Case {
 		$this->assertSame( 'points', $permissions->moderation_reason( $this->actor( 'basic' ) ) );
 		$this->assertNull( $permissions->moderation_reason( $this->actor( 'expert' ) ) );
 		$this->assertNull( $permissions->moderation_reason( $this->actor( 'editor_role' ) ) );
+
+		// Approved for a category is approved there, as Question2Answer compares the level.
+		Options::update( 'spam', array( 'moderate_by_points' => false ) );
+		$category = Services::categories()->create( null, 'Approved here' );
+		$this->assertIsInt( $category );
+		$unapproved = $this->actor( 'unapproved' );
+		Services::user_levels()->set_category_level( Actor::system(), (int) $unapproved->user_id, $category, Levels::APPROVED );
+		$this->assertNull( $permissions->moderation_reason( $unapproved, category_ids: array( $category ) ) );
+		$this->assertNull( $permissions->moderation_reason( $unapproved, $this->ask( $this->user(), 'In the category', 'x', array(), $category ) ) );
+		$this->assertSame( 'approve', $permissions->moderation_reason( $unapproved ) );
 	}
 
 	public function test_threshold_check_for_profile_fields(): void {

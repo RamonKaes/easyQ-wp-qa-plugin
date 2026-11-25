@@ -240,7 +240,7 @@ final class Answers_Controller extends Controller {
 		}
 
 		$actor  = $this->actor();
-		$queued = null !== Services::permissions()->moderation_reason( $actor );
+		$queued = null !== Services::permissions()->moderation_reason( $actor, $question );
 		$author = Post_Input::author( $actor, $request );
 
 		$id = Duplicates::create(
@@ -318,7 +318,7 @@ final class Answers_Controller extends Controller {
 			return REST_Errors::invalid( $errors );
 		}
 
-		$remoderate = Options::get_bool( 'spam', 'moderate_edited_again' ) && null !== Services::permissions()->moderation_reason( $actor );
+		$remoderate = Options::get_bool( 'spam', 'moderate_edited_again' ) && null !== Services::permissions()->moderation_reason( $actor, $answer );
 		$notify     = $request->has_param( 'notify' ) ? Post_Input::author( $actor, $request )['notify'] : $answer->notify;
 
 		if ( ! Services::post_service()->edit_answer( $actor, $answer, $question, $content, $format, $notify, Post_Input::edited_name( $request, $answer, $actor ), $remoderate, self::bool_param( $request, 'silent' ) ) ) {
