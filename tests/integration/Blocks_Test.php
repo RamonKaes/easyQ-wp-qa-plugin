@@ -489,6 +489,16 @@ final class Blocks_Test extends Test_Case {
 		$this->assertStringContainsString( 'value="Why does &lt;div&gt; collapse at 100%ab?"', $html );
 	}
 
+	public function test_the_fields_of_a_guest_are_filled_by_the_browser_as_core_fills_them(): void {
+		Options::update( 'permissions', array( 'permit_post_q' => \EasyQ\Users\Permits::ALL ) );
+		Options::update( 'posting', array( 'allow_anonymous_naming' => true ) );
+		$html = $this->render( '<!-- wp:easyq/ask-form /-->', new Route( 'ask' ) );
+
+		// As `comment_form()` (WCAG 1.3.5, F-266).
+		$this->assertMatchesRegularExpression( '/<input type="email"[^>]* name="email"[^>]* autocomplete="email"/', $html );
+		$this->assertMatchesRegularExpression( '/<input type="text"[^>]* name="name"[^>]* autocomplete="name"/', $html );
+	}
+
 	public function test_forms_ask_visitors_to_log_in(): void {
 		$question = $this->ask( $this->user() );
 

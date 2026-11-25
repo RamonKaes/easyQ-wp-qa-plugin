@@ -659,7 +659,7 @@ final class Forms {
 		$viewer = Block_Context::viewer();
 		// The author without an account names themselves again, as when posting.
 		if ( Post_Input::may_rename( $post, $viewer ) ) {
-			$fields .= self::field( 'edit', 'name', __( 'Your name (optional)', 'easyq' ), 'text', $value( 'name', (string) $post->author_name ), array(), '', '', $post->id );
+			$fields .= self::field( 'edit', 'name', __( 'Your name (optional)', 'easyq' ), 'text', $value( 'name', (string) $post->author_name ), array( 'autocomplete' => 'name' ), '', '', $post->id );
 		}
 		if ( null !== $viewer->user_id && user_can( $viewer->user_id, 'easyq_edit_silently' ) ) {
 			$fields .= sprintf(
@@ -998,10 +998,11 @@ final class Forms {
 		);
 
 		if ( null === $viewer->user_id ) {
-			$html .= self::field( $form, 'email', __( 'Email address for notifications', 'easyq' ), 'email', Flash::value( $form, 'email', $target ), array(), '', $id_prefix, $target );
+			$html .= self::field( $form, 'email', __( 'Email address for notifications', 'easyq' ), 'email', Flash::value( $form, 'email', $target ), array( 'autocomplete' => 'email' ), '', $id_prefix, $target );
 
 			if ( Options::get_bool( 'posting', 'allow_anonymous_naming' ) ) {
-				$html .= self::field( $form, 'name', __( 'Your name (optional)', 'easyq' ), 'text', Flash::value( $form, 'name', $target ), array(), '', $id_prefix, $target );
+				// As core's comment form fills the fields of a guest (`comment_form()`, WCAG 1.3.5).
+				$html .= self::field( $form, 'name', __( 'Your name (optional)', 'easyq' ), 'text', Flash::value( $form, 'name', $target ), array( 'autocomplete' => 'name' ), '', $id_prefix, $target );
 			}
 
 			$privacy = get_privacy_policy_url();

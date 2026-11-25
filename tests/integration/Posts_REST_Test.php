@@ -275,7 +275,8 @@ final class Posts_REST_Test extends REST_Test_Case {
 
 		// As Question2Answer offers the field to the author (pages/question-post.php); stored as typed (F-262).
 		\EasyQ\Blocks\Block_Context::router()->set_current( new \EasyQ\Frontend\Route( 'question', $question ) );
-		$this->assertStringContainsString( 'name="name"', \EasyQ\Blocks\Render\Forms::edit_form( $question ) );
+		// Filled by the browser as core's comment form (`autocomplete="name"`, WCAG 1.3.5, F-266).
+		$this->assertMatchesRegularExpression( '/<input type="text"[^>]* name="name"[^>]* autocomplete="name"/', \EasyQ\Blocks\Render\Forms::edit_form( $question ) );
 		$this->assertSame( 200, $this->request( 'PUT', '/questions/' . $question->id, array( 'name' => "Ada <3 %ab\t" ) )->get_status() );
 		Services::posts()->forget( $question->id );
 		$this->assertSame( 'Ada <3 %ab', $this->post( $question->id )->author_name );
