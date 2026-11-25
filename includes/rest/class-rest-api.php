@@ -92,7 +92,8 @@ final class REST_API {
 	 * read-only, before the permission callback of the route runs.
 	 *
 	 * The forms of the Q&A pages send their requests through the same server, so they are
-	 * refused here too.
+	 * refused here too. The request is recognized by its handler, an easyQ controller, as
+	 * `Blocked_Names::check_rest()` does.
 	 *
 	 * @since 0.1.0
 	 *
@@ -103,7 +104,15 @@ final class REST_API {
 	 * @return mixed
 	 */
 	public function refuse_while_read_only( mixed $response, mixed $handler, WP_REST_Request $request ): mixed {
-		if ( is_wp_error( $response ) || in_array( $request->get_method(), array( 'GET', 'HEAD', 'OPTIONS' ), true ) || ! str_starts_with( $request->get_route(), '/' . Controller::NAMESPACE . '/' ) ) {
+		if ( is_wp_error( $response ) || in_array( $request->get_method(), array( 'GET', 'HEAD', 'OPTIONS' ), true ) ) {
+			return $response;
+		}
+
+		// By the handler, not the route: the REST server matches routes regardless of case
+		// (`WP_REST_Server::match_request_to_handler()`), so `/EASYQ/v1/` reaches the same
+		// handler as `/easyq/v1/`.
+		$callback = is_array( $handler ) ? ( $handler['callback'] ?? null ) : null;
+		if ( ! is_array( $callback ) || ! ( $callback[0] ?? null ) instanceof Controller ) {
 			return $response;
 		}
 

@@ -11,6 +11,7 @@ use EasyQ\Database\Schema;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
 use WP_REST_Request;
+use WP_REST_Response;
 
 /**
  * @coversNothing
@@ -445,6 +446,37 @@ final class REST_Roles_Test extends REST_Test_Case {
 		return $params;
 	}
 
+	/**
+	 * Returns a route with its fixed parts in capitals, the parameters as they are.
+	 *
+	 * @param string $route Route as registered, such as `/easyq/v1/questions/(?P<id>[\d]+)`.
+	 * @return string
+	 */
+	private static function capitals( string $route ): string {
+		return (string) preg_replace_callback(
+			'/(\(\?P<\w+>(?:[^()]|\([^()]*\))*\))|([^(]+)/',
+			static fn ( array $parts ): string => isset( $parts[2] ) && '' !== $parts[2] ? strtoupper( $parts[2] ) : $parts[1],
+			$route
+		);
+	}
+
+	/**
+	 * Dispatches a request to a full path, namespace included.
+	 *
+	 * @param string               $method HTTP method.
+	 * @param string               $path   Path, such as `/EASYQ/V1/QUESTIONS/12`.
+	 * @param array<string, mixed> $params Parameters.
+	 * @return WP_REST_Response
+	 */
+	private function dispatch_path( string $method, string $path, array $params ): WP_REST_Response {
+		$request = new WP_REST_Request( $method, $path );
+		foreach ( $params as $key => $value ) {
+			$request->set_param( $key, $value );
+		}
+
+		return rest_get_server()->dispatch( $request );
+	}
+
 	public function test_the_read_only_mode_refuses_every_change_except_for_managers(): void {
 		$question = $this->ask( $this->user() );
 		$category = Services::categories()->create( null, 'Read only' );
@@ -460,20 +492,24 @@ final class REST_Roles_Test extends REST_Test_Case {
 
 		foreach ( rest_get_server()->get_routes( 'easyq/v1' ) as $route => $handlers ) {
 			foreach ( self::write_methods( $handlers ) as $method ) {
-				$path   = $this->filled( substr( $route, strlen( '/easyq/v1' ) ), $question->id );
 				$params = self::required_params( $handlers, $method, $category );
-				foreach ( $users as $who => $user_id ) {
-					wp_set_current_user( $user_id );
-					$code = $this->request( $method, $path, $params )->as_error()?->get_error_code();
-					if ( 'easyq_read_only' !== $code ) {
-						$open[] = "$who $method $route: " . (string) $code;
+				// The REST server matches routes regardless of case, so each route is sent as
+				// registered and with its fixed parts in capitals (`/EASYQ/V1/QUESTIONS/12`).
+				foreach ( array( $route, self::capitals( $route ) ) as $sent ) {
+					$path = $this->filled( $sent, $question->id );
+					foreach ( $users as $who => $user_id ) {
+						wp_set_current_user( $user_id );
+						$code = $this->dispatch_path( $method, $path, $params )->as_error()?->get_error_code();
+						if ( 'easyq_read_only' !== $code ) {
+							$open[] = "$who $method $sent: " . (string) $code;
+						}
+						++$checked;
 					}
-					++$checked;
-				}
 
-				wp_set_current_user( $this->administrator() );
-				if ( 'easyq_read_only' === $this->request( $method, $path, $params )->as_error()?->get_error_code() ) {
-					$open[] = "administrator $method $route: refused";
+					wp_set_current_user( $this->administrator() );
+					if ( 'easyq_read_only' === $this->dispatch_path( $method, $path, $params )->as_error()?->get_error_code() ) {
+						$open[] = "administrator $method $sent: refused";
+					}
 				}
 			}
 		}
@@ -493,7 +529,7 @@ final class REST_Roles_Test extends REST_Test_Case {
 			}
 		}
 
-		$this->assertGreaterThan( 3 * 40, $checked );
+		$this->assertGreaterThan( 2 * 3 * 40, $checked );
 		$this->assertGreaterThan( 20, $read );
 		$this->assertSame( array(), $open );
 	}
