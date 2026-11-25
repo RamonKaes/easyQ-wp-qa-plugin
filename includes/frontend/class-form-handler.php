@@ -8,6 +8,8 @@
 
 namespace EasyQ\Frontend;
 
+use EasyQ\Blocks\Block_Context;
+use EasyQ\Blocks\Render\Widgets;
 use EasyQ\REST\Controller;
 use EasyQ\Services;
 use EasyQ\Users\Avatars;
@@ -163,6 +165,7 @@ final class Form_Handler {
 	public function handle(): void {
 		$url = $this->process();
 		if ( null === $url ) {
+			$this->refuse_without_page();
 			return;
 		}
 
@@ -174,6 +177,39 @@ final class Form_Handler {
 
 		wp_safe_redirect( $url );
 		exit;
+	}
+
+	/**
+	 * Answers a failed form whose page is gone for the user, such as the answer form of a
+	 * question that was hidden or deleted while the tab was open: the page would be the 404
+	 * page, without the form, the message and what was typed.
+	 *
+	 * As core answers a comment on a post that takes none (`wp-comments-post.php`: `wp_die()`
+	 * with the message and a back link), with what was typed to copy, as the notices show it
+	 * for a form no longer on its page (F-224). A form sent in the background gets the message
+	 * as JSON with the status, which src/view shows next to the form.
+	 *
+	 * @since 0.1.0
+	 */
+	private function refuse_without_page(): void {
+		$flash = Flash::current();
+		$route = Block_Context::router()->current();
+		if ( null === $flash || 'error' !== $flash['type'] || null === $route || 'not_found' !== $route->name ) {
+			return;
+		}
+
+		if ( isset( $_SERVER['HTTP_X_EASYQ_IN_PLACE'] ) ) {
+			wp_send_json( array( 'message' => $flash['message'] ), 404 );
+		}
+
+		wp_die(
+			'<p>' . esc_html( $flash['message'] ) . '</p>' . Widgets::kept_text( $flash ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in kept_text().
+			esc_html__( 'The form could not be sent', 'easyq' ),
+			array(
+				'response'  => 404,
+				'back_link' => true,
+			)
+		);
 	}
 
 	/**

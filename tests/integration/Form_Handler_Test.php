@@ -340,6 +340,60 @@ final class Form_Handler_Test extends REST_Test_Case {
 		$this->assertStringContainsString( 'readonly', $html );
 	}
 
+	/**
+	 * A question hidden or deleted while the tab was open has no page for the user any more:
+	 * the answer says why and keeps what was typed, as core's `wp-comments-post.php` answers
+	 * with `wp_die()` and a back link (F-263), not the 404 page without the text.
+	 *
+	 * @dataProvider provide_gone_questions
+	 *
+	 * @param string $state How the question went.
+	 */
+	public function test_an_answer_to_a_question_gone_meanwhile_keeps_its_text_and_says_why( string $state ): void {
+		$question = $this->ask( $this->user() );
+		$this->login();
+		if ( 'hidden' === $state ) {
+			Services::post_service()->set_question_status( Actor::system(), $question, \EasyQ\Posts\Post::STATUS_HIDDEN );
+		} else {
+			Services::posts()->delete( $question->id );
+		}
+		Services::posts()->forget( $question->id );
+		$router = \EasyQ\Blocks\Block_Context::router();
+		$router->set_current( $router->resolve( 'question', (string) $question->id, null ) );
+		$this->assertSame( 'not_found', $router->current()?->name );
+
+		$_POST                 = array(
+			'easyq_form' => 'answer',
+			'easyq_post' => (string) $question->id,
+			'content'    => 'The answer I typed for a long time <3.',
+		);
+		$_POST['_easyq_nonce'] = wp_create_nonce( Form_Handler::nonce_action( 'answer', $question->id ) );
+		( new \ReflectionProperty( Flash::class, 'now' ) )->setValue( null, null );
+
+		try {
+			( new Form_Handler() )->handle();
+			$this->fail( 'The 404 page would lose the text.' );
+		} catch ( \WPDieException $exception ) {
+			$message = $exception->getMessage();
+		} finally {
+			$router->set_current( null );
+		}
+
+		$this->assertStringContainsString( '<p>' . esc_html( (string) Flash::current()['message'] ) . '</p>', $message );
+		$this->assertStringContainsString( '>The answer I typed for a long time &lt;3.</textarea>', $message );
+		$this->assertSame( '0', (string) $GLOBALS['wpdb']->get_var( $GLOBALS['wpdb']->prepare( 'SELECT COUNT(*) FROM %i WHERE parent_id = %d', \EasyQ\Database\Schema::table( 'posts' ), $question->id ) ) );
+	}
+
+	/**
+	 * @return array<string, array{string}>
+	 */
+	public static function provide_gone_questions(): array {
+		return array(
+			'hidden'  => array( 'hidden' ),
+			'deleted' => array( 'deleted' ),
+		);
+	}
+
 	public function test_a_question_without_a_category_is_asked_from_the_form_where_allowed(): void {
 		$this->assertIsInt( Services::categories()->create( null, 'Some category' ) );
 		Options::update( 'posting', array( 'allow_no_category' => true ) );

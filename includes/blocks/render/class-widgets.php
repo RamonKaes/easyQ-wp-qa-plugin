@@ -629,12 +629,7 @@ final class Widgets {
 		}
 
 		// A form that is no longer on the page: its error here, and what was typed, to copy.
-		$typed = $inline ? Flash::value( $flash['form'], 'content', $flash['target'] ) : '';
-		$kept  = '' === $typed ? '' : sprintf(
-			'<p><label for="easyq-notice-typed">%1$s</label><br /><textarea id="easyq-notice-typed" rows="4" readonly>%2$s</textarea></p>',
-			esc_html__( 'What you wrote, which was not sent:', 'easyq' ),
-			esc_textarea( $typed )
-		);
+		$kept = $inline ? self::kept_text( $flash ) : '';
 
 		return sprintf(
 			'<div %s %s><p role="%s">%s</p>%s%s</div>',
@@ -644,6 +639,24 @@ final class Widgets {
 			esc_html( $flash['message'] ),
 			$kept,
 			$items
+		);
+	}
+
+	/**
+	 * Returns what a user typed into a form that failed and is not on the page, to copy.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param array{form: string, target: int} $flash The kept message of the form (Flash::current()).
+	 * @return string HTML; empty if nothing was typed.
+	 */
+	public static function kept_text( array $flash ): string {
+		$typed = Flash::value( $flash['form'], 'content', $flash['target'] );
+
+		return '' === $typed ? '' : sprintf(
+			'<p><label for="easyq-notice-typed">%1$s</label><br /><textarea id="easyq-notice-typed" rows="4" readonly>%2$s</textarea></p>',
+			esc_html__( 'What you wrote, which was not sent:', 'easyq' ),
+			esc_textarea( $typed )
 		);
 	}
 

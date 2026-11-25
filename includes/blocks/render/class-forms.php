@@ -796,13 +796,26 @@ final class Forms {
 		if ( str_contains( $fields, 'required="required"' ) ) {
 			$fields = sprintf( '<p class="comment-notes">%s</p>', wp_required_field_message() ) . $fields;
 		}
-		$notice = self::form_notice( $form, $post_id );
+		$notice   = self::form_notice( $form, $post_id );
+		$in_place = in_array( $form, self::IN_PLACE, true );
+		if ( $in_place ) {
+			wp_interactivity_state(
+				'easyq',
+				array(
+					// What src/view says when the server gives no usable answer; a message of the server replaces it.
+					'formFailed' => __( 'The server did not answer as expected. What you wrote is still in the form; please check the page and try again.', 'easyq' ),
+					'formError'  => static fn (): string => '',
+				)
+			);
+			// Where src/view shows that error: before the button, hidden until then.
+			$fields .= '<p data-wp-bind--hidden="!state.formError" hidden><strong data-wp-text="state.formError"></strong></p>';
+		}
 
 		return sprintf(
 			'<div %s><form method="post" class="comment-form"%s%s>%s%s%s<p class="form-submit wp-block-button"><button type="submit" class="wp-block-button__link wp-element-button">%s</button></p>%s</form></div>',
 			$wrapper,
 			'account' === $form ? ' enctype="multipart/form-data"' : '',
-			in_array( $form, self::IN_PLACE, true ) ? ' data-wp-on--submit="actions.submit"' : '',
+			$in_place ? ' data-wp-on--submit="actions.submit" ' . wp_interactivity_data_wp_context( array( 'formKey' => $form . '-' . $post_id ) ) : '',
 			$notice,
 			$hidden_html,
 			$fields,

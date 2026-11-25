@@ -17,6 +17,16 @@ test.describe( 'Question page in place', () => {
 	const openAnswerForm = ( page ) =>
 		page.getByRole( 'link', { name: 'Answer', exact: true } ).click();
 
+	// What the store says when the server gives no usable answer (Forms::form()).
+	const failed =
+		'The server did not answer as expected. What you wrote is still in the form; please check the page and try again.';
+
+	// Where the store shows that error, next to the button of the form.
+	const formError = ( page ) =>
+		page
+			.locator( 'form', { has: page.getByLabel( 'Your answer' ) } )
+			.locator( 'strong[data-wp-text="state.formError"]' );
+
 	const ask = ( requestUtils, title ) =>
 		requestUtils.rest( {
 			method: 'POST',
@@ -160,10 +170,20 @@ test.describe( 'Question page in place', () => {
 		} );
 
 		await openAnswerForm( page );
-		await page
-			.getByLabel( 'Your answer' )
-			.fill( 'This answer is stored once although the server broke.' );
+		const text = 'This answer is stored once although the server broke.';
+		await page.getByLabel( 'Your answer' ).fill( text );
 		await page.getByRole( 'button', { name: 'Answer' } ).click();
+
+		// It says so, keeps the text, and shows the page afresh with the stored answer (F-263).
+		await expect( formError( page ) ).toHaveText( failed );
+		await expect( page.locator( '#a11y-speak-assertive' ) ).toContainText(
+			failed
+		);
+		await expect( page.getByLabel( 'Your answer' ) ).toHaveValue( text );
+		await expect(
+			page.locator( 'article' ).getByText( text, { exact: true } )
+		).toBeVisible();
+		await expect( page.locator( 'form[aria-busy]' ) ).toHaveCount( 0 );
 		await expect
 			.poll(
 				async () =>
@@ -184,6 +204,52 @@ test.describe( 'Question page in place', () => {
 		} );
 		expect( answers ).toHaveLength( 1 );
 	} );
+
+	for ( const [ name, reply ] of [
+		[
+			'200 with a broken answer',
+			{ status: 200, contentType: 'application/json', body: '{"url":' },
+		],
+		[ '429', { status: 429, contentType: 'text/html', body: 'Too many' } ],
+		[
+			'404 of a proxy',
+			{ status: 404, contentType: 'text/html', body: '' },
+		],
+	] ) {
+		test( `says so and keeps the text after an unusable answer: ${ name }`, async ( {
+			page,
+			requestUtils,
+		} ) => {
+			const question = await ask(
+				requestUtils,
+				`Answered with ${ name }`
+			);
+			await page.goto( questionUrl( question.id ) );
+			await page.evaluate( () => ( window.easyqNoReload = true ) );
+			await page.route( '**/*', async ( route ) =>
+				route.request().headers()[ 'x-easyq-in-place' ] === '1'
+					? route.fulfill( reply )
+					: route.continue()
+			);
+
+			await openAnswerForm( page );
+			const text = `An answer the server did not take (${ name }).`;
+			await page.getByLabel( 'Your answer' ).fill( text );
+			await page.getByRole( 'button', { name: 'Answer' } ).click();
+
+			await expect( formError( page ) ).toHaveText( failed );
+			await expect(
+				page.locator( '#a11y-speak-assertive' )
+			).toContainText( failed );
+			await expect( page.getByLabel( 'Your answer' ) ).toHaveValue(
+				text
+			);
+			await expect( page.locator( 'form[aria-busy]' ) ).toHaveCount( 0 );
+			expect( await page.evaluate( () => window.easyqNoReload ) ).toBe(
+				true
+			);
+		} );
+	}
 
 	test( 'loads the page of a stored answer when the router cannot be loaded', async ( {
 		page,
@@ -228,6 +294,80 @@ test.describe( 'Question page in place', () => {
 		await expect( field ).toHaveValue( 'x' );
 		await page.unroute( /interactivity-router/ );
 	} );
+
+	for ( const state of [ 'closed', 'hidden', 'deleted' ] ) {
+		test( `keeps the text of an answer to a question ${ state } meanwhile and says why`, async ( {
+			browser,
+			requestUtils,
+		} ) => {
+			const question = await ask(
+				requestUtils,
+				`Answered when ${ state }`
+			);
+			// A member who may not see hidden questions, in a tab of their own.
+			const username = `tab${ state }${ Date.now() }`;
+			await requestUtils.createUser( {
+				username,
+				email: `${ username }@example.com`,
+				password: 'password',
+				roles: [ 'subscriber' ],
+			} );
+			const context = await browser.newContext( {
+				storageState: { cookies: [], origins: [] },
+			} );
+			const page = await context.newPage();
+			await page.goto( `${ requestUtils.baseURL }/wp-login.php` );
+			await expect( page.locator( '#user_login' ) ).toBeFocused();
+			await page.locator( '#user_login' ).fill( username );
+			await page.locator( '#user_pass' ).fill( 'password' );
+			await page.locator( '#wp-submit' ).click();
+			await page.waitForURL( /wp-admin/ );
+			await page.goto(
+				`${ requestUtils.baseURL }${ questionUrl( question.id ) }`
+			);
+			const text = `An answer to a question ${ state } in another tab.`;
+			await page.getByLabel( 'Your answer' ).fill( text );
+
+			// Another tab changes the question while this one is open.
+			await requestUtils.rest( {
+				method: 'POST',
+				path: `/easyq/v1/posts/${ question.id }/actions/${
+					state === 'closed' ? 'close' : 'hide'
+				}`,
+				data:
+					state === 'closed'
+						? { note: 'Closed in another tab.' }
+						: {},
+			} );
+			if ( state === 'deleted' ) {
+				await requestUtils.rest( {
+					method: 'POST',
+					path: `/easyq/v1/posts/${ question.id }/actions/delete`,
+				} );
+			}
+			await page.getByRole( 'button', { name: 'Answer' } ).click();
+
+			// The message of the server, and the text, stay on the page (F-224, F-263).
+			if ( state === 'closed' ) {
+				await expect(
+					page.locator(
+						'[data-wp-router-region="easyq/notices"] [role="alert"]'
+					)
+				).not.toBeEmpty();
+				await expect(
+					page.locator( 'textarea[readonly]' )
+				).toHaveValue( text );
+			} else {
+				await expect( formError( page ) ).not.toHaveText( '' );
+				await expect( formError( page ) ).not.toHaveText( failed );
+				await expect( page.getByLabel( 'Your answer' ) ).toHaveValue(
+					text
+				);
+			}
+			await expect( page.locator( 'form[aria-busy]' ) ).toHaveCount( 0 );
+			await context.close();
+		} );
+	}
 
 	test( 'sends a form once however often its button is pressed', async ( {
 		page,

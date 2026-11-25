@@ -193,6 +193,27 @@ const { state } = store( 'easyq', {
 		 * @type {string}
 		 */
 		commentFocus: '',
+
+		/**
+		 * Errors of forms sent in the background that the server gave no usable answer for,
+		 * by the key of the form (`formKey` of its context).
+		 *
+		 * @since 0.1.0
+		 *
+		 * @type {Object<string, string>}
+		 */
+		formErrors: {},
+
+		/**
+		 * The error of the form of the current context, shown next to its button.
+		 *
+		 * @since 0.1.0
+		 *
+		 * @return {string} Error, or ''.
+		 */
+		get formError() {
+			return state.formErrors[ getContext().formKey ] ?? '';
+		},
 	},
 	callbacks: {
 		/**
@@ -363,8 +384,9 @@ const { state } = store( 'easyq', {
 		 * Sends an answer or comment form in the background. The server handles
 		 * it like a regular submission: after a success it returns the address
 		 * that shows the new post, after a failure the page itself with the
-		 * errors and what was typed. Without a usable response the form is
-		 * submitted normally.
+		 * errors and what was typed. Without any response the form is submitted
+		 * normally; with an unusable one (an error page, a broken answer) the form
+		 * keeps what was typed and says so.
 		 *
 		 * @since 0.1.0
 		 *
@@ -381,15 +403,18 @@ const { state } = store( 'easyq', {
 			if ( form.getAttribute( 'aria-busy' ) === 'true' ) {
 				return;
 			}
+			const key = getContext().formKey;
 			const button = form.querySelector( '[type="submit"]' );
 			button?.setAttribute( 'aria-disabled', 'true' );
 			form.setAttribute( 'aria-busy', 'true' );
+			state.formErrors[ key ] = '';
 
 			// Whatever happens below, the form can be sent again (F-264).
 			try {
 				let url = null;
 				let html = null;
-				let answered = false;
+				let message = null;
+				let status = 0;
 				try {
 					const response = yield fetch(
 						form.getAttribute( 'action' ) || window.location.href,
@@ -400,11 +425,19 @@ const { state } = store( 'easyq', {
 							headers: { 'X-EasyQ-In-Place': '1' },
 						}
 					);
-					answered = true;
+					status = response.status;
 					const type = response.headers.get( 'Content-Type' ) || '';
-					if ( response.ok && type.includes( 'application/json' ) ) {
+					if ( type.includes( 'application/json' ) ) {
 						const data = yield response.json();
-						url = typeof data?.url === 'string' ? data.url : null;
+						const text = response.ok ? data?.url : data?.message;
+						url =
+							response.ok && typeof text === 'string'
+								? text
+								: null;
+						message =
+							! response.ok && typeof text === 'string'
+								? text
+								: null;
 					} else if ( response.ok && type.includes( 'text/html' ) ) {
 						html = yield response.text();
 					}
@@ -413,30 +446,38 @@ const { state } = store( 'easyq', {
 					html = null;
 				}
 
-				if ( ! url && ! html && ! answered ) {
+				if ( ! status ) {
 					// The request did not reach the server: the form goes as without JavaScript.
 					form.submit();
 					return;
 				}
 
-				if ( ! url && ! html ) {
-					// The server answered, but not usably (an error page, a broken answer): it may have
-					// stored the post, so it is not sent again; the page shows what it holds, and the
-					// form keeps what was typed.
-					yield* navigateTo( window.location.href );
+				if ( url || html ) {
+					// Without the router, the address of a success is loaded; a failure, which stored
+					// nothing, is sent again as without JavaScript to show its errors.
+					yield* navigateTo( url || window.location.href, html, {
+						fallback: html ? () => form.submit() : null,
+					} );
+
+					// The router keeps the form element and what was typed into it.
+					if ( ! form.querySelector( '[aria-invalid="true"]' ) ) {
+						form.reset();
+					}
 					return;
 				}
 
-				// Without the router, the address of a success is loaded; a failure, which stored
-				// nothing, is sent again as without JavaScript to show its errors.
-				yield* navigateTo( url || window.location.href, html, {
-					fallback: html ? () => form.submit() : null,
-				} );
-
-				// The router keeps the form element and what was typed into it.
-				if ( ! form.querySelector( '[aria-invalid="true"]' ) ) {
-					form.reset();
+				// The server answered, but not usably. It may have stored the post (a proxy error
+				// or a broken answer after storing), so it is not sent again: the page is loaded
+				// afresh, as core's router would show its cached copy, and the form keeps what was
+				// typed. A message of the server (the question is gone, F-263) says why; the page
+				// stays, since its question is not shown any more.
+				if ( ! message && status !== 404 && status !== 429 ) {
+					yield* navigateTo( window.location.href, null, {
+						force: true,
+					} );
 				}
+				state.formErrors[ key ] = message || state.formFailed;
+				yield* announce( state.formErrors[ key ], 'assertive' );
 			} finally {
 				form.removeAttribute( 'aria-busy' );
 				button?.removeAttribute( 'aria-disabled' );
