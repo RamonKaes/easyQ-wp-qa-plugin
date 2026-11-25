@@ -74,6 +74,23 @@ final class Text_Test extends TestCase {
 		$this->assertSame( "one\ntwo", Text::content_to_text( 'one<br>two', 'html' ) );
 	}
 
+	/**
+	 * One cleaning of a tag on writing and on reading its address (F-265, F-289): no markup,
+	 * no control characters, one space, no bidirectional controls.
+	 */
+	public function test_tags_are_written_as_their_address_reads_them(): void {
+		$typed = array( "x\0y", '<b>Bold</b>  Tag', "a \t b", "\u{202E}abc\u{2066}d", "c\u{7F}\u{85}d", 'x/y', "\xFF" );
+
+		$this->assertSame( array( 'xy', 'bold tag', 'a b', 'abcd', 'cd', 'x y' ), Text::normalize_tags( $typed ) );
+		$this->assertSame( array( 'xy', 'bold tag', 'a b', 'abcd', 'cd', 'x y' ), Text::parse_tags( implode( ',', $typed ), comma_separated: true ) );
+		// Separated by spaces, `<` and `>` separate words, as in Question2Answer.
+		$this->assertSame( array( 'xy', 'b', 'bold', 'tag', 'a', 'abcd', 'cd', 'x', 'y' ), Text::parse_tags( implode( ' ', $typed ), comma_separated: false ) );
+		foreach ( Text::normalize_tags( $typed ) as $tag ) {
+			$this->assertSame( $tag, Text::tag( $tag ), $tag );
+		}
+		$this->assertSame( '', Text::tag( "\u{202E}" ) );
+	}
+
 	public function test_returns_plain_text_unchanged(): void {
 		$this->assertSame( 'a <b>', Text::content_to_text( 'a <b>', '' ) );
 	}

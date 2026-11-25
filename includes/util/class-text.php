@@ -187,16 +187,12 @@ final class Text {
 	 *
 	 * @param string $input           Tags entered in a form field.
 	 * @param bool   $comma_separated Whether tags are separated by commas (and may contain spaces).
-	 * @return string[] Unique lowercase tags.
+	 * @return string[] Unique lowercase tags, each as tag() normalizes it.
 	 */
 	public static function parse_tags( string $input, bool $comma_separated ): array {
-		if ( $comma_separated ) {
-			$tags = preg_split( '/\s*,\s*/', trim( self::lowercase( strtr( $input, '/', ' ' ) ) ), -1, PREG_SPLIT_NO_EMPTY );
+		$tags = $comma_separated ? explode( ',', $input ) : self::to_words( $input, lowercase: true, delimiters: false, split_ideographs: false, split_hyphens: false );
 
-			return array_values( array_unique( false === $tags ? array() : $tags ) );
-		}
-
-		return array_values( array_unique( self::to_words( $input, lowercase: true, delimiters: false, split_ideographs: false, split_hyphens: false ) ) );
+		return self::unique_tags( $tags );
 	}
 
 	/**
@@ -205,16 +201,44 @@ final class Text {
 	 * @since 0.1.0
 	 *
 	 * @param string|string[] $tags Tags.
-	 * @return string[] Unique lowercase tags.
+	 * @return string[] Unique lowercase tags, each as tag() normalizes it.
 	 */
 	public static function normalize_tags( string|array $tags ): array {
-		if ( is_array( $tags ) ) {
-			$tags = implode( ',', $tags );
-		}
+		return self::unique_tags( explode( ',', is_array( $tags ) ? implode( ',', $tags ) : $tags ) );
+	}
 
-		$tags = preg_split( '/\s*,\s*/', self::lowercase( strtr( $tags, '/', ' ' ) ), -1, PREG_SPLIT_NO_EMPTY );
+	/**
+	 * Normalizes one tag: the one cleaning of a tag, on writing it and on reading it from its
+	 * address (`Router::resolve()`), so that every tag that is stored can be reached.
+	 *
+	 * Its text without markup, as plain_text() cleans it (no control characters, one space
+	 * between words), lowercase, with `/` as a space (an address cannot carry it, as
+	 * Question2Answer: `qa_get_tags_field_value()`) and without the controls of the
+	 * bidirectional algorithm that embed, override or isolate (U+202A to U+202E, U+2066 to
+	 * U+2069): a tag is printed inside other text without isolation, so such a control would turn
+	 * the text after it around.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param string $tag Tag as typed or as read from an address.
+	 * @return string The tag, or '' if nothing is left.
+	 */
+	public static function tag( string $tag ): string {
+		$tag = (string) preg_replace( '/[\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', '', wp_check_invalid_utf8( $tag ) );
 
-		return array_values( array_unique( array_map( 'trim', false === $tags ? array() : $tags ) ) );
+		return self::lowercase( self::plain_text( strtr( wp_strip_all_tags( $tag, true ), '/', ' ' ) ) );
+	}
+
+	/**
+	 * Normalizes tags with tag() and drops empty ones and repeats.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param string[] $tags Tags.
+	 * @return string[]
+	 */
+	private static function unique_tags( array $tags ): array {
+		return array_values( array_unique( array_filter( array_map( array( self::class, 'tag' ), $tags ), static fn ( string $tag ): bool => '' !== $tag ) ) );
 	}
 
 	/**

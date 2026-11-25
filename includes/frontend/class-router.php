@@ -265,7 +265,8 @@ final class Router {
 				return null !== $post && Post::QUESTION === $post->base_type() && Services::permissions()->post_rules( $post, self::viewer() )['viewable'] ? new Route( 'question', $post ) : Route::not_found();
 
 			case 'tag':
-				$tag = null === $arg ? '' : Text::plain_text( wp_strip_all_tags( $arg, true ) );
+				// Cleaned as a tag is written (Text::tag()), so that every stored tag is reached.
+				$tag = null === $arg ? '' : Text::tag( $arg );
 				// A tag no visible question uses is not found, as core answers a term that does not exist.
 				return '' === $tag || ! ( new Tags() )->exists( $tag ) ? Route::not_found() : new Route( 'tag', $tag );
 

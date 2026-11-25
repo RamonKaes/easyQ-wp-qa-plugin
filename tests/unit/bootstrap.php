@@ -20,6 +20,16 @@ function wp_strip_all_tags( string $text ): string {
 	return trim( strip_tags( $text ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- This is the stand-in for wp_strip_all_tags().
 }
 
+/**
+ * Stands in for the WordPress function of the same name: text that is not valid UTF-8 becomes ''.
+ *
+ * @param string $text Text.
+ * @return string
+ */
+function wp_check_invalid_utf8( string $text ): string {
+	return 1 === preg_match( '//u', $text ) ? $text : '';
+}
+
 require_once dirname( __DIR__, 2 ) . '/vendor/autoload.php';
 require_once dirname( __DIR__, 2 ) . '/includes/class-autoloader.php';
 

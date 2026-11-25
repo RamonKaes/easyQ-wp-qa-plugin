@@ -59,6 +59,27 @@ final class Routing_Test extends Test_Case {
 		$this->assertArrayHasKey( '^fragen/?$', Routes::rewrite_rules() );
 	}
 
+	/**
+	 * Every tag that is written can be reached at its address, and the address of a tag as typed
+	 * leads to it (F-265, F-289): writing and the router clean a tag the same way.
+	 */
+	public function test_every_written_tag_is_reached_at_its_address(): void {
+		Options::update( 'posting', array( 'tag_separator_comma' => true ) );
+		$typed = array( "x\0y", '<b>Bold</b>  Tag', "a \t b", "\u{202E}abc", 'x/y' );
+		$tags  = \EasyQ\REST\Post_Input::tags( implode( ',', $typed ) );
+		$this->assertSame( $tags, \EasyQ\REST\Post_Input::tags( $typed ) );
+		$this->ask( $this->user(), 'A question with tags typed in many ways', 'Text.', $tags );
+
+		$router = Block_Context::router();
+		$this->assertCount( 5, $tags );
+		foreach ( $tags as $index => $tag ) {
+			$path = (string) wp_parse_url( URLs::tag( $tag ), PHP_URL_PATH );
+			$this->assertSame( $tag, $router->resolve( 'tag', rawurldecode( basename( $path ) ), null )->tag(), $tag );
+			$this->assertSame( $tag, $router->resolve( 'tag', $typed[ $index ], null )->tag(), $typed[ $index ] );
+			$this->assertDoesNotMatchRegularExpression( '/[\x{0}-\x{1F}\x{7F}<>\x{202A}-\x{202E}]|  /u', $tag );
+		}
+	}
+
 	public function test_resolves_routes(): void {
 		$router   = Block_Context::router();
 		$question = $this->ask( $this->user() );
