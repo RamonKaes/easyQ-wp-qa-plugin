@@ -27,6 +27,16 @@ final class Plugin {
 		add_action( 'switch_blog', array( Database\Schema::class, 'register_meta_tables' ) );
 
 		( new Database\Installer() )->register();
+
+		// While the data is removed from the network admin, easyQ is off as if it were
+		// deactivated; only the screen of the removal remains (Uninstaller::removing()).
+		if ( Uninstaller::removing() ) {
+			if ( is_admin() ) {
+				( new Admin\Network_Removal_Screen() )->register();
+			}
+			return;
+		}
+
 		( new Capabilities() )->register();
 		( new Settings\Registry() )->register();
 		( new Events\Activity_Tracker() )->register();
@@ -79,6 +89,7 @@ final class Plugin {
 			( new Admin\User_Fields_Screen() )->register();
 			( new Admin\Email_Templates_Screen() )->register();
 			( new Admin\Tools_Screen() )->register();
+			( new Admin\Network_Removal_Screen() )->register();
 		}
 	}
 }

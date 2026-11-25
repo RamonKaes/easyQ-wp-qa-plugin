@@ -148,7 +148,7 @@ final class Installer {
 	 *
 	 * @since 0.1.0
 	 */
-	private static function deactivate_site(): void {
+	public static function deactivate_site(): void {
 		// WordPress rebuilds the rewrite rules without the Q&A routes on the next request.
 		delete_option( 'rewrite_rules' );
 		delete_option( \EasyQ\Frontend\Router::RULES_OPTION );
@@ -221,7 +221,8 @@ final class Installer {
 	 * @since 0.1.0
 	 */
 	public static function maybe_upgrade(): void {
-		if ( self::installed_version() >= self::DB_VERSION ) {
+		// A removal from the network admin keeps easyQ off, see Uninstaller::removing().
+		if ( self::installed_version() >= self::DB_VERSION || \EasyQ\Uninstaller::removing() ) {
 			return;
 		}
 
@@ -324,7 +325,7 @@ final class Installer {
 	 * @param WP_Site $site The new site.
 	 */
 	public static function initialize_site( WP_Site $site ): void {
-		if ( ! self::is_network_active() ) {
+		if ( ! self::is_network_active() || \EasyQ\Uninstaller::removing() ) {
 			return;
 		}
 

@@ -91,7 +91,11 @@ Q2A uses 31 tables. The schema is created with `dbDelta()`, versioned through th
 | – | **N** option `easyq_email_templates` | Edited email templates (section 8); no table of its own |
 
 **Uninstall (N):** `uninstall.php` removes tables, options and meta only if this is
-explicitly enabled in the settings (default: keep data).
+explicitly enabled in the settings (default: keep data). Core deletes a plugin in one
+request, so on a network the data can be removed before, under Network Admin → Plugins →
+Remove Q&A Data, five sites a request as `network/upgrade.php` upgrades a network; easyQ is
+off on every site from the start until the plugin is deleted, and the uninstall does only
+the sites left (`Admin\Network_Removal_Screen`, `Uninstaller::remove_next_sites()`).
 
 ---
 

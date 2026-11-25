@@ -50,7 +50,32 @@ final class Uninstaller {
 	private const TRANSIENT_PREFIX = 'easyq_';
 
 	/**
+	 * Option of the main network with the state of a removal from the network admin:
+	 * the last site done (`after`) and whether a site done kept its data (`kept`).
+	 *
+	 * @since 0.1.0
+	 *
+	 * @var string
+	 */
+	public const REMOVAL_OPTION = 'easyq_removal';
+
+	/**
+	 * Sites done in one request of a removal, as core upgrades a network
+	 * (`wp-admin/network/upgrade.php`).
+	 *
+	 * @since 0.1.0
+	 *
+	 * @var int
+	 */
+	public const SITES_PER_STEP = 5;
+
+	/**
 	 * Removes the data of every site that opted in.
+	 *
+	 * On a network only the sites easyQ installed itself are visited (Installer::installed_sites()),
+	 * and of those only the ones a removal from the network admin has not done yet
+	 * (`Admin\Network_Removal_Screen`): core deletes a plugin in one request
+	 * (`uninstall_plugin()`), and a network of thousands of sites does not fit into one.
 	 *
 	 * @since 0.1.0
 	 */
@@ -64,24 +89,15 @@ final class Uninstaller {
 			return;
 		}
 
-		$site_ids = get_sites(
-			array(
-				'fields' => 'ids',
-				'number' => 0,
-			)
+		$state        = self::removal() ?? array(
+			'after' => 0,
+			'kept'  => false,
 		);
-
-		$all_opted_in = true;
-		foreach ( $site_ids as $site_id ) {
-			switch_to_blog( (int) $site_id );
-			self::clear_scheduled_events();
-			if ( self::site_opted_in() ) {
-				self::uninstall_site();
-			} elseif ( Installer::installed_version() > 0 ) {
-				// A site that never had easyQ keeps nothing, so it does not keep the meta of the network.
+		$all_opted_in = ! $state['kept'];
+		foreach ( self::remaining_sites( $state['after'] ) as $site_id ) {
+			if ( ! self::remove_site( $site_id ) ) {
 				$all_opted_in = false;
 			}
-			restore_current_blog();
 		}
 
 		// Sites deleted before keep no data of their own: their tables and meta go in any case.
@@ -91,6 +107,153 @@ final class Uninstaller {
 		if ( $all_opted_in ) {
 			self::delete_user_meta();
 		}
+
+		delete_network_option( get_main_network_id(), self::REMOVAL_OPTION );
+	}
+
+	/**
+	 * Returns the state of a removal from the network admin, or null when none has started.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return array{after: int, kept: bool}|null
+	 */
+	public static function removal(): ?array {
+		if ( ! is_multisite() ) {
+			return null;
+		}
+
+		$state = get_network_option( get_main_network_id(), self::REMOVAL_OPTION, false );
+		if ( ! is_array( $state ) ) {
+			return null;
+		}
+
+		return array(
+			'after' => isset( $state['after'] ) && is_numeric( $state['after'] ) ? (int) $state['after'] : 0,
+			'kept'  => ! empty( $state['kept'] ),
+		);
+	}
+
+	/**
+	 * Tells whether a removal from the network admin has started. Until the plugin is deleted
+	 * or the removal is stopped, easyQ stays off on every site of the network, as if it were
+	 * deactivated, so that no site installs its tables again.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return bool
+	 */
+	public static function removing(): bool {
+		return null !== self::removal();
+	}
+
+	/**
+	 * Starts a removal from the network admin.
+	 *
+	 * @since 0.1.0
+	 */
+	public static function start_removal(): void {
+		if ( is_multisite() && ! self::removing() ) {
+			self::save_removal( 0, false );
+		}
+	}
+
+	/**
+	 * Stops a removal: easyQ runs again, and the sites whose data is gone install it anew.
+	 *
+	 * @since 0.1.0
+	 */
+	public static function stop_removal(): void {
+		delete_network_option( get_main_network_id(), self::REMOVAL_OPTION );
+	}
+
+	/**
+	 * Removes the data of the next sites of a removal from the network admin.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return int[] IDs of the sites done; none when the removal is done or has not started.
+	 */
+	public static function remove_next_sites(): array {
+		$state = self::removal();
+		if ( null === $state ) {
+			return array();
+		}
+
+		$done = array_slice( self::remaining_sites( $state['after'] ), 0, self::SITES_PER_STEP );
+		foreach ( $done as $site_id ) {
+			if ( ! self::remove_site( $site_id ) ) {
+				$state['kept'] = true;
+			}
+			$state['after'] = $site_id;
+			// Saved after every site, so that a request that dies goes on where it stopped.
+			self::save_removal( $state['after'], $state['kept'] );
+		}
+
+		return $done;
+	}
+
+	/**
+	 * Returns the sites of the network with tables of easyQ that a removal has not done yet.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param int $after Last site done.
+	 * @return int[] Site IDs in ascending order; sites deleted from the network are left to
+	 *               remove_data_of_deleted_sites().
+	 */
+	public static function remaining_sites( int $after = 0 ): array {
+		$sites = array_filter(
+			Installer::installed_sites(),
+			static fn ( int $site_id ): bool => $site_id > $after && null !== get_site( $site_id )
+		);
+		sort( $sites );
+
+		return $sites;
+	}
+
+	/**
+	 * Saves the state of a removal.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param int  $after Last site done.
+	 * @param bool $kept  Whether a site done kept its data.
+	 */
+	private static function save_removal( int $after, bool $kept ): void {
+		update_network_option(
+			get_main_network_id(),
+			self::REMOVAL_OPTION,
+			array(
+				'after' => $after,
+				'kept'  => $kept,
+			)
+		);
+	}
+
+	/**
+	 * Removes the scheduled events of a site of the network, and its data if it opted in.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param int $site_id Site ID.
+	 * @return bool False when the site keeps data of easyQ.
+	 */
+	private static function remove_site( int $site_id ): bool {
+		switch_to_blog( $site_id );
+		// What deactivation removes, which skips the sites of a large network: rewrite rules,
+		// a sending of the newsletter and the scheduled events.
+		Installer::deactivate_site();
+		$removed = true;
+		if ( self::site_opted_in() ) {
+			self::uninstall_site();
+		} elseif ( Installer::installed_version() > 0 ) {
+			// A site that never finished its install keeps nothing, so it does not keep the meta of the network.
+			$removed = false;
+		}
+		restore_current_blog();
+
+		return $removed;
 	}
 
 	/**

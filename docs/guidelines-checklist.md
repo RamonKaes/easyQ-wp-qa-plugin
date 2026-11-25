@@ -41,7 +41,7 @@ code, and known vulnerabilities of the dependencies.
 | Admin code loaded with `is_admin()`, capabilities still checked | Met | `includes/class-plugin.php`, each screen checks its capability |
 | Activation creates tables and defaults | Met | `Database\Installer::activate()`, network-wide on multisite |
 | Deactivation removes temporary data only, never content | Met | `Installer::deactivate()` deletes the rewrite rules; flushing in the same request would add the easyQ rules again |
-| Uninstall in `uninstall.php` with the `WP_UNINSTALL_PLUGIN` check; deletes options, tables and meta, on every site | Met | `uninstall.php`, `Uninstaller` (only when the site owner chose to delete the data) |
+| Uninstall in `uninstall.php` with the `WP_UNINSTALL_PLUGIN` check; deletes options, tables and meta, on every site | Met | `uninstall.php`, `Uninstaller` (only when the site owner chose to delete the data); on a network, the sites easyQ installed, five a request beforehand under Network Admin → Plugins → Remove Q&A Data as `network/upgrade.php` (`Network_Removal_Test`) |
 | Paths and URLs through `plugins_url()` and friends, nothing hardcoded | Met | `\EasyQ\PLUGIN_FILE`, `plugins_url()` |
 
 ## Security
