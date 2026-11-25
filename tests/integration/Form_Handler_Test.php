@@ -370,6 +370,14 @@ final class Form_Handler_Test extends REST_Test_Case {
 		$_POST['_easyq_nonce'] = wp_create_nonce( Form_Handler::nonce_action( 'answer', $question->id ) );
 		( new \ReflectionProperty( Flash::class, 'now' ) )->setValue( null, null );
 
+		$args    = array();
+		$handler = static function () use ( &$args ): callable {
+			return static function ( $message, $title, $die_args ) use ( &$args ): void {
+				$args = $die_args;
+				throw new \WPDieException( (string) $message ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Stands in for the handler of the test suite, which throws the message as given.
+			};
+		};
+		add_filter( 'wp_die_handler', $handler, 20 );
 		try {
 			( new Form_Handler() )->handle();
 			$this->fail( 'The 404 page would lose the text.' );
@@ -377,7 +385,12 @@ final class Form_Handler_Test extends REST_Test_Case {
 			$message = $exception->getMessage();
 		} finally {
 			$router->set_current( null );
+			remove_filter( 'wp_die_handler', $handler, 20 );
 		}
+
+		// As core answers with wp_die() and a back link; the status of the page that is gone.
+		$this->assertSame( 404, $args['response'] ?? null );
+		$this->assertTrue( $args['back_link'] ?? false );
 
 		$this->assertStringContainsString( '<p>' . esc_html( (string) Flash::current()['message'] ) . '</p>', $message );
 		$this->assertStringContainsString( '>The answer I typed for a long time &lt;3.</textarea>', $message );
