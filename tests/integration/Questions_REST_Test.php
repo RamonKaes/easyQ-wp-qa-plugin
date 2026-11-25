@@ -270,7 +270,8 @@ final class Questions_REST_Test extends REST_Test_Case {
 			array(
 				'title'   => $title . "\n",
 				'content' => 'Please explain.',
-				'name'    => $name,
+				// Fits the column once cleaned: the validator checks the name as it is stored.
+				'name'    => $name . "\n\t",
 			)
 		);
 		$data     = $this->data( $response );
