@@ -34,6 +34,7 @@ final class Form_Handler_Test extends REST_Test_Case {
 
 	public function tear_down(): void {
 		$_POST = array();
+		unset( $_COOKIE[ \EasyQ\Util\Cookies::name( \EasyQ\Users\Visitor_Key::COOKIE ) ] );
 		unset( $_SERVER['HTTP_REFERER'], $_GET[ Flash::QUERY_VAR ], $_REQUEST['_wp_http_referer'] );
 		parent::tear_down();
 	}
@@ -49,8 +50,12 @@ final class Form_Handler_Test extends REST_Test_Case {
 	 *                the page of the form is shown in the same request.
 	 */
 	private function submit( string $form, array $fields, bool $nonce = true, string $from = '' ): string {
-		$_POST                   = $fields;
-		$_POST['easyq_form']     = $form;
+		$_POST               = $fields;
+		$_POST['easyq_form'] = $form;
+		// The page of the form gives a visitor's browser its key (Visitor_Key) before the nonce.
+		if ( $nonce ) {
+			\EasyQ\Users\Visitor_Key::ensure();
+		}
 		$_POST['_easyq_nonce']   = $nonce ? wp_create_nonce( Form_Handler::nonce_action( $form, (int) ( $fields['easyq_post'] ?? 0 ), (string) ( $fields['easyq_action'] ?? '' ) ) ) : 'invalid';
 		$_SERVER['HTTP_REFERER'] = '' === $from ? home_url( '/questions/ask/' ) : $from;
 		// Each submission is a request of its own, which starts without a kept message.

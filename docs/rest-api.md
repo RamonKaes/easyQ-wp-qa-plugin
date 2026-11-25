@@ -11,9 +11,20 @@ The API uses the WordPress REST API authentication:
   header with a nonce for the action `wp_rest`.
 - **Application passwords** for other clients.
 
-Visitors can read whatever the permission settings allow. Anonymous authors (if
-the site allows anonymous posting) receive the cookie `easyq_visitor` with a
-random number, so they can edit and later claim their posts.
+Visitors can read whatever the permission settings allow. A change without login
+that the permissions allow (asking, answering or commenting where the site allows it,
+feedback) also needs a nonce bound to the browser, as Question2Answer binds the codes
+of its forms to the cookie `qa_key`: the nonce of the action `easyq_rest`, made with
+the key of the session cookie `easyq_key` (through core's filter
+`nonce_user_logged_out`), sent as the header `X-EasyQ-Nonce` or the parameter
+`_easyq_nonce`. A page sets the cookie when it shows a visitor a form they can send,
+and the forms send the nonce; a request from another site arrives without the cookie
+and is refused with `rest_cookie_invalid_nonce`. Not asked: `POST /unsubscribe` and
+`POST /newsletter/confirm`, whose emailed token is the proof, and `DELETE /notices/{id}`,
+which stores nothing for a visitor. Other clients log in with an application password.
+
+Anonymous authors (if the site allows anonymous posting) receive the cookie
+`easyq_visitor` with a random number, so they can edit and later claim their posts.
 
 ## Schemas, contexts and fields
 
@@ -58,6 +69,7 @@ Errors use the usual WordPress format with `code`, `message` and `data.status`.
 | Code | Status | Meaning |
 | --- | --- | --- |
 | `rest_not_logged_in` | 401 | Log in first, with core's code for it (as `/wp/v2/users/me`) |
+| `rest_cookie_invalid_nonce` | 403 | A change without login came without the nonce bound to the browser (see Authentication), with core's code for a nonce that fails its cookie check |
 | `easyq_confirm` | 403 | Confirm the email address first |
 | `easyq_approve` | 403 | The account must be approved first |
 | `rest_forbidden` | 401 or 403 | Not allowed: 401 for visitors, who may be allowed once logged in, 403 for users, as core decides (`rest_authorization_required_code()`) |

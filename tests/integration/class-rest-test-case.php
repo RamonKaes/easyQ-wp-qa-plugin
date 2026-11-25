@@ -32,7 +32,7 @@ abstract class REST_Test_Case extends Test_Case {
 	public function tear_down(): void {
 		global $wp_rest_server;
 		$wp_rest_server = null;
-		unset( $_COOKIE[ \EasyQ\Util\Cookies::name( \EasyQ\Users\Visitor_Cookie::NAME ) ] );
+		unset( $_COOKIE[ \EasyQ\Util\Cookies::name( \EasyQ\Users\Visitor_Cookie::NAME ) ], $_COOKIE[ \EasyQ\Util\Cookies::name( \EasyQ\Users\Visitor_Key::COOKIE ) ] );
 
 		parent::tear_down();
 	}
@@ -47,6 +47,13 @@ abstract class REST_Test_Case extends Test_Case {
 	 */
 	protected function request( string $method, string $route, array $params = array() ): WP_REST_Response {
 		$request = new WP_REST_Request( $method, '/easyq/v1' . $route );
+		// A request of the site itself: a visitor's browser has its key and sends the nonce
+		// bound to it, as the forms do. Requests from other sites are tested without
+		// (Visitor_Key_Test, REST_Roles_Test).
+		if ( ! is_user_logged_in() ) {
+			\EasyQ\Users\Visitor_Key::ensure();
+			$request->set_header( 'X-EasyQ-Nonce', wp_create_nonce( \EasyQ\Users\Visitor_Key::REST_ACTION ) );
+		}
 		foreach ( $params as $key => $value ) {
 			$request->set_param( $key, $value );
 		}

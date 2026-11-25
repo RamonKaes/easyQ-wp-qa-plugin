@@ -41,6 +41,18 @@ final class Newsletter_Controller extends Controller {
 	protected $rest_base = 'newsletter';
 
 	/**
+	 * The confirmation needs no key of the browser: the key of the emailed link is the proof.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param string $callback Name of the method that handles the request.
+	 * @return bool
+	 */
+	public function needs_visitor_key( string $callback ): bool {
+		return 'confirm' !== $callback;
+	}
+
+	/**
 	 * Registers the routes.
 	 *
 	 * @since 0.1.0

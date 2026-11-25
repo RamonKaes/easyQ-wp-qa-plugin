@@ -11,6 +11,7 @@ namespace EasyQ\Frontend;
 use EasyQ\REST\Controller;
 use EasyQ\Services;
 use EasyQ\Users\Avatars;
+use EasyQ\Users\Visitor_Key;
 use EasyQ\Util\Number;
 use WP_REST_Request;
 
@@ -64,6 +65,18 @@ final class Form_Handler {
 	);
 
 	/**
+	 * Forms a visitor sends without the key of the browser: the links of emails carry a token
+	 * of their own, and dismissing a notice stores nothing but a cookie. Visitors see the vote
+	 * buttons on every question but never vote (the least permission is a user): the REST API
+	 * refuses them with the reason, and readers get no cookie for the buttons.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @var string[]
+	 */
+	private const UNBOUND = array( 'unsubscribe', 'newsletter_confirm', 'notice', 'vote' );
+
+	/**
 	 * Prefix of the profile field inputs of the account form.
 	 *
 	 * @since 0.1.0
@@ -92,6 +105,12 @@ final class Form_Handler {
 	 * @return string HTML.
 	 */
 	public static function hidden_fields( string $form, int $post_id = 0, string $action = '' ): string {
+		// The nonce of a visitor holds only with the key of their browser (Visitor_Key), which
+		// is set before the first form they can send.
+		if ( ! in_array( $form, self::UNBOUND, true ) ) {
+			Visitor_Key::ensure();
+		}
+
 		// Not wp_nonce_field(): its field has an ID, which repeats when a page has several forms.
 		return sprintf( '<input type="hidden" name="%s" value="%s" />', esc_attr( self::FIELD ), esc_attr( $form ) )
 			. sprintf( '<input type="hidden" name="_easyq_nonce" value="%s" />', esc_attr( wp_create_nonce( self::nonce_action( $form, $post_id, $action ) ) ) )
@@ -187,7 +206,8 @@ final class Form_Handler {
 
 		// A failure shows the page of the form again, in this request: nothing is stored, and
 		// what the user typed stays in the form, also when the form has expired.
-		if ( ! wp_verify_nonce( $nonce, self::nonce_action( $form, $target, $action ) ) ) {
+		$nonce_action = self::nonce_action( $form, $target, $action );
+		if ( ! ( in_array( $form, self::UNBOUND, true ) ? false !== wp_verify_nonce( $nonce, $nonce_action ) : Visitor_Key::verify( $nonce, $nonce_action ) ) ) {
 			Flash::keep( __( 'The form has expired. Please try again.', 'easyq' ), $form, $target, array(), $values );
 			return null;
 		}
@@ -212,6 +232,11 @@ final class Form_Handler {
 		};
 
 		$request = new WP_REST_Request( $method, '/' . Controller::NAMESPACE . $route );
+		// The REST API asks a visitor for the nonce bound to the browser, as of any client; the
+		// form's own nonce was checked against the same key above.
+		if ( ! is_user_logged_in() ) {
+			$request->set_header( 'X-EasyQ-Nonce', wp_create_nonce( Visitor_Key::REST_ACTION ) );
+		}
 		foreach ( $values as $key => $value ) {
 			// The choice "no category" of a form is empty; the REST API takes it as null.
 			$request->set_param( $key, 'category' === $key && '' === $value ? null : $value );

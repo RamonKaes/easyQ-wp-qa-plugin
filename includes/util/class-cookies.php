@@ -54,7 +54,7 @@ final class Cookies {
 	 *
 	 * @param string $name     Name of the cookie, see name().
 	 * @param string $value    Value.
-	 * @param int    $lifetime Seconds until it expires.
+	 * @param int    $lifetime Seconds until it expires; 0 for a cookie of the browser session.
 	 */
 	public static function set( string $name, string $value, int $lifetime ): void {
 		$name = self::name( $name );
@@ -63,7 +63,7 @@ final class Cookies {
 				$name,
 				$value,
 				array(
-					'expires'  => time() + $lifetime,
+					'expires'  => 0 === $lifetime ? 0 : time() + $lifetime,
 					'path'     => (string) COOKIEPATH,
 					'domain'   => (string) COOKIE_DOMAIN,
 					'secure'   => 'https' === wp_parse_url( home_url(), PHP_URL_SCHEME ),

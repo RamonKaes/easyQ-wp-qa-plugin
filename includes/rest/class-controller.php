@@ -25,7 +25,9 @@ defined( 'ABSPATH' ) || exit;
  * Shared helpers of the easyQ REST controllers.
  *
  * Authentication uses the WordPress REST API: cookies with the `wp_rest` nonce
- * for the blocks, application passwords for other clients.
+ * for the blocks, application passwords for other clients. A change without login
+ * also needs the nonce bound to the browser (`Visitor_Key`), see
+ * `REST_API::refuse_visitor_without_key()`.
  *
  * @since 0.1.0
  */
@@ -39,6 +41,22 @@ abstract class Controller extends WP_REST_Controller {
 	 * @var string
 	 */
 	public const NAMESPACE = 'easyq/v1';
+
+	/**
+	 * Whether a change without login through a handler of this controller needs the nonce
+	 * bound to the browser (`Visitor_Key::REST_ACTION`).
+	 *
+	 * Yes for all of them, unless the handler checks a proof of its own, such as the token
+	 * of an emailed link, or stores nothing.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param string $callback Name of the method that handles the request.
+	 * @return bool
+	 */
+	public function needs_visitor_key( string $callback ): bool {
+		return true;
+	}
 
 	/**
 	 * Route of a post by the `type` of its response.

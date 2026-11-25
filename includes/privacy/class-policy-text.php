@@ -113,17 +113,22 @@ final class Policy_Text {
 		}
 
 		$strings[] = '<h3 class="wp-block-heading">' . __( 'Cookies on the question and answer pages', 'easyq' ) . '</h3>';
+		// Forms visitors can send (Visitor_Key): posting without an account and the feedback form.
+		$form_key = $anonymous || Options::get_bool( 'emails', 'feedback_enabled' );
+		if ( $form_key ) {
+			$strings[] = '<p>' . $suggested . __( 'If a page shows you a form you can send while not logged in, such as the feedback form, we set a cookie that ties the form to your browser, so that other websites cannot send it in your name. It contains a random key and is deleted when you close your browser.', 'easyq' ) . '</p>';
+		}
 		if ( $anonymous ) {
-			$strings[] = '<p>' . $suggested . ( get_option( 'show_comments_cookies_opt_in' )
+			$strings[] = '<p>' . ( get_option( 'show_comments_cookies_opt_in' )
 				? __( 'If you post without an account and agree to it, we set a cookie that lets you edit your posts later. It contains a random number and lasts for one year from your last post.', 'easyq' )
 				: __( 'If you post without an account, we set a cookie that lets you edit your posts later. It contains a random number and lasts for one year from your last post.', 'easyq' ) ) . '</p>';
 		}
 		// The label goes before the first paragraph of the section, as core marks suggested text.
 		$notice = Options::get_bool( 'users', 'show_notice_visitor' );
 		if ( $notice ) {
-			$strings[] = '<p>' . ( $anonymous ? '' : $suggested ) . __( 'If you log in on a question and answer page or close the notice for new visitors, we set a cookie so that the notice is not shown again. It contains no personal data and lasts for ten years.', 'easyq' ) . '</p>';
+			$strings[] = '<p>' . ( $form_key ? '' : $suggested ) . __( 'If you log in on a question and answer page or close the notice for new visitors, we set a cookie so that the notice is not shown again. It contains no personal data and lasts for ten years.', 'easyq' ) . '</p>';
 		}
-		$strings[] = '<p>' . ( $anonymous || $notice ? '' : $suggested ) . __( 'Views of questions are counted without cookies. So that a second view in a row does not count, a hash of your IP address is kept with the question for one hour, and WordPress removes it within a day after that; the address itself is not stored.', 'easyq' ) . '</p>';
+		$strings[] = '<p>' . ( $form_key || $notice ? '' : $suggested ) . __( 'Views of questions are counted without cookies. So that a second view in a row does not count, a hash of your IP address is kept with the question for one hour, and WordPress removes it within a day after that; the address itself is not stored.', 'easyq' ) . '</p>';
 
 		$strings[] = '<h3 class="wp-block-heading">' . __( 'How long we keep the data of the question and answer pages', 'easyq' ) . '</h3>';
 		$strings[] = '<p>' . $suggested . sprintf(

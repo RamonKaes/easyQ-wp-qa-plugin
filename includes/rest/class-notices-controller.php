@@ -39,6 +39,19 @@ final class Notices_Controller extends Controller {
 	protected $rest_base = 'notices';
 
 	/**
+	 * Dismissing needs no key of the browser: for a visitor it stores nothing but the cookie
+	 * `easyq_noticed`, and the notice for new visitors must not set a cookie of its own.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param string $callback Name of the method that handles the request.
+	 * @return bool
+	 */
+	public function needs_visitor_key( string $callback ): bool {
+		return 'delete_item' !== $callback;
+	}
+
+	/**
 	 * Registers the routes.
 	 *
 	 * @since 0.1.0

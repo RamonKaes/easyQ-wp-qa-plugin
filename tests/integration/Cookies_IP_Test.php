@@ -101,6 +101,10 @@ final class Cookies_IP_Test extends REST_Test_Case {
 	public function test_visitors_are_remembered_only_with_consent_when_the_site_asks(): void {
 		update_option( 'show_comments_cookies_opt_in', '1' );
 		Options::update( 'permissions', array( 'permit_post_q' => \EasyQ\Users\Permits::ALL ) );
+		// The page of the form gave the browser its form key, which binds the form to it and
+		// needs no consent (Visitor_Key); asked for is the cookie that remembers the visitor.
+		\EasyQ\Users\Visitor_Key::ensure();
+		$GLOBALS['easyq_test_cookies'] = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 
 		$this->assertNull( Visitor_Cookie::ensure( new Actor(), false ) );
 		$this->assertSame( array(), self::cookies() );

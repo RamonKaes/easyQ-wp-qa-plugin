@@ -72,6 +72,22 @@ final class Policy_Text_Test extends Test_Case {
 		}
 	}
 
+	public function test_names_the_form_key_while_visitors_can_send_a_form(): void {
+		Options::update( 'emails', array( 'feedback_enabled' => false ) );
+		$this->assertStringNotContainsString( 'ties the form to your browser', Policy_Text::content() );
+
+		Options::update( 'emails', array( 'feedback_enabled' => true ) );
+		$this->assertStringContainsString( 'ties the form to your browser', Policy_Text::content() );
+		Options::update( 'emails', array( 'feedback_enabled' => false ) );
+		Options::update( 'permissions', array( 'permit_post_a' => Permits::ALL ) );
+		$this->assertStringContainsString( 'deleted when you close your browser', Policy_Text::content() );
+
+		// The lifetime in the text is that of the cookie: one of the browser session.
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file in a test.
+		$source = (string) file_get_contents( (string) ( new \ReflectionClass( \EasyQ\Users\Visitor_Key::class ) )->getFileName() );
+		$this->assertMatchesRegularExpression( '/Cookies::set\( self::COOKIE, wp_generate_password\( self::LENGTH, false \), 0 \)/', $source );
+	}
+
 	public function test_promises_only_what_the_code_does(): void {
 		$text = Policy_Text::content();
 

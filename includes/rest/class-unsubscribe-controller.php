@@ -41,6 +41,19 @@ final class Unsubscribe_Controller extends Controller {
 	protected $rest_base = 'unsubscribe';
 
 	/**
+	 * Needs no key of the browser: the token of the emailed link is the proof, and mail
+	 * programs post here without the cookies of the site (RFC 8058).
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param string $callback Name of the method that handles the request.
+	 * @return bool
+	 */
+	public function needs_visitor_key( string $callback ): bool {
+		return false;
+	}
+
+	/**
 	 * Registers the routes.
 	 *
 	 * @since 0.1.0

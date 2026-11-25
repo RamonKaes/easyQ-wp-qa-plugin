@@ -38,6 +38,7 @@ final class Plugin {
 		( new Users\Avatars() )->register();
 		( new Users\Registration() )->register();
 		( new Users\Blocked_Names() )->register();
+		( new Users\Visitor_Key() )->register();
 		( new Mail\Notifications() )->register();
 		Services::favorites()->register();
 		Services::updates()->register();

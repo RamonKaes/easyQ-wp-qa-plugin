@@ -9,6 +9,8 @@
 namespace EasyQ\REST;
 
 use EasyQ\Services;
+use EasyQ\Users\Visitor_Key;
+use WP_Error;
 use WP_REST_Request;
 
 defined( 'ABSPATH' ) || exit;
@@ -28,6 +30,7 @@ final class REST_API {
 	public function register(): void {
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
 		add_filter( 'rest_request_before_callbacks', array( $this, 'refuse_while_read_only' ), 10, 3 );
+		add_filter( 'rest_dispatch_request', array( $this, 'refuse_visitor_without_key' ), 10, 4 );
 		add_filter( 'rest_endpoints', array( $this, 'describe_path_parts' ) );
 	}
 
@@ -119,6 +122,47 @@ final class REST_API {
 		$user_id = get_current_user_id();
 
 		return Services::permissions()->is_read_only_for( 0 === $user_id ? null : $user_id ) ? REST_Errors::permission( 'read_only' ) : $response;
+	}
+
+	/**
+	 * Refuses a change of a visitor without the nonce bound to their browser, after the
+	 * permission callback of the route let them through and before the route runs.
+	 *
+	 * Core takes a request without a valid `X-WP-Nonce` as one of a visitor
+	 * (`rest_cookie_check_errors()`), and the `wp_rest` nonce of a visitor is the same for all
+	 * of them. A visitor who may post would then post for any page of another site that sends
+	 * a form to the API. So a change without login that the permissions allow needs the nonce
+	 * of `Visitor_Key`, as the header `X-EasyQ-Nonce` or the parameter `_easyq_nonce`, as
+	 * Question2Answer asks visitors for a code bound to the cookie `qa_key`. A visitor the
+	 * permissions refuse keeps that answer, such as 401 for a route of users. Answers as core
+	 * answers a nonce that fails its cookie check: `rest_cookie_invalid_nonce`, 403.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param mixed           $result  Result of another filter, or null to run the route.
+	 * @param WP_REST_Request $request Request.
+	 * @param mixed           $route   Route matched.
+	 * @param mixed           $handler Handler of the route.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 * @return mixed
+	 */
+	public function refuse_visitor_without_key( mixed $result, WP_REST_Request $request, mixed $route, mixed $handler ): mixed {
+		if ( null !== $result || is_user_logged_in() || in_array( $request->get_method(), array( 'GET', 'HEAD', 'OPTIONS' ), true ) ) {
+			return $result;
+		}
+
+		// By the handler, as refuse_while_read_only() does.
+		$callback = is_array( $handler ) ? ( $handler['callback'] ?? null ) : null;
+		if ( ! is_array( $callback ) || ! ( $callback[0] ?? null ) instanceof Controller || ! is_string( $callback[1] ?? null ) || ! $callback[0]->needs_visitor_key( $callback[1] ) ) {
+			return $result;
+		}
+
+		$nonce = $request->get_header( 'X-EasyQ-Nonce' ) ?? $request->get_param( '_easyq_nonce' );
+		if ( is_string( $nonce ) && Visitor_Key::verify( $nonce, Visitor_Key::REST_ACTION ) ) {
+			return $result;
+		}
+
+		return new WP_Error( 'rest_cookie_invalid_nonce', __( 'Cookie check failed.', 'easyq' ), array( 'status' => 403 ) );
 	}
 
 	/**

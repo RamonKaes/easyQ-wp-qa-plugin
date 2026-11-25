@@ -148,6 +148,68 @@ final class REST_Roles_Test extends REST_Test_Case {
 		$this->assertSame( array(), $written, 'Visitors can write here.' );
 	}
 
+	public function test_a_visitor_changes_nothing_without_the_key_of_their_browser(): void {
+		// Everything open to visitors, so that the permissions let as many requests through as they can.
+		Options::update(
+			'permissions',
+			array(
+				'permit_post_q' => \EasyQ\Users\Permits::ALL,
+				'permit_post_a' => \EasyQ\Users\Permits::ALL,
+				'permit_post_c' => \EasyQ\Users\Permits::ALL,
+			)
+		);
+		$category = Services::categories()->create( null, 'Target' );
+		$this->assertIsInt( $category );
+		// The links of emails carry a token of their own; dismissing a notice stores nothing.
+		$own_proof = array( 'POST /unsubscribe', 'POST /newsletter/confirm', 'DELETE /notices/{}' );
+		$open      = array();
+		$refused   = array();
+		$checked   = 0;
+
+		// Last in line before the route runs: a request that arrives here unanswered runs.
+		$spy = static function ( mixed $result, WP_REST_Request $request ) use ( &$open, &$refused ): mixed {
+			if ( null === $result ) {
+				$open[] = $request->get_method() . ' ' . $request->get_route();
+			} elseif ( $result instanceof \WP_Error && 'rest_cookie_invalid_nonce' === $result->get_error_code() ) {
+				$refused[] = $request->get_method() . ' ' . $request->get_route();
+			}
+
+			return $result;
+		};
+		add_filter( 'rest_dispatch_request', $spy, PHP_INT_MAX, 2 );
+
+		foreach ( rest_get_server()->get_routes( 'easyq/v1' ) as $route => $handlers ) {
+			$key = (string) preg_replace( array( '#^/easyq/v1#', '/\(\?P<\w+>(?:[^()]|\([^()]*\))*\)/' ), array( '', '{}' ), $route );
+			foreach ( self::write_methods( $handlers ) as $method ) {
+				if ( in_array( "$method $key", $own_proof, true ) ) {
+					continue;
+				}
+
+				$post = $this->ask( $this->user(), "Target of $method $key" )->id;
+				// As a page of another site sends it: without the cookie of the key, once without a
+				// nonce, once with the one of a browser without a key, and in capitals.
+				foreach ( array( '', wp_create_nonce( \EasyQ\Users\Visitor_Key::REST_ACTION ) ) as $nonce ) {
+					foreach ( array( $route, self::capitals( $route ) ) as $sent ) {
+						wp_set_current_user( 0 );
+						unset( $_COOKIE[ \EasyQ\Util\Cookies::name( \EasyQ\Users\Visitor_Key::COOKIE ) ] );
+						$params = self::required_params( $handlers, $method, $category );
+						if ( '' !== $nonce ) {
+							$params['_easyq_nonce'] = $nonce;
+						}
+						$this->dispatch_path( $method, $this->filled( $sent, $post ), $params );
+						++$checked;
+					}
+				}
+			}
+		}
+		remove_filter( 'rest_dispatch_request', $spy, PHP_INT_MAX );
+
+		$this->assertGreaterThan( 4 * 40, $checked );
+		$this->assertSame( array(), $open, 'Reached the route without the key.' );
+		// Asking, answering and feedback at least pass the permissions of a visitor.
+		$this->assertGreaterThanOrEqual( 3 * 4, count( $refused ), implode( "\n", $refused ) );
+	}
+
 	public function test_writing_routes_check_in_their_permission_callback(): void {
 		$category = Services::categories()->create( null, 'Target' );
 		$this->assertIsInt( $category );
