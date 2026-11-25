@@ -70,6 +70,7 @@ final class Plugin {
 		if ( is_admin() ) {
 			( new Admin\Profile_Screen() )->register();
 			( new Admin\Users_Screen() )->register();
+			( new Admin\User_Levels_Screen() )->register();
 			( new Admin\Dashboard_Screen() )->register();
 			( new Admin\Settings_Screen() )->register();
 			( new Admin\Categories_Screen() )->register();

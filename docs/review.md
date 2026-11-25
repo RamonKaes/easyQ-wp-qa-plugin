@@ -192,7 +192,7 @@ measured on a network (`partly`). No cell carries ✓, so none was refuted.
 | C | partly | partly | partly | partly | partly | partly | — | partly | partly | partly | partly | partly | F-286 |
 | D | partly | partly | partly | — | F-278 | partly | — | partly | partly | F-263 | partly | partly | F-269 |
 | E | — | F-274 | partly | — | — | open | — | partly | partly | partly | partly | partly | partly |
-| F | partly | partly | F-273 | partly | partly | F-279 | partly | partly | partly | partly | F-295 | F-261 | F-270 |
+| F | partly | partly | F-273 | partly | partly | F-279 | partly | partly | partly | partly | F-295 | partly | F-270 |
 | G | partly | F-289 | partly | partly | F-288 | partly | — | partly | partly | partly | partly | partly | partly |
 | H | open | partly | partly | partly | partly | — | partly | partly | partly | partly | — | partly | partly |
 | I | partly | F-276 | partly | partly | partly | partly | — | partly | partly | partly | partly | F-291 | partly |

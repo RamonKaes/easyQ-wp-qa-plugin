@@ -200,6 +200,7 @@ code, and known vulnerabilities of the dependencies.
 | List screens: hidden headings (`set_screen_reader_content()`), columns in Screen Options, clean address after a filter | Met | The four list tables are built when their screen loads, as in `wp-admin/edit.php`; the posts screen drops `_wpnonce` and `_wp_http_referer` after a filter. Evidence: `Admin_Capabilities_Test` |
 | Users list of core: columns, views, bulk actions through the hooks of core | Met | `Admin\Users_Screen` (`User_Moderation_Test`, `Users_Admin_Screens_Test`) |
 | Profile screen: the four hooks with `edit_user` | Met | `Admin\Profile_Screen` (`Profile_Screen_Test`) |
+| Rank on a site changed as roles are: `promote_user` and membership (`wp-admin/users.php`, case `promote`), from a row action of the users list | Met | `Admin\User_Levels_Screen` (`User_Levels_Screen_Test`, also on a network) |
 | Help tabs as the core screens have them | Met | An overview on each screen with a `load()` handler, and the help sidebar of core's screens (`Admin\Help`). Evidence: `Admin_Capabilities_Test` |
 | No inline styles, no duplicate IDs | Met | The newsletter buttons are one form; delete and move buttons have names of their own. Evidence: `Admin_Capabilities_Test` (no `style` attribute under `includes/admin/`) |
 | Inline documentation: `@since` on classes, methods, properties, constants and hooks | Met | Checked on 2026-11-15 for every constant |

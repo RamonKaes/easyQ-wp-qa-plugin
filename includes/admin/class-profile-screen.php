@@ -96,11 +96,55 @@ final class Profile_Screen {
 				</tr>
 			<?php endforeach; ?>
 
+			<?php $this->render_rank_rows( $editor, $user ); ?>
+
+			<?php if ( current_user_can( Capabilities::MODERATE ) && $editor->user_id !== $user->ID ) : ?>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Status', 'easyq' ); ?></th>
+					<td>
+						<fieldset>
+							<legend class="screen-reader-text"><?php esc_html_e( 'Status', 'easyq' ); ?></legend>
+							<?php
+							$statuses = array(
+								'confirmed' => array( User_Status::is_confirmed( $user->ID ), __( 'Email address confirmed', 'easyq' ) ),
+								'approved'  => array( ! User_Status::awaits_approval( $user->ID ), __( 'Approved', 'easyq' ) ),
+								'blocked'   => array( User_Status::is_blocked( $user->ID ), __( 'Blocked from posting, voting and flagging', 'easyq' ) ),
+							);
+							foreach ( $statuses as $status => [ $is_set, $label ] ) :
+								?>
+								<?php $fixed = 'blocked' === $status && ! $is_set && ! User_Status::may_be_blocked( $user->ID ); ?>
+								<label><input type="checkbox" name="<?php echo esc_attr( 'easyq_' . $status ); ?>" value="1" <?php checked( $is_set ); ?> <?php disabled( $fixed ); ?> /> <?php echo esc_html( $label ); ?></label><br />
+								<?php if ( $fixed ) : ?>
+									<span class="description"><?php esc_html_e( 'Moderators and higher levels cannot be blocked.', 'easyq' ); ?></span><br />
+								<?php endif; ?>
+								<?php // The state the form shows: saving changes only what the moderator changed, not what changed since. ?>
+								<input type="hidden" name="<?php echo esc_attr( 'easyq_shown[' . $status . ']' ); ?>" value="<?php echo $is_set ? '1' : '0'; ?>" />
+							<?php endforeach; ?>
+						</fieldset>
+					</td>
+				</tr>
+			<?php endif; ?>
+		</table>
+		</fieldset>
+		<?php
+	}
+
+	/**
+	 * Outputs the rows of points, bonus points, level and levels in categories, which
+	 * `User_Levels_Screen` shows as well.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param Actor   $editor Who edits the profile.
+	 * @param WP_User $user   The user being edited.
+	 */
+	public function render_rank_rows( Actor $editor, WP_User $user ): void {
+		?>
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Points', 'easyq' ); ?></th>
 				<td>
 					<?php echo esc_html( number_format_i18n( Services::points()->get( $user->ID ) ) ); ?>
-					<?php if ( $this->can_set_bonus( Actor::current(), $user->ID ) ) : ?>
+					<?php if ( $this->can_set_bonus( $editor, $user->ID ) ) : ?>
 						<p>
 							<label for="easyq-bonus"><?php esc_html_e( 'Bonus points', 'easyq' ); ?></label>
 							<input type="number" class="small-text" id="easyq-bonus" name="easyq_bonus" value="<?php echo esc_attr( (string) $this->bonus( $user->ID ) ); ?>" min="<?php echo esc_attr( (string) Points::MIN_BONUS ); ?>" max="<?php echo esc_attr( (string) Points::MAX_BONUS ); ?>" step="1" />
@@ -139,35 +183,6 @@ final class Profile_Screen {
 			<?php if ( $this->can_set_levels( $editor, $user->ID ) ) : ?>
 				<?php $this->render_category_levels( $editor, $user ); ?>
 			<?php endif; ?>
-
-			<?php if ( current_user_can( Capabilities::MODERATE ) && $editor->user_id !== $user->ID ) : ?>
-				<tr>
-					<th scope="row"><?php esc_html_e( 'Status', 'easyq' ); ?></th>
-					<td>
-						<fieldset>
-							<legend class="screen-reader-text"><?php esc_html_e( 'Status', 'easyq' ); ?></legend>
-							<?php
-							$statuses = array(
-								'confirmed' => array( User_Status::is_confirmed( $user->ID ), __( 'Email address confirmed', 'easyq' ) ),
-								'approved'  => array( ! User_Status::awaits_approval( $user->ID ), __( 'Approved', 'easyq' ) ),
-								'blocked'   => array( User_Status::is_blocked( $user->ID ), __( 'Blocked from posting, voting and flagging', 'easyq' ) ),
-							);
-							foreach ( $statuses as $status => [ $is_set, $label ] ) :
-								?>
-								<?php $fixed = 'blocked' === $status && ! $is_set && ! User_Status::may_be_blocked( $user->ID ); ?>
-								<label><input type="checkbox" name="<?php echo esc_attr( 'easyq_' . $status ); ?>" value="1" <?php checked( $is_set ); ?> <?php disabled( $fixed ); ?> /> <?php echo esc_html( $label ); ?></label><br />
-								<?php if ( $fixed ) : ?>
-									<span class="description"><?php esc_html_e( 'Moderators and higher levels cannot be blocked.', 'easyq' ); ?></span><br />
-								<?php endif; ?>
-								<?php // The state the form shows: saving changes only what the moderator changed, not what changed since. ?>
-								<input type="hidden" name="<?php echo esc_attr( 'easyq_shown[' . $status . ']' ); ?>" value="<?php echo $is_set ? '1' : '0'; ?>" />
-							<?php endforeach; ?>
-						</fieldset>
-					</td>
-				</tr>
-			<?php endif; ?>
-		</table>
-		</fieldset>
 		<?php
 	}
 
@@ -218,6 +233,24 @@ final class Profile_Screen {
 			}
 		}
 
+		$this->save_rank( $user_id, $input, $editor );
+
+		if ( user_can( $editor_id, Capabilities::MODERATE ) && $editor_id !== $user_id ) {
+			$this->save_status( $user_id, $input, $editor );
+		}
+	}
+
+	/**
+	 * Saves the bonus points, the level and the levels in categories, each only as far as the
+	 * editor may change them; `User_Levels_Screen` saves through it as well.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param int                  $user_id ID of the edited user.
+	 * @param array<string, mixed> $input   Submitted values.
+	 * @param Actor                $editor  Who saves.
+	 */
+	public function save_rank( int $user_id, array $input, Actor $editor ): void {
 		// Only whole numbers the column holds; MySQL would cut a larger one down without a word.
 		$bonus = isset( $input['easyq_bonus'] ) ? filter_var(
 			$input['easyq_bonus'],
@@ -237,10 +270,6 @@ final class Profile_Screen {
 
 		if ( $this->can_set_levels( $editor, $user_id ) ) {
 			$this->save_levels( $user_id, $input, $editor );
-		}
-
-		if ( user_can( $editor_id, Capabilities::MODERATE ) && $editor_id !== $user_id ) {
-			$this->save_status( $user_id, $input, $editor );
 		}
 	}
 
@@ -370,6 +399,20 @@ final class Profile_Screen {
 			</td>
 		</tr>
 		<?php
+	}
+
+	/**
+	 * Checks whether the editor may change any of the bonus points, the level or the levels in
+	 * categories of a user.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param Actor $editor  Who edits.
+	 * @param int   $user_id The user being edited.
+	 * @return bool
+	 */
+	public function may_set_rank( Actor $editor, int $user_id ): bool {
+		return $this->can_set_bonus( $editor, $user_id ) || $this->can_set_levels( $editor, $user_id );
 	}
 
 	/**

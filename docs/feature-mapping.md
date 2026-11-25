@@ -115,7 +115,11 @@ Admin (100) and Super Admin (120).
   Super Admin.
 - Optional per user in the WP profile: a global Q&A level (can only raise the level
   given by the role) and per-category levels (`easyq_userlevels`). This covers experts
-  and category moderators.
+  and category moderators. The same rows, with the bonus points, are on the screen
+  "Q&A Level" of the row actions of the users list (`EasyQ\Admin\User_Levels_Screen`),
+  checked with `promote_user` and the membership of the site as core changes roles, so
+  the administrators of a site of a network set them too (core opens the profile of
+  others there only to super administrators).
 - "Approved" and "confirmed" are states (user meta), not levels. Users without
   these meta values count as confirmed and need no approval, so existing users
   keep working when the plugin is installed or approval is switched on. Only new

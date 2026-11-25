@@ -85,6 +85,17 @@ final class Admin_Capabilities_Test extends Test_Case {
 		return $capabilities;
 	}
 
+	public function test_the_plugin_registers_every_screen_in_the_admin(): void {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file in a test.
+		$source = (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/class-plugin.php' );
+		$admin  = substr( $source, (int) strpos( $source, 'if ( is_admin() ) {' ) );
+
+		$this->assertGreaterThanOrEqual( 9, count( self::screens() ) );
+		foreach ( self::screens() as $class ) {
+			$this->assertStringContainsString( '( new Admin\\' . substr( $class, strlen( 'EasyQ\\Admin\\' ) ) . '() )->register();', $admin, $class );
+		}
+	}
+
 	public function test_every_menu_entry_asks_for_a_capability_of_easyq(): void {
 		$capabilities = $this->menu();
 
@@ -212,6 +223,8 @@ final class Admin_Capabilities_Test extends Test_Case {
 	public function test_every_screen_has_help_and_cleans_its_results_from_the_address_as_core_does(): void {
 		wp_set_current_user( $this->administrator() );
 		$helped = array();
+		// A screen of one user (User_Levels_Screen) opens for a user the administrator may promote.
+		$_REQUEST['user_id'] = (string) self::factory()->user->create();
 		foreach ( self::screens() as $page => $class ) {
 			if ( ! method_exists( $class, 'load' ) ) {
 				continue;
@@ -221,8 +234,10 @@ final class Admin_Capabilities_Test extends Test_Case {
 			$screen->register();
 			$screen->load();
 			$this->assertNotNull( get_current_screen()?->get_help_tab( 'easyq-overview' ), $class );
+			$this->assertStringContainsString( 'For more information:', (string) get_current_screen()?->get_help_sidebar(), $class );
 			$helped[] = $class;
 		}
+		unset( $_REQUEST['user_id'] );
 		$this->assertGreaterThanOrEqual( 6, count( $helped ) );
 
 		// Every entry of the easyQ menu, read from the menu, gives help when its screen loads.
