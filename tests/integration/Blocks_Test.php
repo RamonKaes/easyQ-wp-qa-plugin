@@ -479,6 +479,16 @@ final class Blocks_Test extends Test_Case {
 		$this->assertStringNotContainsString( 'More information for the question ' . wp_required_field_indicator(), $html );
 	}
 
+	public function test_the_ask_form_takes_the_title_of_the_ask_box_as_typed(): void {
+		wp_set_current_user( (int) $this->user()->user_id );
+		// As a title is stored (F-262): `%ab` and `<div>` stay, escaped on output.
+		$_GET['title'] = wp_slash( "Why does <div> collapse at 100%ab?\n" );
+		$html          = $this->render( '<!-- wp:easyq/ask-form /-->', new Route( 'ask' ) );
+		unset( $_GET['title'] );
+
+		$this->assertStringContainsString( 'value="Why does &lt;div&gt; collapse at 100%ab?"', $html );
+	}
+
 	public function test_forms_ask_visitors_to_log_in(): void {
 		$question = $this->ask( $this->user() );
 

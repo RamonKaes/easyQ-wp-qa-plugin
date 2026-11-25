@@ -58,11 +58,11 @@ final class Personal_Data_Test extends Test_Case {
 		$person   = new Actor( $this->user()->user_id, null, '192.0.2.10' );
 		$other    = new Actor( $this->user()->user_id, null, '198.51.100.20' );
 		$email    = $this->email( $person );
-		$question = $this->ask( $person, 'A question of the person', 'My question text.' );
+		$question = $this->ask( $person, 'A question of the person <b>', 'My question text.' );
 		$answer   = $this->answer( $other, $question, 'An answer by someone else.' );
 		$comment  = $this->comment( $person, $question, $answer, 'A comment of the person.' );
 		Services::posts()->update( $answer->id, array( 'content' => 'Changed by the person.' ), new Actor( $person->user_id, null, '192.0.2.11' ), Post::UPDATE_CONTENT );
-		$visitor = Services::post_service()->create_question( new Actor( null, null, '203.0.113.30' ), 'A question without an account', 'Text.', '', array( 'visitor' ), null, $email, 'Pat' );
+		$visitor = Services::post_service()->create_question( new Actor( null, null, '203.0.113.30' ), 'A question without an account', 'Text.', '', array( 'visitor' ), null, $email, 'Pat <3' );
 		$foreign = $this->ask( $other, 'A question of someone else' );
 
 		$export = Post_Data::export_posts( $email );
@@ -74,7 +74,7 @@ final class Personal_Data_Test extends Test_Case {
 
 		$question_fields = array_column( $items[ "easyq-post-{$question->id}" ], 'value', 'name' );
 		$this->assertSame( 'Question', $question_fields['Kind'] );
-		$this->assertSame( 'A question of the person', $question_fields['Title'] );
+		$this->assertSame( 'A question of the person &lt;b&gt;', $question_fields['Title'] );
 		$this->assertSame( 'My question text.', $question_fields['Text'] );
 		$this->assertSame( '192.0.2.10', $question_fields['IP address'] );
 		$this->assertStringContainsString( '<a href="', $question_fields['URL'] );
@@ -86,7 +86,8 @@ final class Personal_Data_Test extends Test_Case {
 		$this->assertSame( '192.0.2.11', $answer_fields['IP address of the last change'] );
 
 		$visitor_fields = array_column( $items[ "easyq-post-{$visitor}" ], 'value', 'name' );
-		$this->assertSame( 'Pat', $visitor_fields['Name'] );
+		// Plain text as typed, printed as HTML by core (F-262).
+		$this->assertSame( 'Pat &lt;3', $visitor_fields['Name'] );
 		$this->assertSame( $email, $visitor_fields['Email address for notifications'] );
 		$this->assertSame( '203.0.113.30', $visitor_fields['IP address'] );
 

@@ -18,6 +18,7 @@ use EasyQ\Search\Search;
 use EasyQ\Search\Search_Result;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
+use EasyQ\Util\Text;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -237,7 +238,7 @@ final class Questions_Controller extends Controller {
 	 */
 	public function create_item( $request ): WP_REST_Response|WP_Error {
 		$input       = Post_Input::content( $request, Post::QUESTION );
-		$title       = sanitize_text_field( (string) self::string_param( $request, 'title' ) );
+		$title       = Text::plain_text( (string) self::string_param( $request, 'title' ) );
 		$tags        = Post_Input::uses_tags() ? Post_Input::tags( $request->get_param( 'tags' ) ) : array();
 		$category_id = Post_Input::uses_categories() ? self::int_param( $request, 'category' ) : null;
 
@@ -337,7 +338,7 @@ final class Questions_Controller extends Controller {
 		}
 
 		$input   = Post_Input::edited( $request, $question );
-		$title   = $request->has_param( 'title' ) ? sanitize_text_field( (string) self::string_param( $request, 'title' ) ) : (string) $question->title;
+		$title   = $request->has_param( 'title' ) ? Text::plain_text( (string) self::string_param( $request, 'title' ) ) : (string) $question->title;
 		$content = $input['content'];
 		$format  = $input['format'];
 		$tags    = $request->has_param( 'tags' ) && Post_Input::uses_tags() ? Post_Input::tags( $request->get_param( 'tags' ) ) : $question->tag_list();

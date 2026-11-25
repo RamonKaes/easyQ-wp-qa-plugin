@@ -66,7 +66,7 @@ final class Favorites_Test extends REST_Test_Case {
 
 	public function test_adds_lists_and_removes_each_type(): void {
 		$author   = $this->user();
-		$question = $this->ask( $author, 'A question to follow', 'Text.', array( 'followed' ) );
+		$question = $this->ask( $author, 'A question to follow <b> & co', 'Text.', array( 'followed' ) );
 		$category = Services::categories()->create( null, 'Followed category' );
 		$this->assertIsInt( $category );
 		$fan = $this->user();
@@ -93,6 +93,11 @@ final class Favorites_Test extends REST_Test_Case {
 
 			$listed = $this->data( $this->request( 'GET', '/favorites', array( 'type' => $type ) ) );
 			$this->assertSame( array( $id ), array_column( $listed, 'id' ), $type );
+			if ( 'question' === $type ) {
+				// The title is stored as typed and given as HTML, as a display name (F-262).
+				$this->assertSame( 'A question to follow &lt;b&gt; &amp; co', $listed[0]['title'] );
+				$this->assertStringContainsString( 'A question to follow &lt;b&gt; &amp; co', (string) wp_json_encode( \EasyQ\Privacy\Privacy::export_favorites( get_userdata( (int) $fan->user_id )->user_email ) ) );
+			}
 
 			// Adding twice changes nothing.
 			$this->request(

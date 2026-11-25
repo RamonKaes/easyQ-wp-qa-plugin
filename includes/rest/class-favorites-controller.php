@@ -276,7 +276,8 @@ final class Favorites_Controller extends Controller {
 			case 'question':
 				$question = Services::posts()->find( (int) $id );
 				if ( null !== $question && Services::permissions()->post_rules( $question, $this->actor() )['viewable'] ) {
-					$title = Services::content_renderer()->text( (string) $question->title );
+					// Escaped as core gives a display name; the title is stored as typed.
+					$title = esc_html( Services::content_renderer()->text( (string) $question->title ) );
 					$link  = URLs::question( $question );
 				}
 				break;

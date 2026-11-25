@@ -581,17 +581,24 @@ final class Text {
 	}
 
 	/**
-	 * Cleans a search or a tag from an address, as `sanitize_text_field()` does but keeping `%xx`.
+	 * Cleans a line of plain text as typed: a title, a name, a search.
 	 *
-	 * `sanitize_text_field()` removes percent sequences, so a search for `50%ab` became `50`;
-	 * core keeps the search query as typed and escapes it on output.
+	 * The text stays as typed and is escaped on output, as core keeps a search query
+	 * (`get_search_query()`) and Question2Answer a title (`qa_post_text()`).
+	 * `sanitize_text_field()` would not do: it removes `%xx` and every `<word>` and turns a
+	 * lone `<` into `&lt;`, which then reaches plain-text emails and the search index and
+	 * makes the text longer than its column. Removed are what a line of text cannot hold:
+	 * invalid UTF-8, control characters, and line breaks and tabs (spaces, as
+	 * `sanitize_text_field()` does).
 	 *
 	 * @since 0.1.0
 	 *
-	 * @param string $text Text without tags (`wp_strip_all_tags()`).
+	 * @param string $text Text.
 	 * @return string
 	 */
-	public static function query_text( string $text ): string {
-		return trim( (string) preg_replace( '/[\r\n\t ]+/', ' ', wp_check_invalid_utf8( $text ) ) );
+	public static function plain_text( string $text ): string {
+		$text = (string) preg_replace( '/[\x{0}-\x{8}\x{B}\x{C}\x{E}-\x{1F}\x{7F}-\x{9F}]/u', '', wp_check_invalid_utf8( $text ) );
+
+		return trim( (string) preg_replace( '/[\r\n\t ]+/', ' ', $text ) );
 	}
 }

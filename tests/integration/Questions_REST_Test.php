@@ -252,6 +252,61 @@ final class Questions_REST_Test extends REST_Test_Case {
 		$this->assertTrue( $data['can']['edit'] );
 	}
 
+	/**
+	 * A title and a name are kept as typed and escaped on output (F-262): `sanitize_text_field()`
+	 * dropped `%ab` and `<div>` and stored `&lt;`, which reached plain-text emails, the search
+	 * index, and made a name longer than its column.
+	 */
+	public function test_titles_and_names_are_stored_as_typed_and_escaped_on_output(): void {
+		global $wpdb;
+
+		Options::update( 'permissions', array( 'permit_post_q' => Permits::ALL ) );
+		$title = "Why does <div> collapse at 100%ab width <3 & \"ok\"?\x07";
+		$name  = str_repeat( '<', 40 );
+
+		$response = $this->request(
+			'POST',
+			'/questions',
+			array(
+				'title'   => $title . "\n",
+				'content' => 'Please explain.',
+				'name'    => $name,
+			)
+		);
+		$data     = $this->data( $response );
+
+		$this->assertSame( 201, $response->get_status() );
+		$stored = $this->post( $data['id'] );
+		$this->assertSame( 'Why does <div> collapse at 100%ab width <3 & "ok"?', $stored->title );
+		$this->assertSame( $name, $stored->author_name );
+		$this->assertSame( esc_html( (string) $stored->title ), $data['title']['rendered'] );
+		$this->assertSame( esc_html( $name ), $data['author']['name'] );
+
+		$words = $wpdb->get_col( $wpdb->prepare( 'SELECT w.word FROM %i t JOIN %i w ON w.id = t.word_id WHERE t.post_id = %d', $wpdb->prefix . 'easyq_titlewords', $wpdb->prefix . 'easyq_words', $data['id'] ) );
+		$this->assertContains( 'div', $words );
+		$this->assertContains( '100%ab', $words );
+		$this->assertNotContains( 'lt', $words );
+
+		// One character more than the column holds is refused by the validator, not by the database.
+		$response = $this->request(
+			'POST',
+			'/questions',
+			array(
+				'title'   => 'A question from a visitor with a long name',
+				'content' => 'Please explain.',
+				'name'    => $name . '<',
+			)
+		);
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertArrayHasKey( 'name', $response->as_error()->get_error_data()['params'] );
+
+		$this->login( 'administrator' );
+		$response = $this->request( 'PUT', '/questions/' . $data['id'], array( 'title' => 'Edited: 50%ab of <b> & co' ) );
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'Edited: 50%ab of <b> & co', $this->post( $data['id'] )->title );
+		$this->assertSame( 'Edited: 50%ab of &lt;b&gt; &amp; co', $this->data( $response )['title']['rendered'] );
+	}
+
 	public function test_edits_own_questions_only(): void {
 		$author   = $this->user();
 		$question = $this->ask( $author );

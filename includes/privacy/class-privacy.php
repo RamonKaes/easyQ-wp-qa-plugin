@@ -376,7 +376,8 @@ final class Privacy {
 					'data'              => array(
 						array(
 							'name'  => __( 'Question', 'easyq' ),
-							'value' => Services::content_renderer()->text( (string) $question->title ),
+							// Plain text as typed: core prints a value as HTML.
+							'value' => esc_html( Services::content_renderer()->text( (string) $question->title ) ),
 						),
 						array(
 							'name'  => __( 'Update', 'easyq' ),
@@ -455,7 +456,7 @@ final class Privacy {
 				case 'question':
 					$question = $questions[ (int) $id ] ?? null;
 					if ( null !== $question && $question->is_visible() ) {
-						$rows[] = array( 'question-' . $id, __( 'Question', 'easyq' ), Services::content_renderer()->text( (string) $question->title ), URLs::question( $question ) );
+						$rows[] = array( 'question-' . $id, __( 'Question', 'easyq' ), esc_html( Services::content_renderer()->text( (string) $question->title ) ), URLs::question( $question ) );
 					} else {
 						// Stored and erased as the others; the title of a question the person may not see stays out.
 						/* translators: %d: question number. */

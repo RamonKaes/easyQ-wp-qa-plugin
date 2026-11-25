@@ -122,8 +122,8 @@ final class Forms {
 			return sprintf( '<div %s>%s</div>', get_block_wrapper_attributes(), self::permission_message( $reason ) );
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Prefills the title from the ask box.
-		$title = isset( $_GET['title'] ) && is_string( $_GET['title'] ) ? sanitize_text_field( wp_unslash( $_GET['title'] ) ) : Flash::value( 'ask', 'title' );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Prefills the title from the ask box; cleaned as a title is stored (Text::plain_text()), escaped in field().
+		$title = isset( $_GET['title'] ) && is_string( $_GET['title'] ) ? Text::plain_text( wp_unslash( $_GET['title'] ) ) : Flash::value( 'ask', 'title' );
 
 		$fields = self::custom_text( 'ask' )
 			. self::field( 'ask', 'title', __( 'Your question in one sentence', 'easyq' ), 'text', $title, array( 'required' => 'required' ) )
@@ -624,7 +624,7 @@ final class Forms {
 	public static function search( array $attributes ): string {
 		$placeholder = is_string( $attributes['placeholder'] ?? null ) ? $attributes['placeholder'] : '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Shows the current search terms.
-		$value = isset( $_GET['q'] ) && is_string( $_GET['q'] ) ? Text::query_text( wp_strip_all_tags( wp_unslash( $_GET['q'] ), true ) ) : '';
+		$value = isset( $_GET['q'] ) && is_string( $_GET['q'] ) ? Text::plain_text( wp_strip_all_tags( wp_unslash( $_GET['q'] ), true ) ) : '';
 
 		return self::single_field_form( Routes::url( 'search' ), 'q', $attributes, __( 'Search questions', 'easyq' ), $placeholder, __( 'Search', 'easyq' ), $value, 'search' );
 	}

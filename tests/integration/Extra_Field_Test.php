@@ -46,14 +46,15 @@ final class Extra_Field_Test extends REST_Test_Case {
 		$this->login();
 
 		$question = $this->question_via_rest( array( 'extra' => "  Debian 13\n<b>trixie</b> " ) );
-		$this->assertSame( 'Debian 13 trixie', Post_Service::extra( $question ) );
+		// Plain text as typed, as a title (F-262): one line, `<b>` kept and escaped on output.
+		$this->assertSame( 'Debian 13 <b>trixie</b>', Post_Service::extra( $question ) );
 
 		// Only an author who may edit the question reads the raw value; pages do not show it yet.
 		$data = $this->data( $this->request( 'GET', '/questions/' . $question->id, array( 'context' => 'edit' ) ) );
 		$this->assertSame(
 			array(
 				'rendered' => '',
-				'raw'      => 'Debian 13 trixie',
+				'raw'      => 'Debian 13 <b>trixie</b>',
 			),
 			$data['extra']
 		);

@@ -127,7 +127,7 @@ final class Post_Input {
 			return null;
 		}
 
-		return sanitize_text_field( $name );
+		return Text::plain_text( $name );
 	}
 
 	/**
@@ -222,7 +222,7 @@ final class Post_Input {
 			return null;
 		}
 
-		return sanitize_text_field( $value );
+		return Text::plain_text( $value );
 	}
 
 	/**
@@ -287,7 +287,7 @@ final class Post_Input {
 		$remember = $request->get_param( 'remember' );
 		$actor    = new Actor( null, Visitor_Cookie::ensure( $actor, is_bool( $remember ) || is_int( $remember ) || is_string( $remember ) ? rest_sanitize_boolean( $remember ) : false ), $actor->ip );
 		$name     = $request->get_param( 'name' );
-		$name     = is_string( $name ) && Options::get_bool( 'posting', 'allow_anonymous_naming' ) ? sanitize_text_field( $name ) : '';
+		$name     = is_string( $name ) && Options::get_bool( 'posting', 'allow_anonymous_naming' ) ? Text::plain_text( $name ) : '';
 
 		return array(
 			'actor'  => $actor,
@@ -309,7 +309,9 @@ final class Post_Input {
 	public static function validation_fields( WP_REST_Request $request, array $fields ): array {
 		foreach ( array( 'notify', 'email', 'name' ) as $key ) {
 			if ( $request->has_param( $key ) ) {
-				$fields[ $key ] = $request->get_param( $key );
+				$value = $request->get_param( $key );
+				// The name as it is stored, so that its length is checked against the column.
+				$fields[ $key ] = 'name' === $key && is_string( $value ) ? Text::plain_text( $value ) : $value;
 			}
 		}
 

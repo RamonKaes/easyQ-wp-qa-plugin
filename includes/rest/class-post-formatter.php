@@ -133,7 +133,8 @@ final class Post_Formatter {
 		);
 
 		if ( Post::QUESTION === $base_type ) {
-			$data['title']           = array( 'rendered' => $this->renderer->text( (string) $post->title ) );
+			// Rendered as core renders a title: HTML. The title is stored as typed (Text::plain_text()).
+			$data['title']           = array( 'rendered' => esc_html( $this->renderer->text( (string) $post->title ) ) );
 			$data['tags']            = $post->tag_list();
 			$data['category']        = $this->category( $post->category_id );
 			$data['answer_count']    = $post->answer_count;
@@ -144,7 +145,7 @@ final class Post_Formatter {
 
 			// The extra field, as Question2Answer shows it on question pages: only if that is set.
 			if ( Post_Input::uses_extra_field() ) {
-				$data['extra'] = array( 'rendered' => Options::get_bool( 'posting', 'extra_field_display' ) ? $this->renderer->text( Post_Service::extra( $post ) ) : '' );
+				$data['extra'] = array( 'rendered' => Options::get_bool( 'posting', 'extra_field_display' ) ? esc_html( $this->renderer->text( Post_Service::extra( $post ) ) ) : '' );
 			}
 		}
 
@@ -214,7 +215,8 @@ final class Post_Formatter {
 		if ( false === $user ) {
 			return array(
 				'id'     => null,
-				'name'   => '' === (string) $post->author_name ? __( 'Anonymous', 'easyq' ) : (string) $post->author_name,
+				// Escaped as core stores a name (`pre_comment_author_name`); this one is stored as typed.
+				'name'   => '' === (string) $post->author_name ? __( 'Anonymous', 'easyq' ) : esc_html( (string) $post->author_name ),
 				'avatar' => Avatars::url( 0, 96 ),
 				'points' => null,
 			);

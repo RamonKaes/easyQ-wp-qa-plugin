@@ -89,7 +89,8 @@ final class Post_Data {
 			if ( null !== $post->title && '' !== $post->title ) {
 				$fields[] = array(
 					'name'  => __( 'Title', 'easyq' ),
-					'value' => $post->title,
+					// Plain text as typed: core prints a value as HTML (`wp_privacy_generate_personal_data_export_group_html()`).
+					'value' => esc_html( $post->title ),
 				);
 			}
 
@@ -105,14 +106,14 @@ final class Post_Data {
 				if ( null !== $post->author_name && '' !== $post->author_name ) {
 					$fields[] = array(
 						'name'  => __( 'Name', 'easyq' ),
-						'value' => $post->author_name,
+						'value' => esc_html( $post->author_name ),
 					);
 				}
 				$extra = Post::QUESTION === $post->base_type() ? Post_Service::extra( $post ) : '';
 				if ( '' !== $extra ) {
 					$fields[] = array(
 						'name'  => __( 'Extra information', 'easyq' ),
-						'value' => $extra,
+						'value' => esc_html( $extra ),
 					);
 				}
 				if ( null !== $post->notify && '@' !== $post->notify ) {

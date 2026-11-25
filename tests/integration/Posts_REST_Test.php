@@ -273,12 +273,12 @@ final class Posts_REST_Test extends REST_Test_Case {
 		$_COOKIE[ $cookie ] = '4242';
 		wp_set_current_user( 0 );
 
-		// As Question2Answer offers the field to the author (pages/question-post.php).
+		// As Question2Answer offers the field to the author (pages/question-post.php); stored as typed (F-262).
 		\EasyQ\Blocks\Block_Context::router()->set_current( new \EasyQ\Frontend\Route( 'question', $question ) );
 		$this->assertStringContainsString( 'name="name"', \EasyQ\Blocks\Render\Forms::edit_form( $question ) );
-		$this->assertSame( 200, $this->request( 'PUT', '/questions/' . $question->id, array( 'name' => 'Ada' ) )->get_status() );
+		$this->assertSame( 200, $this->request( 'PUT', '/questions/' . $question->id, array( 'name' => "Ada <3 %ab\t" ) )->get_status() );
 		Services::posts()->forget( $question->id );
-		$this->assertSame( 'Ada', $this->post( $question->id )->author_name );
+		$this->assertSame( 'Ada <3 %ab', $this->post( $question->id )->author_name );
 
 		// Not someone else, who edits with an account.
 		unset( $_COOKIE[ $cookie ] );
@@ -286,7 +286,7 @@ final class Posts_REST_Test extends REST_Test_Case {
 		$this->assertStringNotContainsString( 'name="name"', \EasyQ\Blocks\Render\Forms::edit_form( $this->post( $question->id ) ) );
 		$this->request( 'PUT', '/questions/' . $question->id, array( 'name' => 'Not the author' ) );
 		Services::posts()->forget( $question->id );
-		$this->assertSame( 'Ada', $this->post( $question->id )->author_name );
+		$this->assertSame( 'Ada <3 %ab', $this->post( $question->id )->author_name );
 		\EasyQ\Blocks\Block_Context::router()->set_current( null );
 	}
 }
