@@ -195,6 +195,73 @@ final class User_Events {
 	}
 
 	/**
+	 * Columns that name a user, for remove_data_of_deleted_users(): table, column, and a
+	 * condition on the row where the column names other things too. Every column of the
+	 * schema that ends in `user_id` is one of them (User_Events_Test).
+	 *
+	 * @since 0.1.0
+	 *
+	 * @var array<int, array{0: string, 1: string, 2?: string}>
+	 */
+	private const USER_COLUMNS = array(
+		array( 'posts', 'user_id' ),
+		array( 'posts', 'last_user_id' ),
+		array( 'uservotes', 'user_id' ),
+		array( 'userpoints', 'user_id' ),
+		array( 'userlevels', 'user_id' ),
+		array( 'userlimits', 'user_id' ),
+		array( 'userevents', 'user_id' ),
+		array( 'userevents', 'last_user_id' ),
+		array( 'sharedevents', 'last_user_id' ),
+		array( 'usernotices', 'user_id' ),
+		array( 'userfavorites', 'user_id' ),
+		array( 'userfavorites', 'entity_id', "t.entity_type = 'U'" ),
+		array( 'messages', 'from_user_id' ),
+		array( 'messages', 'to_user_id' ),
+	);
+
+	/**
+	 * Removes the Q&A data on the current site of users who no longer exist, as if they had
+	 * been deleted with easyQ loaded.
+	 *
+	 * A user is deleted without easyQ when it is not loaded at that moment: on a network the
+	 * screens of the network load the plugins of the main site only, so `wpmu_delete_user`
+	 * never reaches a site where easyQ is active on its own; on a single site easyQ may be
+	 * deactivated. The daily run of the site (IP_Retention::run()) catches up, next to the data
+	 * of deleted sites, a part at a time: the users of whom a column of easyQ still has a row
+	 * and that `$wpdb->users` no longer has.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param int $limit Users to handle at most in this run.
+	 * @return int Number of users whose data was removed.
+	 */
+	public function remove_data_of_deleted_users( int $limit = 100 ): int {
+		$wpdb    = DB::wpdb();
+		$deleted = array();
+		foreach ( self::USER_COLUMNS as $source ) {
+			[ $table, $column ] = $source;
+			// The condition is a constant of this class.
+			$condition = isset( $source[2] ) ? ' AND ' . $source[2] : '';
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom tables without a WordPress API; the condition is a constant.
+			$ids     = DB::int_col( $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT t.%i FROM %i t LEFT JOIN %i u ON u.ID = t.%i WHERE t.%i IS NOT NULL AND u.ID IS NULL{$condition} LIMIT %d", $column, Schema::table( $table ), $wpdb->users, $column, $column, $limit ) ) );
+			$deleted = array_slice( array_unique( array_merge( $deleted, $ids ) ), 0, $limit );
+			if ( count( $deleted ) >= $limit ) {
+				break;
+			}
+		}
+
+		foreach ( $deleted as $user_id ) {
+			Events::dispatch( 'u_delete_before', array( 'user_id' => $user_id ), Actor::system() );
+			$this->remove_data( $user_id, null );
+			Avatars::remove( $user_id );
+			Events::dispatch( 'u_delete', array( 'user_id' => $user_id ), Actor::system() );
+		}
+
+		return count( $deleted );
+	}
+
+	/**
 	 * Removes the Q&A data of a user on the current site.
 	 *
 	 * @since 0.1.0

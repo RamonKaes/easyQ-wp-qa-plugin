@@ -95,6 +95,136 @@ final class User_Events_Test extends Test_Case {
 	}
 
 	/**
+	 * Deletes a user as a screen does that has not loaded easyQ: the screens of a network load
+	 * the plugins of the main site only, and on a single site easyQ may be deactivated.
+	 *
+	 * @param int $user_id User ID.
+	 */
+	private static function delete_without_easyq( int $user_id ): void {
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		require_once ABSPATH . 'wp-admin/includes/ms.php';
+		foreach ( array( 'wpmu_delete_user', 'delete_user', 'deleted_user', 'remove_user_from_blog' ) as $hook ) {
+			remove_all_actions( $hook );
+		}
+
+		if ( is_multisite() ) {
+			wpmu_delete_user( $user_id );
+		} else {
+			wp_delete_user( $user_id );
+		}
+	}
+
+	public function test_the_daily_run_removes_the_data_of_users_deleted_without_easyq(): void {
+		global $wpdb;
+		$author   = $this->user();
+		$voter    = $this->user();
+		$question = $this->ask( $author );
+		$answer   = $this->answer( $voter, $question );
+		Services::votes()->vote( $voter, $question, 1 );
+		Services::user_levels()->set_category_level( Actor::system(), (int) $voter->user_id, 1, Levels::EXPERT );
+		$avatar = self::factory()->post->create( array( 'post_type' => 'attachment' ) );
+		update_post_meta( $avatar, \EasyQ\Users\Avatars::ATTACHMENT_META, (string) $voter->user_id );
+		$points = static fn ( int $user_id ): int => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE user_id = %d', \EasyQ\Database\Schema::table( 'userpoints' ), $user_id ) );
+		$this->assertSame( 1, $points( (int) $voter->user_id ) );
+
+		self::delete_without_easyq( (int) $voter->user_id );
+		$this->assertSame( $voter->user_id, $this->post( $answer->id )->user_id, 'The data stays at first.' );
+
+		\EasyQ\Privacy\IP_Retention::run();
+
+		Services::posts()->forget( $answer->id );
+		Services::posts()->forget( $question->id );
+		$this->assertNull( $this->post( $answer->id )->user_id );
+		$this->assertSame( 0, $this->post( $question->id )->upvotes );
+		$this->assertSame( 0, $points( (int) $voter->user_id ) );
+		$this->assertSame( array(), Services::user_levels()->category_levels( (int) $voter->user_id ) );
+		$this->assertNull( get_post( $avatar ), 'The uploaded avatar goes too.' );
+		$this->assertContains( 'u_delete', $this->event_names() );
+		// The users who exist keep theirs.
+		$this->assertSame( $author->user_id, $this->post( $question->id )->user_id );
+		$this->assertSame( 1, $points( (int) $author->user_id ) );
+	}
+
+	public function test_the_daily_run_looks_at_every_column_that_names_a_user(): void {
+		global $wpdb;
+		$schema = array();
+		foreach ( \EasyQ\Database\Schema::definitions( $wpdb->prefix, '' ) as $sql ) {
+			if ( 1 === preg_match( '/CREATE TABLE ' . preg_quote( $wpdb->prefix, '/' ) . 'easyq_(\w+) \(/', $sql, $table ) ) {
+				preg_match_all( '/^(\w*user_id) bigint/m', $sql, $columns );
+				foreach ( $columns[1] as $column ) {
+					$schema[] = $table[1] . '.' . $column;
+				}
+			}
+		}
+		$listed = array_map(
+			static fn ( array $source ): string => $source[0] . '.' . $source[1],
+			(array) ( new \ReflectionClassConstant( \EasyQ\Users\User_Events::class, 'USER_COLUMNS' ) )->getValue()
+		);
+
+		$this->assertGreaterThan( 10, count( $schema ) );
+		$this->assertSame( array(), array_values( array_diff( $schema, $listed ) ) );
+		// Favorites of a user name them in another column.
+		$this->assertContains( 'userfavorites.entity_id', $listed );
+	}
+
+	public function test_the_daily_run_removes_a_deleted_user_who_is_only_a_favorite(): void {
+		$fan  = $this->user();
+		$star = $this->user();
+		global $wpdb;
+		$wpdb->insert(
+			\EasyQ\Database\Schema::table( 'userfavorites' ),
+			array(
+				'user_id'     => (int) $fan->user_id,
+				'entity_type' => 'U',
+				'entity_id'   => (int) $star->user_id,
+			)
+		);
+		$count = static fn (): int => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE entity_type = 'U' AND entity_id = %d", \EasyQ\Database\Schema::table( 'userfavorites' ), (int) $star->user_id ) );
+		$this->assertSame( 1, $count() );
+		self::delete_without_easyq( (int) $star->user_id );
+
+		// A favorite question has a number no user has: it names no user.
+		$wpdb->insert(
+			\EasyQ\Database\Schema::table( 'userfavorites' ),
+			array(
+				'user_id'     => (int) $fan->user_id,
+				'entity_type' => 'Q',
+				'entity_id'   => 987654,
+			)
+		);
+
+		( new \EasyQ\Users\User_Events( Services::posts(), Services::points() ) )->remove_data_of_deleted_users();
+
+		$this->assertSame( 0, $count() );
+		$deleted = array();
+		foreach ( $this->events as $event ) {
+			if ( 'u_delete' === $event['event'] ) {
+				$deleted[] = $event['params']['user_id'];
+			}
+		}
+		$this->assertSame( array( (int) $star->user_id ), $deleted );
+	}
+
+	public function test_the_daily_run_removes_deleted_users_a_part_at_a_time(): void {
+		$events = new \EasyQ\Users\User_Events( Services::posts(), Services::points() );
+		$asker  = $this->user();
+		$voters = array( $this->user(), $this->user() );
+		$this->ask( $asker, 'A question of the first user' );
+		$target = $this->ask( $this->user(), 'A question to vote on' );
+		foreach ( $voters as $voter ) {
+			Services::votes()->vote( $voter, $target, 1 );
+		}
+		foreach ( array_merge( array( $asker ), $voters ) as $user ) {
+			self::delete_without_easyq( (int) $user->user_id );
+		}
+
+		// One from the posts, two from the votes: the part holds two.
+		$this->assertSame( 2, $events->remove_data_of_deleted_users( 2 ) );
+		$this->assertSame( 1, $events->remove_data_of_deleted_users( 2 ) );
+		$this->assertSame( 0, $events->remove_data_of_deleted_users( 2 ) );
+	}
+
+	/**
 	 * On a network, wp_delete_user() removes the user from the site only.
 	 *
 	 * @group ms-excluded

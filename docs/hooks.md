@@ -95,7 +95,7 @@ logs carry over.
 | `u_edit` | Someone else saved a user's profile | `user_id` |
 | `u_level` | The Q&A level of a user changed, also by approval | `user_id`, `level`, `old_level`, `category_id` (category levels) |
 | `u_block`, `u_unblock` | A user was blocked or unblocked | `user_id` |
-| `u_delete_before`, `u_delete` | A user is deleted; their posts stay, without author or with the user chosen to receive them | `user_id` |
+| `u_delete_before`, `u_delete` | A user is deleted; their posts stay, without author or with the user chosen to receive them. A user deleted while easyQ was not loaded (on a network from its screens, which load the plugins of the main site only) is caught up by the daily run of each site, after the deletion, with the system as the actor | `user_id` |
 
 ### Favorites
 

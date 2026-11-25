@@ -96,6 +96,8 @@ final class IP_Retention {
 		// this site, which runs easyQ, is known as one of them, also if it was installed before the list.
 		\EasyQ\Database\Installer::remember_site( get_current_blog_id() );
 		\EasyQ\Uninstaller::remove_data_of_deleted_sites();
+		// And of users deleted while easyQ was not loaded, see User_Events.
+		( new \EasyQ\Users\User_Events( Services::posts(), Services::points() ) )->remove_data_of_deleted_users();
 
 		$cutoff = gmdate( 'Y-m-d H:i:s', time() - self::days() * DAY_IN_SECONDS );
 
