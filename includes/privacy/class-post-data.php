@@ -184,7 +184,14 @@ final class Post_Data {
 		$retained = false;
 		$messages = array();
 
+		$cookies = array();
+
 		foreach ( $rows as $post ) {
+			// The cookie of a visitor keeps the addresses they wrote from; it goes with their posts.
+			if ( null !== $post->cookie_id && self::is_author( $post, $user_id, $email ) ) {
+				$cookies[] = $post->cookie_id;
+			}
+
 			if ( $delete && self::is_author( $post, $user_id, $email ) && Post::NOTE !== $post->base_type() ) {
 				if ( self::delete( $post ) ) {
 					$removed = true;
@@ -199,6 +206,8 @@ final class Post_Data {
 			self::anonymize( $post, $user_id, $email );
 			$removed = true;
 		}
+
+		self::shorten_cookies( array_unique( $cookies ) );
 
 		if ( $removed && $user_id > 0 ) {
 			Services::points()->update_all( $user_id );
@@ -465,6 +474,40 @@ final class Post_Data {
 		};
 
 		return true === $result;
+	}
+
+	/**
+	 * Shortens the IP addresses of visitor cookies, as anonymize() shortens those of the posts:
+	 * the address the cookie was set from and the one of the last post written with it.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param int[] $cookie_ids Cookie IDs.
+	 */
+	private static function shorten_cookies( array $cookie_ids ): void {
+		if ( array() === $cookie_ids ) {
+			return;
+		}
+
+		$wpdb  = DB::wpdb();
+		$table = Schema::table( 'cookies' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, created_ip, written_ip FROM %i WHERE id IN (' . implode( ',', array_fill( 0, count( $cookie_ids ), '%d' ) ) . ')', array_merge( array( $table ), $cookie_ids ) ) );
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			if ( ! is_object( $row ) || ! is_numeric( $row->id ?? null ) ) {
+				continue;
+			}
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->update(
+				$table,
+				array(
+					'created_ip' => self::shorten( is_string( $row->created_ip ?? null ) ? $row->created_ip : null ),
+					'written_ip' => self::shorten( is_string( $row->written_ip ?? null ) ? $row->written_ip : null ),
+				),
+				array( 'id' => (int) $row->id )
+			);
+		}
 	}
 
 	/**

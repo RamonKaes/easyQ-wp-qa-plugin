@@ -154,6 +154,52 @@ final class Personal_Data_Test extends Test_Case {
 		$this->assertSame( array(), Post_Data::export_posts( $email )['data'] );
 	}
 
+	/**
+	 * @return array<string, array{0: string}>
+	 */
+	public static function provide_erase_modes(): array {
+		return array(
+			'keep the posts'   => array( 'anonymize' ),
+			'delete the posts' => array( 'delete' ),
+		);
+	}
+
+	/**
+	 * @dataProvider provide_erase_modes
+	 *
+	 * @param string $mode Setting `erase_posts`.
+	 */
+	public function test_erasing_a_visitor_shortens_the_addresses_of_their_cookie( string $mode ): void {
+		global $wpdb;
+		Options::update( 'general', array( 'erase_posts' => $mode ) );
+		$email  = 'pat@example.org';
+		$cookie = \EasyQ\Users\Visitor_Cookie::ensure( new Actor( null, null, '203.0.113.30' ) );
+		// Another browser.
+		unset( $_COOKIE[ \EasyQ\Util\Cookies::name( \EasyQ\Users\Visitor_Cookie::NAME ) ] );
+		$other = \EasyQ\Users\Visitor_Cookie::ensure( new Actor( null, null, '198.51.100.40' ) );
+		unset( $_COOKIE[ \EasyQ\Util\Cookies::name( \EasyQ\Users\Visitor_Cookie::NAME ) ] );
+		$this->assertIsInt( $cookie );
+		$this->assertIsInt( $other );
+		$this->assertNotSame( $cookie, $other );
+		Services::post_service()->create_question( new Actor( null, $cookie, '203.0.113.31' ), 'A question of a visitor with a cookie', 'Text.', '', array( 'visitor' ), null, $email, 'Pat' );
+		$sams = Services::post_service()->create_question( new Actor( null, $other, '198.51.100.41' ), 'A question of another visitor', 'Text.', '', array( 'visitor' ), null, 'sam@example.org', 'Sam' );
+		// A user who changed the post of the other visitor: their erasure leaves that cookie alone.
+		$editor = new Actor( $this->user( 'editor' )->user_id, null, '192.0.2.50' );
+		Services::posts()->update( $sams, array( 'content' => 'Changed by an editor.' ), $editor, Post::UPDATE_CONTENT );
+		$addresses = static function ( int $id ) use ( $wpdb ): array {
+			$row = $wpdb->get_row( $wpdb->prepare( 'SELECT created_ip, written_ip FROM %i WHERE id = %d', \EasyQ\Database\Schema::table( 'cookies' ), $id ) );
+
+			return array( IP::from_binary( $row->created_ip ), IP::from_binary( $row->written_ip ) );
+		};
+		$this->assertSame( array( '203.0.113.30', '203.0.113.31' ), $addresses( $cookie ) );
+
+		$this->assertTrue( Post_Data::erase_posts( $email )['items_removed'] );
+		$this->assertTrue( Post_Data::erase_posts( $this->email( $editor ) )['items_removed'] );
+
+		$this->assertSame( array( '203.0.113.0', '203.0.113.0' ), $addresses( $cookie ), 'Shortened as the addresses of the posts.' );
+		$this->assertSame( array( '198.51.100.40', '198.51.100.41' ), $addresses( $other ), 'Another visitor keeps theirs.' );
+	}
+
 	public function test_the_choice_between_keeping_and_deleting_is_a_setting_of_the_site_owner(): void {
 		$field = Fields::section( 'general' )['erase_posts'] ?? null;
 
