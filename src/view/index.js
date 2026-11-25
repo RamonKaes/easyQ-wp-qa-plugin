@@ -67,14 +67,31 @@ function* requestJson( url, options ) {
  * Afterwards the element of the address's anchor gets the focus, and a notice
  * is announced to screen readers.
  *
+ * When the router module cannot be loaded (a lost connection, a blocked file), the page
+ * is loaded as a whole, as core's router does when it cannot load a page
+ * (`forcePageReload()`), or `fallback` runs, e.g. to send a form as without JavaScript.
+ *
  * @since 0.1.0
  *
- * @param {string}      url    Address to load.
- * @param {string|null} [html] The page itself, when the server sent it instead of an address.
+ * @param {string}            url                Address to load.
+ * @param {string|null}       [html]             The page itself, when the server sent it instead of an address.
+ * @param {Object}            [options]          Options.
+ * @param {(() => void)|null} [options.fallback] What to do without the router; default: load `url`.
+ * @param {boolean}           [options.force]    Whether to load the page afresh, not from the router's cache.
  */
-function* navigateTo( url, html = null ) {
-	const { actions: router } =
-		yield import( '@wordpress/interactivity-router' );
+function* navigateTo(
+	url,
+	html = null,
+	{ fallback = null, force = false } = {}
+) {
+	let router;
+	try {
+		( { actions: router } =
+			yield import( '@wordpress/interactivity-router' ) );
+	} catch {
+		( fallback ?? ( () => window.location.assign( url ) ) )();
+		return;
+	}
 	// The router would announce "Page loaded"; the message, focused field or focused list says more.
 	yield router.navigate(
 		url,
@@ -85,7 +102,7 @@ function* navigateTo( url, html = null ) {
 					force: true,
 					replace: true,
 				}
-			: { screenReaderAnnouncement: false }
+			: { screenReaderAnnouncement: false, force }
 	);
 
 	const hash = new URL( url, window.location.href ).hash.slice( 1 );
@@ -106,12 +123,27 @@ function* navigateTo( url, html = null ) {
 		'[data-wp-router-region="easyq/notices"]:not([hidden]) [role]'
 	);
 	if ( notice ) {
-		const { speak } = yield import( '@wordpress/a11y' );
-		speak(
+		yield* announce(
 			notice.textContent.trim(),
 			notice.getAttribute( 'role' ) === 'alert' ? 'assertive' : 'polite'
 		);
 	}
+}
+
+/**
+ * Announces a message to screen readers with core's `speak()`; the message stays on the
+ * page when the module cannot be loaded.
+ *
+ * @since 0.1.0
+ *
+ * @param {string} message    Message.
+ * @param {string} politeness `polite` or `assertive`.
+ */
+function* announce( message, politeness ) {
+	try {
+		const { speak } = yield import( '@wordpress/a11y' );
+		speak( message, politeness );
+	} catch {}
 }
 
 /**
@@ -353,55 +385,61 @@ const { state } = store( 'easyq', {
 			button?.setAttribute( 'aria-disabled', 'true' );
 			form.setAttribute( 'aria-busy', 'true' );
 
-			let url = null;
-			let html = null;
-			let answered = false;
+			// Whatever happens below, the form can be sent again (F-264).
 			try {
-				const response = yield fetch(
-					form.getAttribute( 'action' ) || window.location.href,
-					{
-						method: 'POST',
-						body: new FormData( form ),
-						credentials: 'same-origin',
-						headers: { 'X-EasyQ-In-Place': '1' },
+				let url = null;
+				let html = null;
+				let answered = false;
+				try {
+					const response = yield fetch(
+						form.getAttribute( 'action' ) || window.location.href,
+						{
+							method: 'POST',
+							body: new FormData( form ),
+							credentials: 'same-origin',
+							headers: { 'X-EasyQ-In-Place': '1' },
+						}
+					);
+					answered = true;
+					const type = response.headers.get( 'Content-Type' ) || '';
+					if ( response.ok && type.includes( 'application/json' ) ) {
+						const data = yield response.json();
+						url = typeof data?.url === 'string' ? data.url : null;
+					} else if ( response.ok && type.includes( 'text/html' ) ) {
+						html = yield response.text();
 					}
-				);
-				answered = true;
-				const type = response.headers.get( 'Content-Type' ) || '';
-				if ( response.ok && type.includes( 'application/json' ) ) {
-					const data = yield response.json();
-					url = typeof data?.url === 'string' ? data.url : null;
-				} else if ( response.ok && type.includes( 'text/html' ) ) {
-					html = yield response.text();
+				} catch {
+					url = null;
+					html = null;
 				}
-			} catch {
-				url = null;
-				html = null;
-			}
 
-			if ( ! url && ! html && ! answered ) {
-				// The request did not reach the server: the form goes as without JavaScript.
-				form.submit();
-				return;
-			}
+				if ( ! url && ! html && ! answered ) {
+					// The request did not reach the server: the form goes as without JavaScript.
+					form.submit();
+					return;
+				}
 
-			if ( ! url && ! html ) {
-				// The server answered, but not usably (an error page, a broken answer): it may have
-				// stored the post, so it is not sent again; the page shows what it holds, and the
-				// form keeps what was typed.
-				yield* navigateTo( window.location.href );
+				if ( ! url && ! html ) {
+					// The server answered, but not usably (an error page, a broken answer): it may have
+					// stored the post, so it is not sent again; the page shows what it holds, and the
+					// form keeps what was typed.
+					yield* navigateTo( window.location.href );
+					return;
+				}
+
+				// Without the router, the address of a success is loaded; a failure, which stored
+				// nothing, is sent again as without JavaScript to show its errors.
+				yield* navigateTo( url || window.location.href, html, {
+					fallback: html ? () => form.submit() : null,
+				} );
+
+				// The router keeps the form element and what was typed into it.
+				if ( ! form.querySelector( '[aria-invalid="true"]' ) ) {
+					form.reset();
+				}
+			} finally {
 				form.removeAttribute( 'aria-busy' );
 				button?.removeAttribute( 'aria-disabled' );
-				return;
-			}
-
-			yield* navigateTo( url || window.location.href, html );
-
-			// The router keeps the form element and what was typed into it.
-			form.removeAttribute( 'aria-busy' );
-			button?.removeAttribute( 'aria-disabled' );
-			if ( ! form.querySelector( '[aria-invalid="true"]' ) ) {
-				form.reset();
 			}
 		} ),
 

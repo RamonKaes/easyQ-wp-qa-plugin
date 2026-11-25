@@ -185,6 +185,50 @@ test.describe( 'Question page in place', () => {
 		expect( answers ).toHaveLength( 1 );
 	} );
 
+	test( 'loads the page of a stored answer when the router cannot be loaded', async ( {
+		page,
+		requestUtils,
+	} ) => {
+		const question = await ask( requestUtils, 'Answered without a router' );
+		await page.goto( questionUrl( question.id ) );
+		// A lost connection or a blocked file after the post (F-264).
+		await page.route( /interactivity-router/, ( route ) => route.abort() );
+
+		await openAnswerForm( page );
+		const text = 'This answer is shown although the router was blocked.';
+		await page.getByLabel( 'Your answer' ).fill( text );
+		await page.getByRole( 'button', { name: 'Answer' } ).click();
+
+		// The page of the address is loaded as a whole, as core's router does.
+		await expect(
+			page.locator( '[data-wp-router-region="easyq/notices"]' )
+		).toHaveText( 'Your answer has been published.' );
+		await expect(
+			page.locator( 'article' ).getByText( text, { exact: true } )
+		).toBeVisible();
+		await expect( page.locator( 'form[aria-busy]' ) ).toHaveCount( 0 );
+		await page.unroute( /interactivity-router/ );
+	} );
+
+	test( 'shows the errors of a refused answer when the router cannot be loaded', async ( {
+		page,
+		requestUtils,
+	} ) => {
+		const question = await ask( requestUtils, 'Refused without a router' );
+		await page.goto( questionUrl( question.id ) );
+		await page.route( /interactivity-router/, ( route ) => route.abort() );
+
+		await openAnswerForm( page );
+		await page.getByLabel( 'Your answer' ).fill( 'x' );
+		await page.getByRole( 'button', { name: 'Answer' } ).click();
+
+		// Sent again as without JavaScript: nothing was stored, the errors show.
+		const field = page.getByLabel( 'Your answer' );
+		await expect( field ).toHaveAttribute( 'aria-invalid', 'true' );
+		await expect( field ).toHaveValue( 'x' );
+		await page.unroute( /interactivity-router/ );
+	} );
+
 	test( 'sends a form once however often its button is pressed', async ( {
 		page,
 		requestUtils,
