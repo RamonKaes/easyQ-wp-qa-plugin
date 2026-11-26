@@ -131,10 +131,15 @@ final class Dashboard_Screen {
 		}
 
 		printf( '<h2 id="easyq-figures-users">%s</h2>', esc_html__( 'Users', 'easyq' ) );
+		$users = array();
+		// Counted only where that is cheap, as core's users list counts the users of each role
+		// (`WP_Users_List_Table::get_views()`): count_users() reads every user of the site.
+		if ( ! wp_is_large_user_count() ) {
+			$users[ __( 'Registered users', 'easyq' ) ] = count_users()['total_users'];
+		}
 		$this->render_table(
 			'easyq-figures-users',
-			array(
-				__( 'Registered users', 'easyq' )  => count_users()['total_users'],
+			$users + array(
 				__( 'Users with points', 'easyq' ) => Counts::get( Counts::USERS_WITH_POINTS ),
 				__( 'Users who posted', 'easyq' )  => Site_Stats::users_who_posted(),
 				__( 'Users who voted', 'easyq' )   => Site_Stats::users_who_voted(),

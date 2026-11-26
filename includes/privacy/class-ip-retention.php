@@ -95,7 +95,7 @@ final class IP_Retention {
 		// The data of sites deleted from the network while easyQ was not loaded goes too, see Uninstaller;
 		// this site, which runs easyQ, is known as one of them, also if it was installed before the list.
 		\EasyQ\Database\Installer::remember_site( get_current_blog_id() );
-		\EasyQ\Uninstaller::remove_data_of_deleted_sites();
+		\EasyQ\Uninstaller::sweep_deleted_sites();
 		// And of users deleted while easyQ was not loaded, see User_Events.
 		( new \EasyQ\Users\User_Events( Services::posts(), Services::points() ) )->remove_data_of_deleted_users();
 

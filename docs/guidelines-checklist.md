@@ -131,6 +131,7 @@ code, and known vulnerabilities of the dependencies.
 | Rule | Status | Where |
 | --- | --- | --- |
 | Schedule on activation, clear on deactivation | Met (`Newsletter_Run_Test`, `IP_Retention_Test`); a large network cleans the current site only, as core skips large networks | Newsletter batches as single events (`wp_schedule_single_event()`), and the daily removal of IP addresses (`wp_schedule_event()` on `init`, like `wp_schedule_delete_old_privacy_export_files()`), cleared on deactivation and uninstall, on every site of a network that is not large, and a sending is ended with its event; `IP_Retention_Test` finds every `CRON_HOOK` and checks both |
+| Costly counts and network jobs as core runs them | Met (F-279; `Dashboard_Tools_Screens_Test::test_the_dashboard_counts_users_only_where_core_does`, `Multisite_Installer_Test::test_the_daily_run_looks_for_deleted_sites_once_a_day_for_the_network`) | The dashboard calls `count_users()` only when `wp_is_large_user_count()` is false, as `WP_Users_List_Table::get_views()`; the daily run looks for the data of deleted sites once a day for the network (`Uninstaller::sweep_deleted_sites()`, network option `easyq_deleted_sites_swept`), as core runs `update_network_counts` once a network |
 
 ## Internationalization
 

@@ -77,6 +77,26 @@ final class Dashboard_Tools_Screens_Test extends Test_Case {
 		$this->assertStringContainsString( 'site-health.php?tab=debug', $html );
 	}
 
+	public function test_the_dashboard_counts_users_only_where_core_does(): void {
+		$counted = 0;
+		$spy     = static function ( mixed $result ) use ( &$counted ): mixed {
+			++$counted;
+			return $result;
+		};
+		add_filter( 'pre_count_users', $spy );
+
+		$html = $this->render( array( new Dashboard_Screen(), 'render' ) );
+		$this->assertMatchesRegularExpression( '~<tr><th scope="row">Registered users</th><td>\d+</td></tr>~', $html );
+		$this->assertSame( 1, $counted );
+
+		// On a large site core counts no users on its list (WP_Users_List_Table::get_views()).
+		add_filter( 'wp_is_large_user_count', '__return_true' );
+		$html = $this->render( array( new Dashboard_Screen(), 'render' ) );
+		$this->assertStringNotContainsString( 'Registered users', $html );
+		$this->assertStringContainsString( '<th scope="row">Users who posted</th>', $html );
+		$this->assertSame( 1, $counted, 'count_users() is not called on a large site.' );
+	}
+
 	public function test_the_dashboard_links_flagged_posts(): void {
 		$question = $this->ask( $this->user() );
 		$this->assertNotInstanceOf( \WP_Error::class, Services::votes()->flag( $this->user(), $question, $question ) );

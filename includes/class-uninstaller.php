@@ -70,6 +70,15 @@ final class Uninstaller {
 	public const SITES_PER_STEP = 5;
 
 	/**
+	 * Network option: when the daily run last removed the data of deleted sites.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @var string
+	 */
+	public const SWEEP_OPTION = 'easyq_deleted_sites_swept';
+
+	/**
 	 * Removes the data of every site that opted in.
 	 *
 	 * On a network only the sites easyQ installed itself are visited (Installer::installed_sites()),
@@ -109,6 +118,7 @@ final class Uninstaller {
 		}
 
 		delete_network_option( get_main_network_id(), self::REMOVAL_OPTION );
+		delete_network_option( get_main_network_id(), self::SWEEP_OPTION );
 	}
 
 	/**
@@ -396,10 +406,34 @@ final class Uninstaller {
 	 * Core drops only the tables it knows and those a loaded plugin names
 	 * (`wp_uninitialize_site()`, `wpmu_drop_tables`). When easyQ is active on some sites only,
 	 * the network admin that deletes one does not load it, so its tables, with posts, email
-	 * and IP addresses, would stay for good. The daily run of every site with easyQ and the
-	 * uninstall remove them: only the tables of sites easyQ installed itself
+	 * and IP addresses, would stay for good. The daily run of any site with easyQ removes them
+	 * once a day for the whole network, as core runs a job of the network once a network
+	 * (`wp_schedule_update_network_counts()`) and not on every site; the uninstall removes them
+	 * at once (remove_data_of_deleted_sites()). Only the tables of sites easyQ installed itself
 	 * (Installer::installed_sites()), as core drops by the list of a site's tables and never
 	 * by a pattern of names, which would also match another install in the same database.
+	 * Not on the main site only, as core: easyQ may not run there.
+	 *
+	 * @since 0.1.0
+	 */
+	public static function sweep_deleted_sites(): void {
+		if ( ! is_multisite() ) {
+			return;
+		}
+
+		$network = get_main_network_id();
+		$swept   = get_network_option( $network, self::SWEEP_OPTION, 0 );
+		if ( is_numeric( $swept ) && (int) $swept > time() - DAY_IN_SECONDS ) {
+			return;
+		}
+
+		update_network_option( $network, self::SWEEP_OPTION, time() );
+		self::remove_data_of_deleted_sites();
+	}
+
+	/**
+	 * Removes the tables and the user meta of easyQ that sites deleted from the network left
+	 * behind, now; see sweep_deleted_sites() for the daily run.
 	 *
 	 * @since 0.1.0
 	 */

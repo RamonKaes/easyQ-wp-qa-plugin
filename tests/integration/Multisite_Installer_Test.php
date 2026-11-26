@@ -98,6 +98,48 @@ final class Multisite_Installer_Test extends Test_Case {
 		$this->assertTrue( $this->table_exists( $wpdb->get_blog_prefix( get_current_blog_id() ) . 'easyq_posts' ) );
 	}
 
+	public function test_the_daily_run_looks_for_deleted_sites_once_a_day_for_the_network(): void {
+		global $wpdb;
+
+		// A site easyQ installed, deleted while easyQ was not loaded, as above.
+		$deleted = static function () use ( $wpdb ): string {
+			update_site_option( 'active_sitewide_plugins', array() );
+			$site_id = self::factory()->blog->create();
+			switch_to_blog( $site_id );
+			Installer::install_site();
+			restore_current_blog();
+			remove_filter( 'wpmu_drop_tables', array( Installer::class, 'filter_drop_tables' ) );
+			remove_action( 'wp_uninitialize_site', array( Installer::class, 'uninitialize_site' ) );
+			$prefix = $wpdb->get_blog_prefix( $site_id );
+			wp_delete_site( $site_id );
+			return $prefix . 'easyq_posts';
+		};
+
+		$first = $deleted();
+		\EasyQ\Privacy\IP_Retention::run();
+		$this->assertFalse( $this->table_exists( $first ) );
+
+		// The run of another site the same day leaves the network alone, as core runs a job of the
+		// network once a network (wp_schedule_update_network_counts()), not on every site.
+		$second = $deleted();
+		$other  = self::factory()->blog->create();
+		switch_to_blog( $other );
+		\EasyQ\Privacy\IP_Retention::run();
+		restore_current_blog();
+		$this->assertTrue( $this->table_exists( $second ), 'Looked for deleted sites again the same day.' );
+
+		// A day later the next run of any site removes them.
+		update_network_option( get_main_network_id(), \EasyQ\Uninstaller::SWEEP_OPTION, time() - DAY_IN_SECONDS - 1 );
+		switch_to_blog( $other );
+		\EasyQ\Privacy\IP_Retention::run();
+		restore_current_blog();
+		$this->assertFalse( $this->table_exists( $second ) );
+
+		// The uninstall removes them at once and forgets when it looked.
+		\EasyQ\Uninstaller::run();
+		$this->assertFalse( get_network_option( get_main_network_id(), \EasyQ\Uninstaller::SWEEP_OPTION ) );
+	}
+
 	/**
 	 * Tables and meta whose names look like those of a deleted site stay if easyQ never
 	 * installed that site: another install in the same database may use a prefix that starts
