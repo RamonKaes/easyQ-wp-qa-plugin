@@ -74,7 +74,7 @@ final class Site_Health {
 		check_admin_referer( self::REPAIR_ACTION );
 		// Who may activate plugins, which installs the tables as well.
 		if ( ! current_user_can( 'activate_plugins' ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'easyq' ), 403 );
+			\EasyQ\Admin\Refusal::stop( __( 'Sorry, you are not allowed to activate plugins for this site.', 'easyq' ) );
 		}
 
 		Installer::install_site();

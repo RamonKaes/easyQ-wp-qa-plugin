@@ -49,6 +49,7 @@ code, and known vulnerabilities of the dependencies.
 | Rule | Status | Where |
 | --- | --- | --- |
 | Capability checks with `current_user_can()` for every action | Met | REST `permission_callback`s, admin screens, `Capabilities` (meta capabilities) |
+| Refusals worded and shown as in core | Met (F-270; `Admin_Guards_Test::test_a_refusal_has_the_page_of_core`, `test_every_refusal_of_the_admin_and_every_general_refusal_is_worded_as_in_core`) | A refused screen or change stops with core's page (`Admin\Refusal::stop()`: `<h1>You need a higher level of permission.</h1><p>Sorry, you are not allowed to …</p>`, 403, as `wp-admin/options.php`, `edit-tags.php`); the general sentence of the REST API, the forms and the messages is core's "Sorry, you are not allowed to do that." (`WP_REST_Server`) |
 | Sanitize input, validate before saving | Met | Settings API through `sanitize_option_{option}` with a named callback, REST argument schemas, services validate; the forms hand on what was typed and the REST API sanitizes (F-5) |
 | Escape late, on output | Met | PHPCS `EscapeOutput` |
 | Nonces on forms and links that change something | Met | Admin forms and row actions, site forms, each per action and post as core's `delete-comment_{id}` (`Form_Handler::nonce_action()`, `easyq-post-{action}_{id}`); REST uses the core `wp_rest` nonce. Evidence: `Form_Handler_Test`, `Posts_Screen_Test`, `Users_Screen_Test` |

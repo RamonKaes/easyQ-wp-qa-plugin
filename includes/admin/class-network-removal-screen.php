@@ -159,7 +159,7 @@ final class Network_Removal_Screen {
 
 		check_admin_referer( self::NONCE );
 		if ( ! current_user_can( self::CAPABILITY ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to delete plugins for this site.', 'easyq' ), 403 );
+			Refusal::stop( __( 'Sorry, you are not allowed to delete plugins for this site.', 'easyq' ) );
 		}
 
 		switch ( $action ) {

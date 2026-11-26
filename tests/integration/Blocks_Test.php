@@ -124,7 +124,7 @@ final class Blocks_Test extends Test_Case {
 			'userblock' => 'Your account is blocked.',
 			'ipblock'   => 'Posting is not possible from your IP address.',
 			'limit'     => 'You have reached the limit for this hour. Please try again later.',
-			'level'     => 'You are not allowed to do this.',
+			'level'     => 'Sorry, you are not allowed to do that.',
 		);
 		foreach ( $messages as $reason => $message ) {
 			$this->assertStringContainsString( $message, Forms::permission_message( $reason ), $reason );

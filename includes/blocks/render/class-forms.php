@@ -1084,7 +1084,7 @@ final class Forms {
 			'userblock' => __( 'Your account is blocked.', 'easyq' ),
 			'ipblock'   => __( 'Posting is not possible from your IP address.', 'easyq' ),
 			'limit'     => __( 'You have reached the limit for this hour. Please try again later.', 'easyq' ),
-			default     => __( 'You are not allowed to do this.', 'easyq' ),
+			default     => __( 'Sorry, you are not allowed to do that.', 'easyq' ),
 		};
 
 		return sprintf( '<p>%s</p>', esc_html( $message ) );

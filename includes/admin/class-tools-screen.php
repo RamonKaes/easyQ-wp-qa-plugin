@@ -180,7 +180,7 @@ final class Tools_Screen {
 	 */
 	public function handle( array $post ): ?string {
 		if ( ! current_user_can( Capabilities::MANAGE ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to run the tools.', 'easyq' ), 403 );
+			Refusal::stop( __( 'Sorry, you are not allowed to run the tools.', 'easyq' ) );
 		}
 
 		$value = static fn ( string $key ): string => isset( $post[ $key ] ) && is_scalar( $post[ $key ] ) ? (string) $post[ $key ] : '';

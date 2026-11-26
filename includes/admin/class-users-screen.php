@@ -293,7 +293,7 @@ final class Users_Screen {
 
 		check_admin_referer( 'bulk-users' );
 		if ( ! current_user_can( Capabilities::MODERATE ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to do this.', 'easyq' ), 403 );
+			Refusal::stop( __( 'Sorry, you are not allowed to moderate users.', 'easyq' ) );
 		}
 
 		$back = remove_query_arg( array( 'action', 'action2', 'users', '_wpnonce', '_wp_http_referer', 'easyq_done', 'easyq_count' ), (string) wp_get_referer() );

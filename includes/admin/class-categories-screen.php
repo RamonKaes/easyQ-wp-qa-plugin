@@ -178,7 +178,7 @@ final class Categories_Screen {
 	 */
 	public function handle( array $post ): ?string {
 		if ( ! current_user_can( Capabilities::MANAGE ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to manage categories.', 'easyq' ), 403 );
+			Refusal::stop( __( 'Sorry, you are not allowed to manage categories.', 'easyq' ) );
 		}
 
 		$categories = Services::categories();

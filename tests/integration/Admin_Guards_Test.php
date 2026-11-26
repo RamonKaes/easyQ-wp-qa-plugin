@@ -90,6 +90,49 @@ final class Admin_Guards_Test extends Test_Case {
 		return $errors instanceof \WP_Error ? array_map( 'strval', $errors->get_error_codes() ) : array();
 	}
 
+	/**
+	 * @dataProvider provide_forms
+	 *
+	 * @param class-string $screen Screen.
+	 */
+	public function test_a_refusal_has_the_page_of_core( string $screen ): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+
+		try {
+			( new $screen() )->handle( array() );
+			$this->fail( 'The change went through.' );
+		} catch ( WPDieException $e ) {
+			// As wp-admin/options.php and edit-tags.php: a heading, core's sentence and 403.
+			$this->assertMatchesRegularExpression( '~^<h1>You need a higher level of permission\.</h1><p>Sorry, you are not allowed to [^<.]+\.</p>$~', $e->getMessage() );
+			$this->assertSame( 403, $e->getCode() );
+		}
+	}
+
+	public function test_every_refusal_of_the_admin_and_every_general_refusal_is_worded_as_in_core(): void {
+		// Every refusal of a screen or a change stops through Refusal::stop(); wp_die() itself
+		// is left to answers that are no refusal (the form whose page is gone, Form_Handler).
+		$root  = dirname( __DIR__, 2 ) . '/includes';
+		$found = array();
+		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root ) );
+		foreach ( $files as $file ) {
+			if ( 'php' !== $file->getExtension() || in_array( $file->getFilename(), array( 'class-refusal.php', 'class-form-handler.php' ), true ) ) {
+				continue;
+			}
+			$source = (string) file_get_contents( $file->getPathname() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads the source of the plugin.
+			if ( str_contains( $source, 'wp_die(' ) ) {
+				$found[] = $file->getFilename() . ': wp_die()';
+			}
+			// One general sentence, core's: "Sorry, you are not allowed to do that." (REST server, script-loader.php).
+			if ( 1 === preg_match( '~not allowed to do this|[\'"]You are not allowed~', $source ) ) {
+				$found[] = $file->getFilename() . ': wording';
+			}
+		}
+		$this->assertSame( array(), $found );
+
+		$this->assertSame( __( 'Sorry, you are not allowed to do that.' ), \EasyQ\REST\REST_Errors::permission( 'unknown reason' )->get_error_message() ); // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- Core's own sentence.
+		$this->assertStringContainsString( __( 'Sorry, you are not allowed to do that.' ), \EasyQ\Blocks\Render\Forms::permission_message( 'unknown reason' ) ); // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- Core's own sentence.
+	}
+
 	public function test_a_failed_save_of_a_category_does_not_go_on_to_delete_it(): void {
 		$id = Services::categories()->create( null, 'Kept' );
 		$this->assertIsInt( $id );

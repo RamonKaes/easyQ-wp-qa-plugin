@@ -170,7 +170,7 @@ final class User_Fields_Screen {
 	 */
 	public function handle( array $post ): ?string {
 		if ( ! current_user_can( Capabilities::MANAGE ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to manage the user fields.', 'easyq' ), 403 );
+			Refusal::stop( __( 'Sorry, you are not allowed to manage the user fields.', 'easyq' ) );
 		}
 
 		foreach ( array( 'easyq_action', 'field', 'name', 'label', 'type', 'permit', 'position', 'on_register', 'confirm' ) as $key ) {

@@ -166,7 +166,7 @@ final class User_Levels_Screen {
 
 		$user_id = self::requested_user();
 		if ( ! get_userdata( $user_id ) instanceof WP_User || ! self::can_edit( $user_id ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to edit this user.', 'easyq' ), 403 );
+			Refusal::stop( __( 'Sorry, you are not allowed to edit this user.', 'easyq' ) );
 		}
 
 		// A screen without a menu item has no title and no parent menu for core to find

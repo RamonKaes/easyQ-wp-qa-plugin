@@ -554,7 +554,7 @@ final class Messages {
 			'login'            => __( 'Please log in first.', 'easyq' ),
 			'confirm'          => __( 'Please confirm your email address first.', 'easyq' ),
 			'approve'          => __( 'Your account must be approved first.', 'easyq' ),
-			default            => __( 'Sorry, you are not allowed to do this.', 'easyq' ),
+			default            => __( 'Sorry, you are not allowed to do that.', 'easyq' ),
 		};
 	}
 
