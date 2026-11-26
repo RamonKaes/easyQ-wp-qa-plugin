@@ -18,6 +18,7 @@ use EasyQ\Points\Points;
 use EasyQ\Posts\Content_Renderer;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
+use EasyQ\Users\Levels;
 use EasyQ\Users\User_Query;
 use EasyQ\Users\User_Status;
 use EasyQ\Util\Number;
@@ -304,7 +305,7 @@ final class Users_Render {
 		$number = static fn ( string $key ): string => Render::number( $stats[ $key ] ?? 0 );
 		$items  = '';
 
-		$rows = Render::rows( $attributes, array( 'member', 'points', 'questions', 'answers', 'comments', 'votes_given', 'votes_received' ) );
+		$rows = Render::rows( $attributes, array( 'member', 'level', 'points', 'questions', 'answers', 'comments', 'votes_given', 'votes_received' ) );
 		foreach ( $rows as $row ) {
 			switch ( $row ) {
 				case 'member':
@@ -312,6 +313,11 @@ final class Users_Render {
 					if ( $registered > 0 && Services::user_query()->shows_registration( $user, Block_Context::viewer()->user_id ) ) {
 						$items .= self::item( __( 'Member for', 'easyq' ), esc_html( human_time_diff( $registered ) ) );
 					}
+					break;
+				case 'level':
+					// Apart from the title of the points, as Question2Answer's "Type" (users/member_type).
+					$level  = Services::user_levels()->level( $user->ID ) ?? Levels::BASIC;
+					$items .= self::item( __( 'Level', 'easyq' ), esc_html( Levels::labels()[ $level ] ?? '' ) );
 					break;
 				case 'points':
 					$points = esc_html( $number( 'points' ) );

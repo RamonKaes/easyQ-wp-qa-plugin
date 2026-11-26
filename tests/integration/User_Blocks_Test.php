@@ -197,6 +197,7 @@ final class User_Blocks_Test extends Test_Case {
 	}
 
 	public function test_user_titles_and_avatars(): void {
+		\EasyQ\Settings\Options::update( 'points', array( 'user_titles' => array( 0 => 'Walrus keeper' ) ) );
 		$user = $this->named_user( 'Hedy' );
 		$this->take_part( $user->ID );
 		Services::user_levels()->set_level( Actor::system(), $user->ID, Levels::EXPERT );
@@ -204,11 +205,44 @@ final class User_Blocks_Test extends Test_Case {
 		Block_Context::router()->set_current( new Route( 'user', $user ) );
 		$html = do_blocks( '<!-- wp:easyq/user --><!-- wp:easyq/user-title /--><!-- wp:easyq/user-avatar {"isLink":true} /--><!-- /wp:easyq/user -->' );
 
-		$this->assertStringContainsString( 'Expert', $html );
+		// The title of the points, also for an expert (F-286).
+		$this->assertStringContainsString( '>Walrus keeper</div>', $html );
+		$this->assertStringNotContainsString( 'Expert', $html );
 		$this->assertStringContainsString( 'alt=\'Hedy\'', $html );
 		// The markup of the core Avatar block, so the theme's avatar styles apply.
 		$this->assertStringContainsString( 'wp-block-avatar wp-block-easyq-user-avatar"><a class="wp-block-avatar__link"', $html );
 		$this->assertStringContainsString( 'wp-block-avatar__image', $html );
+	}
+
+	public function test_the_title_of_the_points_and_the_level_are_shown_apart_as_in_question2answer(): void {
+		// Question2Answer: "Title" (points) and "Type" (level) in two rows of the profile
+		// (pages/user-profile.php), the title of the points beside a post (qa_post_html_fields()).
+		\EasyQ\Settings\Options::update( 'points', array( 'user_titles' => array( 0 => 'Walrus keeper' ) ) );
+		$user = $this->named_user( 'Ada' );
+		$this->take_part( $user->ID );
+		foreach ( array( Levels::EXPERT, Levels::MODERATOR ) as $level ) {
+			Services::user_levels()->set_level( Actor::system(), $user->ID, $level );
+			$label = Levels::labels()[ $level ];
+
+			$this->assertSame( 'Walrus keeper', Services::user_titles()->title( $user->ID ), $label );
+
+			Block_Context::router()->set_current( new Route( 'user', $user ) );
+			$stats = do_blocks( '<!-- wp:easyq/user --><!-- wp:easyq/user-stats /--><!-- /wp:easyq/user -->' );
+			$this->assertStringContainsString( '<dt>Level</dt><dd>' . $label . '</dd>', $stats );
+			$this->assertStringContainsString( 'Walrus keeper', do_blocks( '<!-- wp:easyq/user --><!-- wp:easyq/user-title /--><!-- /wp:easyq/user -->' ) );
+
+			$question = $this->ask( new Actor( $user->ID, null, '192.0.2.1' ) );
+			Block_Context::router()->set_current( new Route( 'question', $question ) );
+			$author = do_blocks( '<!-- wp:easyq/question --><!-- wp:easyq/post-author /--><!-- /wp:easyq/question -->' );
+			$this->assertStringContainsString( '<span>Walrus keeper</span>', $author );
+			$this->assertStringNotContainsString( $label, $author );
+		}
+
+		// A registered user has a level too, as Question2Answer's "Registered user".
+		$member = $this->named_user( 'Lin' );
+		$this->take_part( $member->ID );
+		Block_Context::router()->set_current( new Route( 'user', $member ) );
+		$this->assertStringContainsString( '<dt>Level</dt><dd>Registered user</dd>', do_blocks( '<!-- wp:easyq/user --><!-- wp:easyq/user-stats /--><!-- /wp:easyq/user -->' ) );
 	}
 
 	public function test_user_bindings(): void {

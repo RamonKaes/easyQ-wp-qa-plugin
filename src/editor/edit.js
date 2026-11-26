@@ -335,6 +335,8 @@ function UserFieldPreview( { name, attributes, context, title } ) {
 				attributes.rows.includes( row );
 			return (
 				<dl { ...blockProps }>
+					{ shown( 'level' ) &&
+						term( __( 'Level', 'easyq' ), user.level ) }
 					{ shown( 'points' ) &&
 						term( __( 'Points', 'easyq' ), user.points ) }
 					{ shown( 'questions' ) &&

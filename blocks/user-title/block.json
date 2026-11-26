@@ -4,7 +4,7 @@
 	"name": "easyq/user-title",
 	"title": "User Title",
 	"category": "easyq",
-	"description": "The title of a user, from their level or points.",
+	"description": "The title a user earned with their points.",
 	"keywords": [
 		"title",
 		"level",

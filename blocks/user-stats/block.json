@@ -19,6 +19,7 @@
 			},
 			"default": [
 				"member",
+				"level",
 				"points",
 				"questions",
 				"answers",

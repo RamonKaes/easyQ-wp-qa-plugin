@@ -309,7 +309,7 @@ final class Services {
 	 * @return User_Titles
 	 */
 	public static function user_titles(): User_Titles {
-		return self::shared( User_Titles::class, static fn (): User_Titles => new User_Titles( self::user_levels(), self::points() ) );
+		return self::shared( User_Titles::class, static fn (): User_Titles => new User_Titles( self::points() ) );
 	}
 
 	/**

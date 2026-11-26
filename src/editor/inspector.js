@@ -220,6 +220,7 @@ const ROWS = {
 	],
 	'easyq/user-stats': [
 		{ value: 'member', label: __( 'Member for', 'easyq' ) },
+		{ value: 'level', label: __( 'Level', 'easyq' ) },
 		{ value: 'points', label: __( 'Points', 'easyq' ) },
 		{ value: 'questions', label: __( 'Questions', 'easyq' ) },
 		{ value: 'answers', label: __( 'Answers', 'easyq' ) },

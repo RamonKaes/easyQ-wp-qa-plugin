@@ -373,7 +373,7 @@ final class Post_Fields {
 
 		$html .= false === $user || ! ( $attributes['isLink'] ?? true ) ? sprintf( '<span>%s</span>', $name ) : sprintf( '<a href="%s">%s</a>', esc_url( URLs::user( $user ) ), $name );
 
-		// The title of the user's level or points, as Question2Answer shows it after the name.
+		// The title the user earned with points, as Question2Answer shows it after the name; the level is not shown there (qa-theme-base.php).
 		if ( false !== $user && ( $attributes['showTitle'] ?? true ) && Options::get_bool( 'viewing', 'show_user_titles' ) ) {
 			$title = Services::user_titles()->title( $user->ID );
 			$html .= '' === $title ? '' : sprintf( '<span>%s</span>', esc_html( $title ) );

@@ -280,7 +280,7 @@ arranged and styled in the Site Editor without plugin CSS.
 | `easyq/user-name`, `easyq/user-avatar` | Name and avatar, optionally linked to the profile (`isLink`, on by default for the name, off for the avatar) and opened in a new tab (`linkTarget`) |
 | `easyq/user-points`, `easyq/user-title` | Points with rank, title |
 | `easyq/user-fields` | Website, about and the profile fields; `rows` picks them (without the attribute all, also fields added later) |
-| `easyq/user-stats` | Member for, points, questions, answers, comments, votes given and received; `rows` picks them |
+| `easyq/user-stats` | Member for, level (Q2A "Type", apart from the title of the points, F-286), points, questions, answers, comments, votes given and received; `rows` picks them |
 
 ### Forms and standalone blocks
 

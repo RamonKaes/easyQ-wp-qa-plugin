@@ -14,11 +14,13 @@ use EasyQ\Settings\Options;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Returns the title shown with a user, such as "Expert" or a title earned with points.
+ * Returns the title a user earned with their points.
  *
- * Users with a level of expert or higher are shown with their level. Everybody
- * else gets the title of the highest points threshold they reached, as set in
- * the points settings (Question2Answer "User titles").
+ * The title of the highest points threshold they reached, as set in the points settings
+ * (Question2Answer "User titles"), for every user. The level is shown apart from it, as
+ * Question2Answer shows "Title" and "Type" in two rows of the profile
+ * (`pages/user-profile.php`) and the title, not the level, beside a post
+ * (`qa_post_html_fields()`, `qa-theme-base.php`).
  *
  * @since 0.1.0
  */
@@ -29,11 +31,9 @@ final class User_Titles {
 	 *
 	 * @since 0.1.0
 	 *
-	 * @param User_Levels $levels User levels.
-	 * @param Points      $points Points.
+	 * @param Points $points Points.
 	 */
 	public function __construct(
-		private readonly User_Levels $levels,
 		private readonly Points $points
 	) {
 	}
@@ -47,11 +47,6 @@ final class User_Titles {
 	 * @return string Title, or an empty string if the user has none.
 	 */
 	public function title( int $user_id ): string {
-		$level = $this->levels->maximum_level( $user_id );
-		if ( null !== $level && $level >= Levels::EXPERT ) {
-			return Levels::labels()[ $level ] ?? '';
-		}
-
 		return $this->points_title( $this->points->get( $user_id ) );
 	}
 
