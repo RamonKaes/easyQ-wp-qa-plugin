@@ -398,8 +398,9 @@ final class Docs_Test extends Test_Case {
 	public function test_the_values_route_parameters_take_are_documented(): void {
 		$document = $this->read( self::root() . 'docs/rest-api.md' );
 		$row      = static function ( string $route ) use ( $document ): string {
-			preg_match( '/^\| `[A-Z]+ ' . preg_quote( $route, '/' ) . '` \|.*$/m', $document, $match );
-			return $match[0] ?? '';
+			// Every row of the route, one per method.
+			preg_match_all( '/^\| `(?:[A-Z]+`\/`)?[A-Z]+ ' . preg_quote( $route, '/' ) . '` \|.*$/m', $document, $match );
+			return implode( "\n", $match[0] );
 		};
 		$missing  = array();
 
@@ -408,10 +409,17 @@ final class Docs_Test extends Test_Case {
 				$missing[] = "tool $tool";
 			}
 		}
-		foreach ( array_keys( (array) ( new \ReflectionClassConstant( \EasyQ\REST\Posts_Controller::class, 'ACTIONS' ) )->getValue() ) as $action ) {
-			// The first cell of a row of the table of actions, which may name several.
-			if ( 1 !== preg_match( '/^\| (?:`[a-z-]+`, )*`' . preg_quote( (string) $action, '/' ) . '`(?:, `[a-z-]+`)* \|/m', $document ) ) {
-				$missing[] = "action $action";
+		// The fields that change a post besides its text, in the row of its route.
+		foreach ( array( 'questions', 'answers', 'comments' ) as $base ) {
+			foreach ( rest_get_server()->get_routes( 'easyq/v1' )[ '/easyq/v1/' . $base . '/(?P<id>\d+)' ] ?? array() as $handler ) {
+				if ( empty( ( $handler['methods'] ?? array() )['PATCH'] ) ) {
+					continue;
+				}
+				foreach ( array_intersect( array_keys( (array) $handler['args'] ), array( 'status', 'author', 'selected_answer', 'closed', 'duplicate_of', 'note' ) ) as $arg ) {
+					if ( ! str_contains( $row( '/' . $base . '/{id}' ), '`' . $arg . '`' ) && ! str_contains( $row( '/questions/{id}' ), '`' . $arg . '`' ) ) {
+						$missing[] = "field $arg of $base";
+					}
+				}
 			}
 		}
 		// Path parameters that list their values, such as `(?P<action>start|cancel|test)`.

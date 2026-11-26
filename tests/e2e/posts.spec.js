@@ -22,19 +22,25 @@ test.describe( 'Moderation screen', () => {
 			},
 		} );
 		await requestUtils.rest( {
-			method: 'POST',
-			path: `/easyq/v1/posts/${ question.id }/actions/hide`,
+			method: 'PATCH',
+			path: `/easyq/v1/questions/${ question.id }`,
+			data: { status: 'hidden' },
 		} );
 	} );
 
 	test.afterAll( async ( { requestUtils } ) => {
+		// Hidden again if a test showed it, then deleted for good.
+		await requestUtils
+			.rest( {
+				method: 'PATCH',
+				path: `/easyq/v1/questions/${ question.id }`,
+				data: { status: 'hidden' },
+			} )
+			.catch( () => {} );
 		await requestUtils.rest( {
-			method: 'POST',
-			path: `/easyq/v1/posts/${ question.id }/actions/hide`,
-		} );
-		await requestUtils.rest( {
-			method: 'POST',
-			path: `/easyq/v1/posts/${ question.id }/actions/delete`,
+			method: 'DELETE',
+			path: `/easyq/v1/questions/${ question.id }`,
+			params: { force: true },
 		} );
 		await requestUtils.rest( {
 			method: 'POST',

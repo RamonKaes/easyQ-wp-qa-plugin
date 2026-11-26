@@ -11,6 +11,8 @@ namespace EasyQ\Frontend;
 use EasyQ\Blocks\Block_Context;
 use EasyQ\Blocks\Render\Widgets;
 use EasyQ\REST\Controller;
+use EasyQ\REST\Post_Actions;
+use EasyQ\REST\REST_Errors;
 use EasyQ\Services;
 use EasyQ\Users\Avatars;
 use EasyQ\Users\Visitor_Key;
@@ -262,10 +264,34 @@ final class Form_Handler {
 			'feedback' => array( 'POST', '/feedback' ),
 			'message_delete' => array( 'DELETE', '/messages/' . $this->message_id() ),
 			'notice'   => array( 'DELETE', '/notices/' . ( isset( $_POST['easyq_notice'] ) && is_string( $_POST['easyq_notice'] ) ? sanitize_key( wp_unslash( $_POST['easyq_notice'] ) ) : '' ) ),
-			'favorite' => array( '1' === ( $values['favorite'] ?? '' ) ? 'POST' : 'DELETE', '/favorites' ),
-			'user_action' => array( 'POST', '/users/' . $target . '/actions/' . $action ),
-			default   => array( 'POST', '/posts/' . $target . '/actions/' . $action ),
+			'favorite' => $this->favorite_request( $values ),
+			'user_action' => array( 'PATCH', '/users/' . $target ),
+			default   => array( '', '' ),
 		};
+
+		// The buttons of a post send the request of the REST API that does the same.
+		$params = $values;
+		if ( 'action' === $form ) {
+			$button = Post_Actions::request( $target, $action, $values );
+			if ( null === $button ) {
+				Flash::keep( REST_Errors::permission( 'level' )->get_error_message(), $form, $target, array(), $values );
+				return null;
+			}
+			[ $method, $route, $params ] = $button;
+		}
+		// The buttons of a profile change a field of the user.
+		if ( 'user_action' === $form ) {
+			$params = match ( $action ) {
+				'approve' => array( 'awaiting_approval' => false ),
+				'block'   => array( 'blocked' => true ),
+				'unblock' => array( 'blocked' => false ),
+				default   => null,
+			};
+			if ( null === $params ) {
+				Flash::keep( REST_Errors::permission( 'level' )->get_error_message(), $form, $target, array(), $values );
+				return null;
+			}
+		}
 
 		$request = new WP_REST_Request( $method, '/' . Controller::NAMESPACE . $route );
 		// The REST API asks a visitor for the nonce bound to the browser, as of any client; the
@@ -273,7 +299,7 @@ final class Form_Handler {
 		if ( ! is_user_logged_in() ) {
 			$request->set_header( 'X-EasyQ-Nonce', wp_create_nonce( Visitor_Key::REST_ACTION ) );
 		}
-		foreach ( $values as $key => $value ) {
+		foreach ( $params as $key => $value ) {
 			// The choice "no category" of a form is empty; the REST API takes it as null.
 			$request->set_param( $key, 'category' === $key && '' === $value ? null : $value );
 		}
@@ -319,6 +345,23 @@ final class Form_Handler {
 		$queued = is_array( $data ) && true === ( $data['queued'] ?? false );
 
 		return $this->with_flash( $this->success_url( $form, $id, $this->back_url() ), Flash::code( $form, $queued ) );
+	}
+
+	/**
+	 * Returns the request of the favorite button: adding to the collection, or removing the
+	 * favorite at its own route.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param array<string, string> $values Values of the form.
+	 * @return array{0: string, 1: string}
+	 */
+	private function favorite_request( array $values ): array {
+		if ( '1' === ( $values['favorite'] ?? '' ) ) {
+			return array( 'POST', '/favorites' );
+		}
+
+		return array( 'DELETE', '/favorites/' . ( $values['type'] ?? '' ) . '/' . ( $values['id'] ?? '' ) );
 	}
 
 	/**

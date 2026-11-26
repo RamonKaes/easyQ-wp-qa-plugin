@@ -130,18 +130,20 @@ final class Schemas {
 		return self::schema(
 			'easyq-user',
 			array(
-				'id'            => self::property( __( 'Unique identifier of the user.', 'easyq' ), 'integer', self::EMBED ),
-				'name'          => self::property( __( 'Display name of the user.', 'easyq' ), 'string', self::EMBED ),
-				'link'          => self::property( __( 'Address of the Q&A profile.', 'easyq' ), 'string', self::EMBED ) + array( 'format' => 'uri' ),
-				'avatar'        => self::property( __( 'Address of the avatar image; false without one.', 'easyq' ), array( 'string', 'boolean' ), self::EMBED ),
-				'level'         => self::property( __( 'Name of the Q&A level of the user.', 'easyq' ), 'string', self::EMBED ),
-				'title'         => self::property( __( 'Title earned with points.', 'easyq' ), 'string', self::EMBED ),
-				'points'        => self::property( __( 'Points of the user.', 'easyq' ), 'integer', self::EMBED ),
-				'url'           => self::property( __( 'Website of the user.', 'easyq' ), 'string' ),
-				'description'   => self::property( __( 'Biographical info of the user.', 'easyq' ), 'string' ),
-				'registered'    => self::property( __( 'Time of the registration; in the edit context, as in core.', 'easyq' ), 'string', array( 'edit' ) ) + array( 'format' => 'date-time' ),
-				'rank'          => self::property( __( 'Rank by points; null without points.', 'easyq' ), array( 'integer', 'null' ) ),
-				'counts'        => self::property( __( 'Activity of the user.', 'easyq' ), 'object' ) + array(
+				'id'                => self::property( __( 'Unique identifier of the user.', 'easyq' ), 'integer', self::EMBED ),
+				'name'              => self::property( __( 'Display name of the user.', 'easyq' ), 'string', self::EMBED ),
+				'link'              => self::property( __( 'Address of the Q&A profile.', 'easyq' ), 'string', self::EMBED ) + array( 'format' => 'uri' ),
+				'avatar'            => self::property( __( 'Address of the avatar image; false without one.', 'easyq' ), array( 'string', 'boolean' ), self::EMBED ),
+				'level'             => self::property( __( 'Name of the Q&A level of the user.', 'easyq' ), 'string', self::EMBED ),
+				'title'             => self::property( __( 'Title earned with points.', 'easyq' ), 'string', self::EMBED ),
+				'points'            => self::property( __( 'Points of the user.', 'easyq' ), 'integer', self::EMBED ),
+				'awaiting_approval' => self::WRITABLE + self::property( __( 'Whether the user waits for approval; only for those who may approve, block and unblock the user.', 'easyq' ), 'boolean' ),
+				'blocked'           => self::WRITABLE + self::property( __( 'Whether the user is blocked; only for those who may approve, block and unblock the user.', 'easyq' ), 'boolean' ),
+				'url'               => self::property( __( 'Website of the user.', 'easyq' ), 'string' ),
+				'description'       => self::property( __( 'Biographical info of the user.', 'easyq' ), 'string' ),
+				'registered'        => self::property( __( 'Time of the registration; in the edit context, as in core.', 'easyq' ), 'string', array( 'edit' ) ) + array( 'format' => 'date-time' ),
+				'rank'              => self::property( __( 'Rank by points; null without points.', 'easyq' ), array( 'integer', 'null' ) ),
+				'counts'            => self::property( __( 'Activity of the user.', 'easyq' ), 'object' ) + array(
 					'properties' => array(
 						'questions'          => $count( __( 'Questions asked.', 'easyq' ) ),
 						'answers'            => $count( __( 'Answers written.', 'easyq' ) ),
@@ -151,11 +153,11 @@ final class Schemas {
 						'downvotes_received' => $count( __( 'Down votes received.', 'easyq' ) ),
 					),
 				),
-				'notifications' => self::property( __( 'Whether the user gets emails about their posts; only for the current user.', 'easyq' ), 'boolean' ),
-				'messages'      => self::property( __( 'Whether others may send the user private messages; only for the current user.', 'easyq' ), 'boolean' ),
-				'wall'          => self::property( __( 'Whether others may post on the wall of the user; only for the current user.', 'easyq' ), 'boolean' ),
-				'newsletter'    => self::property( __( 'State of the newsletter: `confirmed`, `pending` or empty; only for the current user.', 'easyq' ), 'string' ),
-				'fields'        => self::property( __( 'Profile fields the viewer may see; the current user gets all of them.', 'easyq' ), 'array' ) + array(
+				'notifications'     => self::property( __( 'Whether the user gets emails about their posts; only for the current user.', 'easyq' ), 'boolean' ),
+				'messages'          => self::property( __( 'Whether others may send the user private messages; only for the current user.', 'easyq' ), 'boolean' ),
+				'wall'              => self::property( __( 'Whether others may post on the wall of the user; only for the current user.', 'easyq' ), 'boolean' ),
+				'newsletter'        => self::property( __( 'State of the newsletter: `confirmed`, `pending` or empty; only for the current user.', 'easyq' ), 'string' ),
+				'fields'            => self::property( __( 'Profile fields the viewer may see; the current user gets all of them.', 'easyq' ), 'array' ) + array(
 					'items' => array(
 						'type'       => 'object',
 						'properties' => array(
@@ -206,7 +208,7 @@ final class Schemas {
 			'easyq-ip',
 			array(
 				'ip'           => self::property( __( 'The IP address.', 'easyq' ), 'string' ),
-				'blocked'      => self::property( __( 'Whether a rule of the block list matches the address.', 'easyq' ), 'boolean' ),
+				'blocked'      => self::WRITABLE + self::property( __( 'Whether a rule of the block list matches the address.', 'easyq' ), 'boolean' ),
 				'rules'        => self::property( __( 'Rules of the block list that match the address.', 'easyq' ), 'array' ) + $rules,
 				'can_block'    => self::property( __( 'Whether the current user may block and unblock addresses.', 'easyq' ), 'boolean' ),
 				'can_hide_all' => self::property( __( 'Whether the current user may hide all posts of the address.', 'easyq' ), 'boolean' ),
@@ -270,7 +272,7 @@ final class Schemas {
 		return self::schema(
 			'easyq-newsletter',
 			array(
-				'running'    => self::property( __( 'Whether the newsletter is being sent.', 'easyq' ), 'boolean' ),
+				'running'    => self::WRITABLE + self::property( __( 'Whether the newsletter is being sent.', 'easyq' ), 'boolean' ),
 				'done'       => self::property( __( 'Users handled so far.', 'easyq' ), 'integer' ),
 				'total'      => self::property( __( 'Users who get it.', 'easyq' ), 'integer' ),
 				'subscribed' => self::property( __( 'Whether the subscription is confirmed.', 'easyq' ), 'boolean' ),

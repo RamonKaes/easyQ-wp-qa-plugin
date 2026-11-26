@@ -38,7 +38,7 @@ final class REST_Paths_Test extends REST_Test_Case {
 		wp_set_current_user( (int) $this->user( 'editor' )->user_id );
 
 		// A moderator may block the address, but not hide every post of it.
-		$this->assertSame( 200, $this->request( 'POST', '/ips/192.0.2.44/block' )->get_status() );
+		$this->assertSame( 200, $this->request( 'PATCH', '/ips/192.0.2.44', array( 'blocked' => true ) )->get_status() );
 		$this->assertSame( 403, $this->request( 'POST', '/ips/192.0.2.44/hide-all' )->get_status() );
 	}
 
@@ -62,7 +62,7 @@ final class REST_Paths_Test extends REST_Test_Case {
 		$this->assertSame( 2, $this->post( $answer->id )->flag_count );
 
 		wp_set_current_user( $this->administrator() );
-		$this->assertSame( 200, $this->request( 'POST', '/posts/' . $answer->id . '/actions/clear-flags' )->get_status() );
+		$this->assertSame( 200, $this->request( 'DELETE', '/posts/' . $answer->id . '/flags' )->get_status() );
 
 		Services::posts()->forget( $answer->id );
 		$this->assertSame( 0, $this->post( $answer->id )->flag_count );
@@ -75,11 +75,11 @@ final class REST_Paths_Test extends REST_Test_Case {
 		$queued   = $this->post( Services::post_service()->create_comment( $this->user(), $question, $answer, 'A comment that waits.', '', null, null, true ) );
 		wp_set_current_user( $this->administrator() );
 
-		$this->assertSame( 200, $this->request( 'POST', '/posts/' . $visible->id . '/actions/hide' )->get_status() );
+		$this->assertSame( 200, $this->request( 'PATCH', '/comments/' . $visible->id, array( 'status' => 'hidden' ) )->get_status() );
 		$this->assertTrue( $this->post( $visible->id )->is_hidden() );
-		$this->assertSame( 200, $this->request( 'POST', '/posts/' . $queued->id . '/actions/approve' )->get_status() );
+		$this->assertSame( 200, $this->request( 'PATCH', '/comments/' . $queued->id, array( 'status' => 'normal' ) )->get_status() );
 		$this->assertTrue( $this->post( $queued->id )->is_visible() );
-		$this->assertSame( 200, $this->request( 'POST', '/posts/' . $visible->id . '/actions/delete' )->get_status() );
+		$this->assertSame( 200, $this->request( 'DELETE', '/comments/' . $visible->id, array( 'force' => true ) )->get_status() );
 		Services::posts()->forget( $visible->id );
 		$this->assertNull( Services::posts()->find( $visible->id ) );
 	}

@@ -36,13 +36,13 @@ final class User_Moderation_Test extends REST_Test_Case {
 		wp_set_current_user( $moderator );
 		$this->assertFalse( current_user_can( 'edit_user', $user ), 'Core lets editors edit no users.' );
 
-		$blocked = $this->request( 'POST', '/users/' . $user . '/actions/block' );
+		$blocked = $this->request( 'PATCH', '/users/' . $user, array( 'blocked' => true ) );
 		$this->assertSame( 200, $blocked->get_status() );
 		$this->assertTrue( $this->data( $blocked )['blocked'] );
 		$this->assertTrue( User_Status::is_blocked( $user ) );
 		$this->assertContains( 'u_block', $this->event_names() );
 
-		$this->assertSame( 200, $this->request( 'POST', '/users/' . $user . '/actions/unblock' )->get_status() );
+		$this->assertSame( 200, $this->request( 'PATCH', '/users/' . $user, array( 'blocked' => false ) )->get_status() );
 		$this->assertFalse( User_Status::is_blocked( $user ) );
 	}
 
@@ -51,10 +51,10 @@ final class User_Moderation_Test extends REST_Test_Case {
 		\EasyQ\Users\Site_Meta::update( $user, User_Status::UNAPPROVED_META, 1 );
 		wp_set_current_user( (int) $this->user( 'editor' )->user_id );
 
-		$this->assertSame( 400, $this->request( 'POST', '/users/' . $user . '/actions/approve' )->get_status() );
+		$this->assertSame( 400, $this->request( 'PATCH', '/users/' . $user, array( 'awaiting_approval' => false ) )->get_status() );
 
 		Options::update( 'spam', array( 'moderate_users' => true ) );
-		$this->assertSame( 200, $this->request( 'POST', '/users/' . $user . '/actions/approve' )->get_status() );
+		$this->assertSame( 200, $this->request( 'PATCH', '/users/' . $user, array( 'awaiting_approval' => false ) )->get_status() );
 		$this->assertFalse( User_Status::awaits_approval( $user ) );
 	}
 
@@ -65,10 +65,10 @@ final class User_Moderation_Test extends REST_Test_Case {
 		\EasyQ\Services::user_levels()->set_level( \EasyQ\Actor::system(), $expert, Levels::EXPERT );
 
 		wp_set_current_user( 0 );
-		$this->assertSame( 401, $this->request( 'POST', '/users/' . $expert . '/actions/block' )->get_status() );
+		$this->assertSame( 401, $this->request( 'PATCH', '/users/' . $expert, array( 'blocked' => true ) )->get_status() );
 
 		wp_set_current_user( (int) $this->user()->user_id );
-		$this->assertSame( 403, $this->request( 'POST', '/users/' . $expert . '/actions/block' )->get_status(), 'A user without a level.' );
+		$this->assertSame( 403, $this->request( 'PATCH', '/users/' . $expert, array( 'blocked' => true ) )->get_status(), 'A user without a level.' );
 
 		// A moderator of one category moderates its posts, not users (the level of the whole site counts).
 		$category = \EasyQ\Services::categories()->create( null, 'Moderated here' );
@@ -76,17 +76,17 @@ final class User_Moderation_Test extends REST_Test_Case {
 		$in_category = (int) $this->user()->user_id;
 		\EasyQ\Services::user_levels()->set_category_level( \EasyQ\Actor::system(), $in_category, $category, Levels::MODERATOR );
 		wp_set_current_user( $in_category );
-		$this->assertSame( 403, $this->request( 'POST', '/users/' . $this->user()->user_id . '/actions/block' )->get_status(), 'A level in a category.' );
+		$this->assertSame( 403, $this->request( 'PATCH', '/users/' . $this->user()->user_id, array( 'blocked' => true ) )->get_status(), 'A level in a category.' );
 
 		// An expert is above users without a level, but no moderator.
 		wp_set_current_user( $expert );
-		$this->assertSame( 403, $this->request( 'POST', '/users/' . $this->user()->user_id . '/actions/block' )->get_status(), 'Below the level of moderators.' );
+		$this->assertSame( 403, $this->request( 'PATCH', '/users/' . $this->user()->user_id, array( 'blocked' => true ) )->get_status(), 'Below the level of moderators.' );
 
 		wp_set_current_user( $moderator );
-		$this->assertSame( 403, $this->request( 'POST', '/users/' . $moderator . '/actions/unblock' )->get_status(), 'Themselves.' );
-		$this->assertSame( 403, $this->request( 'POST', '/users/' . $other . '/actions/unblock' )->get_status(), 'Their own level.' );
-		$this->assertSame( 200, $this->request( 'POST', '/users/' . $expert . '/actions/block' )->get_status(), 'A lower level.' );
-		$this->assertSame( 404, $this->request( 'POST', '/users/999999/actions/block' )->get_status() );
+		$this->assertSame( 403, $this->request( 'PATCH', '/users/' . $moderator, array( 'blocked' => false ) )->get_status(), 'Themselves.' );
+		$this->assertSame( 403, $this->request( 'PATCH', '/users/' . $other, array( 'blocked' => false ) )->get_status(), 'Their own level.' );
+		$this->assertSame( 200, $this->request( 'PATCH', '/users/' . $expert, array( 'blocked' => true ) )->get_status(), 'A lower level.' );
+		$this->assertSame( 404, $this->request( 'PATCH', '/users/999999', array( 'blocked' => true ) )->get_status() );
 	}
 
 	public function test_the_profile_shows_moderators_the_buttons(): void {

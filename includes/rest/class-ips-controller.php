@@ -25,9 +25,16 @@ defined( 'ABSPATH' ) || exit;
  * Routes:
  *
  * - `GET /easyq/v1/ips/{ip}`
- * - `POST /easyq/v1/ips/{ip}/block`, `/unblock` and `/hide-all`
+ * - `PUT|PATCH /easyq/v1/ips/{ip}` with `blocked`: blocks or unblocks the address
+ * - `POST /easyq/v1/ips/{ip}/hide-all`
  *
- * The moderation list of posts and the actions on single posts are in Posts_Controller.
+ * Hiding all posts of an address changes no field of the address but many posts at once. Core
+ * changes many items in one request only through its batch route, which takes at most 25
+ * requests the client lists itself (`WP_REST_Server::serve_batch_request_v1()`); the posts of
+ * an address are found by the server, so the route stays a route of its own, as core has routes
+ * of their own for what is no field of an item (`/wp/v2/widget-types/{id}/encode`).
+ *
+ * The moderation list of posts is in Posts_Controller; single posts change at the routes of their type.
  *
  * @since 0.1.0
  */
@@ -85,24 +92,34 @@ final class IPs_Controller extends Controller {
 					'permission_callback' => array( $this, 'ip_permissions_check' ),
 					'args'                => $this->read_args(),
 				),
+				array(
+					'methods'             => WP_REST_Server::EDITABLE,
+					'callback'            => array( $this, 'update_item' ),
+					'permission_callback' => array( $this, 'block_permissions_check' ),
+					'args'                => array(
+						'blocked' => array(
+							'description' => __( 'Whether the address is blocked: true adds it to the block list, false removes every rule that matches it.', 'easyq' ),
+							'type'        => 'boolean',
+							'required'    => true,
+						),
+					),
+				),
 				'schema' => array( $this, 'get_public_item_schema' ),
 			)
 		);
 
-		foreach ( array( 'block', 'unblock', 'hide-all' ) as $action ) {
-			register_rest_route(
-				self::NAMESPACE,
-				'/ips/' . self::IP_PATTERN . '/' . $action,
+		register_rest_route(
+			self::NAMESPACE,
+			'/ips/' . self::IP_PATTERN . '/hide-all',
+			array(
 				array(
-					array(
-						'methods'             => WP_REST_Server::CREATABLE,
-						'callback'            => array( $this, 'hide-all' === $action ? 'hide_all' : $action ),
-						'permission_callback' => array( $this, 'hide-all' === $action ? 'hide_all_permissions_check' : 'block_permissions_check' ),
-					),
-					'schema' => array( $this, 'get_public_item_schema' ),
-				)
-			);
-		}
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'hide_all' ),
+					'permission_callback' => array( $this, 'hide_all_permissions_check' ),
+				),
+				'schema' => array( $this, 'get_public_item_schema' ),
+			)
+		);
 	}
 
 	/**
@@ -175,7 +192,7 @@ final class IPs_Controller extends Controller {
 	}
 
 	/**
-	 * Blocks an IP address.
+	 * Blocks an IP address, or unblocks it by removing every rule that matches it.
 	 *
 	 * @since 0.1.0
 	 *
@@ -183,30 +200,16 @@ final class IPs_Controller extends Controller {
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 * @return WP_REST_Response|WP_Error
 	 */
-	public function block( $request ): WP_REST_Response|WP_Error {
+	public function update_item( $request ): WP_REST_Response|WP_Error {
 		$ip = self::ip( $request );
 		if ( null === $ip ) {
 			return REST_Errors::not_found( 'other' );
 		}
 
-		( new IP_Blocks() )->block( $this->actor(), $ip );
+		if ( self::bool_param( $request, 'blocked' ) ) {
+			( new IP_Blocks() )->block( $this->actor(), $ip );
 
-		return $this->respond_with( $this->describe( $ip ), $request );
-	}
-
-	/**
-	 * Unblocks an IP address by removing every rule that matches it.
-	 *
-	 * @since 0.1.0
-	 *
-	 * @param WP_REST_Request $request Request.
-	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
-	 * @return WP_REST_Response|WP_Error
-	 */
-	public function unblock( $request ): WP_REST_Response|WP_Error {
-		$ip = self::ip( $request );
-		if ( null === $ip ) {
-			return REST_Errors::not_found( 'other' );
+			return $this->respond_with( $this->describe( $ip ), $request );
 		}
 
 		$removed = ( new IP_Blocks() )->unblock( $this->actor(), $ip );
@@ -217,7 +220,7 @@ final class IPs_Controller extends Controller {
 	/**
 	 * Hides the visible posts from an IP address that the current user may hide.
 	 *
-	 * Each post goes through the `hide` action, with its checks.
+	 * Each post is hidden through the REST API (`status` of its route), with its checks.
 	 *
 	 * @since 0.1.0
 	 *
@@ -240,8 +243,8 @@ final class IPs_Controller extends Controller {
 				continue;
 			}
 
-			$response = rest_do_request( new WP_REST_Request( 'POST', '/' . self::NAMESPACE . '/posts/' . $post_id . '/actions/hide' ) );
-			if ( ! $response->is_error() ) {
+			$response = Post_Actions::run( $post_id, 'hide' );
+			if ( null !== $response && ! $response->is_error() ) {
 				++$hidden;
 			}
 		}

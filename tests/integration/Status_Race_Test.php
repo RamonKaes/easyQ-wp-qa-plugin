@@ -63,13 +63,20 @@ final class Status_Race_Test extends REST_Test_Case {
 		$question = $this->ask( $this->user(), queued: true );
 		$this->login( 'administrator' );
 
-		// The second request has read the question as queued before the first changed it.
-		$stale = $question;
-		$this->assertTrue( Services::post_service()->set_question_status( Actor::system(), $question, Post::STATUS_NORMAL ) );
-		$response = ( new \ReflectionMethod( \EasyQ\REST\Posts_Controller::class, 'set_status' ) )->invoke( new \EasyQ\REST\Posts_Controller(), Actor::system(), $stale, $stale, $stale, Post::STATUS_NORMAL );
+		// The first moderator approves it after the second request has passed its check.
+		$first = static function ( mixed $result, \WP_REST_Request $request ) use ( $question ): mixed {
+			if ( null === $result && 'PATCH' === $request->get_method() ) {
+				Services::post_service()->set_question_status( Actor::system(), $question, Post::STATUS_NORMAL );
+			}
 
-		$this->assertInstanceOf( \WP_Error::class, $response );
-		$this->assertSame( 'easyq_changed', $response->get_error_code() );
-		$this->assertSame( 409, $response->get_error_data()['status'] );
+			return $result;
+		};
+		add_filter( 'rest_dispatch_request', $first, PHP_INT_MAX, 2 );
+		$response = $this->request( 'PATCH', '/questions/' . $question->id, array( 'status' => 'normal' ) );
+		remove_filter( 'rest_dispatch_request', $first, PHP_INT_MAX );
+
+		$this->assertSame( 409, $response->get_status() );
+		$this->assertSame( 'easyq_changed', $response->as_error()?->get_error_code() );
+		$this->assertSame( 1, count( array_keys( $this->event_names(), 'q_approve', true ) ) );
 	}
 }

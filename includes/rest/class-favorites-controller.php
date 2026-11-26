@@ -24,7 +24,8 @@ defined( 'ABSPATH' ) || exit;
  * Routes:
  *
  * - `GET /easyq/v1/favorites` with `type`
- * - `POST`, `DELETE /easyq/v1/favorites` with `type` and `id`
+ * - `POST /easyq/v1/favorites` with `type` and `id`
+ * - `GET`, `DELETE /easyq/v1/favorites/{type}/{id}`
  *
  * @since 0.1.0
  */
@@ -78,6 +79,22 @@ final class Favorites_Controller extends Controller {
 					'permission_callback' => array( $this, 'create_item_permissions_check' ),
 					'args'                => $item,
 				),
+				'schema' => array( $this, 'get_public_item_schema' ),
+			)
+		);
+
+		// One favorite, as core reads and deletes one item at its own route
+		// (`/wp/v2/users/{user_id}/application-passwords/{uuid}`).
+		register_rest_route(
+			self::NAMESPACE,
+			'/' . $this->rest_base . '/(?P<type>' . implode( '|', array_keys( Favorites::TYPES ) ) . ')/(?P<id>[^/]+)',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_item' ),
+					'permission_callback' => array( $this, 'get_item_permissions_check' ),
+					'args'                => $this->read_args() + $item,
+				),
 				array(
 					'methods'             => WP_REST_Server::DELETABLE,
 					'callback'            => array( $this, 'delete_item' ),
@@ -87,6 +104,43 @@ final class Favorites_Controller extends Controller {
 				'schema' => array( $this, 'get_public_item_schema' ),
 			)
 		);
+	}
+
+	/**
+	 * Checks whether the user may read the favorite: their own, if it is one.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 * @return true|WP_Error
+	 */
+	public function get_item_permissions_check( $request ): bool|WP_Error {
+		$logged_in = $this->logged_in();
+		if ( true !== $logged_in ) {
+			return $logged_in;
+		}
+
+		[ $type, $id ] = $this->target( $request );
+
+		return Services::favorites()->has( get_current_user_id(), $type, $id ) && null !== $this->item( $type, $id ) ? true : REST_Errors::not_found( 'other' );
+	}
+
+	/**
+	 * Returns a favorite of the user.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_item( $request ): WP_REST_Response|WP_Error {
+		[ $type, $id ] = $this->target( $request );
+		$item          = $this->item( $type, $id );
+
+		// Not covered: the permission check found the favorite; this guards its removal in between.
+		return null === $item ? REST_Errors::not_found( 'other' ) : $this->respond_with( $item, $request );
 	}
 
 	/**
@@ -208,10 +262,10 @@ final class Favorites_Controller extends Controller {
 			return REST_Errors::with_status( $result, 'easyq_favorite_self' === $result->get_error_code() ? 400 : 404 );
 		}
 
-		// As core answers a new item: 201 Created. A favorite has no route of its own, so there is
-		// no `Location`; the collection lists it.
+		// As core answers a new item: 201 Created, with the route of the item in `Location`.
 		$response = $this->respond_with( (array) $this->item( $type, $id ), $request );
 		$response->set_status( 201 );
+		$response->header( 'Location', rest_url( $this->namespace . '/' . $this->rest_base . '/' . $type . '/' . rawurlencode( (string) $id ) ) );
 
 		return $response;
 	}

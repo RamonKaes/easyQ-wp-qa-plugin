@@ -39,10 +39,9 @@ final class Post_Schema {
 				'readonly'    => true,
 			),
 			'status'       => array(
-				'description' => __( 'Visibility of the post.', 'easyq' ),
+				'description' => __( 'Visibility of the post; a change sets normal or hidden.', 'easyq' ),
 				'type'        => 'string',
 				'enum'        => array( 'normal', 'hidden', 'queued' ),
-				'readonly'    => true,
 			),
 			'parent'       => array(
 				'description' => __( 'Parent post.', 'easyq' ),
@@ -66,9 +65,8 @@ final class Post_Schema {
 				'readonly'    => true,
 			),
 			'author'       => array(
-				'description' => __( 'Author of the post.', 'easyq' ),
-				'type'        => 'object',
-				'readonly'    => true,
+				'description' => __( 'Author of the post; a change takes the ID of the current user, who takes over a post written without an account.', 'easyq' ),
+				'type'        => array( 'object', 'integer' ),
 				'properties'  => array(
 					'id'     => array( 'type' => array( 'integer', 'null' ) ),
 					'name'   => array( 'type' => 'string' ),
@@ -186,12 +184,10 @@ final class Post_Schema {
 				'selected_answer' => array(
 					'description' => __( 'Selected best answer.', 'easyq' ),
 					'type'        => array( 'integer', 'null' ),
-					'readonly'    => true,
 				),
 				'closed'          => array(
 					'description' => __( 'Whether the question is closed.', 'easyq' ),
 					'type'        => 'boolean',
-					'readonly'    => true,
 				),
 				'closed_by'       => array(
 					'description' => __( 'Duplicate question or close note.', 'easyq' ),

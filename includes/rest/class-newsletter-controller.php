@@ -24,7 +24,12 @@ defined( 'ABSPATH' ) || exit;
  * Routes:
  *
  * - `GET /easyq/v1/newsletter`
- * - `POST /easyq/v1/newsletter/{action}` with `start`, `cancel` or `test`
+ * - `PUT|PATCH /easyq/v1/newsletter` with `running`: starts or cancels the sending
+ * - `POST /easyq/v1/newsletter/test`: sends the newsletter to the current user
+ *
+ * The sending is a setting of the site, changed as core changes its settings
+ * (`/wp/v2/settings`). A test email changes nothing, so it has a route of its own, as core has
+ * routes of their own for what is no field of an item (`/wp/v2/widget-types/{id}/encode`).
  * - `POST /easyq/v1/newsletter/confirm` with `user` and `key`
  *
  * @since 0.1.0
@@ -68,17 +73,29 @@ final class Newsletter_Controller extends Controller {
 					'permission_callback' => array( $this, 'can_manage' ),
 					'args'                => $this->read_args(),
 				),
+				array(
+					'methods'             => WP_REST_Server::EDITABLE,
+					'callback'            => array( $this, 'update_item' ),
+					'permission_callback' => array( $this, 'can_manage' ),
+					'args'                => array(
+						'running' => array(
+							'description' => __( 'True starts the sending in batches by WP-Cron, false cancels it.', 'easyq' ),
+							'type'        => 'boolean',
+							'required'    => true,
+						),
+					),
+				),
 				'schema' => array( $this, 'get_public_item_schema' ),
 			)
 		);
 
 		register_rest_route(
 			self::NAMESPACE,
-			'/' . $this->rest_base . '/(?P<action>start|cancel|test)',
+			'/' . $this->rest_base . '/test',
 			array(
 				array(
 					'methods'             => WP_REST_Server::CREATABLE,
-					'callback'            => array( $this, 'run_action' ),
+					'callback'            => array( $this, 'send_test' ),
 					'permission_callback' => array( $this, 'can_manage' ),
 				),
 				'schema' => array( $this, 'get_public_item_schema' ),
@@ -136,7 +153,7 @@ final class Newsletter_Controller extends Controller {
 	}
 
 	/**
-	 * Starts or cancels the sending, or sends a test to the current user.
+	 * Starts or cancels the sending.
 	 *
 	 * @since 0.1.0
 	 *
@@ -144,22 +161,32 @@ final class Newsletter_Controller extends Controller {
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 * @return WP_REST_Response|WP_Error
 	 */
-	public function run_action( $request ): WP_REST_Response|WP_Error {
-		$newsletter = Services::newsletter();
-		switch ( self::string_param( $request, 'action' ) ) {
-			case 'start':
-				$result = $newsletter->start();
-				break;
-			case 'cancel':
-				Newsletter::cancel();
-				$result = true;
-				break;
-			default:
-				$result = Newsletter::ready();
-				$user   = wp_get_current_user();
-				if ( true === $result && ! $newsletter->send_to( $user ) ) {
-					$result = new WP_Error( 'easyq_email_error', __( 'The test email could not be sent.', 'easyq' ), array( 'status' => 500 ) );
-				}
+	public function update_item( $request ): WP_REST_Response|WP_Error {
+		if ( self::bool_param( $request, 'running' ) ) {
+			$result = Services::newsletter()->start();
+			if ( $result instanceof WP_Error ) {
+				return $result;
+			}
+		} else {
+			Newsletter::cancel();
+		}
+
+		return $this->respond_with( Newsletter::progress(), $request );
+	}
+
+	/**
+	 * Sends the newsletter to the current user.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function send_test( $request ): WP_REST_Response|WP_Error {
+		$result = Newsletter::ready();
+		if ( true === $result && ! Services::newsletter()->send_to( wp_get_current_user() ) ) {
+			$result = new WP_Error( 'easyq_email_error', __( 'The test email could not be sent.', 'easyq' ), array( 'status' => 500 ) );
 		}
 
 		return $result instanceof WP_Error ? $result : $this->respond_with( Newsletter::progress(), $request );

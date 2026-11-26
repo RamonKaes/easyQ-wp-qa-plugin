@@ -89,6 +89,10 @@ final class Favorites_Test extends REST_Test_Case {
 			);
 			$this->assertSame( 201, $added->get_status(), $type );
 			$this->assertSame( $id, $this->data( $added )['id'] );
+			// As core: the route of the new item in `Location`, which reads it.
+			$route = '/favorites/' . $type . '/' . rawurlencode( (string) $id );
+			$this->assertSame( rest_url( 'easyq/v1' . $route ), $added->get_headers()['Location'] ?? null, $type );
+			$this->assertSame( $id, $this->data( $this->request( 'GET', $route ) )['id'], $type );
 			$this->assertTrue( Services::favorites()->has( (int) $fan->user_id, $type, $id ), $type );
 
 			$listed = $this->data( $this->request( 'GET', '/favorites', array( 'type' => $type ) ) );
@@ -118,17 +122,11 @@ final class Favorites_Test extends REST_Test_Case {
 
 		foreach ( $targets as $type => $id ) {
 			$removed = $this->data(
-				$this->request(
-					'DELETE',
-					'/favorites',
-					array(
-						'type' => $type,
-						'id'   => $id,
-					)
-				)
+				$this->request( 'DELETE', '/favorites/' . $type . '/' . $id )
 			);
 			$this->assertTrue( $removed['deleted'], $type );
 			$this->assertSame( $id, $removed['previous']['id'], $type );
+			$this->assertSame( 404, $this->request( 'GET', '/favorites/' . $type . '/' . $id )->get_status(), $type );
 			$this->assertSame( array(), $this->data( $this->request( 'GET', '/favorites', array( 'type' => $type ) ) ), $type );
 		}
 
@@ -148,14 +146,7 @@ final class Favorites_Test extends REST_Test_Case {
 				'id'   => $question->id,
 			)
 		);
-		$this->request(
-			'DELETE',
-			'/favorites',
-			array(
-				'type' => 'question',
-				'id'   => $question->id,
-			)
-		);
+		$this->request( 'DELETE', '/favorites/question/' . $question->id );
 
 		$this->assertContains( 'q_favorite', $this->event_names() );
 		$this->assertContains( 'q_unfavorite', $this->event_names() );
@@ -245,7 +236,7 @@ final class Favorites_Test extends REST_Test_Case {
 		$this->assertStringNotContainsString( 'A question hidden later', $this->page() );
 		$this->assertStringNotContainsString( 'A question hidden later', (string) wp_json_encode( \EasyQ\Privacy\Privacy::export_favorites( get_userdata( (int) $fan->user_id )->user_email ) ) );
 
-		$removed = $this->data( $this->request( 'DELETE', '/favorites', $params ) );
+		$removed = $this->data( $this->request( 'DELETE', '/favorites/' . $params['type'] . '/' . $params['id'] ) );
 		$this->assertTrue( $removed['deleted'] );
 		$this->assertArrayNotHasKey( 'title', $removed['previous'] );
 		$this->assertSame( array(), Services::favorites()->ids( (int) $fan->user_id, 'question' ) );
@@ -291,14 +282,7 @@ final class Favorites_Test extends REST_Test_Case {
 
 		// A favorite whose questions were hidden since can still be removed.
 		Services::post_service()->set_question_status( Actor::system(), $visible, Post::STATUS_HIDDEN );
-		$removed = $this->request(
-			'DELETE',
-			'/favorites',
-			array(
-				'type' => 'tag',
-				'id'   => 'visible-tag',
-			)
-		);
+		$removed = $this->request( 'DELETE', '/favorites/tag/visible-tag' );
 		$this->assertSame( 200, $removed->get_status() );
 	}
 }

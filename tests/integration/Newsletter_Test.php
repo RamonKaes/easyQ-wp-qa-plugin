@@ -179,7 +179,7 @@ final class Newsletter_Test extends REST_Test_Case {
 		reset_phpmailer_instance();
 
 		wp_set_current_user( $this->administrator() );
-		$this->assertSame( 200, $this->request( 'POST', '/newsletter/start' )->get_status() );
+		$this->assertSame( 200, $this->request( 'PATCH', '/newsletter', array( 'running' => true ) )->get_status() );
 		$this->assertNotFalse( wp_next_scheduled( Newsletter::CRON_HOOK ) );
 		$this->assertSame( 3, $this->data( $this->request( 'GET', '/newsletter' ) )['total'] );
 
@@ -228,11 +228,11 @@ final class Newsletter_Test extends REST_Test_Case {
 
 	public function test_only_managers_send_and_nothing_goes_out_while_off(): void {
 		wp_set_current_user( (int) $this->user()->user_id );
-		$this->assertSame( 403, $this->request( 'POST', '/newsletter/start' )->get_status() );
+		$this->assertSame( 403, $this->request( 'PATCH', '/newsletter', array( 'running' => true ) )->get_status() );
 
 		wp_set_current_user( $this->administrator() );
 		Options::update( 'newsletter', array( 'mailing_subject' => '' ) );
-		$this->assertSame( 400, $this->request( 'POST', '/newsletter/start' )->get_status() );
+		$this->assertSame( 400, $this->request( 'PATCH', '/newsletter', array( 'running' => true ) )->get_status() );
 
 		Options::update( 'newsletter', array( 'mailing_enabled' => false ) );
 		$this->assertSame( 400, $this->request( 'POST', '/newsletter/test' )->get_status() );
@@ -253,7 +253,7 @@ final class Newsletter_Test extends REST_Test_Case {
 		$this->assertSame( '', (string) Site_Meta::get( $user, Newsletter::SENT_META ), 'Erasing forgets the time of the last email.' );
 		Services::newsletter()->confirm( $user, $this->subscribe( $user ) );
 		wp_set_current_user( $this->administrator() );
-		$this->request( 'POST', '/newsletter/start' );
+		$this->request( 'PATCH', '/newsletter', array( 'running' => true ) );
 		\EasyQ\Database\Installer::deactivate();
 		$this->assertFalse( wp_next_scheduled( Newsletter::CRON_HOOK ) );
 	}

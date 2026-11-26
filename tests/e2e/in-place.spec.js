@@ -101,8 +101,7 @@ test.describe( 'Question page in place', () => {
 		expect( warnings ).toEqual( [] );
 		await requestUtils.rest( {
 			method: 'DELETE',
-			path: '/easyq/v1/favorites',
-			data: { type: 'question', id: question.id },
+			path: `/easyq/v1/favorites/question/${ question.id }`,
 		} );
 	} );
 
@@ -140,8 +139,7 @@ test.describe( 'Question page in place', () => {
 		expect( held ).toBe( true );
 		await requestUtils.rest( {
 			method: 'DELETE',
-			path: '/easyq/v1/favorites',
-			data: { type: 'question', id: question.id },
+			path: `/easyq/v1/favorites/question/${ question.id }`,
 		} );
 	} );
 
@@ -330,19 +328,18 @@ test.describe( 'Question page in place', () => {
 
 			// Another tab changes the question while this one is open.
 			await requestUtils.rest( {
-				method: 'POST',
-				path: `/easyq/v1/posts/${ question.id }/actions/${
-					state === 'closed' ? 'close' : 'hide'
-				}`,
+				method: 'PATCH',
+				path: `/easyq/v1/questions/${ question.id }`,
 				data:
 					state === 'closed'
-						? { note: 'Closed in another tab.' }
-						: {},
+						? { closed: true, note: 'Closed in another tab.' }
+						: { status: 'hidden' },
 			} );
 			if ( state === 'deleted' ) {
 				await requestUtils.rest( {
-					method: 'POST',
-					path: `/easyq/v1/posts/${ question.id }/actions/delete`,
+					method: 'DELETE',
+					path: `/easyq/v1/questions/${ question.id }`,
+					params: { force: true },
 				} );
 			}
 			await page.getByRole( 'button', { name: 'Answer' } ).click();

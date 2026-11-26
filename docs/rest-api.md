@@ -50,16 +50,29 @@ and tools.
   paginated too, ten per page by default, as core paginates terms and comments. Lists
   of settings, such as notices, profile fields and email templates, are complete, as
   core lists post types and statuses.
-- A DELETE that deletes for good (categories, profile fields, wall posts) asks for
-  `force=true`, as core asks for terms, and answers `501 rest_trash_not_supported`
-  without it; a DELETE that changes a state (a notice, a favorite, a template, a
-  message hidden for one side) takes none, as core's application passwords take none.
+- As in core, an item is deleted with `DELETE` at its own route and changed with
+  `PUT` or `PATCH` there, a change of its status included
+  (`WP_REST_Comments_Controller`); no route is named after an action. A DELETE that
+  deletes for good (questions, answers, comments, categories, profile fields, wall
+  posts) asks for `force=true`, as core asks for terms, and answers `501
+  rest_trash_not_supported` without it: hiding a post is a change of its `status`,
+  not a trash. A DELETE that changes a state (a notice, a favorite, a template, a
+  message hidden for one side, the flags of a post) takes none, as core's application
+  passwords take none.
+- A few routes `POST` something that is neither a new item nor a change of a field,
+  as core has routes of their own for that (`/wp/v2/widget-types/{id}/encode`):
+  `POST /answers/{id}/convert` (core never changes the type of an item),
+  `POST /categories/{id}/reassign` and `POST /ips/{ip}/hide-all` (many items the
+  server finds, where core's `/batch/v1` takes at most 25 listed by the client),
+  `POST /email-templates/{name}/test` and `POST /newsletter/test` (an email, no
+  change), `POST /newsletter/confirm` and `POST /unsubscribe` (the token of an emailed
+  link instead of a login), and `POST /tools/{tool}` (a batch of a tool).
 - Each item links itself, its collection, its author and the post it belongs to
   (`_links`, the last two embeddable), as core's controllers do, and plugins change a
   response with `easyq_rest_prepare_{object}` (`docs/hooks.md`).
 - Plugins can add fields with `register_rest_field()` for the object types
-  `easyq-question`, `easyq-answer`, `easyq-comment`, `easyq-post` (moderation list and
-  actions), `easyq-category`, `easyq-tag`, `easyq-user`, `easyq-user-field`,
+  `easyq-question`, `easyq-answer`, `easyq-comment`, `easyq-post` (moderation list, votes
+  and flags), `easyq-category`, `easyq-tag`, `easyq-user`, `easyq-user-field`,
   `easyq-ip`, `easyq-tool-batch`, `easyq-email-template`, `easyq-favorite`, `easyq-notice`, `easyq-message`, `easyq-feedback`, `easyq-newsletter` and `easyq-unsubscribe`. `_fields` limits a response to some fields.
 
 ## Errors
@@ -78,7 +91,7 @@ Errors use the usual WordPress format with `code`, `message` and `data.status`.
 | `easyq_ipblock` | 403 | The IP address is blocked; like a blocked user, it may still read |
 | `easyq_limit` | 429 | Rate limit reached for this hour |
 | `easyq_duplicate` | 409 | The same content was just posted (`POST /questions`, `/questions/{id}/answers`, `/posts/{id}/comments`): a question with the words of title and content of one of the five newest visible questions, or of a waiting one of the same author, as in Question2Answer; an answer or comment with the words of one of the same author on the same post, as core refuses comments (`comment_duplicate`). A guest is the visitor cookie, or the address without it. Two equal requests at the same moment pass once |
-| `easyq_changed` | 409 | Someone else changed the post first: a change of status (`hide`, `reject`, `approve`, `reshow`, `convert`), `delete` and the edit that sends a post back to moderation go through only if the post still has the status it was read with, so only the first of two moderators acting at once goes through and its events and emails happen once; an edit, `move`, `close` and `reopen` answer so as well when another request deleted the post in between |
+| `easyq_changed` | 409 | Someone else changed the post first: a change of `status`, a conversion, a `DELETE` and the edit that sends a post back to moderation go through only if the post still has the status it was read with, so only the first of two moderators acting at once goes through and its events and emails happen once; an edit, a change of `category` and of `closed` answer so as well when another request deleted the post in between |
 | `easyq_read_only` | 503 | The Q&A area is read-only: every request that changes something answers this before its own checks, unless the user manages easyQ; reading stays open |
 | `rest_post_invalid_id`, `rest_user_invalid_id`, `rest_term_invalid` | 404 | A post (question, answer, comment), user or category that is missing or not visible to the user, with core's codes for them |
 | `easyq_not_found` | 404 | Another item that is missing or not visible to the user: a user field, email template, IP address, notice or message, which core does not have |
@@ -118,7 +131,8 @@ Newly created posts carry `queued: true` if they wait for moderation.
 | `POST /questions` | Ask a question: `title`, `content`, `format` (empty for plain text or `html`; HTML of questions and answers is filtered as core filters posts, without `data-wp-*` attributes, HTML of comments as core filters comments), `tags` (array, or text as entered by users), `category`, `notify`, `email`, `name` and `remember` (anonymous authors; `remember` is the consent to the visitor cookie while the site asks for it, `show_comments_cookies_opt_in`), `extra` (only while the extra field is on), `follow` (the answer the new question follows on from, as Question2Answer asks a related question) |
 | `GET /questions/similar` | Similar questions and suggested tags for a `title`, as configured for the ask form |
 | `GET /questions/{id}` | A question; `context=edit` adds the raw content for users who may edit. While the extra field is on, `extra` holds its value as `rendered` (empty unless question pages show it) and, in the edit context, `raw` |
-| `PUT /questions/{id}` | Edit title, content, tags, category or, while the extra field is on, `extra`; `silent` hides the edit for users allowed to edit silently; `name` renames an author without an account, by that author, while such authors may give a name (as `pages/question-post.php`). Every field sent needs the right to edit, except `tags` and `category`, which the right to retag allows as well; a request without fields needs one of the two, as in core. `notify` and `email` change the notifications of the author and only the author may send them |
+| `PUT`/`PATCH /questions/{id}` | Edit title, content, tags, category or, while the extra field is on, `extra`; `silent` hides the edit for users allowed to edit silently; `name` renames an author without an account, by that author, while such authors may give a name (as `pages/question-post.php`). Every field sent needs the right to edit, except `tags` and `category`, which the right to retag allows as well; a request without fields needs one of the two, as in core. `notify` and `email` change the notifications of the author and only the author may send them. The fields of the buttons of Question2Answer each need the rule of their button, as core checks single fields (`rest_cannot_assign_sticky`): `status`, `author` (see below), `selected_answer` (an answer of the question, `null` removes the selection) and `closed`: `true` with `duplicate_of` (the original question) or `note` (the reason), `false` to reopen |
+| `DELETE /questions/{id}` | Delete a hidden question without answers, comments or duplicates for good, with `force=true`; responds with `deleted` and the `previous` question, as core responds |
 
 ### Answers
 
@@ -127,7 +141,9 @@ Newly created posts carry `queued: true` if they wait for moderation.
 | `GET /questions/{id}/answers` | Answers sorted as configured, optionally with the selected answer first; `page`, `per_page` |
 | `POST /questions/{id}/answers` | Answer: `content`, `format`, `notify`, `email`, `name`, and `remember` from authors without an account, as for questions |
 | `GET /answers/{id}` | An answer |
-| `PUT /answers/{id}` | Edit an answer: `content`, `format`, `silent`; `notify` and `email` by the author only, and `name` by an author without an account, as for questions |
+| `PUT`/`PATCH /answers/{id}` | Edit an answer: `content`, `format`, `silent`; `notify` and `email` by the author only, and `name` by an author without an account, as for questions; `status` and `author` as below |
+| `DELETE /answers/{id}` | Delete a hidden answer without comments for good, with `force=true` |
+| `POST /answers/{id}/convert` | Turn the answer into a comment on the question or, with `parent`, on another of its answers that may get comments; needs the right to edit the answer and to comment. Responds with the comment. A route of its own, since core never changes the type of an item (the type of its posts is read-only, and `WP_REST_Comments_Controller::update_item()` refuses another type with `rest_comment_invalid_type`) |
 
 ### Comments
 
@@ -137,28 +153,33 @@ Newly created posts carry `queued: true` if they wait for moderation.
 | `GET /posts/{id}/comments` | Comments on a question or answer, oldest first |
 | `POST /posts/{id}/comments` | Comment: `content`, `format`, `notify`, `email`, `name`, and `remember` from authors without an account, as for questions |
 | `GET /comments/{id}` | A comment |
-| `PUT /comments/{id}` | Edit a comment: `content`, `format`, `silent`; `notify` and `email` by the author only, and `name` by an author without an account, as for questions |
+| `PUT`/`PATCH /comments/{id}` | Edit a comment: `content`, `format`, `silent`; `notify` and `email` by the author only, and `name` by an author without an account, as for questions; `status` and `author` as below |
+| `DELETE /comments/{id}` | Delete a hidden comment for good, with `force=true` |
 
-### Votes and actions
+### Status and author
+
+`PATCH` of a question, answer or comment changes its `status`, as core changes the
+status of a comment (`WP_REST_Comments_Controller::handle_status_param()`), and, like
+core, refuses a status the post has already:
+
+| Change | Rule | Button of Question2Answer |
+| --- | --- | --- |
+| `status: hidden` | The right to hide the post, or, while it waits, to approve it | Hide, Reject |
+| `status: normal` of a post awaiting approval | The right to approve it | Approve |
+| `status: normal` of a hidden post | The right to show it again; it waits for approval if the posts of the user are moderated, unless the user may show it at once | Show again |
+| `author` with the ID of the current user | A post written without an account with the same visitor cookie, which the user could write now | Claim as mine |
+
+`queued` is set by the server only.
+
+### Votes and flags
 
 | Method and route | Description |
 | --- | --- |
-| `POST /posts/{id}/vote` | `vote`: `1`, `0` or `-1`. Questions, answers and comments only: a closing note changes only when its question is closed or reopened, so votes and actions on it answer `404` |
-| `POST /posts/{id}/actions/{action}` | Perform an action; responds with the changed post, with its question if an answer or comment was converted or moved away, or, after `delete`, with `deleted` and the `previous` post, as core responds to deleting |
+| `POST`, `PUT` or `PATCH /posts/{id}/vote` | The vote of the current user: `vote` `1`, `0` or `-1`; a setting of the user on the post, changed as core changes its settings (`/wp/v2/settings`). Questions, answers and comments only: a closing note changes only when its question is closed or reopened, so a vote, a flag or a change of it answers `404` |
+| `POST`, `PUT` or `PATCH /posts/{id}/flag` | The flag of the current user: `flag` `true` or `false` |
+| `DELETE /posts/{id}/flags` | Remove the flags of all users, as core removes all application passwords of a user at once |
 
-| Action | Parameters | Description |
-| --- | --- | --- |
-| `select` | `answer` | Select the best answer of the question `{id}`; without `answer`, `400` |
-| `unselect` | – | Remove the selection |
-| `flag`, `unflag`, `clear-flags` | – | Flag, remove own flag, remove all flags |
-| `hide`, `reshow` | – | Hide, show again |
-| `approve`, `reject` | – | Moderate a queued post |
-| `delete` | – | Delete a hidden post without dependents |
-| `close` | `duplicate_of` or `note` | Close as duplicate or with a reason |
-| `reopen` | – | Reopen |
-| `claim` | – | Take over an anonymous post written with the same visitor cookie |
-| `convert` | `parent` | Convert an answer into a comment on the question or another answer |
-| `move` | `category` | Move a question to another category |
+Each responds with the post.
 
 ### Categories, tags and users
 
@@ -173,22 +194,23 @@ Newly created posts carry `queued: true` if they wait for moderation.
 | `GET /tags` | Tags by popularity; `search` completes a prefix, `page` and `per_page` paginate |
 | `GET /users` | `sort`: users by points (`points`, those who took part), the newest users (`newest`), users with special levels (`special`) or the favorites of the current user (`favorites`); paginated, each with name, link, avatar, level, title and points. `newest` and `special` follow the permissions of the matching Q2A pages and list the profiles the viewer may open: users who took part, or every user for those who may list users (`list_users`), as core sorts users by their registration only for them. `search` finds users shown to the viewer by name, in the columns core searches for those who may not list users |
 | `GET /users/{id}` | Public Q&A profile: name, avatar, level, title, points, rank, activity counts and the profile fields the viewer may see. As core shows users, a profile is public once its user took part in the Q&A area; until then only the user and those who may list or edit users see it, and others get `404`, here, on the wall and on the profile page. The date of the registration is in the edit context, which, as in core, only they may ask for (`rest_forbidden_context` otherwise). On multisite, users of other sites only have a profile once they took part |
-| `POST /users/{id}/actions/{action}` | `approve`, `block` or `unblock` a user, as a moderator may on the profile page of Question2Answer: a user below the level of the moderator (any user for a super administrator, or for who may edit the user in WordPress), never oneself; `approve` only while new users are moderated (400 otherwise), `block` not for moderators and higher (403). Answers `id`, `awaiting_approval` and `blocked`. The profile page offers the same as buttons that work without JavaScript |
+| `PUT`/`PATCH /users/{id}` | Approve (`awaiting_approval: false`), block or unblock (`blocked`) a user, as a moderator may on the profile page of Question2Answer: a user below the level of the moderator (any user for a super administrator, or for who may edit the user in WordPress), never oneself; approving only while new users are moderated (400 otherwise), blocking not for moderators and higher (403). Core changes the roles of a user in the same way, as a field with a right of its own. Responds with the profile, which shows `awaiting_approval` and `blocked` to those who may change them. The profile page offers the same as buttons that work without JavaScript |
 | `GET /users/me` | The profile of the current user, with all profile fields, including those hidden from others |
 | `POST /users/me` | Also `PUT` and `PATCH`, as `/wp/v2/users/me`. Change the own profile: `fields` (object of field name and value), `remove_avatar`, `notifications` (whether the user gets emails about their posts; only the current user sees this field), `messages` and `wall` (whether others may send the user private messages or post on their wall), or a new avatar as multipart upload in the field `avatar` (JPEG, PNG, GIF or WebP; turned upright, cropped to a square, without metadata; refused with `400` if it has more pixels than the memory for images can decode; every attempt counts towards the upload rate limit, as in Question2Answer). Name, email address and password are changed in the WordPress profile |
 
 Unless the site allows it in the posting settings, a question needs a category once
 categories exist, and that category must not have subcategories. This applies to
-`POST /questions`, to `category` in `PUT /questions/{id}` (`null` removes the
-category) and to the `move` action; a question may always keep the category it has.
+`POST /questions` and to `category` in `PUT`/`PATCH /questions/{id}` (`null` removes
+the category); a question may always keep the category it has.
 
 ### Favorites
 
 | Method and route | Description |
 | --- | --- |
 | `GET /favorites` | The favorites of the logged in user: `type` (`question`, `user`, `tag`, `category`), `page`, `per_page`. Each item has `type`, `id`, `title` and `link` |
-| `POST /favorites` | Add a favorite: `type`, and `id` with the ID, for tags the name; `201`, without `Location`, since a favorite has no route of its own. Adding it twice changes nothing. Your own user answers `400`, what does not exist `404` |
-| `DELETE /favorites` | Remove a favorite: `type` and `id`; responds with `deleted` and `previous` |
+| `POST /favorites` | Add a favorite: `type`, and `id` with the ID, for tags the name; `201` with its route in `Location`. Adding it twice changes nothing. Your own user answers `400`, what does not exist `404` |
+| `GET /favorites/{type}/{id}` | A favorite of the logged in user; `404` if it is none |
+| `DELETE /favorites/{type}/{id}` | Remove a favorite; responds with `deleted` and `previous` |
 
 ### Walls and private messages
 
@@ -212,7 +234,8 @@ category) and to the `move` action; a question may always keep the category it h
 | Method and route | Description |
 | --- | --- |
 | `GET /newsletter` | Progress of the sending: `running`, `done`, `total`. Needs `easyq_manage` |
-| `POST /newsletter/{action}` | `start` or `cancel` the sending in batches by WP-Cron, or send a `test` to yourself. Needs `easyq_manage` |
+| `PUT`/`PATCH /newsletter` | `running`: `true` starts the sending in batches by WP-Cron, `false` cancels it; a setting of the site, as core changes its settings. Needs `easyq_manage` |
+| `POST /newsletter/test` | Send the newsletter to yourself. Needs `easyq_manage` |
 | `POST /newsletter/confirm` | Confirm a subscription: `user` and `key` from the confirmation email; the key is used up and expires after a day (`user_request_key_expiration`) |
 | `POST /users/me` with `newsletter` | `true` sends the email to confirm, `false` ends the subscription |
 | `POST /unsubscribe` with `user` and `token` | Stops the newsletter, also as the one-click unsubscribe of mail programs (RFC 8058) |
@@ -240,12 +263,11 @@ category) and to the `move` action; a question may always keep the category it h
 | --- | --- |
 | `GET /posts` | Questions, answers and comments for moderators (`easyq_moderate`), newest first: `view` (`all`, `pending`, `flagged` with the most flags first, `hidden`, `closed`), `type` (`question`, `answer`, `comment`), `category` (includes subcategories), `author`, `ip`, `search` (title and text), `month` (`YYYYMM`), `page`, `per_page`. Posts awaiting approval and hidden posts are only listed where the user may handle them; with category levels, that is in those categories. With `ip`, users who may see IP addresses (`easyq_view_ips`) may list too |
 | `GET /ips/{ip}` | Whether an IP address is blocked, the rules of the block list that match it, and whether the user may block it (`can_block`) and hide its posts (`can_hide_all`). Needs `easyq_view_ips` |
-| `POST /ips/{ip}/block` | Add the address to the block list of the spam settings. Needs `easyq_view_ips` and the level Moderator in any category, as in Q2A |
-| `POST /ips/{ip}/unblock` | Remove every rule that matches the address, including ranges and wildcards, as in Q2A; responds with the removed rules in `removed` |
-| `POST /ips/{ip}/hide-all` | Hide the visible posts created from the address, each through the `hide` action and its checks; responds with the number in `hidden`. Also needs the permission to hide posts |
+| `PUT`/`PATCH /ips/{ip}` | `blocked`: `true` adds the address to the block list of the spam settings, `false` removes every rule that matches it, including ranges and wildcards, as in Q2A, and responds with the removed rules in `removed`. Needs `easyq_view_ips` and the level Moderator in any category, as in Q2A |
+| `POST /ips/{ip}/hide-all` | Hide the visible posts created from the address, each through `status: hidden` of its route and its checks; responds with the number in `hidden`. Also needs the permission to hide posts |
 
-Actions on single posts, such as `approve`, `hide` or `delete`, are under
-`POST /posts/{id}/actions/{action}`.
+Single posts are approved, hidden or deleted at their own routes (`PATCH` and
+`DELETE /questions/{id}`, `/answers/{id}`, `/comments/{id}`).
 
 ### User fields
 

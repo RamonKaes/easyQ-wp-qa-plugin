@@ -95,8 +95,8 @@ final class Messages_Controller extends Controller {
 				),
 				array(
 					'methods'             => WP_REST_Server::CREATABLE,
-					'callback'            => array( $this, 'post_on_wall' ),
-					'permission_callback' => array( $this, 'post_on_wall_permissions_check' ),
+					'callback'            => array( $this, 'create_wall_post' ),
+					'permission_callback' => array( $this, 'create_wall_post_permissions_check' ),
 					'args'                => $content,
 				),
 				'schema' => array( $this, 'get_public_item_schema' ),
@@ -209,7 +209,7 @@ final class Messages_Controller extends Controller {
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 * @return WP_REST_Response|WP_Error
 	 */
-	public function post_on_wall( $request ): WP_REST_Response|WP_Error {
+	public function create_wall_post( $request ): WP_REST_Response|WP_Error {
 		$owner = $this->owner( $request );
 		if ( $owner instanceof WP_Error ) {
 			return $owner;
@@ -248,7 +248,7 @@ final class Messages_Controller extends Controller {
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 * @return true|WP_Error
 	 */
-	public function post_on_wall_permissions_check( $request ): bool|WP_Error {
+	public function create_wall_post_permissions_check( $request ): bool|WP_Error {
 		$owner = $this->owner( $request );
 		if ( $owner instanceof WP_Error ) {
 			return $owner;

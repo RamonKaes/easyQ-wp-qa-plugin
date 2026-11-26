@@ -12,6 +12,7 @@ use EasyQ\Actor;
 use EasyQ\Capabilities;
 use EasyQ\Posts\Moderation_Query;
 use EasyQ\REST\Controller;
+use EasyQ\REST\Post_Actions;
 use EasyQ\REST\IPs_Controller;
 use EasyQ\Services;
 use EasyQ\Limits\IP_Blocks;
@@ -306,7 +307,12 @@ final class Posts_Screen {
 
 		if ( in_array( $ip_action, self::IP_ACTIONS, true ) && null !== $filters['ip'] ) {
 			check_admin_referer( 'easyq-ip_' . $filters['ip'] );
-			$response = rest_do_request( new WP_REST_Request( 'POST', '/' . Controller::NAMESPACE . '/ips/' . $filters['ip'] . '/' . $ip_action ) );
+			// Blocking changes the address, hiding all its posts has a route of its own (IPs_Controller).
+			$request = new WP_REST_Request( 'hide-all' === $ip_action ? 'POST' : 'PATCH', '/' . Controller::NAMESPACE . '/ips/' . $filters['ip'] . ( 'hide-all' === $ip_action ? '/hide-all' : '' ) );
+			if ( 'hide-all' !== $ip_action ) {
+				$request->set_param( 'blocked', 'block' === $ip_action );
+			}
+			$response = rest_do_request( $request );
 			$data     = $response->get_data();
 			$hidden   = is_array( $data ) && is_int( $data['hidden'] ?? null ) ? $data['hidden'] : 0;
 
@@ -333,8 +339,8 @@ final class Posts_Screen {
 		$done   = 0;
 		$failed = 0;
 		foreach ( $ids as $id ) {
-			$response = rest_do_request( new WP_REST_Request( 'POST', '/' . Controller::NAMESPACE . '/posts/' . $id . '/actions/' . $action ) );
-			if ( $response->is_error() ) {
+			$response = Post_Actions::run( $id, $action );
+			if ( null === $response || $response->is_error() ) {
 				++$failed;
 			} else {
 				++$done;

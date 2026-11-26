@@ -57,18 +57,18 @@ final class Posts_REST_Test extends REST_Test_Case {
 		$answer   = $this->answer( $this->user(), $question );
 
 		$this->login();
-		$this->assertSame( 403, $this->request( 'POST', '/posts/' . $question->id . '/actions/select', array( 'answer' => $answer->id ) )->get_status() );
+		$this->assertSame( 403, $this->request( 'PATCH', '/questions/' . $question->id, array( 'selected_answer' => $answer->id ) )->get_status() );
 
 		wp_set_current_user( (int) $asker->user_id );
-		$data = $this->data( $this->request( 'POST', '/posts/' . $question->id . '/actions/select', array( 'answer' => $answer->id ) ) );
+		$data = $this->data( $this->request( 'PATCH', '/questions/' . $question->id, array( 'selected_answer' => $answer->id ) ) );
 		$this->assertSame( $answer->id, $data['selected_answer'] );
 
-		$this->assertSame( 400, $this->request( 'POST', '/posts/' . $question->id . '/actions/select', array( 'answer' => $question->id ) )->get_status() );
-		// Without the answer: refused, and the selection stays.
-		$this->assertSame( 400, $this->request( 'POST', '/posts/' . $question->id . '/actions/select' )->get_status() );
+		$this->assertSame( 400, $this->request( 'PATCH', '/questions/' . $question->id, array( 'selected_answer' => $question->id ) )->get_status() );
+		// Not an answer: refused, and the selection stays.
+		$this->assertSame( 400, $this->request( 'PATCH', '/questions/' . $question->id, array( 'selected_answer' => 'none' ) )->get_status() );
 		$this->assertSame( $answer->id, $this->post( $question->id )->selected_child_id );
 
-		$data = $this->data( $this->request( 'POST', '/posts/' . $question->id . '/actions/unselect' ) );
+		$data = $this->data( $this->request( 'PATCH', '/questions/' . $question->id, array( 'selected_answer' => null ) ) );
 		$this->assertNull( $data['selected_answer'] );
 	}
 
@@ -77,10 +77,10 @@ final class Posts_REST_Test extends REST_Test_Case {
 		$question = $this->ask( $this->user() );
 		$this->login();
 
-		$data = $this->data( $this->request( 'POST', '/posts/' . $question->id . '/actions/flag' ) );
+		$data = $this->data( $this->request( 'PATCH', '/posts/' . $question->id . '/flag', array( 'flag' => true ) ) );
 		$this->assertTrue( $data['flags']['user'] );
 
-		$data = $this->data( $this->request( 'POST', '/posts/' . $question->id . '/actions/unflag' ) );
+		$data = $this->data( $this->request( 'PATCH', '/posts/' . $question->id . '/flag', array( 'flag' => false ) ) );
 		$this->assertFalse( $data['flags']['user'] );
 	}
 
@@ -88,27 +88,37 @@ final class Posts_REST_Test extends REST_Test_Case {
 		$question = $this->ask( $this->user() );
 		$this->login( 'editor' );
 
-		$this->assertSame( 'hidden', $this->data( $this->request( 'POST', '/posts/' . $question->id . '/actions/hide' ) )['status'] );
-		$this->assertSame( 'normal', $this->data( $this->request( 'POST', '/posts/' . $question->id . '/actions/reshow' ) )['status'] );
+		$route = '/questions/' . $question->id;
+		$this->assertSame( 'hidden', $this->data( $this->request( 'PATCH', $route, array( 'status' => 'hidden' ) ) )['status'] );
+		$this->assertSame( 'normal', $this->data( $this->request( 'PATCH', $route, array( 'status' => 'normal' ) ) )['status'] );
+		// A status the post has already is nothing to change, as core refuses it (`handle_status_param()`).
+		$this->assertSame( 403, $this->request( 'PATCH', $route, array( 'status' => 'normal' ) )->get_status() );
+		// Only the server puts a post into moderation.
+		$this->assertSame( 400, $this->request( 'PATCH', $route, array( 'status' => 'queued' ) )->get_status() );
 
-		$this->request( 'POST', '/posts/' . $question->id . '/actions/hide' );
+		$this->request( 'PATCH', $route, array( 'status' => 'hidden' ) );
+		// As core for items without trash: `force` or 501.
+		$refused = $this->request( 'DELETE', $route );
+		$this->assertSame( array( 501, 'rest_trash_not_supported' ), array( $refused->get_status(), $refused->as_error()?->get_error_code() ) );
+		$this->assertNotNull( Services::posts()->find( $question->id ) );
 		// As core responds to deleting: `deleted` and the item as it was.
-		$deleted = $this->data( $this->request( 'POST', '/posts/' . $question->id . '/actions/delete' ) );
+		$deleted = $this->data( $this->request( 'DELETE', $route, array( 'force' => true ) ) );
 		$this->assertSame( array( 'deleted', 'previous' ), array_keys( $deleted ) );
 		$this->assertTrue( $deleted['deleted'] );
 		$this->assertSame( $question->id, $deleted['previous']['id'] );
 		$this->assertSame( 'question', $deleted['previous']['type'] );
 		$this->assertSame( 'hidden', $deleted['previous']['status'] );
 		$this->assertNull( Services::posts()->find( $question->id ) );
-		$this->assertSame( 404, $this->request( 'POST', '/posts/' . $question->id . '/actions/delete' )->get_status() );
+		$this->assertSame( 404, $this->request( 'DELETE', $route, array( 'force' => true ) )->get_status() );
 	}
 
 	public function test_subscribers_cannot_moderate(): void {
 		$question = $this->ask( $this->user() );
 		$this->login();
 
-		$this->assertSame( 403, $this->request( 'POST', '/posts/' . $question->id . '/actions/hide' )->get_status() );
-		$this->assertSame( 400, $this->request( 'POST', '/posts/' . $question->id . '/actions/unknown' )->get_status() );
+		$this->assertSame( 403, $this->request( 'PATCH', '/questions/' . $question->id, array( 'status' => 'hidden' ) )->get_status() );
+		$this->assertSame( 403, $this->request( 'DELETE', '/questions/' . $question->id, array( 'force' => true ) )->get_status() );
+		$this->assertSame( 'normal', $this->post( $question->id )->status() );
 	}
 
 	public function test_approves_and_rejects_queued_posts(): void {
@@ -116,8 +126,8 @@ final class Posts_REST_Test extends REST_Test_Case {
 		$other  = $this->ask( $this->user(), 'Another queued question', 'x', array(), null, true );
 		$this->login( 'editor' );
 
-		$this->assertSame( 'normal', $this->data( $this->request( 'POST', '/posts/' . $queued->id . '/actions/approve' ) )['status'] );
-		$this->assertSame( 'hidden', $this->data( $this->request( 'POST', '/posts/' . $other->id . '/actions/reject' ) )['status'] );
+		$this->assertSame( 'normal', $this->data( $this->request( 'PATCH', '/questions/' . $queued->id, array( 'status' => 'normal' ) ) )['status'] );
+		$this->assertSame( 'hidden', $this->data( $this->request( 'PATCH', '/questions/' . $other->id, array( 'status' => 'hidden' ) ) )['status'] );
 	}
 
 	public function test_closes_and_reopens(): void {
@@ -125,16 +135,44 @@ final class Posts_REST_Test extends REST_Test_Case {
 		$question = $this->ask( $this->user() );
 		$this->login( 'editor' );
 
-		$this->assertSame( 400, $this->request( 'POST', '/posts/' . $question->id . '/actions/close' )->get_status() );
-		$this->assertSame( 400, $this->request( 'POST', '/posts/' . $question->id . '/actions/close', array( 'duplicate_of' => $question->id ) )->get_status() );
+		$this->assertSame( 400, $this->request( 'PATCH', '/questions/' . $question->id, array( 'closed' => true ) )->get_status() );
+		$this->assertSame(
+			400,
+			$this->request(
+				'PATCH',
+				'/questions/' . $question->id,
+				array(
+					'closed'       => true,
+					'duplicate_of' => $question->id,
+				)
+			)->get_status()
+		);
 
-		$data = $this->data( $this->request( 'POST', '/posts/' . $question->id . '/actions/close', array( 'duplicate_of' => $original->id ) ) );
+		$data = $this->data(
+			$this->request(
+				'PATCH',
+				'/questions/' . $question->id,
+				array(
+					'closed'       => true,
+					'duplicate_of' => $original->id,
+				)
+			)
+		);
 		$this->assertTrue( $data['closed'] );
 		$this->assertSame( $original->id, $data['closed_by'] );
 
-		$this->assertFalse( $this->data( $this->request( 'POST', '/posts/' . $question->id . '/actions/reopen' ) )['closed'] );
+		$this->assertFalse( $this->data( $this->request( 'PATCH', '/questions/' . $question->id, array( 'closed' => false ) ) )['closed'] );
 
-		$data = $this->data( $this->request( 'POST', '/posts/' . $question->id . '/actions/close', array( 'note' => 'Not a question.' ) ) );
+		$data = $this->data(
+			$this->request(
+				'PATCH',
+				'/questions/' . $question->id,
+				array(
+					'closed' => true,
+					'note'   => 'Not a question.',
+				)
+			)
+		);
 		$this->assertTrue( $data['closed'] );
 	}
 
@@ -145,7 +183,7 @@ final class Posts_REST_Test extends REST_Test_Case {
 		$hidden   = $this->answer( $this->user(), $question, 'A hidden answer.' );
 		Services::post_service()->set_answer_status( new Actor( $this->administrator() ), $hidden, $question, Post::STATUS_HIDDEN );
 		$this->login( 'editor' );
-		$convert = fn ( array $params = array() ): \WP_REST_Response => $this->request( 'POST', '/posts/' . $answer->id . '/actions/convert', $params );
+		$convert = fn ( array $params = array() ): \WP_REST_Response => $this->request( 'POST', '/answers/' . $answer->id . '/convert', $params );
 
 		// Comments on questions are off by default, so the question is no target, as in Question2Answer.
 		$this->assertSame( 400, $convert()->get_status() );
@@ -212,7 +250,7 @@ final class Posts_REST_Test extends REST_Test_Case {
 		$other    = $this->answer( $this->user(), $question, 'Another answer.' );
 		$this->login( 'editor' );
 
-		$data = $this->data( $this->request( 'POST', '/posts/' . $answer->id . '/actions/convert', array( 'parent' => $other->id ) ) );
+		$data = $this->data( $this->request( 'POST', '/answers/' . $answer->id . '/convert', array( 'parent' => $other->id ) ) );
 
 		$this->assertSame( 'comment', $data['type'] );
 		$this->assertSame( $other->id, $data['parent'] );
@@ -224,8 +262,8 @@ final class Posts_REST_Test extends REST_Test_Case {
 		$this->assertIsInt( $category );
 		$this->login( 'editor' );
 
-		$this->assertSame( 400, $this->request( 'POST', '/posts/' . $question->id . '/actions/move', array( 'category' => 999 ) )->get_status() );
-		$this->assertSame( $category, $this->data( $this->request( 'POST', '/posts/' . $question->id . '/actions/move', array( 'category' => $category ) ) )['category']['id'] );
+		$this->assertSame( 400, $this->request( 'PATCH', '/questions/' . $question->id, array( 'category' => 999 ) )->get_status() );
+		$this->assertSame( $category, $this->data( $this->request( 'PATCH', '/questions/' . $question->id, array( 'category' => $category ) ) )['category']['id'] );
 	}
 
 	public function test_claims_anonymous_posts_with_the_visitor_cookie(): void {
@@ -241,12 +279,59 @@ final class Posts_REST_Test extends REST_Test_Case {
 		$question = $this->post( Services::post_service()->create_question( new Actor( null, 4242 ), 'Anonymous question title', 'x', '', array() ) );
 		$user_id  = $this->login();
 
-		$this->assertSame( 403, $this->request( 'POST', '/posts/' . $question->id . '/actions/claim' )->get_status() );
+		$this->assertSame( 403, $this->request( 'PATCH', '/questions/' . $question->id, array( 'author' => $user_id ) )->get_status() );
 
 		$_COOKIE[ \EasyQ\Util\Cookies::name( \EasyQ\Users\Visitor_Cookie::NAME ) ] = '4242';
-		$data = $this->data( $this->request( 'POST', '/posts/' . $question->id . '/actions/claim' ) );
+		// For themselves only.
+		$this->assertSame( 403, $this->request( 'PATCH', '/questions/' . $question->id, array( 'author' => $this->administrator() ) )->get_status() );
+		$data = $this->data( $this->request( 'PATCH', '/questions/' . $question->id, array( 'author' => $user_id ) ) );
 
 		$this->assertSame( $user_id, $data['author']['id'] );
+	}
+
+	public function test_the_buttons_send_the_requests_of_the_rest_api_that_exist(): void {
+		$question = $this->ask( $this->user() );
+		$answer   = $this->answer( $this->user(), $question );
+		$hidden   = $this->ask( $this->user(), 'A hidden question for the buttons' );
+		Services::post_service()->set_question_status( Actor::system(), $hidden, Post::STATUS_HIDDEN );
+		$queued = $this->ask( $this->user(), 'A queued question for the buttons', 'x', array(), null, true );
+		$this->login( 'editor' );
+
+		// Approving and rejecting are for posts awaiting approval, showing again for hidden posts.
+		$this->assertNull( \EasyQ\REST\Post_Actions::run( $question->id, 'approve' ) );
+		$this->assertNull( \EasyQ\REST\Post_Actions::run( $hidden->id, 'approve' ) );
+		$this->assertNull( \EasyQ\REST\Post_Actions::run( $hidden->id, 'reject' ) );
+		$this->assertNull( \EasyQ\REST\Post_Actions::run( $question->id, 'reshow' ) );
+		$this->assertNull( \EasyQ\REST\Post_Actions::run( $question->id, 'unknown' ) );
+		$this->assertSame( 'hidden', $this->post( $hidden->id )->status() );
+		$this->assertSame( 200, \EasyQ\REST\Post_Actions::run( $hidden->id, 'reshow' )?->get_status() );
+		$this->assertSame( 'normal', $this->post( $hidden->id )->status() );
+
+		// Every button is a method of a route of the server.
+		Services::post_service()->set_question_status( Actor::system(), $this->post( $hidden->id ), Post::STATUS_HIDDEN );
+		$routes = rest_get_server()->get_routes( 'easyq/v1' );
+		$wrong  = array();
+		foreach ( \EasyQ\REST\Post_Actions::NAMES as $name ) {
+			$post   = in_array( $name, array( 'convert' ), true ) ? $answer->id : $question->id;
+			$button = \EasyQ\REST\Post_Actions::request( $post, $name, array( 'answer' => $answer->id ) ) ?? \EasyQ\REST\Post_Actions::request( $hidden->id, $name ) ?? \EasyQ\REST\Post_Actions::request( $queued->id, $name );
+			if ( null === $button ) {
+				$wrong[] = "$name: no request";
+				continue;
+			}
+			[ $method, $route ] = $button;
+			$found              = false;
+			foreach ( $routes as $pattern => $handlers ) {
+				if ( 1 === preg_match( '@^' . $pattern . '$@i', '/easyq/v1' . $route ) ) {
+					foreach ( $handlers as $handler ) {
+						$found = $found || ! empty( ( $handler['methods'] ?? array() )[ $method ] );
+					}
+				}
+			}
+			if ( ! $found ) {
+				$wrong[] = "$name: $method $route";
+			}
+		}
+		$this->assertSame( array(), $wrong );
 	}
 
 	public function test_hidden_posts_respond_with_not_found_to_others(): void {

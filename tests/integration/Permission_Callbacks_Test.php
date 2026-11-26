@@ -127,14 +127,7 @@ final class Permission_Callbacks_Test extends REST_Test_Case {
 		$this->assertSame( array( 'easyq_favorite_self', 400 ), array( $self->get_error_code(), $self->get_error_data()['status'] ) );
 		$this->assertSame(
 			404,
-			$this->permission(
-				'DELETE',
-				'/favorites',
-				array(
-					'type' => 'question',
-					'id'   => 999999,
-				)
-			)->get_error_data()['status']
+			$this->permission( 'DELETE', '/favorites/question/999999' )->get_error_data()['status']
 		);
 
 		wp_set_current_user( 0 );

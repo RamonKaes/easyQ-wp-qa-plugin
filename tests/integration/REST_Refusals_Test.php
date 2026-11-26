@@ -53,8 +53,8 @@ final class REST_Refusals_Test extends REST_Test_Case {
 			),
 			array( 'DELETE', '/email-templates/no_such_email', array() ),
 			array( 'POST', '/email-templates/no_such_email/test', array() ),
-			array( 'POST', '/ips/1.2.3/block', array() ),
-			array( 'POST', '/ips/1.2.3/unblock', array() ),
+			array( 'PATCH', '/ips/1.2.3', array( 'blocked' => true ) ),
+			array( 'PATCH', '/ips/1.2.3', array( 'blocked' => false ) ),
 			array( 'POST', '/ips/1.2.3/hide_all', array() ),
 			array( 'DELETE', '/user-fields/99999', array( 'force' => true ) ),
 		) as [ $method, $route, $params ] ) {
@@ -144,7 +144,7 @@ final class REST_Refusals_Test extends REST_Test_Case {
 		$this->assertSame( 404, ( new \EasyQ\REST\IPs_Controller() )->hide_all( $request( array( 'ip' => '1.2.3' ) ) )->get_error_data()['status'] ?? null );
 		$this->assertSame(
 			404,
-			( new \EasyQ\REST\Messages_Controller() )->post_on_wall(
+			( new \EasyQ\REST\Messages_Controller() )->create_wall_post(
 				$request(
 					array(
 						'id'      => 99999,

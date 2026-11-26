@@ -130,8 +130,9 @@ test.describe( 'WP-CLI', () => {
 			},
 		} );
 		await requestUtils.rest( {
-			method: 'POST',
-			path: `/easyq/v1/posts/${ question.id }/actions/hide`,
+			method: 'PATCH',
+			path: `/easyq/v1/questions/${ question.id }`,
+			data: { status: 'hidden' },
 		} );
 
 		const declined = wp( [ 'easyq', 'recalc', 'delete-hidden' ] );

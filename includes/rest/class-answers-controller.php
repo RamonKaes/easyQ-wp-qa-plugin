@@ -8,6 +8,7 @@
 
 namespace EasyQ\REST;
 
+use EasyQ\Actor;
 use EasyQ\Limits\Limits;
 use EasyQ\Posts\Duplicates;
 use EasyQ\Posts\Post;
@@ -29,11 +30,13 @@ defined( 'ABSPATH' ) || exit;
  * - `GET  /easyq/v1/questions/{question}/answers`
  * - `POST /easyq/v1/questions/{question}/answers`
  * - `GET  /easyq/v1/answers/{id}`
- * - `PUT  /easyq/v1/answers/{id}`
+ * - `PUT|PATCH /easyq/v1/answers/{id}`
+ * - `DELETE /easyq/v1/answers/{id}` with `force`
+ * - `POST /easyq/v1/answers/{id}/convert`: turns the answer into a comment
  *
  * @since 0.1.0
  */
-final class Answers_Controller extends Controller {
+final class Answers_Controller extends Post_Item_Controller {
 
 	/**
 	 * Route base.
@@ -70,29 +73,24 @@ final class Answers_Controller extends Controller {
 			)
 		);
 
+		$this->register_item_route();
+
 		register_rest_route(
 			self::NAMESPACE,
-			'/' . $this->rest_base . '/(?P<id>\d+)',
+			'/' . $this->rest_base . '/(?P<id>\d+)/convert',
 			array(
 				array(
-					'methods'             => WP_REST_Server::READABLE,
-					'callback'            => array( $this, 'get_item' ),
-					'permission_callback' => array( $this, 'get_item_permissions_check' ),
-					'args'                => array( 'context' => $this->get_context_param( array( 'default' => 'view' ) ) ),
-				),
-				array(
-					'methods'             => WP_REST_Server::EDITABLE,
-					'callback'            => array( $this, 'update_item' ),
-					'permission_callback' => array( $this, 'update_item_permissions_check' ),
-					'args'                => Post_Input::edit_args() + array(
-						'silent' => array(
-							'description' => __( 'Whether to hide that the answer was edited.', 'easyq' ),
-							'type'        => 'boolean',
-							'default'     => false,
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'convert' ),
+					'permission_callback' => array( $this, 'convert_permissions_check' ),
+					'args'                => array(
+						'parent' => array(
+							'description' => __( 'The question, or another of its answers, that the comment belongs to.', 'easyq' ),
+							'type'        => 'integer',
 						),
 					),
 				),
-				'schema' => array( $this, 'get_public_item_schema' ),
+				'schema' => array( $this, 'get_convert_schema' ),
 			)
 		);
 	}
@@ -265,22 +263,31 @@ final class Answers_Controller extends Controller {
 	}
 
 	/**
-	 * Checks whether the request may edit the answer.
+	 * Returns the base type of the posts of the controller.
 	 *
 	 * @since 0.1.0
 	 *
-	 * @param WP_REST_Request $request Request.
-	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
-	 * @return true|WP_Error
+	 * @return string
 	 */
-	public function update_item_permissions_check( $request ): bool|WP_Error {
-		$actor  = $this->actor();
-		$answer = $this->visible_post( (int) self::int_param( $request, 'id' ), $actor, Post::ANSWER );
-		if ( $answer instanceof WP_Error ) {
-			return $answer;
-		}
+	protected function post_type(): string {
+		return Post::ANSWER;
+	}
 
-		return $this->check_edit( $answer, $actor, $request );
+	/**
+	 * Returns the arguments of an edited answer.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	protected function edit_args(): array {
+		return Post_Input::edit_args() + array(
+			'silent' => array(
+				'description' => __( 'Whether to hide that the answer was edited.', 'easyq' ),
+				'type'        => 'boolean',
+				'default'     => false,
+			),
+		);
 	}
 
 	/**
@@ -288,15 +295,15 @@ final class Answers_Controller extends Controller {
 	 *
 	 * @since 0.1.0
 	 *
+	 * @param Post            $answer  Answer.
+	 * @param Actor           $actor   The actor.
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
-	 * @return WP_REST_Response|WP_Error
+	 * @return true|WP_Error
 	 */
-	public function update_item( $request ): WP_REST_Response|WP_Error {
-		$actor    = $this->actor();
-		$answer   = Services::posts()->find( (int) self::int_param( $request, 'id' ) );
-		$question = null === $answer ? null : Services::post_service()->question_of( $answer );
-		if ( null === $answer || null === $question ) {
+	protected function edit_content( Post $answer, Actor $actor, WP_REST_Request $request ): bool|WP_Error {
+		$question = Services::post_service()->question_of( $answer );
+		if ( null === $question ) {
 			// Not covered: the permission check found the question; this guards its deletion in between.
 			return REST_Errors::not_found();
 		}
@@ -325,10 +332,89 @@ final class Answers_Controller extends Controller {
 			return Post_Service::conflict();
 		}
 
-		$updated = Services::posts()->find( $answer->id );
-		$request->set_param( 'context', 'edit' );
+		return true;
+	}
 
-		return null === $updated ? REST_Errors::not_found() : $this->respond_with_post( $updated, $actor, $request );
+	/**
+	 * Checks whether the request may turn the answer into a comment: the right to edit it and
+	 * to comment, as Question2Answer offers the conversion in the edit form of an answer
+	 * (`qa_page_q_edit_a_form()`).
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 * @return true|WP_Error
+	 */
+	public function convert_permissions_check( $request ): bool|WP_Error {
+		$actor  = $this->actor();
+		$answer = $this->visible_post( (int) self::int_param( $request, 'id' ), $actor, Post::ANSWER );
+		if ( $answer instanceof WP_Error ) {
+			return $answer;
+		}
+
+		$rules = Services::permissions()->post_rules( $answer, $actor );
+		if ( Post::ANSWER !== $answer->type || ! $rules['editable'] ) {
+			return REST_Errors::permission( $this->refusal( $answer, $actor, $rules, null === $actor->user_id ? 'login' : 'level' ) );
+		}
+
+		return $this->check( 'permit_post_c', $actor, $answer );
+	}
+
+	/**
+	 * Turns the answer into a comment on the question or on another of its answers, and responds
+	 * with the comment.
+	 *
+	 * Core has no change of the type of an item: the type of its posts is read-only
+	 * (`WP_REST_Posts_Controller::get_item_schema()`), and a comment of another type is refused
+	 * with `rest_comment_invalid_type` (`WP_REST_Comments_Controller::update_item()`). The
+	 * conversion is therefore a route of its own, as core has routes of their own for what is no
+	 * field of an item (`/wp/v2/widget-types/{id}/encode`, `WP_REST_Widget_Types_Controller`).
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function convert( $request ): WP_REST_Response|WP_Error {
+		$actor    = $this->actor();
+		$answer   = Services::posts()->find( (int) self::int_param( $request, 'id' ) );
+		$question = null === $answer ? null : Services::post_service()->question_of( $answer );
+		if ( null === $answer || null === $question ) {
+			// Not covered: the permission check found the post; this guards its deletion in between.
+			return REST_Errors::not_found();
+		}
+
+		$parent_id = self::int_param( $request, 'parent' ) ?? $question->id;
+		$answers   = Services::posts()->answers_of( $question->id );
+		$target    = $parent_id === $question->id ? $question : ( $parent_id !== $answer->id ? ( $answers[ $parent_id ] ?? null ) : null );
+		// Question2Answer offers only targets that may get comments and are not hidden (`qa-include/pages/question-post.php`,
+		// `qa_page_q_edit_a_form()`); the rule `commentable` is false for hidden posts as well.
+		if ( null === $target || ! Services::permissions()->post_rules( $target, $actor, $target === $question ? null : $question )['commentable'] ) {
+			return self::invalid( 'parent', __( 'The comment must belong to the question or another of its answers that may get comments.', 'easyq' ) );
+		}
+
+		if ( ! Services::post_service()->answer_to_comment( $actor, $answer, $question, $parent_id, (string) $answer->content, $answer->format, $answer->notify ) ) {
+			return Post_Service::conflict();
+		}
+
+		Services::posts()->forget( $answer->id );
+		$comment = Services::posts()->find( $answer->id );
+
+		// Not covered: the conversion keeps the post; this guards its deletion in between.
+		return null === $comment ? REST_Errors::not_found() : $this->respond_with_post( $comment, $actor, $request );
+	}
+
+	/**
+	 * Returns the schema of the response to a conversion: the comment.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function get_convert_schema(): array {
+		return Post_Schema::get( 'comment' );
 	}
 
 	/**

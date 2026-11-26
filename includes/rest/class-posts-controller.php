@@ -1,6 +1,6 @@
 <?php
 /**
- * REST endpoints for posts of any type: the moderation list, single posts, votes and actions.
+ * REST endpoints for posts of any type: the moderation list, single posts, votes and flags.
  *
  * @package easyQ
  * @since 0.1.0
@@ -13,7 +13,6 @@ use EasyQ\Capabilities;
 use EasyQ\Limits\Limits;
 use EasyQ\Posts\Moderation_Query;
 use EasyQ\Posts\Post;
-use EasyQ\Posts\Post_Service;
 use EasyQ\Services;
 use WP_Error;
 use WP_REST_Request;
@@ -23,17 +22,24 @@ use WP_REST_Server;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Lists posts for moderators, returns single posts, votes and performs moderation and other actions.
+ * Lists posts for moderators, returns single posts, and sets the vote and the flag of the
+ * current user.
  *
  * Routes:
  *
  * - `GET /easyq/v1/posts` with `view` and filters
  * - `GET /easyq/v1/posts/{id}`
- * - `POST /easyq/v1/posts/{id}/vote` with `vote` = 1, 0 or -1
- * - `POST /easyq/v1/posts/{id}/actions/{action}`
+ * - `POST|PUT|PATCH /easyq/v1/posts/{id}/vote` with `vote` = 1, 0 or -1
+ * - `POST|PUT|PATCH /easyq/v1/posts/{id}/flag` with `flag` = true or false
+ * - `DELETE /easyq/v1/posts/{id}/flags`: removes the flags of all users
  *
- * Every action responds with the changed post, with its question if an answer or comment was
- * converted or moved away, or, after deleting, with `deleted` and the `previous` post, as core does.
+ * The vote and the flag are settings of the current user on the post, changed as core changes
+ * its settings (`/wp/v2/settings`, `WP_REST_Server::EDITABLE` in
+ * `WP_REST_Settings_Controller::register_routes()`); removing all flags deletes a collection,
+ * as `DELETE /wp/v2/users/{id}/application-passwords` does
+ * (`WP_REST_Application_Passwords_Controller::delete_items()`). Each responds with the post.
+ * Hiding, showing, approving, closing, selecting and deleting are changes of the post itself,
+ * at the route of its type (`Post_Item_Controller`).
  *
  * @since 0.1.0
  */
@@ -57,31 +63,6 @@ final class Posts_Controller extends Controller {
 	 * @var string[]
 	 */
 	private const TARGETS = array( Post::QUESTION, Post::ANSWER, Post::COMMENT );
-
-	/**
-	 * Actions and the post rule that allows each.
-	 *
-	 * @since 0.1.0
-	 *
-	 * @var array<string, string>
-	 */
-	private const ACTIONS = array(
-		'select'      => 'answer_selectable',
-		'unselect'    => 'answer_selectable',
-		'flag'        => 'flag_button',
-		'unflag'      => 'unflaggable',
-		'clear-flags' => 'flags_clearable',
-		'hide'        => 'hideable',
-		'reshow'      => 'reshowable',
-		'approve'     => 'moderatable',
-		'reject'      => 'moderatable',
-		'delete'      => 'deletable',
-		'close'       => 'closeable',
-		'reopen'      => 'reopenable',
-		'claim'       => 'claimable',
-		'convert'     => 'editable',
-		'move'        => 'retaggable',
-	);
 
 	/**
 	 * Registers the routes.
@@ -155,7 +136,7 @@ final class Posts_Controller extends Controller {
 			'/posts/(?P<id>\d+)/vote',
 			array(
 				array(
-					'methods'             => WP_REST_Server::CREATABLE,
+					'methods'             => WP_REST_Server::EDITABLE,
 					'callback'            => array( $this, 'vote' ),
 					'permission_callback' => array( $this, 'vote_permissions_check' ),
 					'args'                => array(
@@ -173,39 +154,32 @@ final class Posts_Controller extends Controller {
 
 		register_rest_route(
 			self::NAMESPACE,
-			'/posts/(?P<id>\d+)/actions/(?P<action>[a-z-]+)',
+			'/posts/(?P<id>\d+)/flag',
 			array(
 				array(
-					'methods'             => WP_REST_Server::CREATABLE,
-					'callback'            => array( $this, 'perform' ),
-					'permission_callback' => array( $this, 'perform_permissions_check' ),
+					'methods'             => WP_REST_Server::EDITABLE,
+					'callback'            => array( $this, 'flag' ),
+					'permission_callback' => array( $this, 'flag_permissions_check' ),
 					'args'                => array(
-						'action'       => array(
-							'description' => __( 'Name of the action.', 'easyq' ),
-							'type'        => 'string',
-							'enum'        => array_keys( self::ACTIONS ),
-						),
-						'answer'       => array(
-							'description' => __( 'Answer to select (select).', 'easyq' ),
-							'type'        => 'integer',
-						),
-						'duplicate_of' => array(
-							'description' => __( 'Original question when closing as duplicate (close).', 'easyq' ),
-							'type'        => 'integer',
-						),
-						'note'         => array(
-							'description' => __( 'Reason when closing for another reason (close).', 'easyq' ),
-							'type'        => 'string',
-						),
-						'parent'       => array(
-							'description' => __( 'New parent when converting an answer into a comment (convert).', 'easyq' ),
-							'type'        => 'integer',
-						),
-						'category'     => array(
-							'description' => __( 'New category (move).', 'easyq' ),
-							'type'        => array( 'integer', 'null' ),
+						'flag' => array(
+							'description' => __( 'Whether the current user flags the post.', 'easyq' ),
+							'type'        => 'boolean',
+							'required'    => true,
 						),
 					),
+				),
+				'schema' => array( $this, 'get_public_item_schema' ),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/posts/(?P<id>\d+)/flags',
+			array(
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( $this, 'delete_flags' ),
+					'permission_callback' => array( $this, 'delete_flags_permissions_check' ),
 				),
 				'schema' => array( $this, 'get_public_item_schema' ),
 			)
@@ -348,7 +322,7 @@ final class Posts_Controller extends Controller {
 	}
 
 	/**
-	 * Checks whether the request may perform the action.
+	 * Checks whether the request may flag the post or take back the own flag.
 	 *
 	 * @since 0.1.0
 	 *
@@ -356,30 +330,24 @@ final class Posts_Controller extends Controller {
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 * @return true|WP_Error
 	 */
-	public function perform_permissions_check( $request ): bool|WP_Error {
-		$actor = Actor::current( \EasyQ\Users\Visitor_Cookie::current() );
+	public function flag_permissions_check( $request ): bool|WP_Error {
+		$actor = $this->actor();
 		$post  = $this->visible_post( (int) self::int_param( $request, 'id' ), $actor, self::TARGETS );
 		if ( $post instanceof WP_Error ) {
 			return $post;
 		}
 
-		$action      = (string) self::string_param( $request, 'action' );
-		$parent_post = null === $post->parent_id ? null : Services::posts()->find( $post->parent_id );
-		$rules       = Services::permissions()->post_rules( $post, $actor, $parent_post, $parent_post ? Services::posts()->children( $parent_post->id ) : array(), Services::posts()->children( $post->id ) );
-
-		if ( ! ( $rules[ self::ACTIONS[ $action ] ?? '' ] ?? false ) ) {
-			return REST_Errors::permission( $this->refusal( $post, $actor, $rules, null === $actor->user_id && 'claim' !== $action ? 'login' : 'level' ) );
+		$flag  = self::bool_param( $request, 'flag' );
+		$rules = Services::permissions()->post_rules( $post, $actor );
+		if ( ! $rules[ $flag ? 'flag_button' : 'unflaggable' ] ) {
+			return REST_Errors::permission( $this->refusal( $post, $actor, $rules, null === $actor->user_id ? 'login' : 'level' ) );
 		}
 
-		return match ( $action ) {
-			'flag'    => $this->check( 'permit_flag', $actor, $post, Limits::FLAGS ),
-			'convert' => Post::ANSWER === $post->type ? $this->check( 'permit_post_c', $actor, $post ) : REST_Errors::permission( 'level' ),
-			default   => true,
-		};
+		return $flag ? $this->check( 'permit_flag', $actor, $post, Limits::FLAGS ) : true;
 	}
 
 	/**
-	 * Performs an action.
+	 * Flags the post or takes back the own flag.
 	 *
 	 * @since 0.1.0
 	 *
@@ -387,266 +355,68 @@ final class Posts_Controller extends Controller {
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 * @return WP_REST_Response|WP_Error
 	 */
-	public function perform( $request ): WP_REST_Response|WP_Error {
+	public function flag( $request ): WP_REST_Response|WP_Error {
 		$actor    = $this->actor();
-		$service  = Services::post_service();
 		$post     = Services::posts()->find( (int) self::int_param( $request, 'id' ) );
-		$question = null === $post ? null : $service->question_of( $post );
+		$question = null === $post ? null : Services::post_service()->question_of( $post );
 		if ( null === $post || null === $question ) {
 			// Not covered: the permission check found the post; this guards its deletion in between.
 			return REST_Errors::not_found();
 		}
 
-		$parent_post = null === $post->parent_id ? $question : ( Services::posts()->find( $post->parent_id ) ?? $question );
-		$action      = (string) self::string_param( $request, 'action' );
-		// Core responds to deleting with the item as it was.
-		$previous = 'delete' === $action ? $this->respond_with_post( $post, $actor, $request )->get_data() : null;
-
-		$result = match ( $action ) {
-			// Selecting needs the answer; clearing the selection is `unselect`.
-			'select'             => null === self::int_param( $request, 'answer' ) ? $this->invalid( 'answer', __( 'Choose the answer to select.', 'easyq' ) ) : $this->select( $actor, $post, self::int_param( $request, 'answer' ) ),
-			'unselect'           => $this->select( $actor, $post, null ),
-			'flag'               => $this->flag( $actor, $post, $question ),
-			'unflag'             => $this->run( static fn () => Services::votes()->unflag( $actor, $post ) ),
-			'clear-flags'        => $this->run( static fn () => Services::votes()->clear_flags( $actor, $post ) ),
-			'hide', 'reject'     => $this->set_status( $actor, $post, $question, $parent_post, Post::STATUS_HIDDEN ),
-			'approve'            => $this->set_status( $actor, $post, $question, $parent_post, Post::STATUS_NORMAL ),
-			'reshow'             => $this->reshow( $actor, $post, $question, $parent_post ),
-			'delete'             => $this->delete( $actor, $post, $question, $parent_post ),
-			'close'              => $this->close( $actor, $post, $request ),
-			'reopen'             => null === $service->reopen( $actor, $post ) ? Post_Service::conflict() : true,
-			'claim'              => $this->run( static fn () => $service->claim( $actor, $post ) ),
-			'convert'            => $this->convert( $actor, $post, $question, self::int_param( $request, 'parent' ) ?? $question->id ),
-			'move'               => $this->move( $actor, $post, $request ),
-			// Not reachable: the enum of the argument lets only these actions through; the arm keeps match() exhaustive.
-			default              => REST_Errors::not_found(),
-		};
-
-		if ( $result instanceof WP_Error ) {
-			return $result;
-		}
-
-		if ( null !== $previous ) {
-			return new WP_REST_Response(
-				array(
-					'deleted'  => true,
-					'previous' => $previous,
-				)
-			);
-		}
-
-		return $this->respond( null === Services::posts()->find( $post->id ) ? $question->id : $post->id, $actor, $request );
-	}
-
-	/**
-	 * Selects an answer of a question, or clears the selection.
-	 *
-	 * @since 0.1.0
-	 *
-	 * @param Actor    $actor     The actor.
-	 * @param Post     $question  Question.
-	 * @param int|null $answer_id Answer, or null to clear the selection.
-	 * @return true|WP_Error
-	 */
-	private function select( Actor $actor, Post $question, ?int $answer_id ): bool|WP_Error {
-		if ( Post::QUESTION !== $question->type ) {
-			// Not covered: the permission check allows selecting on visible questions only; this guards a change of the question in between.
-			return $this->invalid( 'answer', __( 'Answers can only be selected on visible questions.', 'easyq' ) );
-		}
-
-		if ( null !== $answer_id ) {
-			$answer = Services::posts()->find( $answer_id );
-			if ( null === $answer || Post::ANSWER !== $answer->type || $answer->parent_id !== $question->id ) {
-				return $this->invalid( 'answer', __( 'This is not a visible answer of the question.', 'easyq' ) );
+		if ( self::bool_param( $request, 'flag' ) ) {
+			$result = Services::votes()->flag( $actor, $post, $question );
+			if ( $result instanceof WP_Error ) {
+				return REST_Errors::with_status( $result, 403 );
 			}
+		} else {
+			Services::votes()->unflag( $actor, $post );
 		}
 
-		Services::post_service()->select_answer( $actor, $question, $answer_id );
-
-		return true;
+		return $this->respond( $post->id, $actor, $request );
 	}
 
 	/**
-	 * Flags a post.
+	 * Checks whether the request may remove the flags of all users.
 	 *
 	 * @since 0.1.0
 	 *
-	 * @param Actor $actor    The actor.
-	 * @param Post  $post     Post.
-	 * @param Post  $question Question of the post.
-	 * @return true|WP_Error
-	 */
-	private function flag( Actor $actor, Post $post, Post $question ): bool|WP_Error {
-		$result = Services::votes()->flag( $actor, $post, $question );
-
-		return $result instanceof WP_Error ? REST_Errors::with_status( $result, 403 ) : true;
-	}
-
-	/**
-	 * Changes the status of any kind of post.
-	 *
-	 * @since 0.1.0
-	 *
-	 * @param Actor  $actor    The actor.
-	 * @param Post   $post     Post.
-	 * @param Post   $question Question of the post.
-	 * @param Post   $parent_post   Parent of the post.
-	 * @param string $status   New status.
-	 * @return true|WP_Error The error `easyq_changed` with status 409 if someone else changed the post first.
-	 */
-	private function set_status( Actor $actor, Post $post, Post $question, Post $parent_post, string $status ): bool|WP_Error {
-		$service = Services::post_service();
-
-		$changed = match ( $post->base_type() ) {
-			Post::QUESTION => $service->set_question_status( $actor, $post, $status ),
-			Post::ANSWER   => $service->set_answer_status( $actor, $post, $question, $status ),
-			default        => $service->set_comment_status( $actor, $post, $question, $parent_post, $status ),
-		};
-
-		return $changed ? true : Post_Service::conflict();
-	}
-
-	/**
-	 * Shows a hidden post again; it goes to moderation if the actor's posts are moderated.
-	 *
-	 * @since 0.1.0
-	 *
-	 * @param Actor $actor    The actor.
-	 * @param Post  $post     Post.
-	 * @param Post  $question Question of the post.
-	 * @param Post  $parent_post   Parent of the post.
-	 * @return true|WP_Error
-	 */
-	private function reshow( Actor $actor, Post $post, Post $question, Post $parent_post ): bool|WP_Error {
-		$rules  = Services::permissions()->post_rules( $post, $actor );
-		$queued = ! $rules['reshow_at_once'] && null !== Services::permissions()->moderation_reason( $actor, $post );
-
-		return $this->set_status( $actor, $post, $question, $parent_post, $queued ? Post::STATUS_QUEUED : Post::STATUS_NORMAL );
-	}
-
-	/**
-	 * Deletes a hidden post.
-	 *
-	 * @since 0.1.0
-	 *
-	 * @param Actor $actor    The actor.
-	 * @param Post  $post     Post.
-	 * @param Post  $question Question of the post.
-	 * @param Post  $parent_post   Parent of the post.
-	 * @return true|WP_Error
-	 */
-	private function delete( Actor $actor, Post $post, Post $question, Post $parent_post ): bool|WP_Error {
-		$service = Services::post_service();
-
-		$result = match ( $post->base_type() ) {
-			Post::QUESTION => $service->delete_question( $actor, $post ),
-			Post::ANSWER   => $service->delete_answer( $actor, $post, $question ),
-			default        => $service->delete_comment( $actor, $post, $question, $parent_post ),
-		};
-
-		return $result instanceof WP_Error ? REST_Errors::with_status( $result, 409 ) : true;
-	}
-
-	/**
-	 * Closes a question as duplicate or with a note.
-	 *
-	 * @since 0.1.0
-	 *
-	 * @param Actor           $actor    The actor.
-	 * @param Post            $question Question.
-	 * @param WP_REST_Request $request  Request.
+	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 * @return true|WP_Error
 	 */
-	private function close( Actor $actor, Post $question, WP_REST_Request $request ): bool|WP_Error {
-		$duplicate_of = self::int_param( $request, 'duplicate_of' );
-		$note         = trim( sanitize_textarea_field( (string) self::string_param( $request, 'note' ) ) );
-
-		if ( null !== $duplicate_of ) {
-			$original = Services::posts()->find( $duplicate_of );
-			if ( null === $original || Post::QUESTION !== $original->type || $original->id === $question->id ) {
-				return $this->invalid( 'duplicate_of', __( 'The original question does not exist.', 'easyq' ) );
-			}
-
-			return Services::post_service()->close_as_duplicate( $actor, $question, $original->id );
+	public function delete_flags_permissions_check( $request ): bool|WP_Error {
+		$actor = $this->actor();
+		$post  = $this->visible_post( (int) self::int_param( $request, 'id' ), $actor, self::TARGETS );
+		if ( $post instanceof WP_Error ) {
+			return $post;
 		}
 
-		if ( '' === $note ) {
-			return $this->invalid( 'note', __( 'Please give a reason or the original question.', 'easyq' ) );
-		}
+		$rules = Services::permissions()->post_rules( $post, $actor );
 
-		return Services::post_service()->close_with_note( $actor, $question, $note );
+		return $rules['flags_clearable'] ? true : REST_Errors::permission( $this->refusal( $post, $actor, $rules, null === $actor->user_id ? 'login' : 'level' ) );
 	}
 
 	/**
-	 * Converts an answer into a comment.
+	 * Removes the flags of all users and responds with the post.
 	 *
 	 * @since 0.1.0
 	 *
-	 * @param Actor $actor     The actor.
-	 * @param Post  $answer    Answer.
-	 * @param Post  $question  Question of the answer.
-	 * @param int   $parent_id New parent: the question or another answer of it.
-	 * @return true|WP_Error
-	 */
-	private function convert( Actor $actor, Post $answer, Post $question, int $parent_id ): bool|WP_Error {
-		$answers = Services::posts()->answers_of( $question->id );
-		$target  = $parent_id === $question->id ? $question : ( $parent_id !== $answer->id ? ( $answers[ $parent_id ] ?? null ) : null );
-		// Question2Answer offers only targets that may get comments and are not hidden (`qa-include/pages/question-post.php`,
-		// `qa_page_q_edit_a_form()`); the rule `commentable` is false for hidden posts as well.
-		if ( null === $target || ! Services::permissions()->post_rules( $target, $actor, $target === $question ? null : $question )['commentable'] ) {
-			return $this->invalid( 'parent', __( 'The comment must belong to the question or another of its answers that may get comments.', 'easyq' ) );
-		}
-
-		return Services::post_service()->answer_to_comment( $actor, $answer, $question, $parent_id, (string) $answer->content, $answer->format, $answer->notify ) ? true : Post_Service::conflict();
-	}
-
-	/**
-	 * Moves a question to another category.
-	 *
-	 * @since 0.1.0
-	 *
-	 * @param Actor           $actor    The actor.
-	 * @param Post            $question Question.
-	 * @param WP_REST_Request $request  Request.
+	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
-	 * @return true|WP_Error
+	 * @return WP_REST_Response|WP_Error
 	 */
-	private function move( Actor $actor, Post $question, WP_REST_Request $request ): bool|WP_Error {
-		$category_id = self::int_param( $request, 'category' );
-		$error       = Services::categories()->check_choice( $category_id, $question );
-		if ( null !== $error ) {
-			return REST_Errors::invalid( $error );
+	public function delete_flags( $request ): WP_REST_Response|WP_Error {
+		$actor = $this->actor();
+		$post  = Services::posts()->find( (int) self::int_param( $request, 'id' ) );
+		if ( null === $post ) {
+			// Not covered: the permission check found the post; this guards its deletion in between.
+			return REST_Errors::not_found();
 		}
 
-		return Services::post_service()->set_category( $actor, $question, $category_id ) ? true : Post_Service::conflict();
-	}
+		Services::votes()->clear_flags( $actor, $post );
 
-	/**
-	 * Runs an action without result.
-	 *
-	 * @since 0.1.0
-	 *
-	 * @param callable $action Action.
-	 * @return true
-	 */
-	private function run( callable $action ): bool {
-		$action();
-
-		return true;
-	}
-
-	/**
-	 * Returns a validation error for one field.
-	 *
-	 * @since 0.1.0
-	 *
-	 * @param string $field   Field.
-	 * @param string $message Message.
-	 * @return WP_Error
-	 */
-	private function invalid( string $field, string $message ): WP_Error {
-		return REST_Errors::invalid( new WP_Error( $field, $message ) );
+		return $this->respond( $post->id, $actor, $request );
 	}
 
 	/**

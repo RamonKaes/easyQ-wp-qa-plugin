@@ -165,7 +165,7 @@ final class Rule_Gaps_Test extends REST_Test_Case {
 		$other    = $this->answer( $this->user(), $this->ask( $this->user(), 'Another question here' ) );
 		wp_set_current_user( (int) $asker->user_id );
 
-		$this->assertGreaterThanOrEqual( 400, $this->request( 'POST', '/posts/' . $question->id . '/actions/select', array( 'answer' => $other->id ) )->get_status() );
+		$this->assertGreaterThanOrEqual( 400, $this->request( 'PATCH', '/questions/' . $question->id, array( 'selected_answer' => $other->id ) )->get_status() );
 		$this->assertNull( $this->post( $question->id )->selected_child_id );
 	}
 

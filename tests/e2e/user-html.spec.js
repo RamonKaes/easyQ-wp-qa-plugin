@@ -217,8 +217,7 @@ test.describe( 'HTML of visitors', () => {
 
 			await requestUtils.rest( {
 				method: 'DELETE',
-				path: '/easyq/v1/favorites',
-				data: { type: 'question', id: question.id },
+				path: `/easyq/v1/favorites/question/${ question.id }`,
 			} );
 		} );
 	}

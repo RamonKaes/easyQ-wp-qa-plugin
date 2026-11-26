@@ -35,11 +35,12 @@ defined( 'ABSPATH' ) || exit;
  * - `POST /easyq/v1/questions`
  * - `GET  /easyq/v1/questions/similar`
  * - `GET  /easyq/v1/questions/{id}`
- * - `PUT  /easyq/v1/questions/{id}`
+ * - `PUT|PATCH /easyq/v1/questions/{id}`
+ * - `DELETE /easyq/v1/questions/{id}` with `force`
  *
  * @since 0.1.0
  */
-final class Questions_Controller extends Controller {
+final class Questions_Controller extends Post_Item_Controller {
 
 	/**
 	 * Route base.
@@ -96,33 +97,7 @@ final class Questions_Controller extends Controller {
 			)
 		);
 
-		register_rest_route(
-			self::NAMESPACE,
-			'/' . $this->rest_base . '/(?P<id>\d+)',
-			array(
-				array(
-					'methods'             => WP_REST_Server::READABLE,
-					'callback'            => array( $this, 'get_item' ),
-					'permission_callback' => array( $this, 'get_item_permissions_check' ),
-					'args'                => array(
-						'context' => $this->get_context_param( array( 'default' => 'view' ) ),
-					),
-				),
-				array(
-					'methods'             => WP_REST_Server::EDITABLE,
-					'callback'            => array( $this, 'update_item' ),
-					'permission_callback' => array( $this, 'update_item_permissions_check' ),
-					'args'                => $this->question_args( is_new: false ) + array(
-						'silent' => array(
-							'description' => __( 'Whether to hide that the question was edited.', 'easyq' ),
-							'type'        => 'boolean',
-							'default'     => false,
-						),
-					),
-				),
-				'schema' => array( $this, 'get_public_item_schema' ),
-			)
-		);
+		$this->register_item_route();
 	}
 
 	/**
@@ -302,22 +277,42 @@ final class Questions_Controller extends Controller {
 	}
 
 	/**
-	 * Checks whether the request may edit a question.
+	 * Returns the base type of the posts of the controller.
 	 *
 	 * @since 0.1.0
 	 *
-	 * @param WP_REST_Request $request Request.
-	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
-	 * @return true|WP_Error
+	 * @return string
 	 */
-	public function update_item_permissions_check( $request ): bool|WP_Error {
-		$actor    = $this->actor();
-		$question = $this->visible_post( (int) self::int_param( $request, 'id' ), $actor, Post::QUESTION );
-		if ( $question instanceof WP_Error ) {
-			return $question;
-		}
+	protected function post_type(): string {
+		return Post::QUESTION;
+	}
 
-		return $this->check_edit( $question, $actor, $request, array( 'tags', 'category' ) );
+	/**
+	 * Returns the arguments of an edited question.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	protected function edit_args(): array {
+		return $this->question_args( is_new: false ) + array(
+			'silent' => array(
+				'description' => __( 'Whether to hide that the question was edited.', 'easyq' ),
+				'type'        => 'boolean',
+				'default'     => false,
+			),
+		);
+	}
+
+	/**
+	 * Returns the fields that the right to retag allows as well.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return string[]
+	 */
+	protected function retag_fields(): array {
+		return array( 'tags', 'category' );
 	}
 
 	/**
@@ -325,18 +320,13 @@ final class Questions_Controller extends Controller {
 	 *
 	 * @since 0.1.0
 	 *
-	 * @param WP_REST_Request $request Request.
+	 * @param Post            $question Question.
+	 * @param \EasyQ\Actor    $actor    The actor.
+	 * @param WP_REST_Request $request  Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
-	 * @return WP_REST_Response|WP_Error
+	 * @return true|WP_Error
 	 */
-	public function update_item( $request ): WP_REST_Response|WP_Error {
-		$actor    = $this->actor();
-		$question = Services::posts()->find( (int) self::int_param( $request, 'id' ) );
-		if ( null === $question ) {
-			// Not covered: the permission check found the post; this guards its deletion in between.
-			return REST_Errors::not_found();
-		}
-
+	protected function edit_content( Post $question, \EasyQ\Actor $actor, WP_REST_Request $request ): bool|WP_Error {
 		$input   = Post_Input::edited( $request, $question );
 		$title   = $request->has_param( 'title' ) ? Text::plain_text( (string) self::string_param( $request, 'title' ) ) : (string) $question->title;
 		$content = $input['content'];
@@ -381,10 +371,7 @@ final class Questions_Controller extends Controller {
 			}
 		}
 
-		$updated = Services::posts()->find( $question->id );
-		$request->set_param( 'context', 'edit' );
-
-		return null === $updated ? REST_Errors::not_found() : $this->respond_with_post( $updated, $actor, $request );
+		return true;
 	}
 
 	/**

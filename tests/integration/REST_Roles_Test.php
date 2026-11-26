@@ -28,7 +28,6 @@ final class REST_Roles_Test extends REST_Test_Case {
 		'POST /questions/{}/answers' => 'Depends on the permission settings.',
 		'POST /posts/{}/comments'    => 'Depends on the permission settings.',
 		'POST /posts/{}/vote'        => 'Answers with the reason in the check of the permission.',
-		'POST /posts/{}/actions/{}'  => 'Answers with the reason in the check of the permission.',
 		'DELETE /notices/{}'         => 'First-time visitors dismiss their notice.',
 		'POST /feedback'             => 'Visitors send feedback, as in Q2A (`qa-include/pages/feedback.php`); limited per hour.',
 	);
@@ -388,14 +387,13 @@ final class REST_Roles_Test extends REST_Test_Case {
 	}
 
 	/**
-	 * Sends a request to every route that takes a post, on every method, with the given post,
-	 * and to the actions route with every action.
+	 * Sends a request to every route that takes a post, on every method, with the given post and
+	 * a value for every field that changes a post.
 	 *
 	 * @param int $post Post ID.
 	 * @return array<string, int> Status by method and route.
 	 */
 	private function every_route_with( int $post ): array {
-		$actions  = array_keys( (array) ( new \ReflectionClassConstant( \EasyQ\REST\Posts_Controller::class, 'ACTIONS' ) )->getValue() );
 		$statuses = array();
 		$routes   = array();
 		foreach ( rest_get_server()->get_routes( 'easyq/v1' ) as $route => $handlers ) {
@@ -412,18 +410,23 @@ final class REST_Roles_Test extends REST_Test_Case {
 				$methods = array_merge( $methods, array_keys( array_filter( (array) ( $handler['methods'] ?? array() ) ) ) );
 			}
 			foreach ( array_diff( array_unique( $methods ), array( 'HEAD' ) ) as $method ) {
-				foreach ( str_contains( $route, '(?P<action>' ) ? $actions : array( 'hide' ) as $action ) {
-					$path                        = (string) preg_replace( '/\(\?P<action>[^)]*\)/', $action, substr( $route, strlen( '/easyq/v1' ) ) );
-					$path                        = $this->filled( $path, $post );
-					$statuses[ "$method $path" ] = $this->request(
-						$method,
-						$path,
-						array(
-							'content' => 'A comment on what nobody may see.',
-							'answer'  => $post,
-						)
-					)->get_status();
-				}
+				$path = $this->filled( substr( $route, strlen( '/easyq/v1' ) ), $post );
+				// With a value for each field that changes a post: each route answers before it reads one.
+				$statuses[ "$method $path" ] = $this->request(
+					$method,
+					$path,
+					array(
+						'content'         => 'A comment on what nobody may see.',
+						'status'          => 'normal',
+						'selected_answer' => $post,
+						'closed'          => false,
+						'author'          => get_current_user_id(),
+						'vote'            => 1,
+						'flag'            => true,
+						'parent'          => $post,
+						'force'           => true,
+					)
+				)->get_status();
 			}
 		}
 
@@ -670,8 +673,8 @@ final class REST_Roles_Test extends REST_Test_Case {
 			'PUT /questions'      => fn (): \WP_REST_Response => $this->request( 'PUT', '/questions/' . $question->id, array( 'title' => 'A question with a changed title' ) ),
 			'PUT /answers'        => fn (): \WP_REST_Response => $this->request( 'PUT', '/answers/' . $answer->id, array( 'content' => 'A changed answer text.' ) ),
 			'PUT /comments'       => fn (): \WP_REST_Response => $this->request( 'PUT', '/comments/' . $comment->id, array( 'content' => 'A changed comment text.' ) ),
-			'move'                => fn (): \WP_REST_Response => $this->request( 'POST', '/posts/' . $question->id . '/actions/move', array( 'category' => $category ) ),
-			'convert'             => fn (): \WP_REST_Response => $this->request( 'POST', '/posts/' . $answer->id . '/actions/convert', array( 'parent' => $sibling->id ) ),
+			'move'                => fn (): \WP_REST_Response => $this->request( 'PATCH', '/questions/' . $question->id, array( 'category' => $category ) ),
+			'convert'             => fn (): \WP_REST_Response => $this->request( 'POST', '/answers/' . $answer->id . '/convert', array( 'parent' => $sibling->id ) ),
 			'GET /questions edit' => fn (): \WP_REST_Response => $this->request( 'GET', '/questions/' . $question->id, array( 'context' => 'edit' ) ),
 		);
 		$states  = array(
@@ -776,7 +779,7 @@ final class REST_Roles_Test extends REST_Test_Case {
 			\EasyQ\Limits\Limits::ANSWERS    => fn ( int $round ): array => array( 'POST', '/questions/' . $this->ask( $this->user(), "Question to answer $round" )->id . '/answers', array( 'content' => "An answer near the limit, round $round." ) ),
 			\EasyQ\Limits\Limits::COMMENTS   => fn ( int $round ): array => array( 'POST', '/posts/' . $answer->id . '/comments', array( 'content' => "A comment near the limit, round $round." ) ),
 			\EasyQ\Limits\Limits::VOTES      => fn ( int $round ): array => array( 'POST', '/posts/' . $this->ask( $this->user(), "Question to vote on $round" )->id . '/vote', array( 'vote' => 1 ) ),
-			\EasyQ\Limits\Limits::FLAGS      => fn ( int $round ): array => array( 'POST', '/posts/' . $this->ask( $this->user(), "Question to flag $round" )->id . '/actions/flag' ),
+			\EasyQ\Limits\Limits::FLAGS      => fn ( int $round ): array => array( 'PATCH', '/posts/' . $this->ask( $this->user(), "Question to flag $round" )->id . '/flag', array( 'flag' => true ) ),
 			\EasyQ\Limits\Limits::MESSAGES   => fn ( int $round ): array => array(
 				'POST',
 				'/messages',
@@ -873,7 +876,8 @@ final class REST_Roles_Test extends REST_Test_Case {
 	 */
 	private const DELETE_STATES = array(
 		'/notices/{}'         => 'Dismisses a notice.',
-		'/favorites'          => 'Removes a favorite.',
+		'/favorites/{}/{}'    => 'Removes a favorite.',
+		'/posts/{}/flags'     => 'Removes the flags of all users, as core removes all application passwords of a user (`delete_items`).',
 		'/messages/{}'        => 'Hides a message for one side; it goes once both sides hid it.',
 		'/email-templates/{}' => 'Goes back to the default text.',
 	);
@@ -886,11 +890,27 @@ final class REST_Roles_Test extends REST_Test_Case {
 		$this->take_part( $admin );
 		$this->assertSame( 201, $this->request( 'POST', "/users/$admin/wall", array( 'content' => 'A wall post to delete.' ) )->get_status() );
 		$wall = (int) $this->data( $this->request( 'GET', "/users/$admin/wall" ) )[0]['id'];
+		// Posts that may be deleted: hidden, without replies.
+		$question = $this->ask( $this->user(), 'A hidden question to delete' );
+		$answer   = $this->answer( $this->user(), $this->ask( $this->user() ) );
+		$other    = $this->ask( $this->user(), 'A question with a comment to delete' );
+		$comment  = $this->comment( $this->user(), $other, $this->answer( $this->user(), $other ) );
+		foreach ( array( $question, $answer, $comment ) as $post ) {
+			$base = array(
+				'Q' => 'questions',
+				'A' => 'answers',
+				'C' => 'comments',
+			)[ $post->type ];
+			$this->assertSame( 'hidden', $this->data( $this->request( 'PATCH', "/$base/{$post->id}", array( 'status' => 'hidden' ) ) )['status'] );
+		}
 		// An item for each route that deletes for good; a new route turns the test red until it has one.
 		$targets = array(
 			'/categories/{}'    => '/categories/' . $category,
 			'/user-fields/{}'   => '/user-fields/' . (int) $field,
 			'/users/{}/wall/{}' => "/users/$admin/wall/$wall",
+			'/questions/{}'     => '/questions/' . $question->id,
+			'/answers/{}'       => '/answers/' . $answer->id,
+			'/comments/{}'      => '/comments/' . $comment->id,
 		);
 		$states  = array();
 		$refused = array();
@@ -920,7 +940,72 @@ final class REST_Roles_Test extends REST_Test_Case {
 		sort( $expected );
 		$this->assertSame( $expected, $states, 'A DELETE without `force` that is not listed with its reason.' );
 		$this->assertSame( array(), $open );
-		$this->assertCount( 3, $refused );
+		$this->assertCount( 6, $refused );
+		// Refused without `force`, deleted with it.
+		$this->assertSame( 200, $this->request( 'DELETE', '/comments/' . $comment->id, array( 'force' => true ) )->get_status() );
+		$this->assertNull( Services::posts()->find( $comment->id ) );
+	}
+
+	/**
+	 * Routes that POST something other than a new item, each with the reason why it is no change
+	 * of an item. Core deletes with DELETE and changes a status or another field with PUT and
+	 * PATCH (`WP_REST_Comments_Controller::register_routes()`); its own routes of this kind run
+	 * what is no field of an item (`/wp/v2/widget-types/{id}/encode`).
+	 *
+	 * @var array<string, string>
+	 */
+	private const OPERATIONS = array(
+		'POST /answers/{}/convert'      => 'Changes the type of a post, which core never changes: the type of its posts is read-only and `WP_REST_Comments_Controller::update_item()` refuses another type with `rest_comment_invalid_type`.',
+		'POST /categories/{}/reassign'  => 'Moves the posts of a category, many items the server finds; core moves posts of a user only as a part of deleting the user (`reassign` of `DELETE /wp/v2/users/{id}`).',
+		'POST /email-templates/{}/test' => 'Sends an email and changes nothing.',
+		'POST /ips/{}/hide-all'         => 'Hides many posts the server finds; core changes several items in one request only through `/batch/v1`, at most 25 that the client lists.',
+		'POST /newsletter/test'         => 'Sends an email and changes nothing.',
+		'POST /newsletter/confirm'      => 'Proves the key of an emailed link instead of a login, as `wp-login.php?action=confirmaction` does for core\'s requests.',
+		'POST /tools/{}'                => 'Runs one batch of a maintenance tool and changes many items.',
+	);
+
+	public function test_deletes_and_changes_of_status_are_delete_and_patch_as_in_core(): void {
+		$verbs      = '#/(?:actions|delete|remove|trash|untrash|hide|reshow|show|approve|reject|publish|block|unblock|close|reopen|select|unselect|move|claim|unflag|start|cancel)(?:/|$)|\(\?P<action>#';
+		$verbish    = array();
+		$operations = array();
+		foreach ( rest_get_server()->get_routes( 'easyq/v1' ) as $route => $handlers ) {
+			$key = (string) preg_replace( array( '#^/easyq/v1#', '/\(\?P<\w+>(?:[^()]|\([^()]*\))*\)/' ), array( '', '{}' ), $route );
+			if ( 1 === preg_match( $verbs, $route ) ) {
+				$verbish[] = $route;
+			}
+			foreach ( $handlers as $handler ) {
+				$methods  = (array) ( $handler['methods'] ?? array() );
+				$callback = $handler['callback'] ?? null;
+				// A new item, or a change of an item or a setting (POST, PUT and PATCH, as core's EDITABLE).
+				if ( empty( $methods['POST'] ) || ! empty( $methods['PATCH'] ) || ( is_array( $callback ) && str_starts_with( (string) ( $callback[1] ?? '' ), 'create_' ) ) ) {
+					continue;
+				}
+				$operations[] = "POST $key";
+			}
+		}
+
+		$this->assertSame( array(), $verbish, 'A route named after a delete or a change of status: use DELETE or PATCH of the item.' );
+		sort( $operations );
+		$expected = array_keys( self::OPERATIONS );
+		sort( $expected );
+		$this->assertSame( $expected, $operations, 'A POST that creates nothing and is not listed with its reason.' );
+
+		// Every post type changes its status with PATCH and is deleted with DELETE and `force` at its own route.
+		$server = rest_get_server();
+		foreach ( array( 'questions', 'answers', 'comments' ) as $base ) {
+			$handlers = $server->get_routes( 'easyq/v1' )[ '/easyq/v1/' . $base . '/(?P<id>\d+)' ] ?? array();
+			$found    = array();
+			foreach ( $handlers as $handler ) {
+				$methods = (array) ( $handler['methods'] ?? array() );
+				if ( ! empty( $methods['PATCH'] ) && isset( $handler['args']['status'] ) ) {
+					$found[] = 'PATCH status';
+				}
+				if ( ! empty( $methods['DELETE'] ) && isset( $handler['args']['force'] ) ) {
+					$found[] = 'DELETE force';
+				}
+			}
+			$this->assertSame( array( 'PATCH status', 'DELETE force' ), $found, $base );
+		}
 	}
 
 	public function test_every_paginated_list_pages_as_core_does(): void {
@@ -1006,10 +1091,10 @@ final class REST_Roles_Test extends REST_Test_Case {
 				array( 'POST', '/categories' ),
 				array( 'DELETE', '/categories/' . $category ),
 				array( 'POST', '/tools/recount_posts' ),
-				array( 'POST', '/ips/198.51.100.9/block' ),
+				array( 'PATCH', '/ips/198.51.100.9' ),
 				array( 'POST', '/email-templates/flagged/test' ),
 				array( 'PUT', '/email-templates/flagged' ),
-				array( 'POST', '/posts/' . $question->id . '/actions/hide' ),
+				array( 'DELETE', '/questions/' . $question->id ),
 				array( 'DELETE', '/user-fields/1' ),
 			) as [ $method, $route ]
 		) {

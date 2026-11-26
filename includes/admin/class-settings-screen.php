@@ -299,7 +299,12 @@ final class Settings_Screen {
 		check_admin_referer( 'easyq_newsletter' );
 		$action = isset( $_POST['do'] ) && is_string( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
 
-		$response = rest_do_request( new \WP_REST_Request( 'POST', '/easyq/v1/newsletter/' . $action ) );
+		// Starting and cancelling change whether it runs; a test has a route of its own.
+		$request = new \WP_REST_Request( 'test' === $action ? 'POST' : 'PATCH', '/easyq/v1/newsletter' . ( 'test' === $action ? '/test' : '' ) );
+		if ( 'test' !== $action ) {
+			$request->set_param( 'running', 'start' === $action );
+		}
+		$response = rest_do_request( $request );
 		$error    = $response->as_error();
 		if ( null !== $error ) {
 			// The text of an error stays on the server; the address only says that there is one.

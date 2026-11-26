@@ -243,11 +243,18 @@ final class Concurrency_Test extends REST_Test_Case {
 			'PUT /questions' => fn ( Post $q ) => array( 'PUT', '/questions/' . $q->id, array( 'title' => 'A changed title of the question' ) ),
 			'PUT /answers'   => fn ( Post $q, Post $a ) => array( 'PUT', '/answers/' . $a->id, array( 'content' => 'A changed answer text.' ) ),
 			'PUT /comments'  => fn ( Post $q, Post $a, Post $c ) => array( 'PUT', '/comments/' . $c->id, array( 'content' => 'A changed comment text.' ) ),
-			'hide'           => fn ( Post $q, Post $a ) => array( 'POST', '/posts/' . $a->id . '/actions/hide', array() ),
-			'move'           => fn ( Post $q ) => array( 'POST', '/posts/' . $q->id . '/actions/move', array( 'category' => $category ) ),
-			'convert'        => fn ( Post $q, Post $a ) => array( 'POST', '/posts/' . $a->id . '/actions/convert', array( 'parent' => $q->id ) ),
-			'reopen'         => fn ( Post $q ) => array( 'POST', '/posts/' . $q->id . '/actions/reopen', array() ),
-			'close'          => fn ( Post $q ) => array( 'POST', '/posts/' . $q->id . '/actions/close', array( 'note' => 'A note deleted at once.' ) ),
+			'hide'           => fn ( Post $q, Post $a ) => array( 'PATCH', '/answers/' . $a->id, array( 'status' => 'hidden' ) ),
+			'move'           => fn ( Post $q ) => array( 'PATCH', '/questions/' . $q->id, array( 'category' => $category ) ),
+			'convert'        => fn ( Post $q, Post $a ) => array( 'POST', '/answers/' . $a->id . '/convert', array( 'parent' => $q->id ) ),
+			'reopen'         => fn ( Post $q ) => array( 'PATCH', '/questions/' . $q->id, array( 'closed' => false ) ),
+			'close'          => fn ( Post $q ) => array(
+				'PATCH',
+				'/questions/' . $q->id,
+				array(
+					'closed' => true,
+					'note'   => 'A note deleted at once.',
+				),
+			),
 		);
 		Options::update( 'posting', array( 'comment_on_qs' => true ) );
 

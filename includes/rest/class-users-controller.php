@@ -37,11 +37,13 @@ defined( 'ABSPATH' ) || exit;
  *
  * - `GET /easyq/v1/users`: users by points, newest users or users with special levels
  * - `GET /easyq/v1/users/{id}`
+ * - `PUT|PATCH /easyq/v1/users/{id}`: approves, blocks or unblocks the user (`awaiting_approval`, `blocked`)
  * - `GET|POST /easyq/v1/users/me`: the profile of the current user; POST changes
  *   profile fields and the avatar (multipart upload in the field `avatar`)
  *
  * Profiles contain only public information: name, avatar, points, level,
- * activity counts and the profile fields the viewer may see.
+ * activity counts and the profile fields the viewer may see; and, for those who may approve,
+ * block and unblock the user, whether the user waits for approval or is blocked.
  *
  * @since 0.1.0
  */
@@ -158,34 +160,31 @@ final class Users_Controller extends Controller {
 					'permission_callback' => array( $this, 'get_item_permissions_check' ),
 					'args'                => $this->read_args(),
 				),
-				'schema' => array( $this, 'get_public_item_schema' ),
-			)
-		);
-
-		register_rest_route(
-			self::NAMESPACE,
-			'/users/(?P<id>\d+)/actions/(?P<action>approve|block|unblock)',
-			array(
 				array(
-					'methods'             => WP_REST_Server::CREATABLE,
-					'callback'            => array( $this, 'moderate' ),
-					'permission_callback' => array( $this, 'moderate_permissions_check' ),
+					'methods'             => WP_REST_Server::EDITABLE,
+					'callback'            => array( $this, 'update_item' ),
+					'permission_callback' => array( $this, 'update_item_permissions_check' ),
 					'args'                => array(
-						'action' => array(
-							'description' => __( 'Approve, block or unblock the user.', 'easyq' ),
-							'type'        => 'string',
-							'enum'        => array( 'approve', 'block', 'unblock' ),
+						'awaiting_approval' => array(
+							'description' => __( 'False approves the user, while new users are moderated.', 'easyq' ),
+							'type'        => 'boolean',
+						),
+						'blocked'           => array(
+							'description' => __( 'Whether the user is blocked: a block stops writing, not reading.', 'easyq' ),
+							'type'        => 'boolean',
 						),
 					),
 				),
-				'schema' => array( $this, 'get_moderation_schema' ),
+				'schema' => array( $this, 'get_public_item_schema' ),
 			)
 		);
 	}
 
 	/**
 	 * Checks whether the actor may approve, block or unblock the user, as a moderator may on
-	 * the profile page of Question2Answer.
+	 * the profile page of Question2Answer; core asks for its right to change the roles of a user
+	 * in the same way, by field (`rest_cannot_edit_roles` in
+	 * `WP_REST_Users_Controller::update_item_permissions_check()`).
 	 *
 	 * @since 0.1.0
 	 *
@@ -193,7 +192,7 @@ final class Users_Controller extends Controller {
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 * @return true|WP_Error
 	 */
-	public function moderate_permissions_check( $request ): bool|WP_Error {
+	public function update_item_permissions_check( $request ): bool|WP_Error {
 		$actor = $this->actor();
 		if ( null === $actor->user_id ) {
 			return REST_Errors::permission( 'login' );
@@ -207,11 +206,16 @@ final class Users_Controller extends Controller {
 			return REST_Errors::permission( 'level' );
 		}
 
-		$action = (string) self::string_param( $request, 'action' );
-		if ( 'approve' === $action && ! Options::get_bool( 'spam', 'moderate_users' ) ) {
-			return new WP_Error( 'easyq_not_moderated', __( 'Users need no approval on this site.', 'easyq' ), array( 'status' => 400 ) );
+		$sent = self::sent_args( $request );
+		if ( in_array( 'awaiting_approval', $sent, true ) ) {
+			if ( self::bool_param( $request, 'awaiting_approval' ) ) {
+				return REST_Errors::invalid( new WP_Error( 'awaiting_approval', __( 'An approved user cannot wait for approval again.', 'easyq' ) ) );
+			}
+			if ( ! Options::get_bool( 'spam', 'moderate_users' ) ) {
+				return new WP_Error( 'easyq_not_moderated', __( 'Users need no approval on this site.', 'easyq' ), array( 'status' => 400 ) );
+			}
 		}
-		if ( 'block' === $action && ! User_Status::may_be_blocked( $user_id ) ) {
+		if ( in_array( 'blocked', $sent, true ) && self::bool_param( $request, 'blocked' ) && ! User_Status::may_be_blocked( $user_id ) ) {
 			return new WP_Error( 'easyq_not_blockable', __( 'Moderators and higher levels cannot be blocked.', 'easyq' ), array( 'status' => 403 ) );
 		}
 
@@ -219,63 +223,38 @@ final class Users_Controller extends Controller {
 	}
 
 	/**
-	 * Returns the schema of the answer to a moderation of a user.
-	 *
-	 * @since 0.1.0
-	 *
-	 * @return array<string, mixed>
-	 */
-	public function get_moderation_schema(): array {
-		return array(
-			'$schema'    => 'http://json-schema.org/draft-04/schema#',
-			'title'      => 'easyq-user-moderation',
-			'type'       => 'object',
-			'properties' => array(
-				'id'                => array(
-					'description' => __( 'User ID.', 'easyq' ),
-					'type'        => 'integer',
-					'readonly'    => true,
-				),
-				'awaiting_approval' => array(
-					'description' => __( 'Whether the user waits for approval.', 'easyq' ),
-					'type'        => 'boolean',
-					'readonly'    => true,
-				),
-				'blocked'           => array(
-					'description' => __( 'Whether the user is blocked.', 'easyq' ),
-					'type'        => 'boolean',
-					'readonly'    => true,
-				),
-			),
-		);
-	}
-
-	/**
-	 * Approves, blocks or unblocks a user.
+	 * Approves, blocks or unblocks a user, and responds with the profile in the edit context, as
+	 * core responds to a change of a user.
 	 *
 	 * @since 0.1.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
-	 * @return WP_REST_Response
+	 * @return WP_REST_Response|WP_Error
 	 */
-	public function moderate( $request ): WP_REST_Response {
+	public function update_item( $request ): WP_REST_Response|WP_Error {
 		$actor   = $this->actor();
 		$user_id = (int) self::int_param( $request, 'id' );
+		$sent    = self::sent_args( $request );
 
-		match ( (string) self::string_param( $request, 'action' ) ) {
-			'approve' => User_Status::approve( $actor, $user_id ),
-			'block'   => User_Status::block( $actor, $user_id ),
-			default   => User_Status::unblock( $actor, $user_id ),
-		};
+		if ( in_array( 'awaiting_approval', $sent, true ) ) {
+			User_Status::approve( $actor, $user_id );
+		}
+		if ( in_array( 'blocked', $sent, true ) ) {
+			if ( self::bool_param( $request, 'blocked' ) ) {
+				User_Status::block( $actor, $user_id );
+			} else {
+				User_Status::unblock( $actor, $user_id );
+			}
+		}
 
-		return new WP_REST_Response(
-			array(
-				'id'                => $user_id,
-				'awaiting_approval' => User_Status::awaits_approval( $user_id ),
-				'blocked'           => User_Status::is_blocked( $user_id ),
-			)
-		);
+		$user = get_userdata( $user_id );
+		if ( false === $user ) {
+			// Not covered: the permission check found the user; this guards its deletion in between.
+			return REST_Errors::not_found( 'user' );
+		}
+
+		return $this->prepare_item_for_response( $user, $request );
 	}
 
 	/**
@@ -533,6 +512,15 @@ final class Users_Controller extends Controller {
 		}
 
 		$viewer = $this->actor();
+		// Whether the user waits for approval or is blocked, for those who may change it, as the
+		// profile page of Question2Answer shows its buttons.
+		if ( User_Status::may_moderate( $viewer, $user->ID ) ) {
+			$profile += array(
+				'awaiting_approval' => User_Status::awaits_approval( $user->ID ),
+				'blocked'           => User_Status::is_blocked( $user->ID ),
+			);
+		}
+
 		$fields = array();
 		foreach ( Services::user_fields()->all() as $field ) {
 			$value = Services::user_fields()->value( $user->ID, $field );

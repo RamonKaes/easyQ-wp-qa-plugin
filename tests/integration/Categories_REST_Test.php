@@ -171,7 +171,7 @@ final class Categories_REST_Test extends REST_Test_Case {
 		$this->login( 'editor' );
 		$this->assertSame( 200, $this->request( 'PUT', '/questions/' . $created['id'], array( 'title' => 'A question with a new title' ) )->get_status() );
 		$this->assertSame( 400, $this->request( 'PUT', '/questions/' . $created['id'], array( 'category' => null ) )->get_status() );
-		$this->assertSame( 400, $this->request( 'POST', '/posts/' . $created['id'] . '/actions/move', array( 'category' => $parent ) )->get_status() );
+		$this->assertSame( 400, $this->request( 'PATCH', '/questions/' . $created['id'], array( 'category' => $parent ) )->get_status() );
 		$this->assertSame( $child, $this->post( $created['id'] )->category_id );
 
 		Options::update(
@@ -181,7 +181,7 @@ final class Categories_REST_Test extends REST_Test_Case {
 				'allow_no_sub_category' => true,
 			)
 		);
-		$this->assertSame( 200, $this->request( 'POST', '/posts/' . $created['id'] . '/actions/move', array( 'category' => $parent ) )->get_status() );
+		$this->assertSame( 200, $this->request( 'PATCH', '/questions/' . $created['id'], array( 'category' => $parent ) )->get_status() );
 		$this->assertSame( 200, $this->request( 'PUT', '/questions/' . $created['id'], array( 'category' => null ) )->get_status() );
 		$this->assertNull( $this->post( $created['id'] )->category_id );
 	}

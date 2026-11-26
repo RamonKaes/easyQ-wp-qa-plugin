@@ -8,6 +8,7 @@
 
 namespace EasyQ\REST;
 
+use EasyQ\Actor;
 use EasyQ\Limits\Limits;
 use EasyQ\Posts\Duplicates;
 use EasyQ\Posts\Post;
@@ -29,11 +30,12 @@ defined( 'ABSPATH' ) || exit;
  * - `GET  /easyq/v1/posts/{parent}/comments`
  * - `POST /easyq/v1/posts/{parent}/comments`
  * - `GET  /easyq/v1/comments/{id}`
- * - `PUT  /easyq/v1/comments/{id}`
+ * - `PUT|PATCH /easyq/v1/comments/{id}`
+ * - `DELETE /easyq/v1/comments/{id}` with `force`
  *
  * @since 0.1.0
  */
-final class Comments_Controller extends Controller {
+final class Comments_Controller extends Post_Item_Controller {
 
 	/**
 	 * Route base.
@@ -70,31 +72,7 @@ final class Comments_Controller extends Controller {
 			)
 		);
 
-		register_rest_route(
-			self::NAMESPACE,
-			'/' . $this->rest_base . '/(?P<id>\d+)',
-			array(
-				array(
-					'methods'             => WP_REST_Server::READABLE,
-					'callback'            => array( $this, 'get_item' ),
-					'permission_callback' => array( $this, 'get_item_permissions_check' ),
-					'args'                => array( 'context' => $this->get_context_param( array( 'default' => 'view' ) ) ),
-				),
-				array(
-					'methods'             => WP_REST_Server::EDITABLE,
-					'callback'            => array( $this, 'update_item' ),
-					'permission_callback' => array( $this, 'update_item_permissions_check' ),
-					'args'                => Post_Input::edit_args() + array(
-						'silent' => array(
-							'description' => __( 'Whether to hide that the comment was edited.', 'easyq' ),
-							'type'        => 'boolean',
-							'default'     => false,
-						),
-					),
-				),
-				'schema' => array( $this, 'get_public_item_schema' ),
-			)
-		);
+		$this->register_item_route();
 	}
 
 	/**
@@ -253,22 +231,31 @@ final class Comments_Controller extends Controller {
 	}
 
 	/**
-	 * Checks whether the request may edit the comment.
+	 * Returns the base type of the posts of the controller.
 	 *
 	 * @since 0.1.0
 	 *
-	 * @param WP_REST_Request $request Request.
-	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
-	 * @return true|WP_Error
+	 * @return string
 	 */
-	public function update_item_permissions_check( $request ): bool|WP_Error {
-		$actor   = $this->actor();
-		$comment = $this->visible_post( (int) self::int_param( $request, 'id' ), $actor, Post::COMMENT );
-		if ( $comment instanceof WP_Error ) {
-			return $comment;
-		}
+	protected function post_type(): string {
+		return Post::COMMENT;
+	}
 
-		return $this->check_edit( $comment, $actor, $request );
+	/**
+	 * Returns the arguments of an edited comment.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	protected function edit_args(): array {
+		return Post_Input::edit_args() + array(
+			'silent' => array(
+				'description' => __( 'Whether to hide that the comment was edited.', 'easyq' ),
+				'type'        => 'boolean',
+				'default'     => false,
+			),
+		);
 	}
 
 	/**
@@ -276,16 +263,16 @@ final class Comments_Controller extends Controller {
 	 *
 	 * @since 0.1.0
 	 *
+	 * @param Post            $comment Comment.
+	 * @param Actor           $actor   The actor.
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
-	 * @return WP_REST_Response|WP_Error
+	 * @return true|WP_Error
 	 */
-	public function update_item( $request ): WP_REST_Response|WP_Error {
-		$actor    = $this->actor();
-		$comment  = Services::posts()->find( (int) self::int_param( $request, 'id' ) );
-		$parent   = null === $comment || null === $comment->parent_id ? null : Services::posts()->find( $comment->parent_id );
+	protected function edit_content( Post $comment, Actor $actor, WP_REST_Request $request ): bool|WP_Error {
+		$parent   = null === $comment->parent_id ? null : Services::posts()->find( $comment->parent_id );
 		$question = null === $parent ? null : Services::post_service()->question_of( $parent );
-		if ( null === $comment || null === $parent || null === $question ) {
+		if ( null === $parent || null === $question ) {
 			// Not covered: the permission check found the post; this guards its deletion in between.
 			return REST_Errors::not_found();
 		}
@@ -314,10 +301,7 @@ final class Comments_Controller extends Controller {
 			return Post_Service::conflict();
 		}
 
-		$updated = Services::posts()->find( $comment->id );
-		$request->set_param( 'context', 'edit' );
-
-		return null === $updated ? REST_Errors::not_found() : $this->respond_with_post( $updated, $actor, $request );
+		return true;
 	}
 
 	/**

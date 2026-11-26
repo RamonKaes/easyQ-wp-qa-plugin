@@ -134,10 +134,10 @@ final class REST_Schemas_Test extends REST_Test_Case {
 		$this->assert_matches( $this->request( 'GET', '/posts/' . $question->id ), '/posts/' . $question->id );
 		$this->assert_matches( $this->request( 'GET', '/posts/' . $answer->id ), '/posts/' . $answer->id );
 		$this->assert_matches( $this->request( 'POST', '/posts/' . $answer->id . '/vote', array( 'vote' => 1 ) ), '/posts/' . $answer->id . '/vote' );
-		$this->assert_matches( $this->request( 'POST', '/posts/' . $question->id . '/actions/flag' ), '/posts/' . $question->id . '/actions/flag' );
+		$this->assert_matches( $this->request( 'PATCH', '/posts/' . $question->id . '/flag', array( 'flag' => true ) ), '/posts/' . $question->id . '/flag' );
 		$this->assert_matches( $this->request( 'GET', '/ips/198.51.100.7' ), '/ips/198.51.100.7' );
-		$this->assert_matches( $this->request( 'POST', '/ips/198.51.100.7/block' ), '/ips/198.51.100.7/block' );
-		$this->assert_matches( $this->request( 'POST', '/ips/198.51.100.7/unblock' ), '/ips/198.51.100.7/unblock' );
+		$this->assert_matches( $this->request( 'PATCH', '/ips/198.51.100.7', array( 'blocked' => true ) ), '/ips/198.51.100.7' );
+		$this->assert_matches( $this->request( 'PATCH', '/ips/198.51.100.7', array( 'blocked' => false ) ), '/ips/198.51.100.7' );
 		$this->assert_matches( $this->request( 'POST', '/ips/198.51.100.7/hide-all' ), '/ips/198.51.100.7/hide-all' );
 		$this->assert_matches( $this->request( 'POST', '/tools/recount_posts' ), '/tools/recount_posts' );
 		$this->assert_matches(
@@ -281,7 +281,7 @@ final class REST_Schemas_Test extends REST_Test_Case {
 		}
 		sort( $single );
 
-		$this->assertSame( array( 'answers', 'categories', 'comments', 'email-templates', 'ips', 'posts', 'questions', 'user-fields', 'users' ), array_values( array_unique( $single ) ) );
+		$this->assertSame( array( 'answers', 'categories', 'comments', 'email-templates', 'favorites', 'ips', 'posts', 'questions', 'user-fields', 'users' ), array_values( array_unique( $single ) ) );
 	}
 
 	public function test_the_context_selects_the_fields_as_in_core(): void {

@@ -122,11 +122,11 @@ final class Moderation_REST_Test extends REST_Test_Case {
 		);
 
 		// Showing a hidden post again.
-		$this->assertSame( 'hidden', $status( $this->request( 'POST', '/posts/' . $answer_here->id . '/actions/hide' ) ) );
-		$this->assertSame( 'normal', $status( $this->request( 'POST', '/posts/' . $answer_here->id . '/actions/reshow' ) ) );
+		$this->assertSame( 'hidden', $status( $this->request( 'PATCH', '/answers/' . $answer_here->id, array( 'status' => 'hidden' ) ) ) );
+		$this->assertSame( 'normal', $status( $this->request( 'PATCH', '/answers/' . $answer_here->id, array( 'status' => 'normal' ) ) ) );
 		$kept = $this->answer( $me, $kitchen, 'A wok works as well.' );
-		$this->assertSame( 'hidden', $status( $this->request( 'POST', '/posts/' . $kept->id . '/actions/hide' ) ) );
-		$this->assertSame( 'queued', $status( $this->request( 'POST', '/posts/' . $kept->id . '/actions/reshow' ) ) );
+		$this->assertSame( 'hidden', $status( $this->request( 'PATCH', '/answers/' . $kept->id, array( 'status' => 'hidden' ) ) ) );
+		$this->assertSame( 'queued', $status( $this->request( 'PATCH', '/answers/' . $kept->id, array( 'status' => 'normal' ) ) ) );
 	}
 
 	public function test_lists_posts_for_moderators_only(): void {
@@ -177,25 +177,25 @@ final class Moderation_REST_Test extends REST_Test_Case {
 		// Editors see IP addresses, but blocking needs a moderator, as in Question2Answer.
 		$this->login_editor_level();
 		$this->assertFalse( $this->data( $this->request( 'GET', '/ips/192.0.2.44' ) )['can_block'] );
-		$this->assertSame( 403, $this->request( 'POST', '/ips/192.0.2.44/block' )->get_status() );
+		$this->assertSame( 403, $this->request( 'PATCH', '/ips/192.0.2.44', array( 'blocked' => true ) )->get_status() );
 		$this->assertSame( '', Options::get_string( 'spam', 'block_ips_write' ) );
 
 		$this->login( 'editor' );
 		Options::update( 'spam', array( 'block_ips_write' => '198.51.100.1' ) );
 
-		$data = $this->data( $this->request( 'POST', '/ips/192.0.2.44/block' ) );
+		$data = $this->data( $this->request( 'PATCH', '/ips/192.0.2.44', array( 'blocked' => true ) ) );
 		$this->assertTrue( $data['blocked'] );
 		$this->assertSame( array( '192.0.2.44' ), $data['rules'] );
 		$this->assertSame( '198.51.100.1, 192.0.2.44', Options::get_string( 'spam', 'block_ips_write' ) );
 		$this->assertSame( array( 'ip' => '192.0.2.44' ), $this->event_params( 'ip_block' ) );
 
 		// Blocking twice adds no second rule.
-		$this->request( 'POST', '/ips/192.0.2.44/block' );
+		$this->request( 'PATCH', '/ips/192.0.2.44', array( 'blocked' => true ) );
 		$this->assertSame( '198.51.100.1, 192.0.2.44', Options::get_string( 'spam', 'block_ips_write' ) );
 
 		// Unblocking removes every rule that matches, ranges included.
 		Options::update( 'spam', array( 'block_ips_write' => '198.51.100.1, 192.0.2.44, 192.0.2.*' ) );
-		$data = $this->data( $this->request( 'POST', '/ips/192.0.2.44/unblock' ) );
+		$data = $this->data( $this->request( 'PATCH', '/ips/192.0.2.44', array( 'blocked' => false ) ) );
 		$this->assertFalse( $data['blocked'] );
 		$this->assertSame( array( '192.0.2.44', '192.0.2.*' ), $data['removed'] );
 		$this->assertSame( '198.51.100.1', Options::get_string( 'spam', 'block_ips_write' ) );

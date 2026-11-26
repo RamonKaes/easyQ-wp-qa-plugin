@@ -557,10 +557,10 @@ All endpoints under `easyq/v1`, nonce via `wp_rest`, authorization via
 | Q2A AJAX | REST |
 | --- | --- |
 | `vote` | `POST /posts/{id}/vote` |
-| `favorite` | `POST` / `DELETE /favorites` |
+| `favorite` | `POST /favorites` / `DELETE /favorites/{type}/{id}` |
 | `answer` | `POST /questions/{id}/answers` |
 | `comment` | `POST /posts/{id}/comments` |
-| `click_a`, `click_c` (select, hide, restore, delete, flag, approve, …) | `POST /posts/{id}/actions/{action}` |
+| `click_a`, `click_c` (select, hide, restore, delete, flag, approve, …) | As core changes items: `PATCH /questions/{id}`, `/answers/{id}`, `/comments/{id}` (`status`, `selected_answer`, `closed`, `author`), `DELETE` there with `force`, `PATCH /posts/{id}/flag`, `DELETE /posts/{id}/flags`, `POST /answers/{id}/convert` |
 | `show_cs` | `GET /posts/{id}/comments` |
 | `asktitle` | `GET /questions/similar` |
 | `category` | `GET /categories?parent=` |
