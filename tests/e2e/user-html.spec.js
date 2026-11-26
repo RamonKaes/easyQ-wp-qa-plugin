@@ -3,12 +3,13 @@
  * act on the store of easyQ, and the actions of the store survive a failed request.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
-const { activatePlugin } = require( './plugin' );
+const { activatePlugin, deleteQuestion, deleteUsers } = require( './plugin' );
 
 const questionUrl = ( id ) => `/?easyq_route=question&easyq_arg=${ id }`;
 
 test.describe( 'HTML of visitors', () => {
 	let question;
+	const author = `htmlauthor${ Date.now() }`;
 
 	test.beforeAll( async ( { requestUtils } ) => {
 		await activatePlugin( requestUtils );
@@ -37,6 +38,9 @@ test.describe( 'HTML of visitors', () => {
 	} );
 
 	test.afterAll( async ( { requestUtils } ) => {
+		// Each spec leaves the site as it found it, whatever runs after it.
+		await deleteQuestion( requestUtils, question.id );
+		await deleteUsers( requestUtils, [ author ] );
 		await requestUtils.rest( {
 			method: 'POST',
 			path: '/wp/v2/settings',
@@ -44,25 +48,63 @@ test.describe( 'HTML of visitors', () => {
 		} );
 	} );
 
-	test( 'directives in the answer of a visitor never act for the reader', async ( {
+	test( 'directives in the answer of another user never act for the reader', async ( {
 		browser,
 		page,
 		requestUtils,
 	} ) => {
+		// A visitor writes through the forms of the site only: the REST API asks a visitor for
+		// the nonce bound to their browser, which no page hands out (F-257).
 		const visitor = await browser.newContext( {
 			baseURL: requestUtils.baseURL,
 			storageState: { cookies: [], origins: [] },
 		} );
+		const refused = await visitor.request.post(
+			`/?rest_route=/easyq/v1/questions/${ question.id }/answers`,
+			{
+				data: {
+					content: '<p data-wp-init="actions.favorite">Refused</p>',
+					format: 'html',
+					name: 'Visitor',
+					email: `visitor${ Date.now() }@example.org`,
+				},
+			}
+		);
+		expect( refused.status() ).toBe( 403 );
+		expect( ( await refused.json() ).code ).toBe(
+			'rest_cookie_invalid_nonce'
+		);
+		await visitor.close();
+
+		// The HTML is written by the least trusted author who can send it: a member without
+		// unfiltered_html, with the REST nonce core gives them (wp_ajax_rest_nonce()).
+		await requestUtils.createUser( {
+			username: author,
+			email: `${ author }@example.com`,
+			password: 'password',
+			roles: [ 'subscriber' ],
+		} );
+		const member = await browser.newContext( {
+			baseURL: requestUtils.baseURL,
+			storageState: { cookies: [], origins: [] },
+		} );
+		const login = await member.newPage();
+		await login.goto( '/wp-login.php' );
+		await login.locator( '#user_login' ).fill( author );
+		await login.locator( '#user_pass' ).fill( 'password' );
+		await login.locator( '#wp-submit' ).click();
+		await login.waitForURL( /wp-admin/ );
+		const nonce = await (
+			await member.request.get(
+				'/wp-admin/admin-ajax.php?action=rest-nonce'
+			)
+		).text();
 		const answer = async ( content ) => {
-			const response = await visitor.request.post(
+			const response = await member.request.post(
 				`/?rest_route=/easyq/v1/questions/${ question.id }/answers`,
 				{
-					data: {
-						content,
-						format: 'html',
-						name: 'Visitor',
-						email: `visitor${ Date.now() }@example.org`,
-					},
+					headers: { 'X-WP-Nonce': nonce },
+					data: { content, format: 'html' },
 				}
 			);
 			expect( response.status() ).toBe( 201 );
@@ -83,7 +125,7 @@ test.describe( 'HTML of visitors', () => {
 				`<p><a href="#injected" DATA-WP-ON--CLICK="actions.favorite" data-wp-on-async--click="actions.favorite">Injected click</a></p>` +
 				`<p data-wp-text="state.nonce" data-wp-bind--hidden="true">Injected text</p>`
 		);
-		await visitor.close();
+		await member.close();
 
 		const requests = [];
 		page.on( 'request', ( request ) => {
@@ -97,7 +139,7 @@ test.describe( 'HTML of visitors', () => {
 		} );
 		await expect( article.getByText( 'Injected text' ) ).toBeVisible();
 
-		// No attribute of the Interactivity API is left in what the visitor wrote.
+		// No attribute of the Interactivity API is left in what the author wrote.
 		expect(
 			await article
 				.getByText( 'Injected init' )
@@ -116,7 +158,7 @@ test.describe( 'HTML of visitors', () => {
 			.getByRole( 'button', { name: 'Injected submit' } )
 			.click();
 		await article.getByRole( 'link', { name: 'Injected click' } ).click();
-		// The text the visitor wrote shows as written, not the nonce of the reader.
+		// The text the author wrote shows as written, not the nonce of the reader.
 		await expect( article.getByText( 'Injected text' ) ).toBeVisible();
 		await page.waitForTimeout( 500 );
 		expect( requests ).toEqual( [] );
@@ -172,6 +214,11 @@ test.describe( 'HTML of visitors', () => {
 				( item ) => item.type === 'question' && item.id === question.id
 			)
 		).toEqual( [] );
+		await requestUtils.rest( {
+			method: 'DELETE',
+			path: `/wp/v2/posts/${ post.id }`,
+			params: { force: true },
+		} );
 	} );
 
 	for ( const failure of [ 'offline', 403, 429 ] ) {
