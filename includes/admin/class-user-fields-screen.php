@@ -262,7 +262,8 @@ final class User_Fields_Screen {
 	private function render_list( string $message ): void {
 		$adding = 'add' === ( $this->input['easyq_action'] ?? '' );
 
-		printf( '<h1>%s</h1>', esc_html__( 'User Fields', 'easyq' ) );
+		// As wp-admin/edit-tags.php: the title inline, the end of the header for the notices of common.js.
+		printf( '<h1 class="wp-heading-inline">%s</h1><hr class="wp-header-end">', esc_html__( 'User Fields', 'easyq' ) );
 		$this->render_notices( $message );
 		printf( '<p>%s</p>', esc_html__( 'Users fill in these fields in their profile. Name, email address, website and biography come from the WordPress profile.', 'easyq' ) );
 
@@ -446,7 +447,7 @@ final class User_Fields_Screen {
 			esc_attr( $field ),
 			esc_attr( $value ),
 			(int) User_Fields::MAX_NAME_LENGTH,
-			$required ? ' required' : '',
+			$required ? ' aria-required="true"' : '',
 			'' === $message ? '' : ' aria-invalid="true"',
 			array() === $ids ? '' : ' aria-describedby="' . esc_attr( implode( ' ', $ids ) ) . '"'
 		);

@@ -115,7 +115,7 @@ final class Categories_Screen_Test extends Test_Case {
 		);
 		$html = $this->render( $screen );
 		$this->assertStringContainsString( 'notice-error', $html );
-		$this->assertStringContainsString( 'value="block themes" required aria-invalid="true" aria-describedby="easyq-category-title-error"', $html );
+		$this->assertStringContainsString( 'value="block themes" aria-required="true" aria-invalid="true" aria-describedby="easyq-category-title-error"', $html );
 		$this->assertStringContainsString( 'id="easyq-category-title-error"><strong>Another category with this name already exists here.', $html );
 		$this->assertMatchesRegularExpression( '/<option value="' . $parent . '"\s+selected=\'selected\'>Software<\/option>/', $html );
 		$this->assertCount( 1, Services::categories()->children( $parent ) );
@@ -128,7 +128,7 @@ final class Categories_Screen_Test extends Test_Case {
 
 		$html = $this->render( new Categories_Screen(), array( 'parent' => $parent ) );
 
-		$this->assertStringContainsString( '<h1>Categories</h1>', $html );
+		$this->assertStringContainsString( '<h1 class="wp-heading-inline">Categories</h1><hr class="wp-header-end">', $html );
 		$this->assertStringContainsString( '<strong>— <a class="row-title" href="' . esc_url( Categories_Screen::edit_url( $child ) ) . '">Block Themes</a></strong>', $html );
 		$this->assertSame( 3, substr_count( $html, '>Add subcategory</a>' ) );
 		// The fourth level is not offered as a parent.

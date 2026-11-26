@@ -202,7 +202,8 @@ final class Email_Templates_Screen {
 	 * @since 0.1.0
 	 */
 	private function render_list(): void {
-		printf( '<h1>%s</h1>', esc_html__( 'Email Templates', 'easyq' ) );
+		// As wp-admin/edit.php: the title inline, the end of the header for the notices of common.js.
+		printf( '<h1 class="wp-heading-inline">%s</h1><hr class="wp-header-end">', esc_html__( 'Email Templates', 'easyq' ) );
 		printf( '<p>%s</p>', esc_html__( 'The texts of the emails easyQ sends. Edited texts are used in every language, unless a translation plugin provides others.', 'easyq' ) );
 
 		$table = $this->table ?? new Email_Templates_List_Table();
@@ -235,13 +236,13 @@ final class Email_Templates_Screen {
 		settings_fields( Templates::OPTION );
 		echo '<table class="form-table" role="presentation"><tbody>';
 		printf(
-			'<tr><th scope="row"><label for="easyq-template-subject">%1$s</label></th><td><input type="text" class="large-text" id="easyq-template-subject" name="%2$s[subject]" value="%3$s" required></td></tr>',
+			'<tr><th scope="row"><label for="easyq-template-subject">%1$s</label></th><td><input type="text" class="large-text" id="easyq-template-subject" name="%2$s[subject]" value="%3$s" aria-required="true"></td></tr>',
 			esc_html__( 'Subject', 'easyq' ),
 			esc_attr( $option ),
 			esc_attr( $template['subject'] )
 		);
 		printf(
-			'<tr><th scope="row"><label for="easyq-template-body">%1$s</label></th><td><textarea class="large-text" rows="16" id="easyq-template-body" name="%2$s[body]" required aria-describedby="easyq-template-placeholders">%3$s</textarea></td></tr>',
+			'<tr><th scope="row"><label for="easyq-template-body">%1$s</label></th><td><textarea class="large-text" rows="16" id="easyq-template-body" name="%2$s[body]" aria-required="true" aria-describedby="easyq-template-placeholders">%3$s</textarea></td></tr>',
 			esc_html__( 'Text', 'easyq' ),
 			esc_attr( $option ),
 			esc_textarea( $template['body'] )

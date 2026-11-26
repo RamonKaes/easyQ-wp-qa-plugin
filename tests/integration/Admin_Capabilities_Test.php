@@ -194,6 +194,47 @@ final class Admin_Capabilities_Test extends Test_Case {
 		$this->assertCount( 4, $checked );
 	}
 
+	public function test_every_list_screen_has_the_header_of_core_and_marks_required_fields_as_core(): void {
+		wp_set_current_user( $this->administrator() );
+		$checked = array();
+		$pages   = array();
+		foreach ( self::screens() as $page => $class ) {
+			if ( ! ( new ReflectionClass( $class ) )->hasProperty( 'table' ) ) {
+				continue;
+			}
+			set_current_screen( 'easyq_page_' . $page );
+			$screen = new $class();
+			$screen->load();
+			ob_start();
+			$screen->render();
+			$html = (string) ob_get_clean();
+
+			// As wp-admin/edit-tags.php and edit.php: the title inline, then the end of the header,
+			// after which common.js puts the notices.
+			$this->assertMatchesRegularExpression( '~<div class="wrap[^"]*">\s*<h1 class="wp-heading-inline">[^<]+</h1>(?:\s*<a [^>]*class="page-title-action"[^>]*>[^<]*</a>)?\s*<hr class="wp-header-end"\s*/?>~', $html, $class );
+			$pages[ $class ] = $html;
+			$checked[]       = $class;
+		}
+		$this->assertCount( 4, $checked );
+
+		// A form of a template, as core's edit-tag-form.php.
+		set_current_screen( 'easyq_page_' . \EasyQ\Admin\Email_Templates_Screen::PAGE );
+		$_GET['template'] = 'a_commented';
+		ob_start();
+		( new \EasyQ\Admin\Email_Templates_Screen() )->render();
+		$pages['template'] = (string) ob_get_clean();
+		unset( $_GET['template'] );
+		$this->assertStringContainsString( 'id="easyq-template-subject"', $pages['template'] );
+
+		// Core marks a required text field with aria-required and checks it itself (common.js,
+		// edit-tags.php, user-new.php), not with the required of the browser.
+		foreach ( $pages as $name => $html ) {
+			$this->assertDoesNotMatchRegularExpression( '~<(?:input type="text"|textarea)[^>]*\srequired[\s>/]~', $html, "$name: required" );
+		}
+		$this->assertMatchesRegularExpression( '~<input type="text" id="easyq-category-title"[^>]*aria-required="true"~', $pages[ \EasyQ\Admin\Categories_Screen::class ] );
+		$this->assertMatchesRegularExpression( '~<input type="text"[^>]*id="easyq-user-field-label"[^>]*aria-required="true"~', $pages[ \EasyQ\Admin\User_Fields_Screen::class ] );
+	}
+
 	public function test_a_hidden_column_stays_hidden_and_the_list_address_loses_the_form_fields(): void {
 		$admin = $this->administrator();
 		wp_set_current_user( $admin );

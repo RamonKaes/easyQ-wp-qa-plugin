@@ -306,7 +306,8 @@ final class Categories_Screen {
 	 * @param string     $message    Message key from the last change.
 	 */
 	private function render_list( Categories $categories, ?int $parent_id, string $message ): void {
-		printf( '<h1>%s</h1>', esc_html__( 'Categories', 'easyq' ) );
+		// As wp-admin/edit-tags.php: the title inline, the end of the header for the notices of common.js.
+		printf( '<h1 class="wp-heading-inline">%s</h1><hr class="wp-header-end">', esc_html__( 'Categories', 'easyq' ) );
 		$this->render_notices( $message );
 
 		$missing = Options::get_bool( 'posting', 'allow_no_category' ) || array() === $categories->all() ? 0 : $categories->count_direct_questions( null );
@@ -635,7 +636,7 @@ final class Categories_Screen {
 			esc_attr( $field ),
 			esc_attr( $value ),
 			$wide ? ' class="regular-text"' : '',
-			$required ? ' required' : '',
+			$required ? ' aria-required="true"' : '',
 			$this->error_attributes( $field, $described ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the method.
 		);
 		$this->render_error( $field );
