@@ -79,7 +79,10 @@
 			"wide",
 			"full"
 		],
-		"layout": true
+		"layout": true,
+		"interactivity": {
+			"clientNavigation": true
+		}
 	},
 	"example": {
 		"attributes": {

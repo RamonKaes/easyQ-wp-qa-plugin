@@ -68,5 +68,6 @@
 		"viewportWidth": 350
 	},
 	"editorScript": "easyq-editor",
+	"viewScriptModule": "easyq-view",
 	"style": "wp-block-post-comments-form"
 }

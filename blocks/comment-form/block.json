@@ -62,6 +62,7 @@
 	},
 	"example": {},
 	"editorScript": "easyq-editor",
+	"viewScriptModule": "easyq-view",
 	"style": [
 		"wp-block-post-comments-form",
 		"wp-block-details"

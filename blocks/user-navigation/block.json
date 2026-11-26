@@ -66,6 +66,9 @@
 			"allowSwitching": false,
 			"allowInheriting": false,
 			"allowOrientation": true
+		},
+		"interactivity": {
+			"clientNavigation": true
 		}
 	},
 	"example": {},

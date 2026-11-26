@@ -65,7 +65,10 @@
 				"style": true
 			}
 		},
-		"layout": true
+		"layout": true,
+		"interactivity": {
+			"clientNavigation": true
+		}
 	},
 	"example": {},
 	"editorScript": "easyq-editor"

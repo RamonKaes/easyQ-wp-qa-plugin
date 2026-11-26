@@ -66,7 +66,10 @@
 		"align": [
 			"wide",
 			"full"
-		]
+		],
+		"interactivity": {
+			"clientNavigation": true
+		}
 	},
 	"example": {},
 	"editorScript": "easyq-editor",

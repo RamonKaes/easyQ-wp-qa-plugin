@@ -78,7 +78,7 @@ final class Rendering_Test extends Test_Case {
 		$_GET[ \EasyQ\Blocks\Render\Forms::EDIT_VAR ] = (string) $question->id;
 		foreach ( array_keys( $html ) as $name ) {
 			Lists::reset();
-			$markup = ( new WP_Block(
+			$markup      = ( new WP_Block(
 				array(
 					'blockName'    => $name,
 					'attrs'        => array( 'questionId' => $question->id ),
@@ -88,10 +88,22 @@ final class Rendering_Test extends Test_Case {
 				),
 				array( 'easyq/postId' => $question->id )
 			) )->render();
+			$type        = $registry->get_registered( $name );
+			$interactive = $type->supports['interactivity'] ?? null;
 			// Any directive, not only the region: the handbook asks every block with directives to say so.
 			if ( 1 === preg_match( '/\sdata-wp-[a-z]/', $markup ) ) {
-				$this->assertTrue( ! empty( $registry->get_registered( $name )->supports['interactivity'] ), "$name prints directives and declares supports.interactivity" );
+				$this->assertTrue( true === $interactive || true === ( $interactive['interactive'] ?? null ), "$name prints directives and declares supports.interactivity" );
 			}
+			// A block with directives loads the module of its store itself, as core's blocks do
+			// (viewScriptModule of core/search, core/navigation): in a template of its own, without
+			// the question around it, its buttons would do nothing.
+			if ( true === $interactive || true === ( $interactive['interactive'] ?? null ) ) {
+				$this->assertContains( 'easyq-view', $type->view_script_module_ids, "$name has directives and loads the module of the store" );
+			}
+			// Every block says whether it can be navigated to in place, as core's blocks do: one that
+			// does not turns off the enhanced pagination of a Query it stands in
+			// (wp-includes/blocks/query.php, as core reads the flag there).
+			$this->assertTrue( true === $interactive || true === ( $interactive['clientNavigation'] ?? null ), "$name supports client navigation" );
 		}
 		unset( $_GET[ \EasyQ\Blocks\Render\Forms::EDIT_VAR ] );
 

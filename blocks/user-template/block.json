@@ -66,7 +66,10 @@
 				"style": true
 			}
 		},
-		"layout": true
+		"layout": true,
+		"interactivity": {
+			"clientNavigation": true
+		}
 	},
 	"editorScript": "easyq-editor",
 	"style": "wp-block-post-template"

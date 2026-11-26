@@ -71,5 +71,6 @@
 		"interactivity": true
 	},
 	"editorScript": "easyq-editor",
+	"viewScriptModule": "easyq-view",
 	"style": "wp-block-post-template"
 }
