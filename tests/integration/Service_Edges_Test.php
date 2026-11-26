@@ -154,11 +154,11 @@ final class Service_Edges_Test extends Test_Case {
 		$this->assertSame( array( 'basic', 'other' ), array_keys( ( new Search() )->providers() ) );
 	}
 
-	public function test_logging_out_is_an_event_as_in_question2answer(): void {
+	public function test_logging_out_is_reported_by_core_alone(): void {
 		$user = (int) $this->user()->user_id;
 
 		do_action( 'wp_logout', $user );
 
-		$this->assertSame( array( 'user_id' => $user ), $this->event_params( 'u_logout' ) );
+		$this->assertSame( array(), $this->event_names() );
 	}
 }

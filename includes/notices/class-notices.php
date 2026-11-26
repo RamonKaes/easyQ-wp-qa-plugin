@@ -72,7 +72,7 @@ final class Notices {
 	 * @since 0.1.0
 	 */
 	public function register(): void {
-		add_action( 'easyq_u_register', array( self::class, 'user_registered' ) );
+		add_action( 'user_register', array( self::class, 'user_registered' ) );
 		add_action( 'template_redirect', array( self::class, 'remember_logged_in' ) );
 	}
 
@@ -81,12 +81,10 @@ final class Notices {
 	 *
 	 * @since 0.1.0
 	 *
-	 * @param array<string, mixed> $params Event parameters with `user_id`.
+	 * @param int $user_id User ID.
 	 */
-	public static function user_registered( array $params ): void {
-		if ( is_numeric( $params['user_id'] ?? null ) ) {
-			Site_Meta::update( (int) $params['user_id'], self::WELCOME_META, 1 );
-		}
+	public static function user_registered( int $user_id ): void {
+		Site_Meta::update( $user_id, self::WELCOME_META, 1 );
 	}
 
 	/**

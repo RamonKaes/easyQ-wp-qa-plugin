@@ -16,13 +16,10 @@ use EasyQ\Users\Levels;
  */
 final class User_Events_Test extends Test_Case {
 
-	public function test_reports_registration_login_and_profile_changes(): void {
+	public function test_what_core_reports_fires_no_action_of_easyq_again(): void {
+		// Registering, logging in and out, passwords and the WordPress profile have core's actions.
 		$user_id = self::factory()->user->create();
-		$this->assertSame( $user_id, $this->event_params( 'u_register' )['user_id'] );
-
 		do_action( 'wp_login', 'login', get_userdata( $user_id ) );
-		$this->assertSame( $user_id, $this->event_params( 'u_login' )['user_id'] );
-
 		wp_set_current_user( $user_id );
 		wp_update_user(
 			array(
@@ -30,16 +27,17 @@ final class User_Events_Test extends Test_Case {
 				'first_name' => 'Ada',
 			)
 		);
-		$this->assertContains( 'u_save', $this->event_names() );
+		wp_set_password( 'A new password 1', $user_id );
+		do_action( 'after_password_reset', get_userdata( $user_id ), 'Another password 2' );
+		do_action( 'wp_logout', $user_id );
+		$this->assertSame( array(), $this->event_names() );
 
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		wp_update_user(
-			array(
-				'ID'        => $user_id,
-				'last_name' => 'Lovelace',
-			)
-		);
-		$this->assertContains( 'u_edit', $this->event_names() );
+		// What easyQ did on them still happens: the notice for new users, a profile change as a write.
+		$this->assertSame( '1', (string) \EasyQ\Users\Site_Meta::get( $user_id, \EasyQ\Notices\Notices::WELCOME_META ) );
+		$this->assertEqualsWithDelta( time(), (int) \EasyQ\Users\Site_Meta::get( $user_id, \EasyQ\Events\Activity_Tracker::LAST_WRITE_META ), 5 );
+		\EasyQ\Users\Site_Meta::delete( $user_id, \EasyQ\Events\Activity_Tracker::LAST_WRITE_META );
+		wp_set_password( 'A third password 3', $user_id );
+		$this->assertEqualsWithDelta( time(), (int) \EasyQ\Users\Site_Meta::get( $user_id, \EasyQ\Events\Activity_Tracker::LAST_WRITE_META ), 5 );
 	}
 
 	/**

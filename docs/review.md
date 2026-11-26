@@ -202,7 +202,7 @@ measured on a network (`partly`). No cell carries ✓, so none was refuted.
 | M | partly | — | — | — | F-287 | partly | partly | partly | — | partly | — | partly | partly |
 | N | — | — | partly | — | partly | partly | — | partly | — | partly | — | partly | partly |
 | O | — | — | — | partly | partly | partly | partly | partly | — | F-293 | — | partly | partly |
-| P | partly | F-296 | partly | partly | — | — | — | — | — | partly | — | — | F-281 |
+| P | partly | F-296 | partly | partly | — | — | — | — | — | partly | — | — | partly |
 | Q | — | — | — | — | — | partly | — | partly | — | partly | partly | partly | partly |
 
 Cells that changed from `—`: H Identity (the visitor cookie decides what a visitor may

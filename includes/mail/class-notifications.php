@@ -57,21 +57,21 @@ final class Notifications {
 	 * @since 0.1.0
 	 */
 	public function register(): void {
-		add_action( 'easyq_q_post', array( $this, 'question_posted' ), 10, 2 );
-		add_action( 'easyq_a_post', array( $this, 'answer_posted' ), 10, 2 );
-		add_action( 'easyq_c_post', array( $this, 'comment_posted' ), 10, 2 );
-		add_action( 'easyq_a_select', array( $this, 'answer_selected' ), 10, 2 );
-		add_action( 'easyq_u_level', array( $this, 'level_changed' ) );
-		add_action( 'easyq_u_message', array( $this, 'message_sent' ), 10, 2 );
-		add_action( 'easyq_u_wall_post', array( $this, 'wall_posted' ), 10, 2 );
+		add_action( 'easyq_post_question', array( $this, 'question_posted' ), 10, 2 );
+		add_action( 'easyq_post_answer', array( $this, 'answer_posted' ), 10, 2 );
+		add_action( 'easyq_post_comment', array( $this, 'comment_posted' ), 10, 2 );
+		add_action( 'easyq_select_answer', array( $this, 'answer_selected' ), 10, 2 );
+		add_action( 'easyq_set_user_level', array( $this, 'level_changed' ) );
+		add_action( 'easyq_send_message', array( $this, 'message_sent' ), 10, 2 );
+		add_action( 'easyq_post_on_wall', array( $this, 'wall_posted' ), 10, 2 );
 
-		foreach ( array( 'q', 'a', 'c' ) as $type ) {
+		foreach ( array( 'question', 'answer', 'comment' ) as $type ) {
 			// Authors without an account confirm their address before any email goes to it.
-			add_action( "easyq_{$type}_post", array( $this, 'confirm_address' ) );
-			add_action( "easyq_{$type}_queue", array( $this, 'confirm_address' ) );
-			add_action( "easyq_{$type}_queue", array( $this, 'post_queued' ), 10, 2 );
-			add_action( "easyq_{$type}_requeue", array( $this, 'post_requeued' ), 10, 2 );
-			add_action( "easyq_{$type}_flag", array( $this, 'post_flagged' ) );
+			add_action( "easyq_post_{$type}", array( $this, 'confirm_address' ) );
+			add_action( "easyq_queue_{$type}", array( $this, 'confirm_address' ) );
+			add_action( "easyq_queue_{$type}", array( $this, 'post_queued' ), 10, 2 );
+			add_action( "easyq_requeue_{$type}", array( $this, 'post_requeued' ), 10, 2 );
+			add_action( "easyq_flag_{$type}", array( $this, 'post_flagged' ) );
 		}
 
 		add_action( 'init', array( Templates::class, 'register_setting' ) );

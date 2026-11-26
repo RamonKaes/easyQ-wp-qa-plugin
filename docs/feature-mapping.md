@@ -578,10 +578,11 @@ block editor previews and future extensions.
 
 ## 7. Events → WordPress hooks
 
-Every Q2A event fires the action `easyq_{event}` and the generic action
-`easyq_event`, with the event parameters and the `EasyQ\Actor` who caused it.
-Event names are kept from Q2A. The full list with parameters is maintained in
-[hooks.md](hooks.md).
+Every Q2A event fires an action of its own, named as core names its actions
+(`q_post` fires `easyq_post_question`, `q_delete_before` `easyq_before_delete_question`,
+as core's `before_delete_post`), and the generic action `easyq_event`, with the event
+parameters and the `EasyQ\Actor` who caused it. `easyq_event` passes the event names
+of Q2A. The full list with parameters is maintained in [hooks.md](hooks.md).
 
 | Group | Events |
 | --- | --- |
@@ -590,12 +591,14 @@ Event names are kept from Q2A. The full list with parameters is maintained in
 | Comments | `c_post`, `c_queue`, `c_edit`, `c_requeue`, `c_approve`, `c_reject`, `c_hide`, `c_reshow`, `c_claim`, `c_delete_before`, `c_delete` |
 | Votes and flags | `{q,a,c}_vote_up`, `{q,a,c}_vote_down`, `{q,a,c}_vote_nil`, `{q,a,c}_flag`, `{q,a,c}_unflag`, `{q,a,c}_clearflags` |
 | Other | `search`, `feedback`, `ip_block`, `ip_unblock` |
-| Users | `u_register`, `u_confirmed`, `u_login`, `u_logout`, `u_password`, `u_reset`, `u_save`, `u_edit`, `u_level`, `u_block`, `u_unblock`, `u_delete_before`, `u_delete`, `u_message`, `u_wall_post`, `u_wall_delete`, `u_favorite`, `u_unfavorite` |
+| Users | `u_confirmed`, `u_save`, `u_level`, `u_block`, `u_unblock`, `u_delete_before`, `u_delete`, `u_message`, `u_wall_post`, `u_wall_delete`, `u_favorite`, `u_unfavorite` |
 
 The three internal Q2A event modules become internal listeners: `event-limits`
 (rate limits and last write activity, phase 2), `event-updates` and
-`event-notify` (phase 7). Events WordPress already fires (login, registration,
-password) are mapped onto the core hooks.
+`event-notify` (phase 7). Events WordPress already fires have core's actions and
+no action of easyQ: `u_register` is `user_register`, `u_login` and `u_logout` are
+`wp_login` and `wp_logout`, `u_password` and `u_reset` are `wp_set_password` and
+`after_password_reset`, `u_edit` is `profile_update`.
 
 ---
 

@@ -91,7 +91,7 @@ final class Messages {
 	 * @since 0.1.0
 	 */
 	public function register(): void {
-		add_action( 'easyq_u_delete', array( self::class, 'user_deleted' ) );
+		add_action( 'easyq_deleted_user_data', array( self::class, 'user_deleted' ) );
 	}
 
 	/**

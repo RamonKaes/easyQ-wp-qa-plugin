@@ -59,7 +59,7 @@ code, and known vulnerabilities of the dependencies.
 
 | Rule | Status | Where |
 | --- | --- | --- |
-| Own hooks prefixed and documented | Met (`Docs_Test`: every filter applied and every hook of others fired, and `Events::NAMES` against the document) | `easyq_*`, [hooks.md](hooks.md), doc blocks at each hook |
+| Own hooks prefixed, named as core names its hooks and documented | Met (F-281; `Docs_Test`: every filter applied and every hook of others fired, `Events::HOOKS` against the document, the names written out with `before_` as a prefix, no name of core's own, every listener on a hook that is fired, the dynamic hook documented as core documents its own; `User_Events_Test`: what core reports fires no action of easyQ again) | `easyq_*`, [hooks.md](hooks.md), doc blocks at each hook |
 
 ## Privacy
 

@@ -15,14 +15,13 @@ use EasyQ\Events\Events;
 use EasyQ\Posts\Post_Repository;
 use EasyQ\Points\Points;
 use EasyQ\Stats\Counts;
-use WP_User;
 use EasyQ\Votes\Votes;
 use EasyQ\Posts\Post;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Reports the WordPress user actions as easyQ events and removes Q&A data of deleted users.
+ * Removes the Q&A data of deleted users and reports it as events.
  *
  * Ported from Question2Answer `qa-include/app/users-edit.php` (qa_delete_user).
  * Posts of deleted users stay; they are attributed to the user chosen when
@@ -52,85 +51,11 @@ final class User_Events {
 	 * @since 0.1.0
 	 */
 	public function register(): void {
-		add_action( 'user_register', array( $this, 'registered' ) );
-		add_action( 'wp_login', array( $this, 'logged_in' ), 10, 2 );
-		add_action( 'wp_logout', array( $this, 'logged_out' ) );
-		add_action( 'after_password_reset', array( $this, 'password_reset' ) );
-		add_action( 'wp_set_password', array( $this, 'password_changed' ), 10, 2 );
-		add_action( 'profile_update', array( $this, 'profile_updated' ) );
+		// Registering, logging in and out, passwords and the WordPress profile are reported by
+		// core's own actions (`user_register`, `wp_login`, …); easyQ fires none of its own for them.
 		add_action( 'delete_user', array( $this, 'deleting' ), 10, 2 );
 		add_action( 'deleted_user', array( $this, 'deleted' ) );
 		add_action( 'wpmu_delete_user', array( $this, 'deleting_from_network' ) );
-	}
-
-	/**
-	 * Reports a new user.
-	 *
-	 * @since 0.1.0
-	 *
-	 * @param int $user_id User ID.
-	 */
-	public function registered( int $user_id ): void {
-		Events::dispatch( 'u_register', array( 'user_id' => $user_id ), Actor::current() );
-	}
-
-	/**
-	 * Reports a login.
-	 *
-	 * @since 0.1.0
-	 *
-	 * @param string  $login User login.
-	 * @param WP_User $user  User.
-	 */
-	public function logged_in( string $login, WP_User $user ): void {
-		Events::dispatch( 'u_login', array( 'user_id' => $user->ID ), new Actor( $user->ID, null, \EasyQ\Util\IP::current() ) );
-	}
-
-	/**
-	 * Reports a logout.
-	 *
-	 * @since 0.1.0
-	 *
-	 * @param int $user_id User ID.
-	 */
-	public function logged_out( int $user_id ): void {
-		Events::dispatch( 'u_logout', array( 'user_id' => $user_id ), new Actor( $user_id ) );
-	}
-
-	/**
-	 * Reports a password reset through the emailed link.
-	 *
-	 * @since 0.1.0
-	 *
-	 * @param WP_User $user User.
-	 */
-	public function password_reset( WP_User $user ): void {
-		Events::dispatch( 'u_reset', array( 'user_id' => $user->ID ), new Actor( $user->ID ) );
-	}
-
-	/**
-	 * Reports a password change.
-	 *
-	 * @since 0.1.0
-	 *
-	 * @param string $password New password (not passed on).
-	 * @param int    $user_id  User ID.
-	 */
-	public function password_changed( string $password, int $user_id ): void {
-		Events::dispatch( 'u_password', array( 'user_id' => $user_id ), Actor::current() );
-	}
-
-	/**
-	 * Reports a profile change: `u_save` by the user, `u_edit` by someone else.
-	 *
-	 * @since 0.1.0
-	 *
-	 * @param int $user_id User ID.
-	 */
-	public function profile_updated( int $user_id ): void {
-		$actor = Actor::current();
-
-		Events::dispatch( $actor->user_id === $user_id ? 'u_save' : 'u_edit', array( 'user_id' => $user_id ), $actor );
 	}
 
 	/**

@@ -88,7 +88,7 @@ final class Favorites {
 	 * @since 0.1.0
 	 */
 	public function register(): void {
-		add_action( 'easyq_q_delete', array( self::class, 'question_deleted' ) );
+		add_action( 'easyq_deleted_question', array( self::class, 'question_deleted' ) );
 	}
 
 	/**

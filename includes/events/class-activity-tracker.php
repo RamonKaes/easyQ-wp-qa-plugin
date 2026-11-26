@@ -67,10 +67,8 @@ final class Activity_Tracker {
 		'q_move',
 		'q_reopen',
 		'u_block',
-		'u_edit',
 		'u_level',
 		'u_message',
-		'u_password',
 		'u_save',
 		'u_unblock',
 	);
@@ -82,6 +80,19 @@ final class Activity_Tracker {
 	 */
 	public function register(): void {
 		add_action( 'easyq_event', array( $this, 'track' ), 10, 3 );
+		// Changes of a profile or a password, which core reports itself, as Question2Answer counts
+		// `u_edit`, `u_save` and `u_password` among the writes.
+		add_action( 'profile_update', array( $this, 'track_user_change' ) );
+		add_action( 'wp_set_password', array( $this, 'track_user_change' ) );
+	}
+
+	/**
+	 * Records a change of a profile or a password as a write of the current user.
+	 *
+	 * @since 0.1.0
+	 */
+	public function track_user_change(): void {
+		$this->track( 'u_save', array(), Actor::current() );
 	}
 
 	/**

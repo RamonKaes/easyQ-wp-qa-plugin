@@ -365,17 +365,59 @@ final class Docs_Test extends Test_Case {
 		$this->assertNotSame( array(), $documented[1] );
 		$this->assertSame( array(), array_values( array_diff( $documented[1], $applied ) ), 'Documented filters that do not exist.' );
 
-		// The events of the plugin are one list, which dispatch() holds every event to.
+		// The events of the plugin are one list, which dispatch() holds every event to; each row of
+		// the document names the actions and, in the same order, the events of Question2Answer.
 		preg_match_all( '/Events::dispatch\(\s*\'(\w+)\'/', $source, $events );
-		$this->assertSame( array(), array_values( array_diff( array_unique( $events[1] ), \EasyQ\Events\Events::NAMES ) ), 'Events missing from Events::NAMES.' );
+		$this->assertSame( array(), array_values( array_diff( array_unique( $events[1] ), array_keys( \EasyQ\Events\Events::HOOKS ) ) ), 'Events missing from Events::HOOKS.' );
 		$section = substr( $hooks, (int) strpos( $hooks, '## Events' ) );
 		$section = substr( $section, 0, (int) strpos( $section, "\n## ", 1 ) );
-		preg_match_all( '/^\| ([^|]+) \|/m', $section, $cells );
-		preg_match_all( '/`([a-z_]+)`/', implode( ' ', $cells[1] ), $documented );
-		$documented = array_values( array_diff( $documented[1], array( 'easyq_event' ) ) );
-		$this->assertSame( array(), array_values( array_diff( \EasyQ\Events\Events::NAMES, $documented ) ), 'Events without documentation.' );
-		$this->assertSame( array(), array_values( array_diff( $documented, \EasyQ\Events\Events::NAMES ) ), 'Documented events that do not exist.' );
-		$this->assertGreaterThan( 80, count( \EasyQ\Events\Events::NAMES ) );
+		preg_match_all( '/^\| (`easyq_[^|]+) \| ([^|]+) \|/m', $section, $cells, PREG_SET_ORDER );
+		$documented = array();
+		foreach ( $cells as [ , $actions, $names ] ) {
+			preg_match_all( '/`easyq_([a-z_]+)`/', $actions, $action );
+			preg_match_all( '/`([a-z_]+)`/', $names, $name );
+			$this->assertCount( count( $action[1] ), $name[1], $actions );
+			$documented += array_combine( $name[1], $action[1] );
+		}
+		ksort( $documented );
+		$expected = \EasyQ\Events\Events::HOOKS;
+		ksort( $expected );
+		$this->assertSame( $expected, $documented, 'Events of the document and of Events::HOOKS.' );
+		$this->assertGreaterThan( 70, count( \EasyQ\Events\Events::HOOKS ) );
+	}
+
+	public function test_actions_are_named_as_core_names_its_actions(): void {
+		$wrong = array();
+		foreach ( \EasyQ\Events\Events::HOOKS as $event => $hook ) {
+			$parts = explode( '_', $hook );
+			// Written out (no `q`, `a`, `c`, `u`, `cat`, `clearflags`), verb first, `before_` as a prefix
+			// as in `before_delete_post`, and no name of core's own actions.
+			$short = array_intersect( $parts, array( 'q', 'a', 'c', 'u', 'cat', 'clearflags', 'nil' ) );
+			if ( 1 !== preg_match( '/^[a-z]+(?:_[a-z]+)+$/', $hook ) || array() !== $short || in_array( 'before', array_slice( $parts, 1 ), true ) ) {
+				$wrong[] = "$event: $hook";
+			}
+			if ( 'before' === $parts[0] && ! in_array( 'deleted_' . implode( '_', array_slice( $parts, 2 ) ), \EasyQ\Events\Events::HOOKS, true ) ) {
+				$wrong[] = "$event: $hook without its deleted_";
+			}
+		}
+		$core = array( 'user_register', 'wp_login', 'wp_logout', 'wp_set_password', 'password_reset', 'after_password_reset', 'delete_user', 'deleted_user' );
+		$this->assertSame( array(), $wrong );
+		$this->assertSame( array(), array_values( array_intersect( \EasyQ\Events\Events::HOOKS, $core ) ) );
+
+		// Every listener of easyQ waits on an action easyQ fires.
+		preg_match_all( '/add_action\(\s*\'easyq_([a-z_]+)\'/', implode( "\n", $this->sources( 'includes' ) ), $listened );
+		$fired = array_merge( array_values( \EasyQ\Events\Events::HOOKS ), array( 'event' ) );
+		$this->assertNotSame( array(), $listened[1] );
+		$this->assertSame( array(), array_values( array_filter( array_unique( $listened[1] ), static fn ( string $name ): bool => ! in_array( $name, $fired, true ) ) ), 'Listeners of actions that are not fired.' );
+
+		// The dynamic action is documented as core documents its own: the dynamic portion, and every name.
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file in a test.
+		$source = (string) file_get_contents( self::root() . 'includes/events/class-events.php' );
+		$this->assertStringContainsString( 'The dynamic portion of the hook name, `$hook`, refers to', $source );
+		$this->assertStringContainsString( 'Possible hook names include:', $source );
+		foreach ( \EasyQ\Events\Events::HOOKS as $hook ) {
+			$this->assertStringContainsString( "*  - `easyq_{$hook}`\n", $source );
+		}
 	}
 
 	public function test_routes_match_the_rest_api_document(): void {

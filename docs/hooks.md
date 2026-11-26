@@ -9,8 +9,11 @@ version.
 Every change to questions, answers, comments and votes is reported as an event.
 Each event fires two actions:
 
-- `easyq_{event}`, e.g. `easyq_q_post`, with the arguments `( array $params, EasyQ\Actor $actor )`
-- `easyq_event` with the arguments `( string $event, array $params, EasyQ\Actor $actor )`
+- an action of its own, e.g. `easyq_post_question`, with the arguments `( array $params, EasyQ\Actor $actor )`,
+  named as core names its actions: written out, verb first, and `before_` and `deleted_`
+  around a deletion, as `before_delete_post` and `deleted_post`
+- `easyq_event` with the arguments `( string $event, array $params, EasyQ\Actor $actor )`,
+  where `$event` is the name Question2Answer gives the event, e.g. `q_post`
 
 `$actor` describes who caused the event: `$actor->user_id` (WordPress user ID or
 null), `$actor->cookie_id` (anonymous visitor cookie or null) and `$actor->ip`
@@ -19,7 +22,7 @@ too many flags, use an actor without user, cookie and IP address.
 
 ```php
 add_action(
-	'easyq_q_post',
+	'easyq_post_question',
 	static function ( array $params, EasyQ\Actor $actor ): void {
 		// $params['post_id'], $params['title'], $params['tags'], …
 	},
@@ -28,103 +31,104 @@ add_action(
 );
 ```
 
-The event names are those of Question2Answer, so existing knowledge and event
-logs carry over.
+The event names that `easyq_event` passes are those of Question2Answer, so existing
+knowledge and event logs carry over; the tables name both.
+
+What core reports itself has no action of easyQ: registering (`user_register`), logging
+in and out (`wp_login`, `wp_logout`), setting and resetting a password
+(`wp_set_password`, `after_password_reset`) and saving a profile in WordPress
+(`profile_update`). Question2Answer's `u_register`, `u_login`, `u_logout`, `u_password`,
+`u_reset` and `u_edit` are these actions of core.
 
 ### Questions
 
-| Event | When | Notable parameters |
-| --- | --- | --- |
-| `q_post` | A question was published, also after approval (then with `delayed`) | `post_id`, `parent_id` (follow-on answer), `title`, `content`, `format`, `text`, `tags`, `category_id`, `extra`, `name`, `notify`, `delayed` |
-| `q_queue` | A new question waits for moderation | as `q_post` |
-| `q_edit` | A question was edited | `post_id`, `title`, `content`, `format`, `text`, `tags`, `extra`, `name`, `old`, `silent`, `title_changed`, `content_changed`, `tags_changed` |
-| `q_requeue` | A question went back to moderation | `post_id`, `old`, … |
-| `q_approve` | A queued question was approved | `post_id`, `old`, … |
-| `q_reject` | A queued question was rejected (hidden) | `post_id`, `old`, … |
-| `q_hide` | A question was hidden | `post_id`, `old`, … |
-| `q_reshow` | A hidden question was shown again | `post_id`, `old`, … |
-| `q_close` | A question was closed | `post_id`, `old`, `reason` (`duplicate`, `other`, `answer-selected`), `original_id`, `note` |
-| `q_reopen` | A closed question was reopened | `post_id`, `old` |
-| `q_move` | A question moved to another category | `post_id`, `old`, `category_id`, `old_category_id` |
-| `q_claim` | An anonymous question was assigned to a user | `post_id`, `parent_id`, `old` |
-| `q_delete_before` | A question is about to be deleted | `post_id`, `old` |
-| `q_delete` | A question was deleted | `post_id`, `old` |
-| `q_vote_up`, `q_vote_down`, `q_vote_nil` | A vote on a question was set or removed | `post_id`, `user_id` (author), `vote`, `old_vote` |
-| `q_flag`, `q_unflag`, `q_clearflags` | A question was flagged, unflagged, or all flags were cleared | `post_id`, `old`, `flag_count`, `question_id` |
+| Action | Event | When | Notable parameters |
+| --- | --- | --- | --- |
+| `easyq_post_question` | `q_post` | A question was published, also after approval (then with `delayed`) | `post_id`, `parent_id` (follow-on answer), `title`, `content`, `format`, `text`, `tags`, `category_id`, `extra`, `name`, `notify`, `delayed` |
+| `easyq_queue_question` | `q_queue` | A new question waits for moderation | as `q_post` |
+| `easyq_edit_question` | `q_edit` | A question was edited | `post_id`, `title`, `content`, `format`, `text`, `tags`, `extra`, `name`, `old`, `silent`, `title_changed`, `content_changed`, `tags_changed` |
+| `easyq_requeue_question` | `q_requeue` | A question went back to moderation | `post_id`, `old`, … |
+| `easyq_approve_question` | `q_approve` | A queued question was approved | `post_id`, `old`, … |
+| `easyq_reject_question` | `q_reject` | A queued question was rejected (hidden) | `post_id`, `old`, … |
+| `easyq_hide_question` | `q_hide` | A question was hidden | `post_id`, `old`, … |
+| `easyq_reshow_question` | `q_reshow` | A hidden question was shown again | `post_id`, `old`, … |
+| `easyq_close_question` | `q_close` | A question was closed | `post_id`, `old`, `reason` (`duplicate`, `other`, `answer-selected`), `original_id`, `note` |
+| `easyq_reopen_question` | `q_reopen` | A closed question was reopened | `post_id`, `old` |
+| `easyq_move_question` | `q_move` | A question moved to another category | `post_id`, `old`, `category_id`, `old_category_id` |
+| `easyq_claim_question` | `q_claim` | An anonymous question was assigned to a user | `post_id`, `parent_id`, `old` |
+| `easyq_before_delete_question` | `q_delete_before` | A question is about to be deleted | `post_id`, `old` |
+| `easyq_deleted_question` | `q_delete` | A question was deleted | `post_id`, `old` |
+| `easyq_upvote_question`, `easyq_downvote_question`, `easyq_unvote_question` | `q_vote_up`, `q_vote_down`, `q_vote_nil` | A vote on a question was set or removed | `post_id`, `user_id` (author), `vote`, `old_vote` |
+| `easyq_flag_question`, `easyq_unflag_question`, `easyq_clear_question_flags` | `q_flag`, `q_unflag`, `q_clearflags` | A question was flagged, unflagged, or all flags were cleared | `post_id`, `old`, `flag_count`, `question_id` |
 
 ### Answers
 
-| Event | When | Notable parameters |
-| --- | --- | --- |
-| `a_post` | An answer was published, also after approval (then with `delayed`) | `post_id`, `parent_id`, `content`, `format`, `text`, `category_id`, `name`, `notify`, `delayed` |
-| `a_queue` | A new answer waits for moderation | as `a_post` |
-| `a_edit` | An answer was edited | `post_id`, `parent_id`, `content`, `format`, `text`, `name`, `old`, `silent`, `content_changed` |
-| `a_requeue`, `a_approve`, `a_reject`, `a_hide`, `a_reshow` | Moderation and visibility changes | `post_id`, `old`, … |
-| `a_select`, `a_unselect` | An answer was selected as best answer, or the selection was removed | `parent_id` (question), `post_id` (answer) |
-| `a_to_c` | An answer was converted into a comment | `post_id`, `parent_id`, `parent_type`, `question_id`, `old`, `silent`, `content_changed` |
-| `a_claim` | An anonymous answer was assigned to a user | `post_id`, `parent_id`, `old` |
-| `a_delete_before`, `a_delete` | An answer is deleted | `post_id`, `parent_id`, `old` |
-| `a_vote_up`, `a_vote_down`, `a_vote_nil` | Votes on answers | as for questions |
-| `a_flag`, `a_unflag`, `a_clearflags` | Flags on answers | as for questions |
+| Action | Event | When | Notable parameters |
+| --- | --- | --- | --- |
+| `easyq_post_answer` | `a_post` | An answer was published, also after approval (then with `delayed`) | `post_id`, `parent_id`, `content`, `format`, `text`, `category_id`, `name`, `notify`, `delayed` |
+| `easyq_queue_answer` | `a_queue` | A new answer waits for moderation | as `a_post` |
+| `easyq_edit_answer` | `a_edit` | An answer was edited | `post_id`, `parent_id`, `content`, `format`, `text`, `name`, `old`, `silent`, `content_changed` |
+| `easyq_requeue_answer`, `easyq_approve_answer`, `easyq_reject_answer`, `easyq_hide_answer`, `easyq_reshow_answer` | `a_requeue`, `a_approve`, `a_reject`, `a_hide`, `a_reshow` | Moderation and visibility changes | `post_id`, `old`, … |
+| `easyq_select_answer`, `easyq_unselect_answer` | `a_select`, `a_unselect` | An answer was selected as best answer, or the selection was removed | `parent_id` (question), `post_id` (answer) |
+| `easyq_convert_answer_to_comment` | `a_to_c` | An answer was converted into a comment | `post_id`, `parent_id`, `parent_type`, `question_id`, `old`, `silent`, `content_changed` |
+| `easyq_claim_answer` | `a_claim` | An anonymous answer was assigned to a user | `post_id`, `parent_id`, `old` |
+| `easyq_before_delete_answer`, `easyq_deleted_answer` | `a_delete_before`, `a_delete` | An answer is deleted | `post_id`, `parent_id`, `old` |
+| `easyq_upvote_answer`, `easyq_downvote_answer`, `easyq_unvote_answer` | `a_vote_up`, `a_vote_down`, `a_vote_nil` | Votes on answers | as for questions |
+| `easyq_flag_answer`, `easyq_unflag_answer`, `easyq_clear_answer_flags` | `a_flag`, `a_unflag`, `a_clearflags` | Flags on answers | as for questions |
 
 ### Comments
 
-| Event | When | Notable parameters |
-| --- | --- | --- |
-| `c_post` | A comment was published, also after approval (then with `delayed`) | `post_id`, `parent_id`, `parent_type`, `question_id`, `thread` (IDs of the earlier visible comments on the same parent), `content`, `format`, `text`, `category_id`, `name`, `notify`, `delayed` |
-| `c_queue` | A new comment waits for moderation | as `c_post` |
-| `c_edit` | A comment was edited | `post_id`, `parent_id`, `parent_type`, `question_id`, `content`, `old`, `silent`, `content_changed` |
-| `c_requeue`, `c_approve`, `c_reject`, `c_hide`, `c_reshow` | Moderation and visibility changes | `post_id`, `old`, … |
-| `c_claim` | An anonymous comment was assigned to a user | `post_id`, `parent_id`, `old` |
-| `c_delete_before`, `c_delete` | A comment is deleted | `post_id`, `parent_id`, `parent_type`, `question_id`, `old` |
-| `c_vote_up`, `c_vote_down`, `c_vote_nil` | Votes on comments | as for questions |
-| `c_flag`, `c_unflag`, `c_clearflags` | Flags on comments | as for questions |
+| Action | Event | When | Notable parameters |
+| --- | --- | --- | --- |
+| `easyq_post_comment` | `c_post` | A comment was published, also after approval (then with `delayed`) | `post_id`, `parent_id`, `parent_type`, `question_id`, `thread` (IDs of the earlier visible comments on the same parent), `content`, `format`, `text`, `category_id`, `name`, `notify`, `delayed` |
+| `easyq_queue_comment` | `c_queue` | A new comment waits for moderation | as `c_post` |
+| `easyq_edit_comment` | `c_edit` | A comment was edited | `post_id`, `parent_id`, `parent_type`, `question_id`, `content`, `old`, `silent`, `content_changed` |
+| `easyq_requeue_comment`, `easyq_approve_comment`, `easyq_reject_comment`, `easyq_hide_comment`, `easyq_reshow_comment` | `c_requeue`, `c_approve`, `c_reject`, `c_hide`, `c_reshow` | Moderation and visibility changes | `post_id`, `old`, … |
+| `easyq_claim_comment` | `c_claim` | An anonymous comment was assigned to a user | `post_id`, `parent_id`, `old` |
+| `easyq_before_delete_comment`, `easyq_deleted_comment` | `c_delete_before`, `c_delete` | A comment is deleted | `post_id`, `parent_id`, `parent_type`, `question_id`, `old` |
+| `easyq_upvote_comment`, `easyq_downvote_comment`, `easyq_unvote_comment` | `c_vote_up`, `c_vote_down`, `c_vote_nil` | Votes on comments | as for questions |
+| `easyq_flag_comment`, `easyq_unflag_comment`, `easyq_clear_comment_flags` | `c_flag`, `c_unflag`, `c_clearflags` | Flags on comments | as for questions |
 
 `old` is the `EasyQ\Posts\Post` before the change.
 
 ### Users
 
-| Event | When | Notable parameters |
-| --- | --- | --- |
-| `u_register` | A user account was created | `user_id` |
-| `u_login`, `u_logout` | A user logged in or out | `user_id` |
-| `u_confirmed` | A user confirmed their email address | `user_id` |
-| `u_password` | A password was set | `user_id` |
-| `u_reset` | A password was reset through the emailed link | `user_id` |
-| `u_save` | A user saved their own profile | `user_id` |
-| `u_edit` | Someone else saved a user's profile | `user_id` |
-| `u_level` | The Q&A level of a user changed, also by approval | `user_id`, `level`, `old_level`, `category_id` (category levels) |
-| `u_block`, `u_unblock` | A user was blocked or unblocked | `user_id` |
-| `u_delete_before`, `u_delete` | A user is deleted; their posts stay, without author or with the user chosen to receive them. A user deleted while easyQ was not loaded (on a network from its screens, which load the plugins of the main site only) is caught up by the daily run of each site, after the deletion, with the system as the actor | `user_id` |
+| Action | Event | When | Notable parameters |
+| --- | --- | --- | --- |
+| `easyq_confirm_user_email` | `u_confirmed` | A user confirmed their email address | `user_id` |
+| `easyq_profile_update` | `u_save` | A user saved their own Q&A profile (`/users/me`, the account page); a profile saved in WordPress is core's `profile_update` | `user_id` |
+| `easyq_set_user_level` | `u_level` | The Q&A level of a user changed, also by approval | `user_id`, `level`, `old_level`, `category_id` (category levels) |
+| `easyq_block_user`, `easyq_unblock_user` | `u_block`, `u_unblock` | A user was blocked or unblocked | `user_id` |
+| `easyq_before_delete_user_data`, `easyq_deleted_user_data` | `u_delete_before`, `u_delete` | The Q&A data of a deleted user is removed from a site, before and after; their posts stay, without author or with the user chosen to receive them. Core's `delete_user` and `deleted_user` do not stand for these: on a network easyQ removes the data on every site where it is installed when the user is deleted from the network. A user deleted while easyQ was not loaded (on a network from its screens, which load the plugins of the main site only) is caught up by the daily run of each site, after the deletion, with the system as the actor | `user_id` |
 
 ### Favorites
 
-| Event | When | Parameters |
-| --- | --- | --- |
-| `q_favorite`, `q_unfavorite` | A user added or removed a question | `post_id` |
-| `u_favorite`, `u_unfavorite` | A user added or removed another user | `user_id` |
-| `tag_favorite`, `tag_unfavorite` | A user added or removed a tag | `word_id`, `tag` |
-| `cat_favorite`, `cat_unfavorite` | A user added or removed a category | `category_id` |
+| Action | Event | When | Parameters |
+| --- | --- | --- | --- |
+| `easyq_favorite_question`, `easyq_unfavorite_question` | `q_favorite`, `q_unfavorite` | A user added or removed a question | `post_id` |
+| `easyq_favorite_user`, `easyq_unfavorite_user` | `u_favorite`, `u_unfavorite` | A user added or removed another user | `user_id` |
+| `easyq_favorite_tag`, `easyq_unfavorite_tag` | `tag_favorite`, `tag_unfavorite` | A user added or removed a tag | `word_id`, `tag` |
+| `easyq_favorite_category`, `easyq_unfavorite_category` | `cat_favorite`, `cat_unfavorite` | A user added or removed a category | `category_id` |
 
 ### Walls and private messages
 
-| Event | When | Parameters |
-| --- | --- | --- |
-| `u_wall_post` | A user posted on a wall | `user_id` (owner of the wall), `message_id`, `content`, `format`, `text` |
-| `u_wall_delete` | A wall post was deleted | `message_id`, `old` (`EasyQ\Messages\Message`) |
-| `u_message` | A private message was sent | `user_id` (recipient), `message_id` (null without the message history), `message` |
+| Action | Event | When | Parameters |
+| --- | --- | --- | --- |
+| `easyq_post_on_wall` | `u_wall_post` | A user posted on a wall | `user_id` (owner of the wall), `message_id`, `content`, `format`, `text` |
+| `easyq_deleted_wall_post` | `u_wall_delete` | A wall post was deleted | `message_id`, `old` (`EasyQ\Messages\Message`) |
+| `easyq_send_message` | `u_message` | A private message was sent | `user_id` (recipient), `message_id` (null without the message history), `message` |
 
 ### Feedback
 
-| Event | When | Parameters |
-| --- | --- | --- |
-| `feedback` | Feedback was sent to the site owner | `email`, `name`, `message`, `previous` |
+| Action | Event | When | Parameters |
+| --- | --- | --- | --- |
+| `easyq_send_feedback` | `feedback` | Feedback was sent to the site owner | `email`, `name`, `message`, `previous` |
 
 ### IP addresses
 
-| Event | When | Notable parameters |
-| --- | --- | --- |
-| `ip_block`, `ip_unblock` | An IP address was blocked or unblocked on the moderation screen or through the REST API | `ip` |
+| Action | Event | When | Notable parameters |
+| --- | --- | --- | --- |
+| `easyq_block_ip`, `easyq_unblock_ip` | `ip_block`, `ip_unblock` | An IP address was blocked or unblocked on the moderation screen or through the REST API | `ip` |
 
 ## Filters
 
