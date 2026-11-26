@@ -9,6 +9,7 @@
 namespace EasyQ\Admin;
 
 use EasyQ\Actor;
+use EasyQ\Util\Number;
 use WP_User;
 
 defined( 'ABSPATH' ) || exit;
@@ -144,7 +145,7 @@ final class User_Levels_Screen {
 	 */
 	private static function requested_user(): int {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only selects the user; changes are verified in load().
-		return isset( $_REQUEST['user_id'] ) && is_string( $_REQUEST['user_id'] ) ? absint( $_REQUEST['user_id'] ) : 0;
+		return isset( $_REQUEST['user_id'] ) && is_string( $_REQUEST['user_id'] ) ? Number::id( sanitize_text_field( wp_unslash( $_REQUEST['user_id'] ) ) ) : 0;
 	}
 
 	/**
