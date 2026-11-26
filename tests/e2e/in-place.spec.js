@@ -658,44 +658,48 @@ test.describe( 'Question page in place', () => {
 				data: { easyq_settings_posting: { comment_on_qs: on } },
 			} );
 		await settings( true );
-		const post = await requestUtils.createPost( {
-			title: `A list with comment forms ${ Date.now() }`,
-			status: 'publish',
-			content:
-				'<!-- wp:easyq/question-query {"query":{"source":"recent","perPage":1,"inherit":false}} --><!-- wp:easyq/question-template -->' +
-				'<!-- wp:easyq/post-title /--><!-- wp:easyq/comment-form /-->' +
-				'<!-- /wp:easyq/question-template --><!-- /wp:easyq/question-query -->',
-		} );
-		await page.goto( post.link );
-		await page.evaluate( () => ( window.easyqNoReload = true ) );
+		// Comments on questions are on for this test only, also when it fails.
+		try {
+			const post = await requestUtils.createPost( {
+				title: `A list with comment forms ${ Date.now() }`,
+				status: 'publish',
+				content:
+					'<!-- wp:easyq/question-query {"query":{"source":"recent","perPage":1,"inherit":false}} --><!-- wp:easyq/question-template -->' +
+					'<!-- wp:easyq/post-title /--><!-- wp:easyq/comment-form /-->' +
+					'<!-- /wp:easyq/question-template --><!-- /wp:easyq/question-query -->',
+			} );
+			await page.goto( post.link );
+			await page.evaluate( () => ( window.easyqNoReload = true ) );
 
-		const form = page.locator( `#easyq-comment-form-${ question.id }` );
-		await form.getByText( 'Add a comment' ).click();
-		await form
-			.getByLabel( 'Your comment' )
-			.fill( 'A comment sent from a list of questions.' );
-		await form.getByRole( 'button', { name: 'Add comment' } ).click();
+			const form = page.locator( `#easyq-comment-form-${ question.id }` );
+			await form.getByText( 'Add a comment' ).click();
+			await form
+				.getByLabel( 'Your comment' )
+				.fill( 'A comment sent from a list of questions.' );
+			await form.getByRole( 'button', { name: 'Add comment' } ).click();
 
-		await expect
-			.poll(
-				async () =>
-					(
-						await requestUtils.rest( {
-							path: `/easyq/v1/posts/${ question.id }/comments`,
-						} )
-					).length
-			)
-			.toBe( 1 );
-		// Sent by the store, in place: the page was not loaded again.
-		expect( await page.evaluate( () => window.easyqNoReload ) ).toBe(
-			true
-		);
-		await requestUtils.rest( {
-			method: 'DELETE',
-			path: `/wp/v2/posts/${ post.id }`,
-			params: { force: true },
-		} );
-		await settings( false );
+			await expect
+				.poll(
+					async () =>
+						(
+							await requestUtils.rest( {
+								path: `/easyq/v1/posts/${ question.id }/comments`,
+							} )
+						).length
+				)
+				.toBe( 1 );
+			// Sent by the store, in place: the page was not loaded again.
+			expect( await page.evaluate( () => window.easyqNoReload ) ).toBe(
+				true
+			);
+			await requestUtils.rest( {
+				method: 'DELETE',
+				path: `/wp/v2/posts/${ post.id }`,
+				params: { force: true },
+			} );
+		} finally {
+			await settings( false );
+		}
 	} );
 
 	test( 'suggests existing tags while typing', async ( {
