@@ -72,10 +72,15 @@ final class Feedback {
 	 * @return WP_Error
 	 */
 	public static function refused( string $reason ): WP_Error {
+		// Who may not send feedback gets the code of core for a new item (REST_Errors::permission()).
+		if ( ! in_array( $reason, array( 'off', 'limit' ), true ) ) {
+			return \EasyQ\REST\REST_Errors::permission( $reason, 'create_feedback' );
+		}
+
 		return new WP_Error(
 			'easyq_' . $reason,
 			'off' === $reason ? __( 'The feedback form is turned off.', 'easyq' ) : __( 'Sorry, you cannot send feedback at the moment.', 'easyq' ),
-			array( 'status' => 'limit' === $reason ? 429 : ( 'off' === $reason ? 404 : 403 ) )
+			array( 'status' => 'limit' === $reason ? 429 : 404 )
 		);
 	}
 

@@ -195,7 +195,7 @@ final class Users_Controller extends Controller {
 	public function update_item_permissions_check( $request ): bool|WP_Error {
 		$actor = $this->actor();
 		if ( null === $actor->user_id ) {
-			return REST_Errors::permission( 'login' );
+			return REST_Errors::permission( 'login', 'edit_user' );
 		}
 
 		$user_id = (int) self::int_param( $request, 'id' );
@@ -203,7 +203,7 @@ final class Users_Controller extends Controller {
 			return REST_Errors::not_found( 'user' );
 		}
 		if ( ! User_Status::may_moderate( $actor, $user_id ) ) {
-			return REST_Errors::permission( 'level' );
+			return REST_Errors::permission( 'level', 'edit_user' );
 		}
 
 		$sent = self::sent_args( $request );
@@ -275,7 +275,7 @@ final class Users_Controller extends Controller {
 			return new WP_Error( 'rest_forbidden_context', __( 'Sorry, you are not allowed to list users.', 'easyq' ), array( 'status' => rest_authorization_required_code() ) );
 		}
 
-		return $this->check_view( $option ?? 'permit_view_q_page', $this->actor(), null, true );
+		return $this->check_view( $option ?? 'permit_view_q_page', $this->actor(), null, true, 'view_users' );
 	}
 
 	/**
@@ -323,7 +323,7 @@ final class Users_Controller extends Controller {
 	 * @return true|WP_Error
 	 */
 	public function get_item_permissions_check( $request ): bool|WP_Error {
-		return $this->check_view( 'permit_view_q_page', $this->actor(), null, true );
+		return $this->check_view( 'permit_view_q_page', $this->actor(), null, true, 'read_user' );
 	}
 
 	/**
@@ -360,7 +360,7 @@ final class Users_Controller extends Controller {
 	 * @return true|WP_Error
 	 */
 	public function current_item_permissions_check( $request ): bool|WP_Error {
-		return null === $this->actor()->user_id ? REST_Errors::permission( 'login' ) : true;
+		return null === $this->actor()->user_id ? REST_Errors::permission( 'login', 'own' ) : true;
 	}
 
 	/**
@@ -394,10 +394,10 @@ final class Users_Controller extends Controller {
 	public function update_current_item_permissions_check( $request ): bool|WP_Error {
 		$actor = $this->actor();
 		if ( null === $actor->user_id ) {
-			return REST_Errors::permission( 'login' );
+			return REST_Errors::permission( 'login', 'own' );
 		}
 
-		return $this->check( null, $actor, null, null === $this->avatar_file( $request ) ? null : Limits::UPLOADS );
+		return $this->check( null, $actor, null, null === $this->avatar_file( $request ) ? null : Limits::UPLOADS, 'own' );
 	}
 
 	/**
@@ -420,7 +420,7 @@ final class Users_Controller extends Controller {
 
 		$file = $this->avatar_file( $request );
 		if ( null !== $file && ! Options::get_bool( 'users', 'avatar_allow_upload' ) ) {
-			return REST_Errors::permission( 'avatar' );
+			return REST_Errors::permission( 'avatar', 'own' );
 		}
 		if ( null !== $file && Avatars::needs_confirmation( $user_id ) ) {
 			return REST_Errors::permission( 'confirm' );

@@ -143,7 +143,10 @@ final class Email_Templates_Controller extends Controller {
 			return true;
 		}
 
-		return REST_Errors::permission( is_user_logged_in() ? 'level' : 'login' );
+		// The route of the test sends an email and changes nothing.
+		$task = str_ends_with( $request->get_route(), '/test' ) ? 'send_test_email' : REST_Errors::task_of( $request, 'email_template', 'email_templates' );
+
+		return REST_Errors::permission( is_user_logged_in() ? 'level' : 'login', $task );
 	}
 
 	/**

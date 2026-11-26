@@ -46,7 +46,9 @@ and tools.
   them. User lists default to `embed`, without profile fields and counts.
 - Lists take `page` and `per_page` and page as core does: `X-WP-Total` and
   `X-WP-TotalPages`, a `Link` header to the previous and next page, and `400
-  rest_invalid_page_number` for a page beyond the last. Categories and comments are
+  rest_post_invalid_page_number` for a page beyond the last, named after the object as
+  core names it (`post` for questions, answers and comments, `term` for categories and
+  tags, `user`, `message`, `favorite`). Categories and comments are
   paginated too, ten per page by default, as core paginates terms and comments. Lists
   of settings, such as notices, profile fields and email templates, are complete, as
   core lists post types and statuses.
@@ -81,11 +83,16 @@ Errors use the usual WordPress format with `code`, `message` and `data.status`.
 
 | Code | Status | Meaning |
 | --- | --- | --- |
-| `rest_not_logged_in` | 401 | Log in first, with core's code for it (as `/wp/v2/users/me`) |
+| `rest_cannot_read`, `rest_cannot_view` | 401 or 403 | Reading refused: a single item, or a list, with a message for the resource; 401 for visitors, who may be allowed once logged in, 403 for users, as core decides (`rest_authorization_required_code()`) |
+| `rest_cannot_create` | 401 or 403 | A new item refused, such as a question, an answer, a comment, a category, a private message |
+| `rest_cannot_edit`, `rest_cannot_update` | 401 or 403 | A change refused: of a post (its text, status, selection, closing, author), a vote, a flag, a user, an address, a profile field, an email template, the newsletter; `rest_cannot_update` for categories, as core for terms |
+| `rest_cannot_delete` | 401 or 403 | A deletion refused: a post, the flags of a post, a category, a profile field, a wall post, an email template |
+| `rest_question_login_required`, `rest_answer_login_required`, `rest_comment_login_required`, `rest_vote_login_required`, `rest_flag_login_required`, `rest_wall_login_required`, `rest_message_login_required` | 401 | A visitor who may do this once logged in, as core answers `rest_comment_login_required` |
+| `rest_not_logged_in` | 401 | Log in first, where a user acts on their own items: `/users/me`, favorites and private messages, as core on `/wp/v2/users/me` |
 | `rest_cookie_invalid_nonce` | 403 | A change without login came without the nonce bound to the browser (see Authentication), with core's code for a nonce that fails its cookie check |
 | `easyq_confirm` | 403 | Confirm the email address first |
 | `easyq_approve` | 403 | The account must be approved first |
-| `rest_forbidden` | 401 or 403 | Not allowed: 401 for visitors, who may be allowed once logged in, 403 for users, as core decides (`rest_authorization_required_code()`) |
+| `rest_forbidden` | 401 or 403 | Not allowed to run a task that changes no item: a tool, a test email, as core refuses a permission callback that returns false |
 | `easyq_author` | 403 | Only the author can change the notification settings of a post |
 | `easyq_userblock` | 403 | The user is blocked; a block stops changes, not reading, as in Q2A |
 | `easyq_ipblock` | 403 | The IP address is blocked; like a blocked user, it may still read |

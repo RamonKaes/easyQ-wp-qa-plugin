@@ -124,11 +124,16 @@ final class REST_Paths_Test extends REST_Test_Case {
 		$this->assertSame( 'rest_user_invalid_id', $code( 'GET', '/users/999999' ) );
 		$this->assertSame( 'rest_term_invalid', $code( 'GET', '/categories/999999' ) );
 
-		// Visitors who have to log in, and users who may not, as core.
+		// Visitors who have to log in, as core asks for a login to comment, and users who may not,
+		// with core's code for what they do and a message for the resource.
 		wp_set_current_user( 0 );
-		$this->assertSame( 'rest_not_logged_in', $code( 'POST', '/questions', array( 'title' => 'A question from a visitor' ) ) );
+		$this->assertSame( 'rest_question_login_required', $code( 'POST', '/questions', array( 'title' => 'A question from a visitor' ) ) );
+		$this->assertSame( 'rest_not_logged_in', $code( 'GET', '/users/me' ), 'As `/wp/v2/users/me`.' );
 		wp_set_current_user( (int) $this->user()->user_id );
-		$this->assertSame( 'rest_forbidden', $code( 'POST', '/categories', array( 'title' => 'A category' ) ) );
+		$this->assertSame( 'rest_cannot_create', $code( 'POST', '/categories', array( 'title' => 'A category' ) ) );
+		$refused = $this->request( 'DELETE', '/categories/1', array( 'force' => true ) )->as_error();
+		$this->assertSame( array( 'rest_cannot_delete', 'Sorry, you are not allowed to delete this category.', 403 ), array( $refused?->get_error_code(), $refused?->get_error_message(), $refused?->get_error_data()['status'] ?? null ) );
+		// A refusal without a task, as core refuses a permission callback that returns false.
 		$this->assertSame( 'rest_forbidden', \EasyQ\REST\REST_Errors::permission( 'level' )->get_error_code() );
 
 		// What core does not have keeps the code of easyQ.

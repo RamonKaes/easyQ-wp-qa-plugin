@@ -147,7 +147,7 @@ final class Categories_Controller extends Controller {
 	 * @return true|WP_Error
 	 */
 	public function view_permissions_check( $request ): bool|WP_Error {
-		return $this->check_view( 'permit_view_q_page', $this->actor() );
+		return $this->check_view( 'permit_view_q_page', $this->actor(), null, false, 'view_categories' );
 	}
 
 	/**
@@ -164,7 +164,10 @@ final class Categories_Controller extends Controller {
 			return true;
 		}
 
-		return REST_Errors::permission( is_user_logged_in() ? 'level' : 'login' );
+		// Moving the questions of a category changes the category, as core's terms take `rest_cannot_update`.
+		$task = str_ends_with( $request->get_route(), '/reassign' ) ? 'edit_category' : REST_Errors::task_of( $request, 'category', 'categories' );
+
+		return REST_Errors::permission( is_user_logged_in() ? 'level' : 'login', $task );
 	}
 
 	/**

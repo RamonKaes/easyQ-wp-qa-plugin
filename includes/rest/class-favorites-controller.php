@@ -151,7 +151,7 @@ final class Favorites_Controller extends Controller {
 	 * @return true|WP_Error
 	 */
 	public function logged_in(): bool|WP_Error {
-		return is_user_logged_in() ? true : REST_Errors::permission( 'login' );
+		return is_user_logged_in() ? true : REST_Errors::permission( 'login', 'own' );
 	}
 
 	/**

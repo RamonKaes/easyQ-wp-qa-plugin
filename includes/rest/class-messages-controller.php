@@ -176,7 +176,7 @@ final class Messages_Controller extends Controller {
 	 * @return true|WP_Error
 	 */
 	public function logged_in(): bool|WP_Error {
-		return is_user_logged_in() ? true : REST_Errors::permission( 'login' );
+		return is_user_logged_in() ? true : REST_Errors::permission( 'login', 'own' );
 	}
 
 	/**
@@ -235,7 +235,7 @@ final class Messages_Controller extends Controller {
 	 * @return true|WP_Error
 	 */
 	public function view_wall_permissions_check(): bool|WP_Error {
-		return $this->check_view( 'permit_view_q_page', $this->actor(), null, true );
+		return $this->check_view( 'permit_view_q_page', $this->actor(), null, true, 'view_wall' );
 	}
 
 	/**
@@ -256,7 +256,7 @@ final class Messages_Controller extends Controller {
 
 		$reason = Services::messages()->wall_error( $this->actor(), $owner );
 
-		return null === $reason ? true : Messages::refused( $reason );
+		return null === $reason ? true : Messages::refused( $reason, 'create_wall_post' );
 	}
 
 	/**
@@ -276,7 +276,7 @@ final class Messages_Controller extends Controller {
 
 		return Services::messages()->can_delete_wall_post( $this->actor(), $post )
 			? true
-			: new WP_Error( 'easyq_permission', __( 'You cannot delete this post.', 'easyq' ), array( 'status' => 403 ) );
+			: REST_Errors::permission( 'level', 'delete_wall_post' );
 	}
 
 	/**
@@ -367,7 +367,7 @@ final class Messages_Controller extends Controller {
 
 		$reason = Services::messages()->message_error( $this->actor(), $to );
 
-		return null === $reason ? true : Messages::refused( $reason );
+		return null === $reason ? true : Messages::refused( $reason, 'create_message' );
 	}
 
 	/**

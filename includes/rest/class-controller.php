@@ -511,12 +511,13 @@ abstract class Controller extends WP_REST_Controller {
 	 * @param Actor       $actor        The actor.
 	 * @param Post|null   $post         Related post.
 	 * @param string|null $limit_action Rate limit to check.
+	 * @param string      $task         What the request does, for the code of a refusal (REST_Errors::permission()).
 	 * @return true|WP_Error
 	 */
-	protected function check( ?string $option, Actor $actor, ?Post $post = null, ?string $limit_action = null ): bool|WP_Error {
+	protected function check( ?string $option, Actor $actor, ?Post $post = null, ?string $limit_action = null, string $task = '' ): bool|WP_Error {
 		$reason = Services::permissions()->error( $option, $actor, $post, $limit_action );
 
-		return null === $reason ? true : REST_Errors::permission( $reason );
+		return null === $reason ? true : REST_Errors::permission( $reason, $task );
 	}
 
 	/**
@@ -531,12 +532,13 @@ abstract class Controller extends WP_REST_Controller {
 	 * @param Post|null $post          Post whose category levels apply.
 	 * @param bool      $maximum_level Whether the highest level of the user counts, as on the
 	 *                                 user pages of Question2Answer.
+	 * @param string    $task          What the request does, for the code of a refusal (REST_Errors::permission()).
 	 * @return true|WP_Error
 	 */
-	protected function check_view( string $option, Actor $actor, ?Post $post = null, bool $maximum_level = false ): bool|WP_Error {
+	protected function check_view( string $option, Actor $actor, ?Post $post = null, bool $maximum_level = false, string $task = 'view_posts' ): bool|WP_Error {
 		$reason = Services::permissions()->error( $option, $actor, $post, check_blocks: false, maximum_level: $maximum_level );
 
-		return null === $reason ? true : REST_Errors::permission( $reason );
+		return null === $reason ? true : REST_Errors::permission( $reason, $task );
 	}
 
 	/**
@@ -592,11 +594,11 @@ abstract class Controller extends WP_REST_Controller {
 		$needs_edit = array_diff( $fields, $retag_fields );
 		$allowed    = array() === $needs_edit ? $rules['editable'] || ( array() !== $retag_fields && $rules['retaggable'] ) : $rules['editable'];
 		if ( ! $allowed ) {
-			return REST_Errors::permission( $this->refusal( $post, $actor, $rules, 'level' ) );
+			return REST_Errors::permission( $this->refusal( $post, $actor, $rules, 'level' ), 'edit_post' );
 		}
 
 		if ( self::bool_param( $request, 'silent' ) && ! user_can( (int) $actor->user_id, 'easyq_edit_silently' ) ) {
-			return REST_Errors::permission( 'level' );
+			return REST_Errors::permission( 'level', 'edit_post' );
 		}
 
 		return true;
@@ -631,9 +633,11 @@ abstract class Controller extends WP_REST_Controller {
 	 * @param Actor                $actor The actor.
 	 * @param string|string[]|null $type  Allowed base types, e.g. Post::QUESTION; null for all,
 	 *                                    the closing notes of questions included.
+	 * @param string               $task  What the request does, for the code of a refusal by the
+	 *                                    permission to view (REST_Errors::permission()).
 	 * @return Post|WP_Error
 	 */
-	protected function visible_post( int $id, Actor $actor, string|array|null $type = null ): Post|WP_Error {
+	protected function visible_post( int $id, Actor $actor, string|array|null $type = null, string $task = 'read_post' ): Post|WP_Error {
 		$post = Services::posts()->find( $id );
 
 		if ( null === $post || ( null !== $type && ! in_array( $post->base_type(), (array) $type, true ) ) ) {
@@ -652,7 +656,7 @@ abstract class Controller extends WP_REST_Controller {
 			$chain[] = $parent;
 		}
 
-		$view = $this->check_view( 'permit_view_q_page', $actor, end( $chain ) );
+		$view = $this->check_view( 'permit_view_q_page', $actor, end( $chain ), false, $task );
 		if ( true !== $view ) {
 			return $view;
 		}
@@ -685,7 +689,7 @@ abstract class Controller extends WP_REST_Controller {
 		$pages = (int) ceil( $total / max( 1, $per_page ) );
 		$page  = max( 1, self::int_param( $request, 'page' ) ?? 1 );
 		if ( $page > $pages && $total > 0 ) {
-			return new WP_Error( 'rest_invalid_page_number', __( 'The page number requested is larger than the number of pages available.', 'easyq' ), array( 'status' => 400 ) );
+			return new WP_Error( 'rest_' . $this->page_object() . '_invalid_page_number', __( 'The page number requested is larger than the number of pages available.', 'easyq' ), array( 'status' => 400 ) );
 		}
 
 		$response = new WP_REST_Response( $items );
@@ -701,6 +705,26 @@ abstract class Controller extends WP_REST_Controller {
 		}
 
 		return $response;
+	}
+
+	/**
+	 * Returns the object of the code that refuses a page beyond the last, as core names it after
+	 * its object: `rest_post_invalid_page_number` for posts of any type
+	 * (`WP_REST_Posts_Controller::get_items()`), `term` for categories and tags.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return string
+	 */
+	private function page_object(): string {
+		$title  = $this->get_item_schema()['title'] ?? '';
+		$object = str_replace( array( 'easyq-', '-' ), array( '', '_' ), is_string( $title ) ? $title : '' );
+
+		return match ( $object ) {
+			'question', 'answer', 'comment', 'post' => 'post',
+			'category', 'tag'                       => 'term',
+			default                                 => $object,
+		};
 	}
 
 	/**

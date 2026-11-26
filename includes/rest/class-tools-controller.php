@@ -95,7 +95,7 @@ final class Tools_Controller extends Controller {
 			return true;
 		}
 
-		return REST_Errors::permission( is_user_logged_in() ? 'level' : 'login' );
+		return REST_Errors::permission( is_user_logged_in() ? 'level' : 'login', 'run_tool' );
 	}
 
 	/**

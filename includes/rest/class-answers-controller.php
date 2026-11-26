@@ -200,12 +200,12 @@ final class Answers_Controller extends Post_Item_Controller {
 	 */
 	public function create_item_permissions_check( $request ): bool|WP_Error {
 		$actor    = $this->actor();
-		$question = $this->visible_post( (int) self::int_param( $request, 'question' ), $actor, Post::QUESTION );
+		$question = $this->visible_post( (int) self::int_param( $request, 'question' ), $actor, Post::QUESTION, 'create_answer' );
 		if ( $question instanceof WP_Error ) {
 			return $question;
 		}
 
-		$allowed = $this->check( 'permit_post_a', $actor, $question, Limits::ANSWERS );
+		$allowed = $this->check( 'permit_post_a', $actor, $question, Limits::ANSWERS, 'create_answer' );
 		if ( true !== $allowed ) {
 			return $allowed;
 		}
@@ -348,17 +348,17 @@ final class Answers_Controller extends Post_Item_Controller {
 	 */
 	public function convert_permissions_check( $request ): bool|WP_Error {
 		$actor  = $this->actor();
-		$answer = $this->visible_post( (int) self::int_param( $request, 'id' ), $actor, Post::ANSWER );
+		$answer = $this->visible_post( (int) self::int_param( $request, 'id' ), $actor, Post::ANSWER, 'edit_post' );
 		if ( $answer instanceof WP_Error ) {
 			return $answer;
 		}
 
 		$rules = Services::permissions()->post_rules( $answer, $actor );
 		if ( Post::ANSWER !== $answer->type || ! $rules['editable'] ) {
-			return REST_Errors::permission( $this->refusal( $answer, $actor, $rules, null === $actor->user_id ? 'login' : 'level' ) );
+			return REST_Errors::permission( $this->refusal( $answer, $actor, $rules, null === $actor->user_id ? 'login' : 'level' ), 'edit_post' );
 		}
 
-		return $this->check( 'permit_post_c', $actor, $answer );
+		return $this->check( 'permit_post_c', $actor, $answer, null, 'create_comment' );
 	}
 
 	/**

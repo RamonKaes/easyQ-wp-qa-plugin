@@ -201,7 +201,7 @@ final class Posts_Controller extends Controller {
 			return true;
 		}
 
-		return REST_Errors::permission( is_user_logged_in() ? 'level' : 'login' );
+		return REST_Errors::permission( is_user_logged_in() ? 'level' : 'login', 'view_posts' );
 	}
 
 	/**
@@ -277,7 +277,7 @@ final class Posts_Controller extends Controller {
 	 */
 	public function vote_permissions_check( $request ): bool|WP_Error {
 		$actor = $this->actor();
-		$post  = $this->visible_post( (int) self::int_param( $request, 'id' ), $actor, self::TARGETS );
+		$post  = $this->visible_post( (int) self::int_param( $request, 'id' ), $actor, self::TARGETS, 'vote' );
 		if ( $post instanceof WP_Error ) {
 			return $post;
 		}
@@ -288,9 +288,9 @@ final class Posts_Controller extends Controller {
 			default        => 'permit_vote_c',
 		};
 
-		$allowed = $this->check( $option, $actor, $post, Limits::VOTES );
+		$allowed = $this->check( $option, $actor, $post, Limits::VOTES, 'vote' );
 		if ( true === $allowed && ( self::int_param( $request, 'vote' ) ?? 0 ) < 0 ) {
-			$allowed = $this->check( 'permit_vote_down', $actor, $post );
+			$allowed = $this->check( 'permit_vote_down', $actor, $post, null, 'vote' );
 		}
 
 		return $allowed;
@@ -332,7 +332,7 @@ final class Posts_Controller extends Controller {
 	 */
 	public function flag_permissions_check( $request ): bool|WP_Error {
 		$actor = $this->actor();
-		$post  = $this->visible_post( (int) self::int_param( $request, 'id' ), $actor, self::TARGETS );
+		$post  = $this->visible_post( (int) self::int_param( $request, 'id' ), $actor, self::TARGETS, 'flag' );
 		if ( $post instanceof WP_Error ) {
 			return $post;
 		}
@@ -340,10 +340,10 @@ final class Posts_Controller extends Controller {
 		$flag  = self::bool_param( $request, 'flag' );
 		$rules = Services::permissions()->post_rules( $post, $actor );
 		if ( ! $rules[ $flag ? 'flag_button' : 'unflaggable' ] ) {
-			return REST_Errors::permission( $this->refusal( $post, $actor, $rules, null === $actor->user_id ? 'login' : 'level' ) );
+			return REST_Errors::permission( $this->refusal( $post, $actor, $rules, null === $actor->user_id ? 'login' : 'level' ), 'flag' );
 		}
 
-		return $flag ? $this->check( 'permit_flag', $actor, $post, Limits::FLAGS ) : true;
+		return $flag ? $this->check( 'permit_flag', $actor, $post, Limits::FLAGS, 'flag' ) : true;
 	}
 
 	/**
@@ -387,14 +387,14 @@ final class Posts_Controller extends Controller {
 	 */
 	public function delete_flags_permissions_check( $request ): bool|WP_Error {
 		$actor = $this->actor();
-		$post  = $this->visible_post( (int) self::int_param( $request, 'id' ), $actor, self::TARGETS );
+		$post  = $this->visible_post( (int) self::int_param( $request, 'id' ), $actor, self::TARGETS, 'delete_flags' );
 		if ( $post instanceof WP_Error ) {
 			return $post;
 		}
 
 		$rules = Services::permissions()->post_rules( $post, $actor );
 
-		return $rules['flags_clearable'] ? true : REST_Errors::permission( $this->refusal( $post, $actor, $rules, null === $actor->user_id ? 'login' : 'level' ) );
+		return $rules['flags_clearable'] ? true : REST_Errors::permission( $this->refusal( $post, $actor, $rules, null === $actor->user_id ? 'login' : 'level' ), 'delete_flags' );
 	}
 
 	/**

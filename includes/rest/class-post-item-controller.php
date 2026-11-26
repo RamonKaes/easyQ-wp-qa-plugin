@@ -182,7 +182,7 @@ abstract class Post_Item_Controller extends Controller {
 	 */
 	public function update_item_permissions_check( $request ): bool|WP_Error {
 		$actor = $this->actor();
-		$post  = $this->visible_post( (int) self::int_param( $request, 'id' ), $actor, $this->post_type() );
+		$post  = $this->visible_post( (int) self::int_param( $request, 'id' ), $actor, $this->post_type(), 'edit_post' );
 		if ( $post instanceof WP_Error ) {
 			return $post;
 		}
@@ -249,7 +249,7 @@ abstract class Post_Item_Controller extends Controller {
 	 */
 	public function delete_item_permissions_check( $request ): bool|WP_Error {
 		$actor = $this->actor();
-		$post  = $this->visible_post( (int) self::int_param( $request, 'id' ), $actor, $this->post_type() );
+		$post  = $this->visible_post( (int) self::int_param( $request, 'id' ), $actor, $this->post_type(), 'delete_post' );
 		if ( $post instanceof WP_Error ) {
 			return $post;
 		}
@@ -262,7 +262,7 @@ abstract class Post_Item_Controller extends Controller {
 			$rules = $this->rules( $post, $actor );
 		}
 
-		return $rules['deletable'] ? true : REST_Errors::permission( $this->refusal( $post, $actor, $rules, null === $actor->user_id ? 'login' : 'level' ) );
+		return $rules['deletable'] ? true : REST_Errors::permission( $this->refusal( $post, $actor, $rules, null === $actor->user_id ? 'login' : 'level' ), 'delete_post' );
 	}
 
 	/**
@@ -374,12 +374,12 @@ abstract class Post_Item_Controller extends Controller {
 		}
 
 		if ( ! in_array( 'author', $sent, true ) ) {
-			return in_array( false, $allowed, true ) ? REST_Errors::permission( $this->refusal( $post, $actor, $rules, null === $actor->user_id ? 'login' : 'level' ) ) : true;
+			return in_array( false, $allowed, true ) ? REST_Errors::permission( $this->refusal( $post, $actor, $rules, null === $actor->user_id ? 'login' : 'level' ), 'edit_post' ) : true;
 		}
 
 		// A visitor may not claim; a user claims for themselves only.
 		if ( ! $rules['claimable'] || self::int_param( $request, 'author' ) !== $actor->user_id || in_array( false, $allowed, true ) ) {
-			return REST_Errors::permission( $this->refusal( $post, $actor, $rules, 'level' ) );
+			return REST_Errors::permission( $this->refusal( $post, $actor, $rules, 'level' ), 'edit_post' );
 		}
 
 		return true;

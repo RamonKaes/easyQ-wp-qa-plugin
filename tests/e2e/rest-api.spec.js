@@ -44,6 +44,8 @@ test.describe( 'REST API', () => {
 		);
 
 		expect( response.status() ).toBe( 401 );
-		expect( ( await response.json() ).code ).toBe( 'rest_not_logged_in' );
+		expect( ( await response.json() ).code ).toBe(
+			'rest_question_login_required'
+		);
 	} );
 } );

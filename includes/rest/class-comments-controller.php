@@ -167,12 +167,12 @@ final class Comments_Controller extends Post_Item_Controller {
 	 */
 	public function create_item_permissions_check( $request ): bool|WP_Error {
 		$actor  = $this->actor();
-		$parent = $this->visible_post( (int) self::int_param( $request, 'parent' ), $actor );
+		$parent = $this->visible_post( (int) self::int_param( $request, 'parent' ), $actor, null, 'create_comment' );
 		if ( $parent instanceof WP_Error ) {
 			return $parent;
 		}
 
-		$allowed = $this->check( 'permit_post_c', $actor, $parent, Limits::COMMENTS );
+		$allowed = $this->check( 'permit_post_c', $actor, $parent, Limits::COMMENTS, 'create_comment' );
 		if ( true !== $allowed ) {
 			return $allowed;
 		}

@@ -742,7 +742,7 @@ final class REST_Roles_Test extends REST_Test_Case {
 		wp_set_current_user( 0 );
 		$shown = array();
 		foreach ( $this->reading_codes( ...$posts ) as $route => $code ) {
-			if ( 'rest_not_logged_in' !== $code && 'rest_forbidden' !== $code && ! in_array( $route, $own, true ) ) {
+			if ( ! in_array( $code, array( 'rest_cannot_read', 'rest_cannot_view', 'rest_not_logged_in' ), true ) && ! in_array( $route, $own, true ) ) {
 				$shown[] = "$route: $code";
 			}
 		}
@@ -753,7 +753,7 @@ final class REST_Roles_Test extends REST_Test_Case {
 		$this->assertSame( '', $this->reading_codes( ...$posts )['/easyq/v1/questions/(?P<id>\\d+)'] );
 		$this->assertSame( 200, $this->request( 'GET', "/users/$reader/wall" )->get_status() );
 		wp_set_current_user( 0 );
-		$this->assertSame( 'rest_not_logged_in', $this->request( 'GET', "/users/$reader/wall" )->as_error()?->get_error_code() );
+		$this->assertSame( 'rest_cannot_view', $this->request( 'GET', "/users/$reader/wall" )->as_error()?->get_error_code() );
 	}
 
 	public function test_every_rate_limit_stops_the_action_through_the_rest_api(): void {
@@ -1048,14 +1048,92 @@ final class REST_Roles_Test extends REST_Test_Case {
 				if ( ! str_contains( (string) ( $last['Link'] ?? '' ), 'rel="prev"' ) ) {
 					$wrong[] = "$route: no link to the previous page";
 				}
-				if ( 'rest_invalid_page_number' !== $this->request( 'GET', $path, array( 'page' => $total + 1 ) + $params )->as_error()?->get_error_code() ) {
-					$wrong[] = "$route: a page beyond the last is not refused";
+				// With core's code for the object, `rest_post_invalid_page_number` for posts of any type.
+				$code = (string) $this->request( 'GET', $path, array( 'page' => $total + 1 ) + $params )->as_error()?->get_error_code();
+				$post = 1 === preg_match( '#^/easyq/v1/(questions|answers|comments|posts)\b|/(answers|comments)$#', $route );
+				if ( 1 !== preg_match( $post ? '/^rest_post_invalid_page_number$/' : '/^rest_(?!post_)[a-z]+_invalid_page_number$/', $code ) ) {
+					$wrong[] = "$route: a page beyond the last is refused with `$code`";
 				}
 			}
 		}
 
 		$this->assertSame( array(), $wrong );
 		$this->assertGreaterThanOrEqual( 6, count( $paged ), 'Too few lists had two pages: ' . implode( ', ', $paged ) );
+	}
+
+	/**
+	 * Codes of a refusal by the method of the request, as core's controllers refuse in their
+	 * permission checks (`WP_REST_Comments_Controller`, `WP_REST_Terms_Controller`).
+	 *
+	 * @var array<string, string>
+	 */
+	private const REFUSALS = array(
+		'read'   => '/^rest_(cannot_read|cannot_view|forbidden_context)$/',
+		'create' => '/^rest_(cannot_create|[a-z]+_login_required)$/',
+		'edit'   => '/^rest_(cannot_edit|cannot_update|vote_login_required|flag_login_required)$/',
+		'delete' => '/^rest_cannot_delete$/',
+		// A POST that creates nothing (OPERATIONS): what it does to an item, or core's code for a
+		// permission callback that returns false.
+		'run'    => '/^rest_(forbidden|cannot_edit|cannot_update|cannot_create)$/',
+	);
+
+	public function test_refusals_have_the_code_of_core_for_their_method(): void {
+		Options::update( 'users', array( 'allow_private_messages' => true ) );
+		$category   = Services::categories()->create( null, 'Target' );
+		$subscriber = (int) $this->user()->user_id;
+		$this->assertIsInt( $category );
+		$wrong   = array();
+		$checked = array();
+
+		foreach ( rest_get_server()->get_routes( 'easyq/v1' ) as $route => $handlers ) {
+			$key = (string) preg_replace( array( '#^/easyq/v1#', '/\(\?P<\w+>(?:[^()]|\([^()]*\))*\)/' ), array( '', '{}' ), $route );
+			// The own items of a user, as `/wp/v2/users/me`, take `rest_not_logged_in`.
+			$own = 1 === preg_match( '#^/(users/me|favorites|messages)#', $key );
+			foreach ( $handlers as $handler ) {
+				$callback = is_array( $handler['callback'] ?? null ) ? (string) ( $handler['callback'][1] ?? '' ) : '';
+				foreach ( array_keys( array_filter( (array) ( $handler['methods'] ?? array() ) ) ) as $method ) {
+					$kind = match ( true ) {
+						'HEAD' === $method      => null,
+						'GET' === $method       => 'read',
+						'DELETE' === $method    => 'delete',
+						'POST' === $method && str_starts_with( $callback, 'create_' ) => 'create',
+						isset( self::OPERATIONS[ "POST $key" ] ) => 'run',
+						default                 => 'edit',
+					};
+					if ( null === $kind ) {
+						continue;
+					}
+					// A visitor also where viewing needs a login: the refusal of the view is one of what
+					// the request does, as core refuses an edit of what the user may not read.
+					foreach ( array( 0, $subscriber, -1 ) as $user_id ) {
+						Options::update( 'permissions', array( 'permit_view_q_page' => -1 === $user_id ? \EasyQ\Users\Permits::USERS : \EasyQ\Users\Permits::ALL ) );
+						wp_set_current_user( max( 0, $user_id ) );
+						$post   = $this->ask( $this->user(), "Target of $method $key" )->id;
+						$error  = $this->request( $method, $this->filled( substr( $route, strlen( '/easyq/v1' ) ), $post ), self::required_params( array( $handler ), $method, $category ) )->as_error();
+						$status = (int) ( $error?->get_error_data()['status'] ?? 0 );
+						if ( null === $error || ! in_array( $status, array( 401, 403 ), true ) ) {
+							continue;
+						}
+						$code               = (string) $error->get_error_code();
+						$checked[ $kind ][] = "$method $key";
+						// The reasons only easyQ has keep its prefix, such as a block or the limit.
+						if ( str_starts_with( $code, 'easyq_' ) || 'rest_cookie_invalid_nonce' === $code || ( $own && 'rest_not_logged_in' === $code ) ) {
+							continue;
+						}
+						if ( 1 !== preg_match( self::REFUSALS[ $kind ], $code ) ) {
+							$wrong[] = "$method $key ($kind, user $user_id): $code";
+						}
+					}
+				}
+			}
+		}
+
+		$this->assertSame( array(), $wrong, 'Refusals without core\'s code for their method.' );
+		// Each kind was refused somewhere, so the test saw every kind of route.
+		$this->assertSame( array( 'create', 'delete', 'edit', 'read', 'run' ), array_values( array_intersect( array( 'create', 'delete', 'edit', 'read', 'run' ), array_keys( array_filter( $checked ) ) ) ) );
+		foreach ( $checked as $kind => $routes ) {
+			$this->assertGreaterThan( 1, count( array_unique( $routes ) ), $kind );
+		}
 	}
 
 	public function test_errors_and_methods_follow_core(): void {

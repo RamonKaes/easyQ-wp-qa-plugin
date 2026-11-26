@@ -227,7 +227,7 @@ final class Messages {
 	public function post_on_wall( Actor $actor, WP_User $owner, string $content ): int|WP_Error {
 		$reason = $this->wall_error( $actor, $owner );
 		if ( null !== $reason ) {
-			return self::refused( $reason );
+			return self::refused( $reason, 'create_wall_post' );
 		}
 
 		$valid = self::validate( $content );
@@ -340,7 +340,7 @@ final class Messages {
 		}
 
 		if ( ! $this->can_delete_wall_post( $actor, $post ) ) {
-			return new WP_Error( 'easyq_permission', __( 'You cannot delete this post.', 'easyq' ), array( 'status' => 403 ) );
+			return \EasyQ\REST\REST_Errors::permission( 'level', 'delete_wall_post' );
 		}
 
 		$this->delete( $id );
@@ -561,19 +561,21 @@ final class Messages {
 	/**
 	 * Returns the error for a reason why something is not allowed, with the HTTP status for the REST API.
 	 *
+	 * The reasons of walls and messages keep the code of easyQ; the others have the code of core
+	 * for the task (REST_Errors::permission()), such as `rest_message_login_required`.
+	 *
 	 * @since 0.1.0
 	 *
 	 * @param string $reason Reason.
+	 * @param string $task   What was refused: `create_message` or `create_wall_post`.
 	 * @return WP_Error
 	 */
-	public static function refused( string $reason ): WP_Error {
-		$status = match ( $reason ) {
-			'login' => 401,
-			'limit' => 429,
-			default => 403,
-		};
+	public static function refused( string $reason, string $task = 'create_message' ): WP_Error {
+		if ( ! in_array( $reason, array( 'walls_off', 'wall_blocked', 'messages_off', 'messages_blocked', 'self' ), true ) ) {
+			return \EasyQ\REST\REST_Errors::permission( $reason, $task );
+		}
 
-		return new WP_Error( 'easyq_' . $reason, self::reason_message( $reason ), array( 'status' => $status ) );
+		return new WP_Error( 'easyq_' . $reason, self::reason_message( $reason ), array( 'status' => 403 ) );
 	}
 
 	/**

@@ -133,10 +133,18 @@ final class Newsletter_Controller extends Controller {
 	 *
 	 * @since 0.1.0
 	 *
+	 * @param WP_REST_Request $request Request.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 * @return true|WP_Error
 	 */
-	public function can_manage(): bool|WP_Error {
-		return current_user_can( Capabilities::MANAGE ) ? true : REST_Errors::permission( is_user_logged_in() ? 'level' : 'login' );
+	public function can_manage( $request ): bool|WP_Error {
+		$task = match ( true ) {
+			str_ends_with( $request->get_route(), '/test' ) => 'send_test_email',
+			'GET' === $request->get_method()               => 'view_newsletter',
+			default                                        => 'edit_newsletter',
+		};
+
+		return current_user_can( Capabilities::MANAGE ) ? true : REST_Errors::permission( is_user_logged_in() ? 'level' : 'login', $task );
 	}
 
 	/**

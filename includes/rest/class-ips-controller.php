@@ -136,7 +136,7 @@ final class IPs_Controller extends Controller {
 			return true;
 		}
 
-		return REST_Errors::permission( is_user_logged_in() ? 'level' : 'login' );
+		return REST_Errors::permission( is_user_logged_in() ? 'level' : 'login', self::task( $request ) );
 	}
 
 	/**
@@ -152,7 +152,7 @@ final class IPs_Controller extends Controller {
 	public function block_permissions_check( $request ): bool|WP_Error {
 		$allowed = $this->ip_permissions_check( $request );
 		if ( true === $allowed && ! self::can_block( $this->actor() ) ) {
-			return REST_Errors::permission( 'level' );
+			return REST_Errors::permission( 'level', self::task( $request ) );
 		}
 
 		return $allowed;
@@ -170,7 +170,7 @@ final class IPs_Controller extends Controller {
 	public function hide_all_permissions_check( $request ): bool|WP_Error {
 		$allowed = $this->block_permissions_check( $request );
 		if ( true === $allowed && ! self::can_hide_all( $this->actor() ) ) {
-			return REST_Errors::permission( 'level' );
+			return REST_Errors::permission( 'level', self::task( $request ) );
 		}
 
 		return $allowed;
@@ -275,6 +275,24 @@ final class IPs_Controller extends Controller {
 	 */
 	public static function can_hide_all( Actor $actor ): bool {
 		return self::can_block( $actor ) && null === Services::permissions()->error( 'permit_hide_show', $actor, maximum_level: true );
+	}
+
+	/**
+	 * Returns what a request does to an address, for the code of a refusal: read it, block or
+	 * unblock it, or hide its posts.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 * @return string
+	 */
+	private static function task( WP_REST_Request $request ): string {
+		return match ( true ) {
+			str_ends_with( $request->get_route(), '/hide-all' ) => 'hide_ip_posts',
+			'GET' === $request->get_method()                   => 'view_ips',
+			default                                            => 'edit_ip',
+		};
 	}
 
 	/**

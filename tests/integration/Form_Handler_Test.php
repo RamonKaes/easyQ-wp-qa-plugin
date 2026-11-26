@@ -671,7 +671,7 @@ final class Form_Handler_Test extends REST_Test_Case {
 		);
 
 		$this->assertSame( 'error', Flash::current()['type'] ?? '' );
-		$this->assertStringContainsString( 'log in', strtolower( Flash::current()['message'] ?? '' ) );
+		$this->assertStringContainsString( 'logged in', strtolower( Flash::current()['message'] ?? '' ) );
 	}
 
 	public function test_a_form_name_or_a_field_that_is_no_text_is_not_taken(): void {

@@ -132,7 +132,7 @@ final class User_Fields_Controller extends Controller {
 			return true;
 		}
 
-		return REST_Errors::permission( is_user_logged_in() ? 'level' : 'login' );
+		return REST_Errors::permission( is_user_logged_in() ? 'level' : 'login', REST_Errors::task_of( $request, 'user_field', 'user_fields' ) );
 	}
 
 	/**

@@ -199,7 +199,7 @@ final class Questions_Controller extends Post_Item_Controller {
 	 * @return true|WP_Error
 	 */
 	public function create_item_permissions_check( $request ): bool|WP_Error {
-		return $this->check( 'permit_post_q', $this->actor(), null, Limits::QUESTIONS );
+		return $this->check( 'permit_post_q', $this->actor(), null, Limits::QUESTIONS, 'create_question' );
 	}
 
 	/**
