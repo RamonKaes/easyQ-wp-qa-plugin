@@ -2,7 +2,7 @@
  * Answering and loading comments without reloading the question page.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
-const { activatePlugin } = require( './plugin' );
+const { activatePlugin, deleteQuestion, deleteUsers } = require( './plugin' );
 
 const questionUrl = ( id ) => `/?easyq_route=question&easyq_arg=${ id }`;
 
@@ -27,12 +27,33 @@ test.describe( 'Question page in place', () => {
 			.locator( 'form', { has: page.getByLabel( 'Your answer' ) } )
 			.locator( 'strong[data-wp-text="state.formError"]' );
 
-	const ask = ( requestUtils, title ) =>
-		requestUtils.rest( {
+	// What a test creates, removed after it, so that no spec depends on the order it runs in:
+	// a question left hidden here would show in the moderation lists of another spec.
+	let questions = [];
+	let users = [];
+
+	test.afterEach( async ( { requestUtils } ) => {
+		for ( const id of questions ) {
+			await deleteQuestion( requestUtils, id );
+		}
+		await deleteUsers( requestUtils, users );
+		questions = [];
+		users = [];
+	} );
+
+	const ask = async ( requestUtils, title, data = {} ) => {
+		const question = await requestUtils.rest( {
 			method: 'POST',
 			path: '/easyq/v1/questions',
-			data: { title: `${ title } ${ Date.now() }`, content: 'Body.' },
+			data: {
+				title: `${ title } ${ Date.now() }`,
+				content: 'Body.',
+				...data,
+			},
 		} );
+		questions.push( question.id );
+		return question;
+	};
 
 	test( 'publishes an answer without reloading the page', async ( {
 		page,
@@ -304,6 +325,7 @@ test.describe( 'Question page in place', () => {
 			);
 			// A member who may not see hidden questions, in a tab of their own.
 			const username = `tab${ state }${ Date.now() }`;
+			users.push( username );
 			await requestUtils.createUser( {
 				username,
 				email: `${ username }@example.com`,
@@ -627,14 +649,8 @@ test.describe( 'Question page in place', () => {
 		requestUtils,
 	} ) => {
 		const tag = `walrus${ Date.now() }`;
-		await requestUtils.rest( {
-			method: 'POST',
-			path: '/easyq/v1/questions',
-			data: {
-				title: `A question with a rare tag ${ Date.now() }`,
-				content: 'Body.',
-				tags: [ tag ],
-			},
+		await ask( requestUtils, 'A question with a rare tag', {
+			tags: [ tag ],
 		} );
 
 		await page.goto( '/?easyq_route=ask' );
