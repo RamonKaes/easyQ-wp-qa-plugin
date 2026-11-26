@@ -548,47 +548,41 @@ final class Widgets {
 			return '';
 		}
 
-		// As core/breadcrumbs: an ordered list, the last item is the current page; the separator
-		// comes from the style of core, so it follows the direction of the text.
-		self::enqueue_breadcrumbs_style();
-
-		$list = '';
-		$last = count( $items ) - 1;
-		foreach ( $items as $index => $item ) {
-			$list .= $last === $index
-				? '<li><span aria-current="page">' . esc_html( $item['label'] ) . '</span></li>'
-				: '<li><a href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['label'] ) . '</a></li>';
-		}
-
-		return sprintf(
-			'<nav %s><ol>%s</ol></nav>',
-			get_block_wrapper_attributes(
-				array(
-					'class'      => 'wp-block-breadcrumbs',
-					'aria-label' => __( 'Breadcrumbs', 'easyq' ),
-				)
-			),
-			$list
+		$attributes = get_block_wrapper_attributes(
+			array(
+				'class'      => 'wp-block-breadcrumbs',
+				'aria-label' => __( 'Breadcrumbs', 'easyq' ),
+			)
 		);
-	}
+		$last       = count( $items ) - 1;
 
-	/**
-	 * Loads the style of core/breadcrumbs (WordPress 7.0 and later), which lays out the list
-	 * and puts the separator between the items.
-	 *
-	 * Older versions have no such block; there the same rules of core are added under the
-	 * handle of core, so that the list does not show as a numbered column.
-	 *
-	 * @since 0.1.0
-	 */
-	private static function enqueue_breadcrumbs_style(): void {
-		if ( ! wp_style_is( 'wp-block-breadcrumbs', 'registered' ) ) {
-			// Not covered: the test site runs WordPress 7, which registers the style of core/breadcrumbs.
-			wp_register_style( 'wp-block-breadcrumbs', false, array(), '7.0.0' );
-			wp_add_inline_style( 'wp-block-breadcrumbs', '.wp-block-breadcrumbs ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center}.wp-block-breadcrumbs li{margin:0;padding:0;display:flex;align-items:center}.wp-block-breadcrumbs li:not(:last-child)::after{content:var(--separator,"/")/"";margin:0 .5em;opacity:.7}' );
+		// As core/breadcrumbs (WordPress 7.0 and later): an ordered list, the last item is the
+		// current page; the separator comes from the style of core, so it follows the direction
+		// of the text.
+		if ( wp_style_is( 'wp-block-breadcrumbs', 'registered' ) ) {
+			wp_enqueue_style( 'wp-block-breadcrumbs' );
+
+			$list = '';
+			foreach ( $items as $index => $item ) {
+				$list .= $last === $index
+					? '<li><span aria-current="page">' . esc_html( $item['label'] ) . '</span></li>'
+					: '<li><a href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['label'] ) . '</a></li>';
+			}
+
+			return sprintf( '<nav %s><ol>%s</ol></nav>', $attributes, $list );
 		}
 
-		wp_enqueue_style( 'wp-block-breadcrumbs' );
+		// Older versions have no style for the list, and easyQ brings none of its own: the items
+		// stand in a line, divided by the default separator of core/breadcrumbs, "/", which reads
+		// the same in both directions and is hidden from screen readers, as its pseudo-element.
+		$links = array();
+		foreach ( $items as $index => $item ) {
+			$links[] = $last === $index
+				? '<span aria-current="page">' . esc_html( $item['label'] ) . '</span>'
+				: '<a href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['label'] ) . '</a>';
+		}
+
+		return sprintf( '<nav %s><p>%s</p></nav>', $attributes, implode( ' <span aria-hidden="true">/</span> ', $links ) );
 	}
 
 	/**

@@ -538,6 +538,26 @@ final class Blocks_Test extends Test_Case {
 		$long = $this->ask( $this->user(), 'Donaudampfschifffahrtsgesellschaftskapitaensmuetzen' );
 		$html = $this->render( '<!-- wp:easyq/question --><!-- wp:easyq/breadcrumbs /--><!-- /wp:easyq/question -->', new Route( 'question', $long ) );
 		$this->assertStringContainsString( '<span aria-current="page">Donaudampfschifffahrtsgesells…</span>', $html );
+
+		// Before WordPress 7.0 core has no style for the list, and easyQ registers none of its
+		// own, neither under the handle of core nor under any other (README: no stylesheet).
+		$core = wp_styles()->registered['wp-block-breadcrumbs'] ?? null;
+		wp_deregister_style( 'wp-block-breadcrumbs' );
+		$handles = array_keys( wp_styles()->registered );
+		try {
+			$html = $this->render( '<!-- wp:easyq/question --><!-- wp:easyq/breadcrumbs /--><!-- /wp:easyq/question -->', new Route( 'question', $question ) );
+			$this->assertSame( $handles, array_keys( wp_styles()->registered ) );
+			$this->assertFalse( wp_style_is( 'wp-block-breadcrumbs', 'registered' ) );
+			$this->assertMatchesRegularExpression( '/<nav [^>]*class="[^"]*wp-block-breadcrumbs[^"]*"[^>]*aria-label="Breadcrumbs"[^>]*><p>/', $html );
+			$this->assertStringNotContainsString( '<ol>', $html, 'A list without the style of core shows as a numbered column.' );
+			// Core's default separator, which reads the same in both directions, hidden as its pseudo-element is.
+			$this->assertSame( 3, substr_count( $html, ' <span aria-hidden="true">/</span> ' ) );
+			$this->assertStringContainsString( '>Themes</a> <span aria-hidden="true">/</span> <span aria-current="page">Which theme fits a &lt;shop&gt;?</span></p></nav>', $html );
+		} finally {
+			if ( $core instanceof \_WP_Dependency ) {
+				wp_styles()->registered['wp-block-breadcrumbs'] = $core;
+			}
+		}
 	}
 
 	public function test_ask_form_follows_the_category_settings(): void {
