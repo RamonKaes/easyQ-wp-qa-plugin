@@ -113,7 +113,40 @@ test.describe( 'Question page in place', () => {
 		);
 		await page.goto( questionUrl( question.id ) );
 
-		// Actions that call preventDefault() are wrapped in withSyncEvent(), as core asks (F-230).
+		// Every action of the store that calls preventDefault() is wrapped in withSyncEvent(),
+		// as core asks (F-230); read from the store itself, so a new action is checked too
+		// (F-278). Core marks a wrapped action with `sync` and hands any other the event late,
+		// warning for currentTarget, preventDefault() and stop*Propagation() only
+		// (wrapEventAsync() of the interactivity module). Two actions read only event.target,
+		// so they stay asynchronous, as core prefers; every other action must be wrapped.
+		const unwrapped = [ 'toggleComment', 'suggestTags' ];
+		const actions = await page.evaluate( async () => {
+			const interactivity = await import( '@wordpress/interactivity' );
+			if ( ! interactivity.withSyncEvent ) {
+				return null;
+			}
+			const store = interactivity.store( 'easyq' ).actions;
+			return Object.keys( store ).map( ( name ) => [
+				name,
+				store[ name ]?.sync === true,
+			] );
+		} );
+		test.skip(
+			actions === null,
+			'withSyncEvent() exists since WordPress 6.8.'
+		);
+		expect( actions.map( ( [ name ] ) => name ) ).toEqual(
+			expect.arrayContaining( [ 'vote', 'submit', ...unwrapped ] )
+		);
+		expect(
+			actions
+				.filter(
+					( [ name, sync ] ) => sync === unwrapped.includes( name )
+				)
+				.map( ( [ name ] ) => name )
+		).toEqual( [] );
+
+		// And clicked through, without a warning of core.
 		await openAnswerForm( page );
 		await page.getByRole( 'button', { name: 'Add to favorites' } ).click();
 		await expect(
