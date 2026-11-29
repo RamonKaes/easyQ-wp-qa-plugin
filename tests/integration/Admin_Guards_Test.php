@@ -23,6 +23,11 @@ use WPDieException;
  * @covers \EasyQ\Admin\Tools_Screen
  * @covers \EasyQ\Admin\User_Fields_Screen
  * @covers \EasyQ\Admin\Posts_Screen
+ * @covers \EasyQ\Admin\Network_Removal_Screen
+ * @covers \EasyQ\Admin\User_Levels_Screen
+ * @covers \EasyQ\Admin\Users_Screen
+ * @covers \EasyQ\Admin\Settings_Screen
+ * @covers \EasyQ\Health\Site_Health
  */
 final class Admin_Guards_Test extends Test_Case {
 
@@ -55,27 +60,151 @@ final class Admin_Guards_Test extends Test_Case {
 	}
 
 	/**
-	 * @dataProvider provide_forms
+	 * Provides a request without its nonce for each `check_admin_referer()` of the plugin, keyed
+	 * by the file and the nonce action as the source writes them, so that
+	 * test_every_referer_check_of_the_plugin_has_a_request_without_its_nonce() finds a new
+	 * check without one.
 	 *
-	 * @param class-string          $screen Screen.
-	 * @param string                $field  Field of a submission.
-	 * @param array<string, string> $values Other values.
+	 * @return array<string, array{\Closure(): void}>
 	 */
-	public function test_a_form_without_its_nonce_is_refused( string $screen, string $field, array $values ): void {
+	public static function provide_referer_checks(): array {
+		// phpcs:disable WordPress.Security.NonceVerification -- The requests are sent without their nonces.
+		$form = static function ( string $screen, string $field, array $values ): \Closure {
+			return static function () use ( $screen, $field, $values ): void {
+				$_POST    = array( $field => 'add' ) + $values;
+				$_REQUEST = $_POST;
+				( new $screen() )->load();
+			};
+		};
+
+		return array(
+			'class-categories-screen.php: self::NONCE'     => array( $form( Categories_Screen::class, 'easyq_action', array( 'title' => 'Added without a nonce' ) ) ),
+			'class-email-templates-screen.php: self::NONCE' => array( $form( Email_Templates_Screen::class, 'easyq_action', array() ) ),
+			'class-tools-screen.php: self::NONCE'          => array( $form( Tools_Screen::class, 'easyq_tool', array() ) ),
+			'class-user-fields-screen.php: self::NONCE'    => array( $form( User_Fields_Screen::class, 'easyq_action', array( 'label' => 'Added without a nonce' ) ) ),
+			'class-network-removal-screen.php: self::NONCE' => array(
+				static function (): void {
+					$_REQUEST = array( 'action' => 'stop' );
+					( new \EasyQ\Admin\Network_Removal_Screen() )->load();
+				},
+			),
+			'class-user-levels-screen.php: self::NONCE . $user_id' => array(
+				static function (): void {
+					$user     = self::factory()->user->create();
+					$_POST    = array(
+						'submit'  => 'Save',
+						'user_id' => (string) $user,
+					);
+					$_REQUEST = $_POST;
+					( new \EasyQ\Admin\User_Levels_Screen() )->load();
+				},
+			),
+			'class-users-screen.php: \'bulk-users\''       => array(
+				static function (): void {
+					$_REQUEST = array(
+						'action' => 'easyq_block',
+						'users'  => array( (string) self::factory()->user->create() ),
+					);
+					( new \EasyQ\Admin\Users_Screen() )->handle_bulk_request();
+				},
+			),
+			'class-settings-screen.php: \'easyq_newsletter\'' => array(
+				static function (): void {
+					$_POST    = array( 'do' => 'cancel' );
+					$_REQUEST = $_POST;
+					( new \EasyQ\Admin\Settings_Screen() )->newsletter_action();
+				},
+			),
+			'class-site-health.php: self::REPAIR_ACTION'   => array(
+				static function (): void {
+					( new \EasyQ\Health\Site_Health() )->repair_tables();
+				},
+			),
+			// Block, unblock and hide all posts of an address: the only guard, as the action goes
+			// through rest_do_request() with the rights of the user.
+			'class-posts-screen.php: \'easyq-ip_\' . $filters[\'ip\']' => array(
+				static function (): void {
+					$_GET     = array( 'ip' => '192.0.2.44' );
+					$_POST    = array( 'easyq_ip_action' => 'block' );
+					$_REQUEST = $_POST + $_GET;
+					( new Posts_Screen() )->handle();
+				},
+			),
+			'class-posts-screen.php: \'easyq-post-\' . $action . \'_\' . $ids[0]' => array(
+				static function (): void {
+					$_GET     = array(
+						'action'   => 'hide',
+						'post'     => '1',
+						'_wpnonce' => 'invalid',
+					);
+					$_REQUEST = $_GET;
+					( new Posts_Screen() )->handle();
+				},
+			),
+			'class-posts-screen.php: \'bulk-easyq-posts\'' => array(
+				static function (): void {
+					$_REQUEST = array(
+						'action'           => 'hide',
+						'post'             => array( '1', '2' ),
+						'_wp_http_referer' => '/wp-admin/admin.php?page=easyq-posts',
+					);
+					( new Posts_Screen() )->handle();
+				},
+			),
+		);
+		// phpcs:enable WordPress.Security.NonceVerification
+	}
+
+	/**
+	 * Each check stops the request with core's answer to a missing nonce (wp_nonce_ays()), before
+	 * anything changes; a redirect means the action went through.
+	 *
+	 * @dataProvider provide_referer_checks
+	 *
+	 * @param \Closure $send Sends the request without its nonce.
+	 */
+	public function test_a_request_without_its_nonce_is_refused( \Closure $send ): void {
 		$categories = count( Services::categories()->all() );
 		$fields     = count( Services::user_fields()->all() );
-		$_POST      = array( $field => 'add' ) + $values; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- The test sends a form without its nonce.
-		$_REQUEST   = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- As above.
+		$blocked    = Options::get_string( 'spam', 'block_ips_write' );
+		add_filter(
+			'wp_redirect',
+			static function ( $location ): never {
+				throw new \RuntimeException( 'The action went through to ' . esc_url_raw( (string) $location ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Test only.
+			}
+		);
 
 		try {
-			( new $screen() )->load();
-			$this->fail( 'The submission went through.' );
+			$send();
+			$this->fail( 'The request went through.' );
 		} catch ( WPDieException $e ) {
-			unset( $e );
+			$this->assertStringContainsString( __( 'The link you followed has expired.' ), $e->getMessage() ); // phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- Core's own sentence.
 		}
 
 		$this->assertSame( $categories, count( Services::categories()->all() ) );
 		$this->assertSame( $fields, count( Services::user_fields()->all() ) );
+		$this->assertSame( $blocked, Options::get_string( 'spam', 'block_ips_write' ) );
+	}
+
+	public function test_every_referer_check_of_the_plugin_has_a_request_without_its_nonce(): void {
+		$found = array();
+		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( dirname( __DIR__, 2 ) . '/includes' ) );
+		foreach ( $files as $file ) {
+			if ( 'php' !== $file->getExtension() ) {
+				continue;
+			}
+			$source = (string) file_get_contents( $file->getPathname() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads the source of the plugin.
+			// Calls only, not the mentions in docblocks.
+			preg_match_all( '~^\s*check_admin_referer\(\s*(.+?)\s*\);~m', $source, $calls );
+			foreach ( $calls[1] as $action ) {
+				$found[] = $file->getFilename() . ': ' . $action;
+			}
+		}
+		sort( $found );
+		$listed = array_keys( self::provide_referer_checks() );
+		sort( $listed );
+
+		$this->assertSame( $listed, $found );
 	}
 
 	/**
