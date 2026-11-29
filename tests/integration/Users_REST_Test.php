@@ -456,6 +456,32 @@ final class Users_REST_Test extends REST_Test_Case {
 		$this->assertStringContainsString( 'too large', (string) ( $response->as_error()?->get_error_data()['params']['avatar'] ?? '' ) );
 	}
 
+	public function test_several_files_under_the_name_of_the_avatar_are_refused_as_a_list_in_any_parameter(): void {
+		\EasyQ\Settings\Options::update( 'users', array( 'avatar_allow_upload' => true ) );
+		$this->login();
+		$this->assertSame( 400, $this->request( 'POST', '/users/me', array( 'newsletter' => array( true ) ) )->get_status(), 'A list in another parameter.' );
+
+		$request = new WP_REST_Request( 'POST', '/easyq/v1/users/me' );
+		$request->set_param( 'remove_avatar', true );
+		// As PHP fills the entry of `avatar[]`: each part a list.
+		$request->set_file_params(
+			array(
+				'avatar' => array(
+					'name'     => array( 'portrait.png' ),
+					'type'     => array( 'image/png' ),
+					'tmp_name' => array( '/tmp/php-avatar' ),
+					'size'     => array( 10 ),
+					'error'    => array( UPLOAD_ERR_OK ),
+				),
+			)
+		);
+		$response = rest_get_server()->dispatch( $request );
+
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertSame( 'The image could not be uploaded.', $response->as_error()?->get_error_data()['params']['avatar'] ?? null );
+		$this->assertSame( array(), $this->event_names(), 'Nothing else of the request was done.' );
+	}
+
 	public function test_the_search_pages_and_counts_every_match_the_viewer_may_see(): void {
 		global $wpdb;
 		$ids = self::factory()->user->create_many( 205, array( 'display_name' => 'Searchable member' ) );

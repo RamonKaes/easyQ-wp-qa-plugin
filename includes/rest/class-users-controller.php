@@ -426,6 +426,16 @@ final class Users_Controller extends Controller {
 			return REST_Errors::not_found( 'user' );
 		}
 
+		// Several files under the name (`avatar[]`) are refused as a list in any other parameter is,
+		// and as core's media endpoint refuses them (wp_handle_upload() fails the upload test).
+		$sent = $request->get_file_params()['avatar'] ?? null;
+		if ( is_array( $sent ) && is_array( $sent['name'] ?? null ) ) {
+			$errors = new WP_Error();
+			$errors->add( 'avatar', __( 'The image could not be uploaded.', 'easyq' ) );
+
+			return REST_Errors::invalid( $errors );
+		}
+
 		$file = $this->avatar_file( $request );
 		if ( null !== $file && ! Options::get_bool( 'users', 'avatar_allow_upload' ) ) {
 			return REST_Errors::permission( 'avatar', 'own' );

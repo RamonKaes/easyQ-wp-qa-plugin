@@ -12,6 +12,7 @@ use EasyQ\Privacy\IP_Retention;
 use EasyQ\Services;
 use EasyQ\Users\Levels;
 use EasyQ\Users\Permits;
+use EasyQ\Util\Number;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -328,10 +329,13 @@ final class Fields {
 				return is_bool( $value ) || is_int( $value ) || is_string( $value ) ? rest_sanitize_boolean( $value ) : $current;
 
 			case 'int':
-				if ( ! is_numeric( $value ) ) {
+				// A whole number, as everywhere else (`Number`): `12.7`, `2e19` or digits beyond the
+				// integer range keep the stored value, as any other value that is no number does.
+				$number = Number::int_in_range( $value, PHP_INT_MIN );
+				if ( null === $number ) {
 					return $current;
 				}
-				$value = max( $field['min'] ?? 0, (int) $value );
+				$value = max( $field['min'] ?? 0, $number );
 
 				return isset( $field['max'] ) ? min( $field['max'], $value ) : $value;
 

@@ -89,6 +89,13 @@ final class Text_Test extends TestCase {
 			$this->assertSame( $tag, Text::tag( $tag ), $tag );
 		}
 		$this->assertSame( '', Text::tag( "\u{202E}" ) );
+
+		// Spaces around a tag go, and a tag that is no UTF-8 goes whole, as core's
+		// `sanitize_text_field()` drops such text (`wp_check_invalid_utf8()`).
+		$this->assertSame( array( 'padded tag', 'next' ), Text::normalize_tags( "  Padded \t Tag  ,\nnext\n,ab\xFFcd" ) );
+		$this->assertSame( '', Text::tag( "ab\xFFcd" ) );
+		$this->assertSame( '', Text::plain_text( "ab\xFFcd" ) );
+		$this->assertSame( 'a b', Text::plain_text( " \t a \n b \r\n" ) );
 	}
 
 	public function test_returns_plain_text_unchanged(): void {

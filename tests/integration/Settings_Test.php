@@ -262,6 +262,28 @@ final class Settings_Test extends Test_Case {
 		$this->assertGreaterThan( 30, count( $checked ) );
 	}
 
+	public function test_whole_numbers_only_as_everywhere_else(): void {
+		$checked = 0;
+		foreach ( array_keys( Fields::sections() ) as $section ) {
+			foreach ( Fields::section( $section ) as $key => $field ) {
+				if ( 'int' !== $field['type'] || isset( $field['max'] ) ) {
+					continue;
+				}
+				$stored = Options::get( $section, $key );
+				// A fraction, an exponent and digits beyond the integer range are no whole numbers
+				// (`Util\Number`); before, `12.7` became 12 and `2e19` the largest integer.
+				foreach ( array( '12.7', '2e19', '99999999999999999999', 12.5, array( 12 ) ) as $wrong ) {
+					$this->assertSame( $stored, Fields::sanitize( $section, array( $key => $wrong ) )[ $key ], "$section.$key: " . wp_json_encode( $wrong ) );
+				}
+				$this->assertSame( max( $field['min'] ?? 0, 12 ), Fields::sanitize( $section, array( $key => ' 012 ' ) )[ $key ], "$section.$key" );
+				$this->assertSame( max( $field['min'] ?? 0, 13 ), Fields::sanitize( $section, array( $key => 13.0 ) )[ $key ], "$section.$key" );
+				++$checked;
+			}
+		}
+
+		$this->assertGreaterThan( 10, $checked, 'The fields without a largest value.' );
+	}
+
 	public function test_email_settings_accept_addresses_only(): void {
 		$sanitized = Fields::sanitize(
 			'emails',
