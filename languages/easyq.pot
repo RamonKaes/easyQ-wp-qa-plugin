@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-29T18:05:16+00:00\n"
+"POT-Creation-Date: 2026-11-29T19:15:42+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: easyq\n"
@@ -76,7 +76,7 @@ msgstr ""
 #: includes/blocks/render/class-widgets.php:514
 #: includes/frontend/class-navigation.php:70
 #: includes/health/class-site-health.php:268
-#: includes/settings/class-fields.php:1018
+#: includes/settings/class-fields.php:1022
 #: src/editor/edit.js:344
 #: src/editor/edit.js:361
 #: src/editor/edit.js:541
@@ -135,7 +135,7 @@ msgstr ""
 #: includes/blocks/render/class-widgets.php:260
 #: includes/blocks/render/class-widgets.php:324
 #: includes/frontend/class-navigation.php:76
-#: includes/settings/class-fields.php:574
+#: includes/settings/class-fields.php:578
 msgid "Categories"
 msgstr ""
 
@@ -354,12 +354,12 @@ msgid "Questions moved."
 msgstr ""
 
 #: includes/admin/class-categories-screen.php:552
-#: includes/categories/class-categories.php:330
-#: includes/categories/class-categories.php:348
-#: includes/categories/class-categories.php:375
-#: includes/categories/class-categories.php:453
-#: includes/categories/class-categories.php:497
-#: includes/categories/class-categories.php:586
+#: includes/categories/class-categories.php:354
+#: includes/categories/class-categories.php:372
+#: includes/categories/class-categories.php:399
+#: includes/categories/class-categories.php:477
+#: includes/categories/class-categories.php:521
+#: includes/categories/class-categories.php:610
 msgid "The category does not exist."
 msgstr ""
 
@@ -466,8 +466,8 @@ msgstr ""
 #: includes/admin/class-settings-layout.php:268
 #: includes/blocks/class-layouts.php:291
 #: includes/frontend/class-navigation.php:77
-#: includes/settings/class-fields.php:97
-#: includes/settings/class-fields.php:1025
+#: includes/settings/class-fields.php:98
+#: includes/settings/class-fields.php:1029
 #: src/editor/edit.js:692
 #: src/editor/edit.js:707
 #: src/editor/inspector.js:219
@@ -582,7 +582,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/admin/class-email-templates-list-table.php:67
-#: includes/settings/class-fields.php:96
+#: includes/settings/class-fields.php:97
 msgid "Email"
 msgstr ""
 
@@ -593,7 +593,7 @@ msgstr ""
 #: includes/admin/class-email-templates-list-table.php:69
 #: includes/admin/class-email-templates-screen.php:240
 #: includes/admin/class-email-templates-screen.php:268
-#: includes/settings/class-fields.php:833
+#: includes/settings/class-fields.php:837
 msgid "Subject"
 msgstr ""
 
@@ -603,7 +603,7 @@ msgstr ""
 #: includes/admin/class-settings-layout.php:195
 #: includes/privacy/class-post-data.php:99
 #: includes/privacy/class-privacy.php:251
-#: includes/settings/class-fields.php:837
+#: includes/settings/class-fields.php:841
 msgid "Text"
 msgstr ""
 
@@ -612,7 +612,7 @@ msgid "Edited"
 msgstr ""
 
 #: includes/admin/class-email-templates-list-table.php:154
-#: includes/settings/class-fields.php:546
+#: includes/settings/class-fields.php:550
 msgid "Default"
 msgstr ""
 
@@ -771,11 +771,11 @@ msgid "Settings saved. The points of all users were recalculated."
 msgstr ""
 
 #: includes/admin/class-points-screen.php:103
-#: includes/admin/class-profile-screen.php:144
+#: includes/admin/class-profile-screen.php:152
 #: includes/admin/class-users-screen.php:106
 #: includes/blocks/render/class-users-render.php:328
 #: includes/privacy/class-profile-data.php:76
-#: includes/settings/class-fields.php:116
+#: includes/settings/class-fields.php:117
 #: src/editor/edit.js:341
 #: src/editor/inspector.js:224
 msgid "Points"
@@ -795,7 +795,7 @@ msgstr ""
 
 #: includes/admin/class-points-screen.php:158
 #: includes/admin/class-points-screen.php:165
-#: includes/settings/class-fields.php:98
+#: includes/settings/class-fields.php:99
 msgid "Posting"
 msgstr ""
 
@@ -1332,47 +1332,52 @@ msgstr ""
 msgid "Blocked from posting, voting and flagging"
 msgstr ""
 
-#: includes/admin/class-profile-screen.php:118
-#: includes/rest/class-users-controller.php:219
-msgid "Moderators and higher levels cannot be blocked."
+#: includes/admin/class-profile-screen.php:119
+#: includes/rest/class-users-controller.php:227
+msgid "Moderators and higher levels cannot be blocked or unblocked."
 msgstr ""
 
-#: includes/admin/class-profile-screen.php:149
+#: includes/admin/class-profile-screen.php:120
+#: includes/rest/class-users-controller.php:222
+msgid "A blocked user cannot be approved."
+msgstr ""
+
+#: includes/admin/class-profile-screen.php:157
 msgid "Bonus points"
 msgstr ""
 
-#: includes/admin/class-profile-screen.php:159
-#: includes/admin/class-profile-screen.php:161
+#: includes/admin/class-profile-screen.php:167
+#: includes/admin/class-profile-screen.php:169
 #: includes/blocks/render/class-users-render.php:320
 #: src/editor/edit.js:339
 #: src/editor/inspector.js:223
 msgid "Level"
 msgstr ""
 
-#: includes/admin/class-profile-screen.php:166
+#: includes/admin/class-profile-screen.php:174
 msgid "— Based on the user’s role —"
 msgstr ""
 
 #. translators: %s: name of the level.
-#: includes/admin/class-profile-screen.php:174
+#: includes/admin/class-profile-screen.php:182
 #, php-format
 msgid "Current level: %s"
 msgstr ""
 
-#: includes/admin/class-profile-screen.php:290
+#: includes/admin/class-profile-screen.php:298
 msgid "The Q&A area is read-only at the moment, so this section cannot be changed."
 msgstr ""
 
-#: includes/admin/class-profile-screen.php:379
-#: includes/admin/class-profile-screen.php:382
+#: includes/admin/class-profile-screen.php:387
+#: includes/admin/class-profile-screen.php:390
 msgid "Levels in categories"
 msgstr ""
 
-#: includes/admin/class-profile-screen.php:388
+#: includes/admin/class-profile-screen.php:396
 msgid "— No special level —"
 msgstr ""
 
-#: includes/admin/class-profile-screen.php:397
+#: includes/admin/class-profile-screen.php:405
 msgid "A level in a category also applies to its subcategories."
 msgstr ""
 
@@ -1385,12 +1390,12 @@ msgid "Maintenance"
 msgstr ""
 
 #: includes/admin/class-settings-layout.php:124
-#: includes/settings/class-fields.php:584
+#: includes/settings/class-fields.php:588
 msgid "Q&A level of each role"
 msgstr ""
 
 #: includes/admin/class-settings-layout.php:124
-#: includes/settings/class-fields.php:585
+#: includes/settings/class-fields.php:589
 msgid "Users get the level of their role unless their profile sets a higher one."
 msgstr ""
 
@@ -1420,7 +1425,7 @@ msgid "Moderation"
 msgstr ""
 
 #: includes/admin/class-settings-layout.php:135
-#: includes/settings/class-fields.php:103
+#: includes/settings/class-fields.php:104
 msgid "Newsletter"
 msgstr ""
 
@@ -1527,8 +1532,8 @@ msgstr ""
 #: includes/blocks/render/class-forms.php:914
 #: includes/blocks/render/class-widgets.php:97
 #: includes/frontend/class-navigation.php:75
-#: includes/settings/class-fields.php:573
-#: includes/settings/class-fields.php:1024
+#: includes/settings/class-fields.php:577
+#: includes/settings/class-fields.php:1028
 msgid "Tags"
 msgstr ""
 
@@ -1592,7 +1597,7 @@ msgstr ""
 
 #: includes/admin/class-settings-layout.php:239
 #: includes/admin/class-settings-layout.php:289
-#: includes/settings/class-fields.php:984
+#: includes/settings/class-fields.php:988
 #: src/editor/inspector.js:117
 msgid "Votes"
 msgstr ""
@@ -1618,7 +1623,7 @@ msgstr ""
 #: includes/blocks/render/class-widgets.php:716
 #: includes/feeds/class-feeds.php:493
 #: includes/frontend/class-navigation.php:72
-#: includes/settings/class-fields.php:1019
+#: includes/settings/class-fields.php:1023
 msgid "Hot questions"
 msgstr ""
 
@@ -1631,7 +1636,7 @@ msgid "How much each of these counts towards the hotness of a question."
 msgstr ""
 
 #: includes/admin/class-settings-layout.php:261
-#: includes/settings/class-fields.php:101
+#: includes/settings/class-fields.php:102
 msgid "Feeds"
 msgstr ""
 
@@ -1927,7 +1932,7 @@ msgstr ""
 #: includes/admin/class-user-levels-screen.php:169
 #: includes/rest/class-rest-errors.php:91
 #: includes/rest/class-rest-errors.php:92
-#: includes/rest/class-users-controller.php:347
+#: includes/rest/class-users-controller.php:355
 msgid "Sorry, you are not allowed to edit this user."
 msgstr ""
 
@@ -1972,24 +1977,24 @@ msgstr ""
 msgid "Blocked"
 msgstr ""
 
-#: includes/admin/class-users-screen.php:264
+#: includes/admin/class-users-screen.php:270
 msgid "Approve for Q&A"
 msgstr ""
 
-#: includes/admin/class-users-screen.php:265
+#: includes/admin/class-users-screen.php:271
 msgid "Block in Q&A"
 msgstr ""
 
-#: includes/admin/class-users-screen.php:266
+#: includes/admin/class-users-screen.php:272
 msgid "Unblock in Q&A"
 msgstr ""
 
-#: includes/admin/class-users-screen.php:296
+#: includes/admin/class-users-screen.php:302
 msgid "Sorry, you are not allowed to moderate users."
 msgstr ""
 
 #. translators: %s: number of users.
-#: includes/admin/class-users-screen.php:355
+#: includes/admin/class-users-screen.php:366
 #, php-format
 msgid "%s user approved."
 msgid_plural "%s users approved."
@@ -1997,7 +2002,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of users.
-#: includes/admin/class-users-screen.php:357
+#: includes/admin/class-users-screen.php:368
 #, php-format
 msgid "%s user blocked."
 msgid_plural "%s users blocked."
@@ -2005,7 +2010,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of users.
-#: includes/admin/class-users-screen.php:359
+#: includes/admin/class-users-screen.php:370
 #, php-format
 msgid "%s user unblocked."
 msgid_plural "%s users unblocked."
@@ -2319,7 +2324,7 @@ msgstr ""
 #: includes/blocks/render/class-forms.php:629
 #: includes/blocks/render/class-widgets.php:95
 #: includes/health/class-site-health.php:290
-#: includes/settings/class-fields.php:1022
+#: includes/settings/class-fields.php:1026
 msgid "Search"
 msgstr ""
 
@@ -2739,16 +2744,16 @@ msgstr ""
 msgid "Approve user"
 msgstr ""
 
-#: includes/blocks/render/class-users-render.php:437
+#: includes/blocks/render/class-users-render.php:439
 msgid "Unblock user"
 msgstr ""
 
-#: includes/blocks/render/class-users-render.php:439
+#: includes/blocks/render/class-users-render.php:440
 msgid "Block user"
 msgstr ""
 
 #. translators: 1: number of upvotes, 2: number of downvotes.
-#: includes/blocks/render/class-users-render.php:502
+#: includes/blocks/render/class-users-render.php:503
 #, php-format
 msgid "%1$s up, %2$s down"
 msgstr ""
@@ -2957,76 +2962,80 @@ msgid "Questions without upvoted answers"
 msgstr ""
 
 #: includes/categories/class-categories.php:289
-#: includes/categories/class-categories.php:386
+#: includes/categories/class-categories.php:410
 msgid "Categories can be nested up to four levels deep."
 msgstr ""
 
-#: includes/categories/class-categories.php:384
+#: includes/categories/class-categories.php:328
+msgid "Could not insert the category into the database."
+msgstr ""
+
+#: includes/categories/class-categories.php:408
 msgid "A category cannot be moved into itself or one of its subcategories."
 msgstr ""
 
-#: includes/categories/class-categories.php:457
+#: includes/categories/class-categories.php:481
 msgid "Delete or move the subcategories first."
 msgstr ""
 
-#: includes/categories/class-categories.php:461
-#: includes/categories/class-categories.php:501
+#: includes/categories/class-categories.php:485
+#: includes/categories/class-categories.php:525
 msgid "The posts cannot be moved to this category."
 msgstr ""
 
-#: includes/categories/class-categories.php:579
+#: includes/categories/class-categories.php:603
 msgid "Please choose a category."
 msgstr ""
 
-#: includes/categories/class-categories.php:590
+#: includes/categories/class-categories.php:614
 msgid "Please choose a subcategory."
 msgstr ""
 
-#: includes/categories/class-categories.php:686
+#: includes/categories/class-categories.php:710
 msgid "The parent category does not exist."
 msgstr ""
 
-#: includes/categories/class-categories.php:690
+#: includes/categories/class-categories.php:714
 msgid "Please enter a name."
 msgstr ""
 
 #. translators: %d: maximum number of characters.
-#: includes/categories/class-categories.php:693
+#: includes/categories/class-categories.php:717
 #: includes/users/class-user-fields.php:300
 #, php-format
 msgid "The name can have at most %d characters."
 msgstr ""
 
-#: includes/categories/class-categories.php:697
+#: includes/categories/class-categories.php:721
 msgid "Another category with this name already exists here."
 msgstr ""
 
 #. translators: %d: maximum number of characters.
-#: includes/categories/class-categories.php:709
+#: includes/categories/class-categories.php:733
 #, php-format
 msgid "The description can have at most %d characters."
 msgstr ""
 
-#: includes/categories/class-categories.php:739
+#: includes/categories/class-categories.php:763
 msgid "Please enter a slug."
 msgstr ""
 
 #. translators: %d: maximum number of characters.
-#: includes/categories/class-categories.php:744
+#: includes/categories/class-categories.php:768
 #, php-format
 msgid "The slug can have at most %d characters."
 msgstr ""
 
-#: includes/categories/class-categories.php:748
+#: includes/categories/class-categories.php:772
 msgid "The slug must not contain + or /."
 msgstr ""
 
-#: includes/categories/class-categories.php:752
+#: includes/categories/class-categories.php:776
 msgid "Another category with this slug already exists here."
 msgstr ""
 
 #. translators: %s: slug or number. Used as the slug of a category whose name gives no usable slug.
-#: includes/categories/class-categories.php:771
+#: includes/categories/class-categories.php:795
 #, php-format
 msgctxt "category slug"
 msgid "category-%s"
@@ -3195,25 +3204,25 @@ msgid "Thank you! Your post will be published once a moderator approved it."
 msgstr ""
 
 #. translators: %s: largest size of a file, e.g. 2 MB.
-#: includes/frontend/class-form-handler.php:156
+#: includes/frontend/class-form-handler.php:173
 #, php-format
 msgid "The form was too large to be sent. Files can be at most %s."
 msgstr ""
 
-#: includes/frontend/class-form-handler.php:209
+#: includes/frontend/class-form-handler.php:226
 msgid "The form could not be sent"
 msgstr ""
 
-#: includes/frontend/class-form-handler.php:249
+#: includes/frontend/class-form-handler.php:266
 msgid "The form has expired. Please try again."
 msgstr ""
 
-#: includes/frontend/class-form-handler.php:328
+#: includes/frontend/class-form-handler.php:346
 #: includes/posts/class-post-validator.php:226
 msgid "Please fill in this field."
 msgstr ""
 
-#: includes/frontend/class-form-handler.php:334
+#: includes/frontend/class-form-handler.php:352
 msgid "Please check the form."
 msgstr ""
 
@@ -3223,7 +3232,7 @@ msgid "Q&A"
 msgstr ""
 
 #: includes/frontend/class-navigation.php:73
-#: includes/settings/class-fields.php:1020
+#: includes/settings/class-fields.php:1024
 msgid "Unanswered"
 msgstr ""
 
@@ -5090,8 +5099,8 @@ msgstr ""
 #. translators: %d: Number of days.
 #: includes/privacy/class-policy-text.php:136
 #, php-format
-msgid "Questions, answers, comments, votes and profiles are kept until they are deleted. IP addresses are deleted after %d day; those counted to limit how often an action can be performed, by the daily clean-up after the hour they count for."
-msgid_plural "Questions, answers, comments, votes and profiles are kept until they are deleted. IP addresses are deleted after %d days; those counted to limit how often an action can be performed, by the daily clean-up after the hour they count for."
+msgid "Questions, answers, comments, votes and profiles are kept until they are deleted. IP addresses are deleted after %d day; those counted to limit how often an action can be performed, by the daily clean-up after the hour they count for. IP addresses that the site owner blocked stay on the block list until the site owner removes them."
+msgid_plural "Questions, answers, comments, votes and profiles are kept until they are deleted. IP addresses are deleted after %d days; those counted to limit how often an action can be performed, by the daily clean-up after the hour they count for. IP addresses that the site owner blocked stay on the block list until the site owner removes them."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -5473,7 +5482,7 @@ msgstr ""
 #: includes/rest/class-controller.php:241
 #: includes/rest/class-tags-controller.php:109
 #: includes/rest/class-user-fields-controller.php:398
-#: includes/rest/class-users-controller.php:588
+#: includes/rest/class-users-controller.php:606
 msgid "The item cannot be shown."
 msgstr ""
 
@@ -5540,19 +5549,19 @@ msgstr ""
 msgid "ID of the question, user or category, or the name of the tag."
 msgstr ""
 
-#: includes/rest/class-feedback-controller.php:57
+#: includes/rest/class-feedback-controller.php:58
 msgid "The feedback."
 msgstr ""
 
-#: includes/rest/class-feedback-controller.php:62
+#: includes/rest/class-feedback-controller.php:63
 msgid "Name of the sender."
 msgstr ""
 
-#: includes/rest/class-feedback-controller.php:67
+#: includes/rest/class-feedback-controller.php:68
 msgid "Email address to reply to."
 msgstr ""
 
-#: includes/rest/class-feedback-controller.php:72
+#: includes/rest/class-feedback-controller.php:73
 msgid "Address of the page the sender came from."
 msgstr ""
 
@@ -5952,7 +5961,7 @@ msgid "Sorry, you are not allowed to remove the flags of this post."
 msgstr ""
 
 #: includes/rest/class-rest-errors.php:89
-#: includes/rest/class-users-controller.php:275
+#: includes/rest/class-users-controller.php:283
 msgid "Sorry, you are not allowed to list users."
 msgstr ""
 
@@ -6564,1160 +6573,1165 @@ msgstr ""
 msgid "Whether the user is blocked: a block stops writing, not reading."
 msgstr ""
 
-#: includes/rest/class-users-controller.php:212
+#: includes/rest/class-users-controller.php:216
 msgid "An approved user cannot wait for approval again."
 msgstr ""
 
-#: includes/rest/class-users-controller.php:215
+#: includes/rest/class-users-controller.php:219
 msgid "Users need no approval on this site."
+msgstr ""
+
+#: includes/rest/class-users-controller.php:434
+#: includes/users/class-avatars.php:198
+msgid "The image could not be uploaded."
 msgstr ""
 
 #: includes/search/class-basic-search.php:74
 msgid "Built-in search"
 msgstr ""
 
-#: includes/settings/class-fields.php:94
+#: includes/settings/class-fields.php:95
 msgid "General"
 msgstr ""
 
-#: includes/settings/class-fields.php:95
+#: includes/settings/class-fields.php:96
 msgid "Permissions"
 msgstr ""
 
-#: includes/settings/class-fields.php:99
+#: includes/settings/class-fields.php:100
 msgid "Viewing"
 msgstr ""
 
-#: includes/settings/class-fields.php:100
+#: includes/settings/class-fields.php:101
 msgid "Lists"
 msgstr ""
 
-#: includes/settings/class-fields.php:102
+#: includes/settings/class-fields.php:103
 msgid "Spam"
 msgstr ""
 
 #. translators: %s: label of the setting.
-#: includes/settings/class-fields.php:184
+#: includes/settings/class-fields.php:185
 #, php-format
 msgid "%s was changed elsewhere after this page was opened; the value saved now replaced that change."
 msgstr ""
 
 #. translators: %s: label of a setting.
-#: includes/settings/class-fields.php:407
+#: includes/settings/class-fields.php:411
 #, php-format
 msgid "%s needs a number; the previous value is kept."
 msgstr ""
 
 #. translators: 1: label of a setting, 2: smallest value, 3: largest value, 4: value saved.
-#: includes/settings/class-fields.php:413
+#: includes/settings/class-fields.php:417
 #, php-format
 msgid "%1$s must be between %2$d and %3$d, so %4$d was saved."
 msgstr ""
 
 #. translators: 1: label of a setting, 2: smallest value, 3: value saved.
-#: includes/settings/class-fields.php:415
+#: includes/settings/class-fields.php:419
 #, php-format
 msgid "%1$s must be at least %2$d, so %3$d was saved."
 msgstr ""
 
 #. translators: %s: label of a setting.
-#: includes/settings/class-fields.php:422
+#: includes/settings/class-fields.php:426
 #, php-format
 msgid "%s needs one of the offered values; the previous one is kept."
 msgstr ""
 
 #. translators: %s: label of a setting.
-#: includes/settings/class-fields.php:426
+#: includes/settings/class-fields.php:430
 #, php-format
 msgid "%s needs letters or digits; the previous value is kept."
 msgstr ""
 
 #. translators: %s: label of a setting.
-#: includes/settings/class-fields.php:430
+#: includes/settings/class-fields.php:434
 #, php-format
 msgid "%s needs a valid email address; the previous one is kept."
 msgstr ""
 
 #. translators: %s: label of a setting.
-#: includes/settings/class-fields.php:434
+#: includes/settings/class-fields.php:438
 #, php-format
 msgid "%s needs to be on or off; the previous value is kept."
 msgstr ""
 
 #. translators: %s: label of a setting.
-#: includes/settings/class-fields.php:440
+#: includes/settings/class-fields.php:444
 #, php-format
 msgid "%s needs text; the previous value is kept."
 msgstr ""
 
-#: includes/settings/class-fields.php:544
+#: includes/settings/class-fields.php:548
 msgid "Widest"
 msgstr ""
 
-#: includes/settings/class-fields.php:545
+#: includes/settings/class-fields.php:549
 msgid "Wider"
 msgstr ""
 
-#: includes/settings/class-fields.php:547
+#: includes/settings/class-fields.php:551
 msgid "Narrower"
 msgstr ""
 
-#: includes/settings/class-fields.php:548
+#: includes/settings/class-fields.php:552
 msgid "Narrowest"
 msgstr ""
 
-#: includes/settings/class-fields.php:565
+#: includes/settings/class-fields.php:569
 msgid "Address of the Q&A area"
 msgstr ""
 
 #. translators: %s: example address.
-#: includes/settings/class-fields.php:567
+#: includes/settings/class-fields.php:571
 #, php-format
 msgid "The Q&A pages live below this address, for example %s."
 msgstr ""
 
-#: includes/settings/class-fields.php:570
+#: includes/settings/class-fields.php:574
 msgid "Organize questions by"
 msgstr ""
 
-#: includes/settings/class-fields.php:572
+#: includes/settings/class-fields.php:576
 msgid "Tags and categories"
 msgstr ""
 
-#: includes/settings/class-fields.php:575
+#: includes/settings/class-fields.php:579
 msgid "Neither"
 msgstr ""
 
-#: includes/settings/class-fields.php:579
+#: includes/settings/class-fields.php:583
 msgid "Read-only mode"
 msgstr ""
 
-#: includes/settings/class-fields.php:580
+#: includes/settings/class-fields.php:584
 msgid "Only users who manage easyQ can post, vote or change anything, for example during maintenance."
 msgstr ""
 
-#: includes/settings/class-fields.php:589
+#: includes/settings/class-fields.php:593
 msgid "Erasing the personal data of a user"
 msgstr ""
 
-#: includes/settings/class-fields.php:591
+#: includes/settings/class-fields.php:595
 msgid "Keep the posts without the name of the author"
 msgstr ""
 
-#: includes/settings/class-fields.php:592
+#: includes/settings/class-fields.php:596
 msgid "Delete the posts nobody else has replied to; keep the others without the name of the author"
 msgstr ""
 
-#: includes/settings/class-fields.php:594
+#: includes/settings/class-fields.php:598
 msgid "Applies to the questions, answers and comments of the user when you erase their personal data under Tools → Erase Personal Data."
 msgstr ""
 
-#: includes/settings/class-fields.php:597
+#: includes/settings/class-fields.php:601
 msgid "Delete all Q&A data when the plugin is deleted"
 msgstr ""
 
-#: includes/settings/class-fields.php:598
+#: includes/settings/class-fields.php:602
 msgid "Removes the questions, answers, comments, votes, settings and user data of easyQ."
 msgstr ""
 
-#: includes/settings/class-fields.php:614
+#: includes/settings/class-fields.php:618
 msgid "Viewing questions"
 msgstr ""
 
-#: includes/settings/class-fields.php:615
+#: includes/settings/class-fields.php:619
 msgid "Asking questions"
 msgstr ""
 
-#: includes/settings/class-fields.php:616
+#: includes/settings/class-fields.php:620
 msgid "Answering questions"
 msgstr ""
 
-#: includes/settings/class-fields.php:617
+#: includes/settings/class-fields.php:621
 msgid "Adding comments"
 msgstr ""
 
-#: includes/settings/class-fields.php:618
+#: includes/settings/class-fields.php:622
 msgid "Voting on questions"
 msgstr ""
 
-#: includes/settings/class-fields.php:619
+#: includes/settings/class-fields.php:623
 msgid "Voting on answers"
 msgstr ""
 
-#: includes/settings/class-fields.php:620
+#: includes/settings/class-fields.php:624
 msgid "Voting on comments"
 msgstr ""
 
-#: includes/settings/class-fields.php:621
+#: includes/settings/class-fields.php:625
 msgid "Voting posts down"
 msgstr ""
 
-#: includes/settings/class-fields.php:622
+#: includes/settings/class-fields.php:626
 msgid "Flagging posts"
 msgstr ""
 
-#: includes/settings/class-fields.php:623
+#: includes/settings/class-fields.php:627
 msgid "Changing tags or categories of any question"
 msgstr ""
 
-#: includes/settings/class-fields.php:624
+#: includes/settings/class-fields.php:628
 msgid "Editing any question"
 msgstr ""
 
-#: includes/settings/class-fields.php:625
+#: includes/settings/class-fields.php:629
 msgid "Editing any answer"
 msgstr ""
 
-#: includes/settings/class-fields.php:626
+#: includes/settings/class-fields.php:630
 msgid "Editing any comment"
 msgstr ""
 
-#: includes/settings/class-fields.php:627
+#: includes/settings/class-fields.php:631
 msgid "Editing posts without showing it"
 msgstr ""
 
-#: includes/settings/class-fields.php:628
+#: includes/settings/class-fields.php:632
 msgid "Closing any question"
 msgstr ""
 
-#: includes/settings/class-fields.php:629
+#: includes/settings/class-fields.php:633
 msgid "Selecting the answer of any question"
 msgstr ""
 
-#: includes/settings/class-fields.php:630
+#: includes/settings/class-fields.php:634
 msgid "Viewing IP addresses of anonymous posts"
 msgstr ""
 
-#: includes/settings/class-fields.php:631
+#: includes/settings/class-fields.php:635
 msgid "Viewing who voted or flagged"
 msgstr ""
 
-#: includes/settings/class-fields.php:632
+#: includes/settings/class-fields.php:636
 msgid "Approving or rejecting posts"
 msgstr ""
 
-#: includes/settings/class-fields.php:633
+#: includes/settings/class-fields.php:637
 msgid "Hiding or showing any post"
 msgstr ""
 
-#: includes/settings/class-fields.php:634
+#: includes/settings/class-fields.php:638
 msgid "Deleting hidden posts"
 msgstr ""
 
-#: includes/settings/class-fields.php:635
+#: includes/settings/class-fields.php:639
 msgid "Viewing the list of new users"
 msgstr ""
 
-#: includes/settings/class-fields.php:636
+#: includes/settings/class-fields.php:640
 msgid "Viewing the list of special users"
 msgstr ""
 
-#: includes/settings/class-fields.php:637
+#: includes/settings/class-fields.php:641
 msgid "Posting on user walls"
 msgstr ""
 
-#: includes/settings/class-fields.php:642
+#: includes/settings/class-fields.php:646
 msgid "Changing tags or categories"
 msgstr ""
 
-#: includes/settings/class-fields.php:643
+#: includes/settings/class-fields.php:647
 msgid "Editing silently"
 msgstr ""
 
-#: includes/settings/class-fields.php:644
+#: includes/settings/class-fields.php:648
 msgid "Selecting best answers"
 msgstr ""
 
-#: includes/settings/class-fields.php:645
+#: includes/settings/class-fields.php:649
 msgid "Viewing IP addresses"
 msgstr ""
 
-#: includes/settings/class-fields.php:646
+#: includes/settings/class-fields.php:650
 msgid "Viewing voters and flaggers"
 msgstr ""
 
-#: includes/settings/class-fields.php:647
+#: includes/settings/class-fields.php:651
 msgid "Viewing new users"
 msgstr ""
 
-#: includes/settings/class-fields.php:648
+#: includes/settings/class-fields.php:652
 msgid "Viewing special users"
 msgstr ""
 
 #. translators: %s: name of a permission, e.g. "Asking questions".
-#: includes/settings/class-fields.php:664
+#: includes/settings/class-fields.php:668
 #, php-format
 msgid "Points needed for: %s"
 msgstr ""
 
-#: includes/settings/class-fields.php:686
+#: includes/settings/class-fields.php:690
 msgid "Posting a question"
 msgstr ""
 
-#: includes/settings/class-fields.php:687
+#: includes/settings/class-fields.php:691
 msgid "Selecting an answer for your question"
 msgstr ""
 
-#: includes/settings/class-fields.php:688
+#: includes/settings/class-fields.php:692
 msgid "Per up vote on your question"
 msgstr ""
 
-#: includes/settings/class-fields.php:689
+#: includes/settings/class-fields.php:693
 msgid "Per down vote on your question"
 msgstr ""
 
-#: includes/settings/class-fields.php:690
+#: includes/settings/class-fields.php:694
 msgid "Limit from up votes on each question"
 msgstr ""
 
-#: includes/settings/class-fields.php:691
+#: includes/settings/class-fields.php:695
 msgid "Limit from down votes on each question"
 msgstr ""
 
-#: includes/settings/class-fields.php:692
+#: includes/settings/class-fields.php:696
 msgid "Posting an answer"
 msgstr ""
 
-#: includes/settings/class-fields.php:693
+#: includes/settings/class-fields.php:697
 msgid "Having your answer selected as the best"
 msgstr ""
 
-#: includes/settings/class-fields.php:694
+#: includes/settings/class-fields.php:698
 msgid "Per up vote on your answer"
 msgstr ""
 
-#: includes/settings/class-fields.php:695
+#: includes/settings/class-fields.php:699
 msgid "Per down vote on your answer"
 msgstr ""
 
-#: includes/settings/class-fields.php:696
+#: includes/settings/class-fields.php:700
 msgid "Limit from up votes on each answer"
 msgstr ""
 
-#: includes/settings/class-fields.php:697
+#: includes/settings/class-fields.php:701
 msgid "Limit from down votes on each answer"
 msgstr ""
 
-#: includes/settings/class-fields.php:698
+#: includes/settings/class-fields.php:702
 msgid "Per up vote on your comment"
 msgstr ""
 
-#: includes/settings/class-fields.php:699
+#: includes/settings/class-fields.php:703
 msgid "Per down vote on your comment"
 msgstr ""
 
-#: includes/settings/class-fields.php:700
+#: includes/settings/class-fields.php:704
 msgid "Limit from up votes on each comment"
 msgstr ""
 
-#: includes/settings/class-fields.php:701
+#: includes/settings/class-fields.php:705
 msgid "Limit from down votes on each comment"
 msgstr ""
 
-#: includes/settings/class-fields.php:702
+#: includes/settings/class-fields.php:706
 msgid "Voting up a question"
 msgstr ""
 
-#: includes/settings/class-fields.php:703
+#: includes/settings/class-fields.php:707
 msgid "Voting down a question"
 msgstr ""
 
-#: includes/settings/class-fields.php:704
+#: includes/settings/class-fields.php:708
 msgid "Voting up an answer"
 msgstr ""
 
-#: includes/settings/class-fields.php:705
+#: includes/settings/class-fields.php:709
 msgid "Voting down an answer"
 msgstr ""
 
-#: includes/settings/class-fields.php:711
+#: includes/settings/class-fields.php:715
 msgid "Multiply all points by"
 msgstr ""
 
-#: includes/settings/class-fields.php:711
+#: includes/settings/class-fields.php:715
 msgid "Every value above counts this many times."
 msgstr ""
 
-#: includes/settings/class-fields.php:712
+#: includes/settings/class-fields.php:716
 msgid "Add for all users"
 msgstr ""
 
-#: includes/settings/class-fields.php:712
+#: includes/settings/class-fields.php:716
 msgid "Points every user starts with, not multiplied."
 msgstr ""
 
-#: includes/settings/class-fields.php:715
+#: includes/settings/class-fields.php:719
 msgid "User titles"
 msgstr ""
 
-#: includes/settings/class-fields.php:716
+#: includes/settings/class-fields.php:720
 msgid "Titles that users earn with points, keyed by the points needed."
 msgstr ""
 
 #. translators: %s: number of points.
-#: includes/settings/class-fields.php:745
+#: includes/settings/class-fields.php:749
 #, php-format
 msgid "Only one title can need %s point; the first one was kept."
 msgid_plural "Only one title can need %s points; the first one was kept."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/settings/class-fields.php:769
+#: includes/settings/class-fields.php:773
 msgid "Allow users to upload an avatar"
 msgstr ""
 
-#: includes/settings/class-fields.php:770
+#: includes/settings/class-fields.php:774
 msgid "Largest stored avatar size, in pixels"
 msgstr ""
 
-#: includes/settings/class-fields.php:771
+#: includes/settings/class-fields.php:775
 msgid "Add a text to the welcome email"
 msgstr ""
 
-#: includes/settings/class-fields.php:774
+#: includes/settings/class-fields.php:778
 msgid "Text in the welcome email"
 msgstr ""
 
-#: includes/settings/class-fields.php:776
+#: includes/settings/class-fields.php:780
 msgid "Show a text above the registration form"
 msgstr ""
 
-#: includes/settings/class-fields.php:779
+#: includes/settings/class-fields.php:783
 msgid "Text above the registration form, HTML allowed"
 msgstr ""
 
-#: includes/settings/class-fields.php:781
+#: includes/settings/class-fields.php:785
 msgid "Ask new users to accept the terms"
 msgstr ""
 
-#: includes/settings/class-fields.php:781
+#: includes/settings/class-fields.php:785
 msgid "The time and the text of the consent are stored with the user."
 msgstr ""
 
-#: includes/settings/class-fields.php:784
+#: includes/settings/class-fields.php:788
 msgid "Text beside the checkbox, HTML allowed"
 msgstr ""
 
-#: includes/settings/class-fields.php:785
+#: includes/settings/class-fields.php:789
 msgid "If empty: “I accept the terms and the privacy policy of this site.”, linked to the privacy policy page."
 msgstr ""
 
-#: includes/settings/class-fields.php:789
+#: includes/settings/class-fields.php:793
 msgid "Blocked usernames"
 msgstr ""
 
-#: includes/settings/class-fields.php:790
+#: includes/settings/class-fields.php:794
 msgid "New users cannot register usernames with these words. Separate words with spaces or commas. Use * as a wildcard, e.g. admin*."
 msgstr ""
 
-#: includes/settings/class-fields.php:792
+#: includes/settings/class-fields.php:796
 msgid "Allow posts on user walls"
 msgstr ""
 
-#: includes/settings/class-fields.php:793
+#: includes/settings/class-fields.php:797
 msgid "Wall posts per page"
 msgstr ""
 
-#: includes/settings/class-fields.php:794
+#: includes/settings/class-fields.php:798
 msgid "Allow private messages between users"
 msgstr ""
 
-#: includes/settings/class-fields.php:795
+#: includes/settings/class-fields.php:799
 msgid "Keep private messages and show the inbox"
 msgstr ""
 
-#: includes/settings/class-fields.php:796
+#: includes/settings/class-fields.php:800
 msgid "Private messages per page"
 msgstr ""
 
-#: includes/settings/class-fields.php:797
+#: includes/settings/class-fields.php:801
 msgid "Show a notice to first-time visitors"
 msgstr ""
 
-#: includes/settings/class-fields.php:800
+#: includes/settings/class-fields.php:804
 msgid "Notice for first-time visitors, HTML allowed"
 msgstr ""
 
-#: includes/settings/class-fields.php:802
+#: includes/settings/class-fields.php:806
 msgid "Show a notice to new users"
 msgstr ""
 
-#: includes/settings/class-fields.php:805
+#: includes/settings/class-fields.php:809
 msgid "Notice for new users, HTML allowed"
 msgstr ""
 
-#: includes/settings/class-fields.php:821
+#: includes/settings/class-fields.php:825
 msgid "Offer a newsletter that users can subscribe to on their account page"
 msgstr ""
 
-#: includes/settings/class-fields.php:824
+#: includes/settings/class-fields.php:828
 msgid "Sender name"
 msgstr ""
 
-#: includes/settings/class-fields.php:828
-#: includes/settings/class-fields.php:857
+#: includes/settings/class-fields.php:832
+#: includes/settings/class-fields.php:861
 msgid "Sender address"
 msgstr ""
 
-#: includes/settings/class-fields.php:829
+#: includes/settings/class-fields.php:833
 msgid "Leave empty for the default of WordPress."
 msgstr ""
 
-#: includes/settings/class-fields.php:838
+#: includes/settings/class-fields.php:842
 msgid "Plain text. A link to stop the newsletter is added below."
 msgstr ""
 
-#: includes/settings/class-fields.php:840
+#: includes/settings/class-fields.php:844
 msgid "Emails per minute"
 msgstr ""
 
-#: includes/settings/class-fields.php:858
+#: includes/settings/class-fields.php:862
 msgid "Address that emails come from. Leave empty for the default of WordPress."
 msgstr ""
 
-#: includes/settings/class-fields.php:862
+#: includes/settings/class-fields.php:866
 msgid "Address of the site owner"
 msgstr ""
 
-#: includes/settings/class-fields.php:863
+#: includes/settings/class-fields.php:867
 msgid "Address that gets the emails to the site owner. Leave empty for the administration email address."
 msgstr ""
 
-#: includes/settings/class-fields.php:865
+#: includes/settings/class-fields.php:869
 msgid "Show the feedback form"
 msgstr ""
 
-#: includes/settings/class-fields.php:868
+#: includes/settings/class-fields.php:872
 msgid "Note on privacy below fields for email addresses"
 msgstr ""
 
-#: includes/settings/class-fields.php:870
+#: includes/settings/class-fields.php:874
 msgid "Email the site owner about every new question"
 msgstr ""
 
-#: includes/settings/class-fields.php:871
+#: includes/settings/class-fields.php:875
 msgid "Email the site owner about posts that wait for approval"
 msgstr ""
 
-#: includes/settings/class-fields.php:872
+#: includes/settings/class-fields.php:876
 msgid "Email the site owner about a post from this many flags"
 msgstr ""
 
-#: includes/settings/class-fields.php:872
+#: includes/settings/class-fields.php:876
 msgid "From this many flags"
 msgstr ""
 
-#: includes/settings/class-fields.php:873
+#: includes/settings/class-fields.php:877
 msgid "Then with every so many further flags"
 msgstr ""
 
-#: includes/settings/class-fields.php:873
+#: includes/settings/class-fields.php:877
 msgid "Then every so many"
 msgstr ""
 
-#: includes/settings/class-fields.php:874
+#: includes/settings/class-fields.php:878
 msgid "Email the site owner about new users"
 msgstr ""
 
-#: includes/settings/class-fields.php:889
+#: includes/settings/class-fields.php:893
 msgid "Allow questions to be closed"
 msgstr ""
 
-#: includes/settings/class-fields.php:890
+#: includes/settings/class-fields.php:894
 msgid "Allow users to close their own questions"
 msgstr ""
 
-#: includes/settings/class-fields.php:891
+#: includes/settings/class-fields.php:895
 msgid "Close questions when an answer is selected"
 msgstr ""
 
-#: includes/settings/class-fields.php:892
+#: includes/settings/class-fields.php:896
 msgid "Allow users to answer their own questions"
 msgstr ""
 
-#: includes/settings/class-fields.php:893
+#: includes/settings/class-fields.php:897
 msgid "Allow more than one answer per user to a question"
 msgstr ""
 
-#: includes/settings/class-fields.php:894
+#: includes/settings/class-fields.php:898
 msgid "Allow follow-on questions to answers"
 msgstr ""
 
-#: includes/settings/class-fields.php:895
+#: includes/settings/class-fields.php:899
 msgid "Allow comments on questions"
 msgstr ""
 
-#: includes/settings/class-fields.php:896
+#: includes/settings/class-fields.php:900
 msgid "Allow comments on answers"
 msgstr ""
 
-#: includes/settings/class-fields.php:897
+#: includes/settings/class-fields.php:901
 msgid "Allow visitors to give a name with their posts"
 msgstr ""
 
-#: includes/settings/class-fields.php:899
+#: includes/settings/class-fields.php:903
 msgid "Preselect email notifications on the post forms"
 msgstr ""
 
-#: includes/settings/class-fields.php:900
+#: includes/settings/class-fields.php:904
 msgid "Users can still turn them off for each post."
 msgstr ""
 
-#: includes/settings/class-fields.php:903
+#: includes/settings/class-fields.php:907
 msgid "Allow questions without a category"
 msgstr ""
 
-#: includes/settings/class-fields.php:904
+#: includes/settings/class-fields.php:908
 msgid "Only applies once categories exist."
 msgstr ""
 
-#: includes/settings/class-fields.php:906
+#: includes/settings/class-fields.php:910
 msgid "Allow questions in a category that has subcategories"
 msgstr ""
 
-#: includes/settings/class-fields.php:907
+#: includes/settings/class-fields.php:911
 msgid "Minimum length of question titles, in characters"
 msgstr ""
 
-#: includes/settings/class-fields.php:908
+#: includes/settings/class-fields.php:912
 msgid "Maximum length of question titles, in characters"
 msgstr ""
 
-#: includes/settings/class-fields.php:909
+#: includes/settings/class-fields.php:913
 msgid "Minimum length of questions, in characters"
 msgstr ""
 
-#: includes/settings/class-fields.php:910
+#: includes/settings/class-fields.php:914
 msgid "Minimum length of answers, in characters"
 msgstr ""
 
-#: includes/settings/class-fields.php:911
+#: includes/settings/class-fields.php:915
 msgid "Minimum length of comments, in characters"
 msgstr ""
 
-#: includes/settings/class-fields.php:912
+#: includes/settings/class-fields.php:916
 msgid "Minimum number of tags per question"
 msgstr ""
 
-#: includes/settings/class-fields.php:913
+#: includes/settings/class-fields.php:917
 msgid "Maximum number of tags per question"
 msgstr ""
 
-#: includes/settings/class-fields.php:914
+#: includes/settings/class-fields.php:918
 msgid "Separate tags with commas instead of spaces"
 msgstr ""
 
-#: includes/settings/class-fields.php:917
+#: includes/settings/class-fields.php:921
 msgid "Censored words"
 msgstr ""
 
-#: includes/settings/class-fields.php:918
+#: includes/settings/class-fields.php:922
 msgid "Separate words with spaces or commas. Use * as a wildcard, e.g. bad*."
 msgstr ""
 
-#: includes/settings/class-fields.php:920
+#: includes/settings/class-fields.php:924
 msgid "Show similar questions while asking"
 msgstr ""
 
-#: includes/settings/class-fields.php:921
+#: includes/settings/class-fields.php:925
 msgid "Similar questions matching"
 msgstr ""
 
-#: includes/settings/class-fields.php:921
-#: includes/settings/class-fields.php:1001
+#: includes/settings/class-fields.php:925
+#: includes/settings/class-fields.php:1005
 msgid "how closely they must match"
 msgstr ""
 
-#: includes/settings/class-fields.php:922
+#: includes/settings/class-fields.php:926
 msgid "Number of similar questions"
 msgstr ""
 
-#: includes/settings/class-fields.php:923
+#: includes/settings/class-fields.php:927
 msgid "Suggest tags from similar questions while asking"
 msgstr ""
 
-#: includes/settings/class-fields.php:924
+#: includes/settings/class-fields.php:928
 msgid "Example tags matching"
 msgstr ""
 
-#: includes/settings/class-fields.php:924
+#: includes/settings/class-fields.php:928
 msgid "how closely the questions must match"
 msgstr ""
 
-#: includes/settings/class-fields.php:925
+#: includes/settings/class-fields.php:929
 msgid "Suggest existing tags while typing"
 msgstr ""
 
-#: includes/settings/class-fields.php:926
+#: includes/settings/class-fields.php:930
 msgid "Number of suggested tags"
 msgstr ""
 
-#: includes/settings/class-fields.php:927
+#: includes/settings/class-fields.php:931
 msgid "Show a text above the ask form"
 msgstr ""
 
-#: includes/settings/class-fields.php:930
+#: includes/settings/class-fields.php:934
 msgid "Text above the ask form, HTML allowed"
 msgstr ""
 
-#: includes/settings/class-fields.php:932
+#: includes/settings/class-fields.php:936
 msgid "Show a text above the answer form"
 msgstr ""
 
-#: includes/settings/class-fields.php:935
+#: includes/settings/class-fields.php:939
 msgid "Text above the answer form, HTML allowed"
 msgstr ""
 
-#: includes/settings/class-fields.php:937
+#: includes/settings/class-fields.php:941
 msgid "Show a text above the comment form"
 msgstr ""
 
-#: includes/settings/class-fields.php:940
+#: includes/settings/class-fields.php:944
 msgid "Text above the comment form, HTML allowed"
 msgstr ""
 
-#: includes/settings/class-fields.php:942
+#: includes/settings/class-fields.php:946
 msgid "Ask for extra information with a field of its own"
 msgstr ""
 
-#: includes/settings/class-fields.php:945
+#: includes/settings/class-fields.php:949
 msgid "Label of the field on the ask form"
 msgstr ""
 
-#: includes/settings/class-fields.php:947
+#: includes/settings/class-fields.php:951
 msgid "Show the extra information on question pages"
 msgstr ""
 
-#: includes/settings/class-fields.php:950
+#: includes/settings/class-fields.php:954
 msgid "Label of the extra information on question pages"
 msgstr ""
 
-#: includes/settings/class-fields.php:966
+#: includes/settings/class-fields.php:970
 msgid "Length of the question title in addresses, in characters"
 msgstr ""
 
-#: includes/settings/class-fields.php:967
+#: includes/settings/class-fields.php:971
 msgid "Count and show question views"
 msgstr ""
 
-#: includes/settings/class-fields.php:967
+#: includes/settings/class-fields.php:971
 msgid "No IP addresses are stored for this."
 msgstr ""
 
-#: includes/settings/class-fields.php:968
+#: includes/settings/class-fields.php:972
 msgid "Update the hotness of a question when it is viewed"
 msgstr ""
 
-#: includes/settings/class-fields.php:969
+#: includes/settings/class-fields.php:973
 msgid "Allow voting on questions"
 msgstr ""
 
-#: includes/settings/class-fields.php:970
+#: includes/settings/class-fields.php:974
 msgid "Allow voting on answers"
 msgstr ""
 
-#: includes/settings/class-fields.php:971
+#: includes/settings/class-fields.php:975
 msgid "Allow voting on comments"
 msgstr ""
 
-#: includes/settings/class-fields.php:972
+#: includes/settings/class-fields.php:976
 msgid "Show up and down votes separately"
 msgstr ""
 
-#: includes/settings/class-fields.php:973
+#: includes/settings/class-fields.php:977
 msgid "Turn web addresses in posts into links"
 msgstr ""
 
-#: includes/settings/class-fields.php:974
+#: includes/settings/class-fields.php:978
 msgid "Open links in posts in a new window"
 msgstr ""
 
-#: includes/settings/class-fields.php:975
+#: includes/settings/class-fields.php:979
 msgid "Show the full date after this many days"
 msgstr ""
 
-#: includes/settings/class-fields.php:976
+#: includes/settings/class-fields.php:980
 msgid "Show the points of authors"
 msgstr ""
 
-#: includes/settings/class-fields.php:977
+#: includes/settings/class-fields.php:981
 msgid "Show the titles of authors"
 msgstr ""
 
-#: includes/settings/class-fields.php:977
+#: includes/settings/class-fields.php:981
 msgid "The titles are set with the points."
 msgstr ""
 
-#: includes/settings/class-fields.php:978
+#: includes/settings/class-fields.php:982
 msgid "Show when and by whom a post was changed"
 msgstr ""
 
-#: includes/settings/class-fields.php:979
+#: includes/settings/class-fields.php:983
 msgid "Show large numbers in short form, e.g. 1.2k"
 msgstr ""
 
-#: includes/settings/class-fields.php:981
+#: includes/settings/class-fields.php:985
 msgid "Sort answers by"
 msgstr ""
 
-#: includes/settings/class-fields.php:983
+#: includes/settings/class-fields.php:987
 msgid "Time"
 msgstr ""
 
-#: includes/settings/class-fields.php:986
+#: includes/settings/class-fields.php:990
 msgid "decides the order of answers"
 msgstr ""
 
-#: includes/settings/class-fields.php:987
+#: includes/settings/class-fields.php:991
 msgid "Show the selected answer first"
 msgstr ""
 
-#: includes/settings/class-fields.php:988
+#: includes/settings/class-fields.php:992
 #: src/editor/inspector.js:120
 msgid "Answers per page"
 msgstr ""
 
-#: includes/settings/class-fields.php:990
+#: includes/settings/class-fields.php:994
 msgid "Show the answer form"
 msgstr ""
 
-#: includes/settings/class-fields.php:992
+#: includes/settings/class-fields.php:996
 msgid "Always"
 msgstr ""
 
-#: includes/settings/class-fields.php:993
+#: includes/settings/class-fields.php:997
 msgid "While the question has no answers"
 msgstr ""
 
-#: includes/settings/class-fields.php:994
+#: includes/settings/class-fields.php:998
 msgid "Only after clicking Answer"
 msgstr ""
 
-#: includes/settings/class-fields.php:996
+#: includes/settings/class-fields.php:1000
 msgid "Otherwise an Answer button opens it. The author of the question gets the button unless the form is always shown."
 msgstr ""
 
-#: includes/settings/class-fields.php:997
+#: includes/settings/class-fields.php:1001
 msgid "shows the answer form"
 msgstr ""
 
-#: includes/settings/class-fields.php:998
+#: includes/settings/class-fields.php:1002
 msgid "Shorten comment lists from this many comments"
 msgstr ""
 
-#: includes/settings/class-fields.php:999
+#: includes/settings/class-fields.php:1003
 msgid "Comments shown in a shortened list"
 msgstr ""
 
-#: includes/settings/class-fields.php:1000
+#: includes/settings/class-fields.php:1004
 msgid "Show a Reply button on comments"
 msgstr ""
 
-#: includes/settings/class-fields.php:1000
+#: includes/settings/class-fields.php:1004
 msgid "It opens the comment form of the question or answer."
 msgstr ""
 
-#: includes/settings/class-fields.php:1001
+#: includes/settings/class-fields.php:1005
 msgid "Related questions matching"
 msgstr ""
 
-#: includes/settings/class-fields.php:1002
+#: includes/settings/class-fields.php:1006
 msgid "List user profiles in the sitemaps"
 msgstr ""
 
-#: includes/settings/class-fields.php:1017
+#: includes/settings/class-fields.php:1021
 msgid "Items on the start page"
 msgstr ""
 
-#: includes/settings/class-fields.php:1017
+#: includes/settings/class-fields.php:1021
 msgid "Start page"
 msgstr ""
 
-#: includes/settings/class-fields.php:1018
+#: includes/settings/class-fields.php:1022
 msgid "Questions per page"
 msgstr ""
 
-#: includes/settings/class-fields.php:1019
+#: includes/settings/class-fields.php:1023
 msgid "Hot questions per page"
 msgstr ""
 
-#: includes/settings/class-fields.php:1020
+#: includes/settings/class-fields.php:1024
 msgid "Unanswered questions per page"
 msgstr ""
 
-#: includes/settings/class-fields.php:1021
+#: includes/settings/class-fields.php:1025
 msgid "Questions per page of a tag"
 msgstr ""
 
-#: includes/settings/class-fields.php:1021
+#: includes/settings/class-fields.php:1025
 msgid "Tag pages"
 msgstr ""
 
-#: includes/settings/class-fields.php:1022
+#: includes/settings/class-fields.php:1026
 msgid "Search results per page"
 msgstr ""
 
-#: includes/settings/class-fields.php:1023
+#: includes/settings/class-fields.php:1027
 msgid "Items per page of the activity list"
 msgstr ""
 
-#: includes/settings/class-fields.php:1023
+#: includes/settings/class-fields.php:1027
 msgid "Activity"
 msgstr ""
 
-#: includes/settings/class-fields.php:1024
+#: includes/settings/class-fields.php:1028
 msgid "Tags per page"
 msgstr ""
 
-#: includes/settings/class-fields.php:1025
+#: includes/settings/class-fields.php:1029
 msgid "Users per page"
 msgstr ""
 
-#: includes/settings/class-fields.php:1034
+#: includes/settings/class-fields.php:1038
 msgid "Search with"
 msgstr ""
 
-#: includes/settings/class-fields.php:1037
+#: includes/settings/class-fields.php:1041
 msgid "Weights in percent. A change applies to a question the next time it is answered, voted on or viewed; Recount posts under easyQ → Tools applies it to all questions at once."
 msgstr ""
 
-#: includes/settings/class-fields.php:1040
+#: includes/settings/class-fields.php:1044
 msgid "Hotness: question is new"
 msgstr ""
 
-#: includes/settings/class-fields.php:1040
+#: includes/settings/class-fields.php:1044
 msgid "Question is new"
 msgstr ""
 
-#: includes/settings/class-fields.php:1041
+#: includes/settings/class-fields.php:1045
 msgid "Hotness: question has a new answer"
 msgstr ""
 
-#: includes/settings/class-fields.php:1041
+#: includes/settings/class-fields.php:1045
 msgid "Latest answer is new"
 msgstr ""
 
-#: includes/settings/class-fields.php:1042
+#: includes/settings/class-fields.php:1046
 msgid "Hotness: question has many answers"
 msgstr ""
 
-#: includes/settings/class-fields.php:1042
+#: includes/settings/class-fields.php:1046
 msgid "Many answers"
 msgstr ""
 
-#: includes/settings/class-fields.php:1043
+#: includes/settings/class-fields.php:1047
 msgid "Hotness: question has many up votes"
 msgstr ""
 
-#: includes/settings/class-fields.php:1043
+#: includes/settings/class-fields.php:1047
 msgid "Many up votes"
 msgstr ""
 
-#: includes/settings/class-fields.php:1044
+#: includes/settings/class-fields.php:1048
 msgid "Hotness: question has many views"
 msgstr ""
 
-#: includes/settings/class-fields.php:1044
+#: includes/settings/class-fields.php:1048
 msgid "Many views"
 msgstr ""
 
-#: includes/settings/class-fields.php:1059
+#: includes/settings/class-fields.php:1063
 msgid "Feed of recent questions"
 msgstr ""
 
-#: includes/settings/class-fields.php:1060
+#: includes/settings/class-fields.php:1064
 msgid "Feed of recent questions and answers"
 msgstr ""
 
-#: includes/settings/class-fields.php:1061
+#: includes/settings/class-fields.php:1065
 msgid "Feed of recent activity"
 msgstr ""
 
-#: includes/settings/class-fields.php:1062
+#: includes/settings/class-fields.php:1066
 msgid "Feed of hot questions"
 msgstr ""
 
-#: includes/settings/class-fields.php:1063
+#: includes/settings/class-fields.php:1067
 msgid "Feed of unanswered questions"
 msgstr ""
 
-#: includes/settings/class-fields.php:1064
+#: includes/settings/class-fields.php:1068
 msgid "Feed for each tag"
 msgstr ""
 
-#: includes/settings/class-fields.php:1065
+#: includes/settings/class-fields.php:1069
 msgid "Feeds for each category"
 msgstr ""
 
-#: includes/settings/class-fields.php:1066
+#: includes/settings/class-fields.php:1070
 msgid "Feed for search results"
 msgstr ""
 
-#: includes/settings/class-fields.php:1067
+#: includes/settings/class-fields.php:1071
 msgid "Items per feed"
 msgstr ""
 
-#: includes/settings/class-fields.php:1068
+#: includes/settings/class-fields.php:1072
 msgid "Include the full text of posts"
 msgstr ""
 
-#: includes/settings/class-fields.php:1083
+#: includes/settings/class-fields.php:1087
 msgid "Questions per IP address"
 msgstr ""
 
-#: includes/settings/class-fields.php:1084
+#: includes/settings/class-fields.php:1088
 msgid "Questions per user"
 msgstr ""
 
-#: includes/settings/class-fields.php:1085
+#: includes/settings/class-fields.php:1089
 msgid "Answers per IP address"
 msgstr ""
 
-#: includes/settings/class-fields.php:1086
+#: includes/settings/class-fields.php:1090
 msgid "Answers per user"
 msgstr ""
 
-#: includes/settings/class-fields.php:1087
+#: includes/settings/class-fields.php:1091
 msgid "Comments per IP address"
 msgstr ""
 
-#: includes/settings/class-fields.php:1088
+#: includes/settings/class-fields.php:1092
 msgid "Comments per user"
 msgstr ""
 
-#: includes/settings/class-fields.php:1089
+#: includes/settings/class-fields.php:1093
 msgid "Votes per IP address"
 msgstr ""
 
-#: includes/settings/class-fields.php:1090
+#: includes/settings/class-fields.php:1094
 msgid "Votes per user"
 msgstr ""
 
-#: includes/settings/class-fields.php:1091
+#: includes/settings/class-fields.php:1095
 msgid "Flags per IP address"
 msgstr ""
 
-#: includes/settings/class-fields.php:1092
+#: includes/settings/class-fields.php:1096
 msgid "Flags per user"
 msgstr ""
 
-#: includes/settings/class-fields.php:1093
+#: includes/settings/class-fields.php:1097
 msgid "Uploads per IP address"
 msgstr ""
 
-#: includes/settings/class-fields.php:1094
+#: includes/settings/class-fields.php:1098
 msgid "Uploads per user"
 msgstr ""
 
-#: includes/settings/class-fields.php:1095
+#: includes/settings/class-fields.php:1099
 msgid "Messages per IP address"
 msgstr ""
 
-#: includes/settings/class-fields.php:1096
+#: includes/settings/class-fields.php:1100
 msgid "Messages per user"
 msgstr ""
 
-#: includes/settings/class-fields.php:1097
+#: includes/settings/class-fields.php:1101
 msgid "Feedback per IP address"
 msgstr ""
 
-#: includes/settings/class-fields.php:1098
+#: includes/settings/class-fields.php:1102
 msgid "Feedback per user"
 msgstr ""
 
-#: includes/settings/class-fields.php:1099
+#: includes/settings/class-fields.php:1103
 msgid "Registrations per IP address"
 msgstr ""
 
-#: includes/settings/class-fields.php:1100
+#: includes/settings/class-fields.php:1104
 msgid "Login attempts per IP address"
 msgstr ""
 
-#: includes/settings/class-fields.php:1104
+#: includes/settings/class-fields.php:1108
 msgid "Ask users to confirm their email address"
 msgstr ""
 
-#: includes/settings/class-fields.php:1105
+#: includes/settings/class-fields.php:1109
 msgid "Require a confirmed email address to take part"
 msgstr ""
 
-#: includes/settings/class-fields.php:1106
+#: includes/settings/class-fields.php:1110
 msgid "Approve new users before they take part"
 msgstr ""
 
-#: includes/settings/class-fields.php:1107
+#: includes/settings/class-fields.php:1111
 msgid "Moderate posts by visitors"
 msgstr ""
 
-#: includes/settings/class-fields.php:1108
+#: includes/settings/class-fields.php:1112
 msgid "Moderate posts by users awaiting approval"
 msgstr ""
 
-#: includes/settings/class-fields.php:1109
+#: includes/settings/class-fields.php:1113
 msgid "Moderate posts by users with an unconfirmed email address"
 msgstr ""
 
-#: includes/settings/class-fields.php:1110
+#: includes/settings/class-fields.php:1114
 msgid "Moderate posts by users with few points"
 msgstr ""
 
-#: includes/settings/class-fields.php:1111
+#: includes/settings/class-fields.php:1115
 msgid "Points needed to post without moderation"
 msgstr ""
 
-#: includes/settings/class-fields.php:1112
+#: includes/settings/class-fields.php:1116
 msgid "Moderate posts again after they are edited"
 msgstr ""
 
-#: includes/settings/class-fields.php:1113
+#: includes/settings/class-fields.php:1117
 msgid "Date approved posts at the time of approval"
 msgstr ""
 
-#: includes/settings/class-fields.php:1114
+#: includes/settings/class-fields.php:1118
 msgid "Allow users to flag posts"
 msgstr ""
 
-#: includes/settings/class-fields.php:1115
+#: includes/settings/class-fields.php:1119
 msgid "Hide a post after this many flags"
 msgstr ""
 
-#: includes/settings/class-fields.php:1118
+#: includes/settings/class-fields.php:1122
 msgid "Blocked IP addresses"
 msgstr ""
 
-#: includes/settings/class-fields.php:1119
+#: includes/settings/class-fields.php:1123
 msgid "These addresses can read but not post or vote. Separate them with commas; use * as a wildcard or a hyphen for a range."
 msgstr ""
 
-#: includes/settings/class-fields.php:1121
+#: includes/settings/class-fields.php:1125
 msgid "Store IP addresses shortened"
 msgstr ""
 
-#: includes/settings/class-fields.php:1121
+#: includes/settings/class-fields.php:1125
 msgid "Removes the last part of each stored address. Limits per IP address then count for the whole network of the address (/24 or /64)."
 msgstr ""
 
-#: includes/settings/class-fields.php:1122
+#: includes/settings/class-fields.php:1126
 msgid "Delete IP addresses after this many days"
 msgstr ""
 
-#: includes/settings/class-fields.php:1122
+#: includes/settings/class-fields.php:1126
 msgid "Addresses of posts and visitors are removed once a day; rate limits keep them only for the current hour."
 msgstr ""
 
-#: includes/settings/class-fields.php:1129
+#: includes/settings/class-fields.php:1133
 msgid "registrations per IP address"
 msgstr ""
 
-#: includes/settings/class-fields.php:1130
+#: includes/settings/class-fields.php:1134
 msgid "login attempts per IP address"
 msgstr ""
 
-#: includes/settings/class-fields.php:1131
+#: includes/settings/class-fields.php:1135
 msgid "per IP address"
 msgstr ""
 
-#: includes/settings/class-fields.php:1132
+#: includes/settings/class-fields.php:1136
 msgid "per user"
 msgstr ""
 
@@ -7773,36 +7787,36 @@ msgstr ""
 msgid "Deletes all hidden questions, answers and comments without answers or comments of their own. This cannot be undone."
 msgstr ""
 
-#: includes/tools/class-tools.php:404
+#: includes/tools/class-tools.php:405
 msgid "The tools are running already, from another screen or the command line. Please wait until they are done."
 msgstr ""
 
+#: includes/users/class-avatars.php:186
+msgid "You have used your space quota. Please delete files before uploading."
+msgstr ""
+
 #. translators: %s: largest size of an upload, such as "2 MB".
-#: includes/users/class-avatars.php:185
+#: includes/users/class-avatars.php:192
 #, php-format
 msgid "The image is too large. Please choose one of at most %s."
 msgstr ""
 
-#: includes/users/class-avatars.php:188
+#: includes/users/class-avatars.php:195
 msgid "The image arrived only in part. Please try again."
 msgstr ""
 
-#: includes/users/class-avatars.php:191
-msgid "The image could not be uploaded."
-msgstr ""
-
-#: includes/users/class-avatars.php:209
-#: includes/users/class-avatars.php:239
+#: includes/users/class-avatars.php:216
+#: includes/users/class-avatars.php:246
 msgid "Please upload a JPEG, PNG, GIF or WebP image."
 msgstr ""
 
 #. translators: %d: percentage, such as 50.
-#: includes/users/class-avatars.php:221
+#: includes/users/class-avatars.php:228
 #, php-format
 msgid "The image has too many pixels to be processed. Please scale it down to %d%% and try again."
 msgstr ""
 
-#: includes/users/class-avatars.php:253
+#: includes/users/class-avatars.php:260
 msgid "Avatar"
 msgstr ""
 
@@ -7912,12 +7926,16 @@ msgstr ""
 msgid "<strong>Error:</strong> %1$s can have at most %2$s characters."
 msgstr ""
 
-#: includes/users/class-registration.php:449
+#: includes/users/class-registration.php:424
+msgid "The email to confirm the newsletter could not be sent. Please ask for the newsletter again in your profile later."
+msgstr ""
+
+#: includes/users/class-registration.php:459
 msgid "I accept the terms of this site."
 msgstr ""
 
 #. translators: %s: address of the privacy policy page.
-#: includes/users/class-registration.php:453
+#: includes/users/class-registration.php:463
 #, php-format
 msgid "I accept the terms and the <a href=\"%s\">privacy policy</a> of this site."
 msgstr ""
