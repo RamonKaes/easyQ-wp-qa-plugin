@@ -33,6 +33,11 @@ use EasyQ\Users\User_Status;
  * @covers \EasyQ\Posts\Moderation_Query
  * @covers \EasyQ\Posts\Post_Repository
  * @covers \EasyQ\Privacy\IP_Retention
+ * @covers \EasyQ\Users\User_Status
+ * @covers \EasyQ\Posts\Post_Service
+ * @covers \EasyQ\Newsletter\Newsletter
+ * @covers \EasyQ\Mail\Unsubscribe
+ * @covers \EasyQ\Blocks\Render\Users_Render
  */
 final class Rule_Gaps_Test extends REST_Test_Case {
 
@@ -216,5 +221,179 @@ final class Rule_Gaps_Test extends REST_Test_Case {
 		\EasyQ\Privacy\IP_Retention::run();
 
 		$this->assertNull( $wpdb->get_var( $wpdb->prepare( 'SELECT written_ip FROM %i WHERE id = %d', Schema::table( 'cookies' ), 4242 ) ) );
+	}
+
+	public function test_super_administrators_moderate_users_of_their_own_level(): void {
+		$super  = (int) $this->user()->user_id;
+		$target = (int) $this->user()->user_id;
+		\EasyQ\Users\Site_Meta::update( $super, \EasyQ\Users\User_Levels::LEVEL_META, Levels::SUPER );
+		\EasyQ\Users\Site_Meta::update( $target, \EasyQ\Users\User_Levels::LEVEL_META, Levels::SUPER );
+		$this->assertFalse( user_can( $super, 'edit_user', $target ), 'Not through WordPress.' );
+
+		$this->assertTrue( User_Status::may_moderate( new Actor( $super ), $target ) );
+
+		// Below super administrator, only users below the own level, as Question2Answer.
+		\EasyQ\Users\Site_Meta::update( $super, \EasyQ\Users\User_Levels::LEVEL_META, Levels::ADMIN );
+		\EasyQ\Users\Site_Meta::update( $target, \EasyQ\Users\User_Levels::LEVEL_META, Levels::ADMIN );
+		$this->assertFalse( User_Status::may_moderate( new Actor( $super ), $target ) );
+	}
+
+	public function test_who_may_edit_a_user_in_wordpress_moderates_them_whatever_their_level(): void {
+		$manager = (int) $this->user()->user_id;
+		$target  = (int) $this->user()->user_id;
+		$this->assertFalse( User_Status::may_moderate( new Actor( $manager ), $target ), 'A subscriber moderates nobody.' );
+
+		$user = get_userdata( $manager );
+		$this->assertInstanceOf( \WP_User::class, $user );
+		$user->add_cap( 'edit_users' );
+		// On multisite core lets only those who manage the users of the network edit others (`map_meta_cap()`).
+		$user->add_cap( 'manage_network_users' );
+		$this->assertTrue( user_can( $manager, 'edit_user', $target ) );
+		$this->assertSame( Levels::BASIC, Services::user_levels()->level( $manager ) );
+
+		$this->assertTrue( User_Status::may_moderate( new Actor( $manager ), $target ) );
+	}
+
+	public function test_the_profile_screen_changes_no_status_of_the_own_account_nor_without_moderating(): void {
+		$screen        = new Profile_Screen();
+		$administrator = $this->administrator();
+		$shown         = static fn ( int $user_id ): array => array(
+			'confirmed' => User_Status::is_confirmed( $user_id ) ? '1' : '0',
+			'approved'  => User_Status::is_approved( $user_id ) ? '1' : '0',
+			'blocked'   => User_Status::is_blocked( $user_id ) ? '1' : '0',
+		);
+
+		// Unticking the own confirmed address changes nothing.
+		$this->assertTrue( User_Status::is_confirmed( $administrator ) );
+		$screen->save( $administrator, array( 'easyq_shown' => $shown( $administrator ) ), new Actor( $administrator ) );
+		$this->assertTrue( User_Status::is_confirmed( $administrator ) );
+
+		// Nor does someone who may edit users in WordPress but not moderate.
+		$manager = (int) $this->user()->user_id;
+		$user    = get_userdata( $manager );
+		$this->assertInstanceOf( \WP_User::class, $user );
+		$user->add_cap( 'edit_users' );
+		$user->add_cap( 'manage_network_users' );
+		$this->assertFalse( user_can( $manager, \EasyQ\Capabilities::MODERATE ) );
+		$target = (int) $this->user()->user_id;
+		$this->assertTrue( User_Status::is_confirmed( $target ) );
+		$screen->save( $target, array( 'easyq_shown' => $shown( $target ) ), new Actor( $manager ) );
+		$this->assertTrue( User_Status::is_confirmed( $target ) );
+
+		// The administrator does change the status of another user.
+		$screen->save( $target, array( 'easyq_shown' => $shown( $target ) ), new Actor( $administrator ) );
+		$this->assertFalse( User_Status::is_confirmed( $target ) );
+	}
+
+	public function test_users_of_approved_level_and_above_need_no_approval(): void {
+		Options::update( 'spam', array( 'moderate_users' => true ) );
+		$this->permits( array( 'permit_post_q' => Permits::APPROVED ) );
+		$expert = $this->user();
+		\EasyQ\Users\Site_Meta::update( (int) $expert->user_id, User_Status::UNAPPROVED_META, 1 );
+		$this->assertTrue( User_Status::awaits_approval( (int) $expert->user_id ) );
+		$this->assertSame( 'approve', Services::permissions()->error( 'permit_post_q', $expert ) );
+
+		\EasyQ\Users\Site_Meta::update( (int) $expert->user_id, \EasyQ\Users\User_Levels::LEVEL_META, Levels::EXPERT );
+
+		$this->assertNull( Services::permissions()->error( 'permit_post_q', $expert ) );
+	}
+
+	public function test_experts_post_without_moderation_where_moderating_needs_a_higher_level(): void {
+		Options::update(
+			'spam',
+			array(
+				'confirm_user_emails'  => true,
+				'moderate_unconfirmed' => true,
+			)
+		);
+		$this->permits( array( 'permit_moderate' => Permits::EDITORS ) );
+		$expert = $this->user();
+		User_Status::unconfirm( (int) $expert->user_id );
+		$this->assertSame( 'confirm', Services::permissions()->moderation_reason( $expert ) );
+
+		\EasyQ\Users\Site_Meta::update( (int) $expert->user_id, \EasyQ\Users\User_Levels::LEVEL_META, Levels::EXPERT );
+		$this->assertNotNull( Services::permissions()->error( 'permit_moderate', $expert ), 'Experts may not moderate here.' );
+
+		$this->assertNull( Services::permissions()->moderation_reason( $expert ) );
+	}
+
+	public function test_flags_are_clearable_only_beyond_the_own_flag(): void {
+		$question  = $this->ask( $this->user() );
+		$moderator = $this->user( 'editor' );
+		Services::votes()->flag( $moderator, $question, $question );
+		$rules = Services::permissions()->post_rules( $this->post( $question->id ), $moderator );
+		$this->assertTrue( $rules['unflaggable'] );
+		$this->assertFalse( $rules['flags_clearable'], 'The own flag is taken back, not cleared.' );
+
+		Services::votes()->flag( $this->user(), $question, $question );
+
+		$this->assertTrue( Services::permissions()->post_rules( $this->post( $question->id ), $moderator )['flags_clearable'] );
+		$this->assertTrue( Services::permissions()->post_rules( $this->post( $question->id ), $this->user( 'editor' ) )['flags_clearable'], 'Without an own flag, one is enough.' );
+	}
+
+	public function test_selecting_an_answer_closes_only_open_questions_and_unselecting_reopens_only_those(): void {
+		Options::update( 'posting', array( 'do_close_on_select' => true ) );
+		$asker    = $this->user();
+		$question = $this->ask( $asker );
+		$answer   = $this->answer( $this->user(), $question );
+		Services::post_service()->close_with_note( $this->user( 'editor' ), $question, 'Closed by hand.' );
+		$closed = $this->post( $question->id );
+		$this->assertNotNull( $closed->closed_by_id );
+		$this->events = array();
+
+		Services::post_service()->select_answer( $asker, $closed, $answer->id );
+		$this->assertNotContains( 'q_close', $this->event_names(), 'Already closed by a note.' );
+
+		Services::post_service()->select_answer( $asker, $this->post( $question->id ), null );
+		$this->assertNotContains( 'q_reopen', $this->event_names(), 'Closed by a note, not by the selection.' );
+		$this->assertNotNull( $this->post( $question->id )->closed_by_id );
+		$this->assertTrue( $this->post( $question->id )->is_closed() );
+
+		// A question closed by the selection is reopened when it is taken back.
+		$open        = $this->ask( $asker, 'Which theme fits a Q&A site?' );
+		$open_answer = $this->answer( $this->user(), $open );
+		Services::post_service()->select_answer( $asker, $open, $open_answer->id );
+		$this->assertContains( 'q_close', $this->event_names() );
+		Services::post_service()->select_answer( $asker, $this->post( $open->id ), null );
+		$this->assertContains( 'q_reopen', $this->event_names() );
+	}
+
+	public function test_tokens_of_links_are_compared_whole(): void {
+		$user  = (int) $this->user()->user_id;
+		$token = \EasyQ\Newsletter\Newsletter::token( $user );
+		$this->assertTrue( \EasyQ\Newsletter\Newsletter::verify( $user, $token ) );
+		$this->assertFalse( \EasyQ\Newsletter\Newsletter::verify( $user, '' ) );
+		$this->assertFalse( \EasyQ\Newsletter\Newsletter::verify( $user, substr( $token, 0, 8 ) ) );
+
+		$visitor  = new Actor( null, 4711, '192.0.2.9' );
+		$question = $this->post( Services::post_service()->create_question( $visitor, 'A question without an account', 'Text.', '', array(), null, 'someone@example.com' ) );
+		$confirm  = \EasyQ\Mail\Unsubscribe::confirm_token( $question );
+		$this->assertTrue( \EasyQ\Mail\Unsubscribe::verify_confirm( $question, $confirm ) );
+		$this->assertFalse( \EasyQ\Mail\Unsubscribe::verify_confirm( $question, '' ) );
+		$this->assertFalse( \EasyQ\Mail\Unsubscribe::verify_confirm( $question, substr( $confirm, 0, 8 ) ) );
+	}
+
+	public function test_the_about_text_and_fields_of_several_lines_are_escaped_on_the_profile(): void {
+		$field_id = Services::user_fields()->create( 'hobbies', 'Hobbies', \EasyQ\Users\User_Field::FLAG_MULTI_LINE, null );
+		$this->assertIsInt( $field_id );
+		$user = $this->take_part( self::factory()->user->create() );
+		// Stored past the sanitizing on saving, as an import or another plugin may write them.
+		update_user_meta( $user, 'description', '<em>About</em>' );
+		$field = null;
+		foreach ( Services::user_fields()->all() as $candidate ) {
+			$field = 'hobbies' === $candidate->name ? $candidate : $field;
+		}
+		$this->assertNotNull( $field );
+		update_user_meta( $user, $field->meta_key(), "<em>Walruses</em>\nand seals" );
+		$profile = get_userdata( $user );
+		$this->assertInstanceOf( \WP_User::class, $profile );
+		\EasyQ\Blocks\Block_Context::router()->set_current( new \EasyQ\Frontend\Route( 'user', $profile ) );
+
+		$html = do_blocks( '<!-- wp:easyq/user --><!-- wp:easyq/user-fields /--><!-- /wp:easyq/user -->' );
+		\EasyQ\Blocks\Block_Context::router()->set_current( null );
+
+		$this->assertStringContainsString( '&lt;em&gt;About&lt;/em&gt;', $html );
+		$this->assertStringContainsString( '&lt;em&gt;Walruses&lt;/em&gt;<br />', $html );
+		$this->assertStringNotContainsString( '<em>', $html );
 	}
 }
