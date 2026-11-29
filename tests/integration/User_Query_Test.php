@@ -78,7 +78,7 @@ final class User_Query_Test extends Test_Case {
 		$this->assertSame( array( $expert ), Services::user_query()->find( 'special', 1, 10, (int) $this->user()->user_id )['ids'] );
 	}
 
-	public function test_titles_come_from_levels_or_points(): void {
+	public function test_titles_come_from_points_also_for_experts(): void {
 		Options::update(
 			'points',
 			array(
@@ -96,7 +96,9 @@ final class User_Query_Test extends Test_Case {
 		$this->assertSame( 'Newcomer', Services::user_titles()->title( (int) $user->user_id ) );
 		$this->assertSame( 'Regular', Services::user_titles()->points_title( 200 ) );
 		$this->assertSame( '', Services::user_titles()->points_title( 10 ) );
-		$this->assertSame( 'Expert', Services::user_titles()->title( $expert ) );
+		// The level is shown apart from the title of the points (F-286): a new expert has the
+		// points of a new user, so the same title, and not the label of the level.
+		$this->assertSame( 'Newcomer', Services::user_titles()->title( $expert ) );
 	}
 
 	public function test_returns_statistics_and_rank(): void {
