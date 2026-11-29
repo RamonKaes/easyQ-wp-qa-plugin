@@ -21,7 +21,7 @@ for good. The rules of the reviews and the matrix the findings refer to are in
   measurement or a reading that shows the opposite, never because an attempt to
   reproduce it failed.
 
-The next free number is F-299.
+The next free number is F-300.
 
 ## Open
 
@@ -58,7 +58,6 @@ finding of its class.
 
 | Class | Suspicion | Worst plausible outcome | Reproducing needs |
 | --- | --- | --- | --- |
-| should | Uninstalling clears no group of a persistent object cache (only `alloptions`); after a reinstall the IDs start again and `Post_Repository::find()` could serve deleted posts from the cache. Cross-check 2026-11-22 (the rest of the earlier low suspicion of stale `last_user_id` is refuted: `get_userdata()` gives false and the line says "edited", user IDs are never reused). | Deleted posts shown under new IDs. | A Redis or Memcached drop-in on an instance of its own, uninstall, reinstall. |
 | should | Six PHP warnings `Attempt to read property "ID"/"post_type" on null` in `get_body_class()` (`wp-includes/post-template.php:679-680`) on the development site at 2026-11-22 19:16 UTC, while a part auditor posted guest answers and switched themes, and while a mutation batch of `mutate.py` was applied to the plugin folder that site serves. Not reproduced: every route of `Navigation::routes()` and the question, category, user, tag, message and feed pages, as visitor and logged in, under Twenty Twenty-One and Twenty Twenty-Five, and a refused and an accepted guest answer without JavaScript, write no warning. | A PHP message on a page of easyQ (blocker by the gate) if easyQ causes it; most likely a mutated file. | The page and theme of those three requests; measure again under the classic themes of the test site. |
 | low | `Post_Service::select_answer()` reads the previous selection and writes without a lock: two selections at once could leave the points of `answers_selected` with the answerer of the overwritten answer until `wp easyq recalc`. Not reproduced in 120 rounds of 2 and 6 parallel requests. Cross-check 2026-11-22. | Wrong points until recalc. | The read of one request inside the write window of the other. |
 

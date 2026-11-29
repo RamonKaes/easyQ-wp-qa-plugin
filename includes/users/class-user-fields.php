@@ -52,7 +52,7 @@ final class User_Fields {
 	 *
 	 * @var string
 	 */
-	private const CACHE_GROUP = 'easyq_userfields';
+	public const CACHE_GROUP = 'easyq_userfields';
 
 	/**
 	 * Returns all fields in order.

@@ -8,6 +8,11 @@
 
 namespace EasyQ\Database;
 
+use EasyQ\Categories\Categories;
+use EasyQ\Posts\Post_Repository;
+use EasyQ\Users\User_Fields;
+use EasyQ\Users\User_Levels;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -394,6 +399,45 @@ KEY meta_key (meta_key(191))";
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
 		return dbDelta( array_values( self::definitions( $wpdb->prefix, $wpdb->get_charset_collate() ) ), false );
+	}
+
+	/**
+	 * Returns the object cache groups of the rows of the tables: posts, categories, user fields,
+	 * levels of users, and the metadata of the meta tables (`{type}_meta`, as the metadata API
+	 * of core names them).
+	 *
+	 * @since 0.1.0
+	 *
+	 * @return string[]
+	 */
+	public static function cache_groups(): array {
+		return array_merge(
+			array( Post_Repository::CACHE_GROUP, Categories::CACHE_GROUP, User_Fields::CACHE_GROUP, User_Levels::CACHE_GROUP ),
+			array_map( static fn ( string $meta_type ): string => $meta_type . '_meta', self::META_TYPES )
+		);
+	}
+
+	/**
+	 * Empties the object cache groups of the tables.
+	 *
+	 * The IDs of new tables start at 1 again, so a persistent object cache would serve the posts,
+	 * categories, levels and metadata of dropped tables under them. Core flushes the cache before
+	 * it creates its tables (`wp_install()`, wp-admin/includes/upgrade.php) and empties one group
+	 * where the cache can (`wp_cache_flush_group()`, since 6.1, as `WP_AI_Client_Cache::clear()`);
+	 * a cache that cannot is flushed whole, as core does.
+	 *
+	 * @since 0.1.0
+	 */
+	public static function flush_caches(): void {
+		if ( ! wp_cache_supports( 'flush_group' ) ) {
+			// Not covered: the object cache of the tests flushes groups.
+			wp_cache_flush();
+			return;
+		}
+
+		foreach ( self::cache_groups() as $group ) {
+			wp_cache_flush_group( $group );
+		}
 	}
 
 	/**

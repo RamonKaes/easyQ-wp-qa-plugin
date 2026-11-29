@@ -45,7 +45,7 @@ final class Post_Repository {
 	 *
 	 * @var string
 	 */
-	private const CACHE_GROUP = 'easyq_posts';
+	public const CACHE_GROUP = 'easyq_posts';
 
 	/**
 	 * Returns a post.

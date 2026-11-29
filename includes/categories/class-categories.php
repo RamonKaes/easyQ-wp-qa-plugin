@@ -78,7 +78,7 @@ final class Categories {
 	 *
 	 * @var string
 	 */
-	private const CACHE_GROUP = 'easyq_categories';
+	public const CACHE_GROUP = 'easyq_categories';
 
 	/**
 	 * Sets up the service.

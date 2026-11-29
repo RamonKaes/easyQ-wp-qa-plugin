@@ -296,6 +296,7 @@ final class Uninstaller {
 	 */
 	public static function uninstall_site(): void {
 		Schema::drop();
+		Schema::flush_caches();
 		Options::delete_all();
 		delete_option( Templates::OPTION );
 		delete_option( Installer::DB_VERSION_OPTION );

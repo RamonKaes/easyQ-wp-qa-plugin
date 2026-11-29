@@ -45,6 +45,15 @@ final class User_Levels {
 	public const LEVEL_META = 'easyq_level';
 
 	/**
+	 * Object cache group of the levels of users, keyed by user ID.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @var string
+	 */
+	public const CACHE_GROUP = 'easyq_userlevels';
+
+	/**
 	 * Entity type of category levels in the userlevels table.
 	 *
 	 * @since 0.1.0
@@ -208,7 +217,7 @@ final class User_Levels {
 	 */
 	public function category_levels( int $user_id ): array {
 		$wpdb   = DB::wpdb();
-		$cached = wp_cache_get( $user_id, 'easyq_userlevels' );
+		$cached = wp_cache_get( $user_id, self::CACHE_GROUP );
 		if ( is_array( $cached ) ) {
 			$levels = array();
 			foreach ( $cached as $category_id => $level ) {
@@ -237,7 +246,7 @@ final class User_Levels {
 			$levels[ Row::int( $row, 'entity_id' ) ] = Row::int( $row, 'level' );
 		}
 
-		wp_cache_set( $user_id, $levels, 'easyq_userlevels' );
+		wp_cache_set( $user_id, $levels, self::CACHE_GROUP );
 
 		return $levels;
 	}
@@ -252,7 +261,7 @@ final class User_Levels {
 	public function prime_category_levels( array $user_ids ): void {
 		$wpdb     = DB::wpdb();
 		$user_ids = array_values( array_unique( array_map( 'intval', $user_ids ) ) );
-		$cached   = array() === $user_ids ? array() : wp_cache_get_multiple( $user_ids, 'easyq_userlevels' );
+		$cached   = array() === $user_ids ? array() : wp_cache_get_multiple( $user_ids, self::CACHE_GROUP );
 		$missing  = array_keys( array_filter( $cached, static fn ( mixed $levels ): bool => ! is_array( $levels ) ) );
 		if ( array() === $missing ) {
 			return;
@@ -273,7 +282,7 @@ final class User_Levels {
 			$levels[ Row::int( $row, 'user_id' ) ][ Row::int( $row, 'entity_id' ) ] = Row::int( $row, 'level' );
 		}
 
-		wp_cache_set_multiple( $levels, 'easyq_userlevels' );
+		wp_cache_set_multiple( $levels, self::CACHE_GROUP );
 	}
 
 	/**
@@ -312,7 +321,7 @@ final class User_Levels {
 			}
 		}
 
-		wp_cache_delete( $user_id, 'easyq_userlevels' );
+		wp_cache_delete( $user_id, self::CACHE_GROUP );
 
 		Events::dispatch(
 			'u_level',

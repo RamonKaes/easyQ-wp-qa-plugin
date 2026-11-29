@@ -185,6 +185,11 @@ final class Installer {
 			$first = 0 === self::stored_version();
 			// Noted before the tables are created, so that tables of a failed install are known as well.
 			self::remember_site( get_current_blog_id() );
+			if ( $first ) {
+				// Also where tables were dropped without the uninstall, or the cache of WP-CLI was
+				// another one when it ran: as wp_install() flushes before it creates its tables.
+				Schema::flush_caches();
+			}
 			Schema::install();
 			Schema::register_meta_tables();
 

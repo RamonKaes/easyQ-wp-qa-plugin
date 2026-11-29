@@ -11,6 +11,7 @@ use EasyQ\Database\Installer;
 use EasyQ\Database\Schema;
 use EasyQ\Events\Activity_Tracker;
 use EasyQ\Mail\Templates;
+use EasyQ\Services;
 use EasyQ\Settings\Options;
 use EasyQ\Stats\Counts;
 use EasyQ\Uninstaller;
@@ -19,6 +20,7 @@ use EasyQ\Users\Site_Meta;
 
 /**
  * @covers \EasyQ\Uninstaller
+ * @covers \EasyQ\Database\Schema
  */
 final class Uninstaller_Test extends Test_Case {
 
@@ -163,6 +165,88 @@ final class Uninstaller_Test extends Test_Case {
 		foreach ( Schema::table_names( $wpdb->get_blog_prefix( $site_id ) ) as $table ) {
 			$this->assertFalse( $this->table_exists( $table ), "Table $table was not dropped." );
 		}
+	}
+
+	/**
+	 * With a persistent object cache the rows of dropped tables stayed in their groups, and the
+	 * new tables count from 1 again: after a reinstall the question page showed a deleted
+	 * question (F-299). Runs on a separate site of a network, whose tables are temporary.
+	 *
+	 * @group ms-required
+	 */
+	public function test_uninstalling_a_site_empties_the_cache_groups_of_its_tables(): void {
+		$this->activate_network_wide();
+		switch_to_blog( self::factory()->blog->create() );
+		$author   = $this->user();
+		$category = Services::categories()->create( null, 'Cached category' );
+		$this->assertIsInt( $category );
+		$question = $this->ask( $author, 'A question cached before the uninstall', 'x', array( 'cached' ), $category );
+		// Each group filled as a request fills it.
+		$keys = array(
+			\EasyQ\Posts\Post_Repository::CACHE_GROUP => array( $question->id, Services::posts()->find( $question->id ) ),
+			\EasyQ\Categories\Categories::CACHE_GROUP => array( 'all', Services::categories()->all() ),
+			\EasyQ\Users\User_Fields::CACHE_GROUP     => array( 'all', Services::user_fields()->all() ),
+			\EasyQ\Users\User_Levels::CACHE_GROUP     => array( (int) $author->user_id, Services::user_levels()->category_levels( (int) $author->user_id ) ),
+		);
+		foreach ( Schema::META_TYPES as $meta_type ) {
+			get_metadata( $meta_type, 1 );
+			$keys[ $meta_type . '_meta' ] = array( 1, null );
+		}
+		$this->assertSame( Schema::cache_groups(), array_keys( $keys ), 'Every group of the tables is filled.' );
+		foreach ( $keys as $group => [ $key ] ) {
+			$this->assertNotFalse( wp_cache_get( $key, $group ), "Group $group is filled." );
+		}
+
+		Uninstaller::uninstall_site();
+		$left = array_keys( array_filter( $keys, static fn ( array $entry, string $group ): bool => false !== wp_cache_get( $entry[0], $group ), ARRAY_FILTER_USE_BOTH ) );
+		restore_current_blog();
+
+		$this->assertSame( array(), $left );
+	}
+
+	/**
+	 * A first install empties the groups as well, as wp_install() flushes the cache before it
+	 * creates the tables: for tables dropped without the uninstall, or by a WP-CLI that used
+	 * another cache (F-299).
+	 *
+	 * @group ms-required
+	 */
+	public function test_a_first_install_empties_the_cache_groups_of_its_tables(): void {
+		$this->activate_network_wide();
+		switch_to_blog( self::factory()->blog->create() );
+		Schema::drop();
+		delete_option( Installer::DB_VERSION_OPTION );
+		foreach ( Schema::cache_groups() as $group ) {
+			wp_cache_set( 1, 'a row of the dropped table', $group );
+		}
+
+		Installer::install_site();
+		$left      = array_values( array_filter( Schema::cache_groups(), static fn ( string $group ): bool => false !== wp_cache_get( 1, $group ) ) );
+		$installed = (int) get_option( Installer::DB_VERSION_OPTION );
+		restore_current_blog();
+
+		$this->assertSame( Installer::DB_VERSION, $installed );
+		$this->assertSame( array(), $left );
+	}
+
+	public function test_every_cache_group_of_the_plugin_is_emptied_with_its_tables(): void {
+		// The groups are read from the source: a constant CACHE_GROUP, or a name in a call.
+		$found = array();
+		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( dirname( __DIR__, 2 ) . '/includes' ) );
+		foreach ( $files as $file ) {
+			if ( 'php' !== $file->getExtension() ) {
+				continue;
+			}
+			$source = (string) file_get_contents( $file->getPathname() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads the source of the plugin.
+			preg_match_all( "~const CACHE_GROUP = '([^']+)'~", $source, $constants );
+			preg_match_all( "~wp_cache_[a-z_]+\\([^;]*'(easyq[^']*)'~", $source, $named );
+			$found = array_merge( $found, $constants[1], $named[1] );
+		}
+		$found = array_values( array_unique( $found ) );
+
+		$this->assertNotEmpty( $found );
+		$this->assertSame( array(), array_values( array_diff( $found, Schema::cache_groups() ) ) );
+		$this->assertSame( array(), array_values( array_filter( $found, static fn ( string $group ): bool => ! str_starts_with( $group, 'easyq_' ) ) ) );
 	}
 
 	/**
