@@ -8,6 +8,7 @@
 namespace EasyQ\Tests\Integration;
 
 use EasyQ\Admin\Network_Removal_Screen;
+use EasyQ\Blocks\Block_Context;
 use EasyQ\Database\Installer;
 use EasyQ\Database\Schema;
 use EasyQ\Plugin;
@@ -21,8 +22,24 @@ use EasyQ\Uninstaller;
  */
 final class Network_Removal_Test extends Test_Case {
 
+	/**
+	 * Router the plugin registered when it was loaded.
+	 *
+	 * @var \EasyQ\Frontend\Router
+	 */
+	private \EasyQ\Frontend\Router $router;
+
+	public function set_up(): void {
+		parent::set_up();
+		$this->router = Block_Context::router();
+	}
+
 	public function tear_down(): void {
 		unset( $_REQUEST['action'], $_REQUEST['_wpnonce'], $_GET['_wpnonce'], $_POST['_wpnonce'] );
+		// Plugin::register() sets a router of its own; the hooks of the test go back with
+		// tear_down(), so the router hooked when the plugin was loaded must come back too, or
+		// later tests read a route their requests never set.
+		Block_Context::set_router( $this->router );
 		parent::tear_down();
 	}
 
