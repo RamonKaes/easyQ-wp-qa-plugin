@@ -125,22 +125,40 @@ final class Installer {
 
 		// Core skips large networks in network-wide actions; the current site is cleaned at least.
 		if ( wp_is_large_network() ) {
-			self::deactivate_site();
+			self::deactivate_network_site();
 			return;
 		}
 
+		// The sites of this network: a network activation holds for its own sites only
+		// (`active_sitewide_plugins` is an option of the network).
 		$site_ids = get_sites(
 			array(
-				'fields' => 'ids',
-				'number' => 0,
+				'fields'     => 'ids',
+				'number'     => 0,
+				'network_id' => get_current_network_id(),
 			)
 		);
 
 		foreach ( $site_ids as $site_id ) {
 			switch_to_blog( (int) $site_id );
-			self::deactivate_site();
+			self::deactivate_network_site();
 			restore_current_blog();
 		}
+	}
+
+	/**
+	 * Cleans the current site after a network deactivation, unless easyQ stays active on it:
+	 * a site may have activated it in its own `active_plugins` as well, as core lists it
+	 * (`wp_get_active_and_valid_plugins()`), and its sending and scheduled events go on there.
+	 *
+	 * @since 0.1.0
+	 */
+	private static function deactivate_network_site(): void {
+		if ( in_array( plugin_basename( \EasyQ\PLUGIN_FILE ), (array) get_option( 'active_plugins', array() ), true ) ) {
+			return;
+		}
+
+		self::deactivate_site();
 	}
 
 	/**

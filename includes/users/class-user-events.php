@@ -101,6 +101,8 @@ final class User_Events {
 	 * @param int $user_id User ID.
 	 */
 	public function deleting_from_network( int $user_id ): void {
+		// Every network: a user belongs to the whole install, and `wpmu_delete_user()` removes them
+		// from the sites of every network (`get_blogs_of_user()`); sites without easyQ are skipped.
 		$site_ids = get_sites(
 			array(
 				'fields' => 'ids',

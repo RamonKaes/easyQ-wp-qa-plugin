@@ -51,6 +51,67 @@ final class Multisite_Installer_Test extends Test_Case {
 		$this->assertFalse( $scheduled, 'Network-wide deactivation reaches every site.' );
 	}
 
+	public function test_network_deactivation_leaves_sites_where_easyq_stays_active_and_other_networks(): void {
+		$this->activate_network_wide();
+		$hook      = \EasyQ\Newsletter\Newsletter::CRON_HOOK;
+		$cleaned   = self::factory()->blog->create();
+		$own       = self::factory()->blog->create();
+		$network   = self::factory()->network->create();
+		$other     = self::factory()->blog->create( array( 'network_id' => $network ) );
+		$schedule  = static function ( int $site_id ) use ( $hook ): void {
+			switch_to_blog( $site_id );
+			wp_schedule_single_event( time() + HOUR_IN_SECONDS, $hook );
+			restore_current_blog();
+		};
+		$scheduled = static function ( int $site_id ) use ( $hook ): bool {
+			switch_to_blog( $site_id );
+			$next = wp_next_scheduled( $hook );
+			restore_current_blog();
+			return false !== $next;
+		};
+		foreach ( array( $cleaned, $own, $other ) as $site_id ) {
+			$schedule( $site_id );
+		}
+		// The site activated easyQ itself as well, as core lets it.
+		switch_to_blog( $own );
+		update_option( 'active_plugins', array( plugin_basename( \EasyQ\PLUGIN_FILE ) ) );
+		restore_current_blog();
+
+		Installer::deactivate( true );
+
+		$this->assertFalse( $scheduled( $cleaned ) );
+		$this->assertTrue( $scheduled( $own ), 'easyQ stays active on the site: its sending goes on.' );
+		$this->assertTrue( $scheduled( $other ), 'A site of another network keeps its own activation.' );
+	}
+
+	public function test_network_deactivation_of_a_large_network_cleans_the_current_site_only(): void {
+		$this->activate_network_wide();
+		$hook    = \EasyQ\Newsletter\Newsletter::CRON_HOOK;
+		$site_id = self::factory()->blog->create();
+		switch_to_blog( $site_id );
+		wp_schedule_single_event( time() + HOUR_IN_SECONDS, $hook );
+		restore_current_blog();
+		wp_schedule_single_event( time() + HOUR_IN_SECONDS, $hook );
+
+		add_filter( 'wp_is_large_network', '__return_true' );
+		Installer::deactivate( true );
+		remove_filter( 'wp_is_large_network', '__return_true' );
+
+		$this->assertFalse( wp_next_scheduled( $hook ), 'The current site.' );
+		switch_to_blog( $site_id );
+		$other = wp_next_scheduled( $hook );
+		restore_current_blog();
+		$this->assertNotFalse( $other, 'Core walks no large network in one request; nor does easyQ.' );
+
+		// The current site keeps what it activated itself, as on a small network.
+		wp_schedule_single_event( time() + HOUR_IN_SECONDS, $hook );
+		update_option( 'active_plugins', array( plugin_basename( \EasyQ\PLUGIN_FILE ) ) );
+		add_filter( 'wp_is_large_network', '__return_true' );
+		Installer::deactivate( true );
+		remove_filter( 'wp_is_large_network', '__return_true' );
+		$this->assertNotFalse( wp_next_scheduled( $hook ) );
+	}
+
 	public function test_new_site_gets_no_tables_without_network_activation(): void {
 		global $wpdb;
 

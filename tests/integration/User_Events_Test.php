@@ -93,6 +93,38 @@ final class User_Events_Test extends Test_Case {
 	}
 
 	/**
+	 * @group ms-required
+	 */
+	public function test_deleting_a_user_from_the_network_skips_sites_without_easyq(): void {
+		require_once ABSPATH . 'wp-admin/includes/ms.php';
+		global $wpdb;
+
+		$this->activate_network_wide();
+		$with = self::factory()->blog->create();
+		update_site_option( 'active_sitewide_plugins', array() );
+		$without = self::factory()->blog->create();
+		$this->assertFalse( $this->table_exists( $wpdb->get_blog_prefix( $without ) . 'easyq_posts' ) );
+		$author = $this->user();
+		$this->ask( $author );
+
+		$suppress = $wpdb->suppress_errors();
+		$errors   = array();
+		$record   = static function ( string $query ) use ( &$errors, $wpdb, $without ): string {
+			if ( str_contains( $query, $wpdb->get_blog_prefix( $without ) . 'easyq_' ) ) {
+				$errors[] = $query;
+			}
+			return $query;
+		};
+		add_filter( 'query', $record );
+		wpmu_delete_user( (int) $author->user_id );
+		remove_filter( 'query', $record );
+		$wpdb->suppress_errors( $suppress );
+
+		$this->assertSame( array(), $errors, 'No query reaches the tables easyQ never created.' );
+		$this->assertSame( 2, count( array_keys( $this->event_names(), 'u_delete', true ) ), "The main site and site $with." );
+	}
+
+	/**
 	 * Deletes a user as a screen does that has not loaded easyQ: the screens of a network load
 	 * the plugins of the main site only, and on a single site easyQ may be deactivated.
 	 *
