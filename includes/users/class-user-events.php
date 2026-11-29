@@ -120,8 +120,8 @@ final class User_Events {
 	}
 
 	/**
-	 * Columns that name a user, for remove_data_of_deleted_users(): table, column, and a
-	 * condition on the row where the column names other things too. Every column of the
+	 * Columns that name a user, for remove_data_of_deleted_users(): table, column, and the
+	 * entity type of the row where the column names other things too. Every column of the
 	 * schema that ends in `user_id` is one of them (User_Events_Test).
 	 *
 	 * @since 0.1.0
@@ -140,7 +140,7 @@ final class User_Events {
 		array( 'sharedevents', 'last_user_id' ),
 		array( 'usernotices', 'user_id' ),
 		array( 'userfavorites', 'user_id' ),
-		array( 'userfavorites', 'entity_id', "t.entity_type = 'U'" ),
+		array( 'userfavorites', 'entity_id', 'U' ),
 		array( 'messages', 'from_user_id' ),
 		array( 'messages', 'to_user_id' ),
 	);
@@ -166,10 +166,14 @@ final class User_Events {
 		$deleted = array();
 		foreach ( self::USER_COLUMNS as $source ) {
 			[ $table, $column ] = $source;
-			// The condition is a constant of this class.
-			$condition = isset( $source[2] ) ? ' AND ' . $source[2] : '';
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Custom tables without a WordPress API; the condition is a constant.
-			$ids     = DB::int_col( $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT t.%i FROM %i t LEFT JOIN %i u ON u.ID = t.%i WHERE t.%i IS NOT NULL AND u.ID IS NULL{$condition} LIMIT %d", $column, Schema::table( $table ), $wpdb->users, $column, $column, $limit ) ) );
+			if ( isset( $source[2] ) ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+				$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT t.%i FROM %i t LEFT JOIN %i u ON u.ID = t.%i WHERE t.%i IS NOT NULL AND u.ID IS NULL AND t.entity_type = %s LIMIT %d', $column, Schema::table( $table ), $wpdb->users, $column, $column, $source[2], $limit ) );
+			} else {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+				$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT t.%i FROM %i t LEFT JOIN %i u ON u.ID = t.%i WHERE t.%i IS NOT NULL AND u.ID IS NULL LIMIT %d', $column, Schema::table( $table ), $wpdb->users, $column, $column, $limit ) );
+			}
+			$ids     = DB::int_col( $ids );
 			$deleted = array_slice( array_unique( array_merge( $deleted, $ids ) ), 0, $limit );
 			if ( count( $deleted ) >= $limit ) {
 				break;
