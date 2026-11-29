@@ -122,7 +122,18 @@ test.describe( 'Settings screen', () => {
 	test( 'reflows the admin screens of easyQ at 320 pixels', async ( {
 		admin,
 		page,
+		requestUtils,
 	} ) => {
+		// Screens that name the address of the user, with one of a usual length, not the short one of the test site.
+		const me = await requestUtils.rest( {
+			path: '/wp/v2/users/me',
+			params: { context: 'edit' },
+		} );
+		await requestUtils.rest( {
+			method: 'POST',
+			path: '/wp/v2/users/me',
+			data: { email: 'administrator@q-and-a.example.org' },
+		} );
 		await admin.visitAdminPage( 'admin.php', 'page=easyq' );
 		const screens = new Set(
 			await page
@@ -147,14 +158,22 @@ test.describe( 'Settings screen', () => {
 
 		await page.setViewportSize( { width: 320, height: 800 } );
 		const wide = [];
-		for ( const url of screens ) {
-			await page.goto( url );
-			const width = await page.evaluate(
-				() => document.documentElement.scrollWidth
-			);
-			if ( width > 320 ) {
-				wide.push( `${ url }: ${ width }` );
+		try {
+			for ( const url of screens ) {
+				await page.goto( url );
+				const width = await page.evaluate(
+					() => document.documentElement.scrollWidth
+				);
+				if ( width > 320 ) {
+					wide.push( `${ url }: ${ width }` );
+				}
 			}
+		} finally {
+			await requestUtils.rest( {
+				method: 'POST',
+				path: '/wp/v2/users/me',
+				data: { email: me.email },
+			} );
 		}
 		expect( wide ).toEqual( [] );
 	} );
