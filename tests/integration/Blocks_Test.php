@@ -481,12 +481,14 @@ final class Blocks_Test extends Test_Case {
 
 	public function test_the_ask_form_takes_the_title_of_the_ask_box_as_typed(): void {
 		wp_set_current_user( (int) $this->user()->user_id );
-		// As a title is stored (F-262): `%ab` and `<div>` stay, escaped on output.
-		$_GET['title'] = wp_slash( "Why does <div> collapse at 100%ab?\n" );
+		// As a title is stored (F-262): `%ab`, `<div>` and quotes stay, escaped on output; a quote
+		// that reached the attribute raw would end it (F-274).
+		$_GET['title'] = wp_slash( "Why does <div> collapse at 100%ab, \" autofocus onfocus=\"alert(1)?\n" );
 		$html          = $this->render( '<!-- wp:easyq/ask-form /-->', new Route( 'ask' ) );
 		unset( $_GET['title'] );
 
-		$this->assertStringContainsString( 'value="Why does &lt;div&gt; collapse at 100%ab?"', $html );
+		$this->assertStringContainsString( 'value="Why does &lt;div&gt; collapse at 100%ab, &quot; autofocus onfocus=&quot;alert(1)?"', $html );
+		$this->assertStringNotContainsString( ' onfocus="', $html );
 	}
 
 	public function test_the_fields_of_a_guest_are_filled_by_the_browser_as_core_fills_them(): void {

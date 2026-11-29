@@ -190,7 +190,21 @@ final class User_HTML_Test extends REST_Test_Case {
 		$this->assertNotEmpty( $notices );
 		$page .= implode( '', array_column( $notices, 'content' ) );
 
-		$this->assertGreaterThanOrEqual( 4, substr_count( $page, 'data-note="kept"' ), 'Affixes, the text above the form and the notice are shown.' );
+		// The welcome notice of a new user (F-274).
+		\EasyQ\Settings\Options::update(
+			'users',
+			array(
+				'show_notice_welcome' => true,
+				'notice_welcome'      => $directive,
+			)
+		);
+		$welcomed = $this->user();
+		\EasyQ\Users\Site_Meta::update( (int) $welcomed->user_id, \EasyQ\Notices\Notices::WELCOME_META, 1 );
+		$welcome = array_column( Services::notices()->for_actor( $welcomed ), 'content', 'id' )[ \EasyQ\Notices\Notices::WELCOME ] ?? '';
+		$this->assertStringContainsString( 'data-note="kept"', $welcome, 'The welcome notice is shown.' );
+		$page .= $welcome;
+
+		$this->assertGreaterThanOrEqual( 5, substr_count( $page, 'data-note="kept"' ), 'Affixes, the text above the form and the notices are shown.' );
 		$this->assertStringNotContainsString( 'data-wp-on--click="actions.vote"', $page );
 		$this->assertStringNotContainsString( 'data-wp-init="actions.favorite"', $page );
 
