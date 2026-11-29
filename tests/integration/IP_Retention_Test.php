@@ -87,9 +87,16 @@ final class IP_Retention_Test extends Test_Case {
 
 	public function test_the_retention_period_has_an_upper_limit_that_fits_a_timestamp(): void {
 		$name = Options::option_name( 'spam' );
-		update_option( $name, array( 'ip_retention_days' => '1e30' ) + (array) get_option( $name, array() ) );
+		update_option( $name, array( 'ip_retention_days' => '99999999999' ) + (array) get_option( $name, array() ) );
 		$this->assertSame( IP_Retention::MAX_DAYS, Options::get_int( 'spam', 'ip_retention_days' ) );
 		$this->assertStringContainsString( 'must be between 1 and 36500', get_settings_errors( $name )[0]['message'] ?? '' );
+		$GLOBALS['wp_settings_errors'] = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Only the messages of this save.
+
+		// A number beyond the integer range is no whole number (`Util\Number`, F-289): the stored value stays, and the save says so.
+		Options::update( 'spam', array( 'ip_retention_days' => 400 ) );
+		update_option( $name, array( 'ip_retention_days' => '1e30' ) + (array) get_option( $name, array() ) );
+		$this->assertSame( 400, Options::get_int( 'spam', 'ip_retention_days' ) );
+		$this->assertNotSame( array(), get_settings_errors( $name ) );
 		$GLOBALS['wp_settings_errors'] = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Only the messages of this save.
 
 		// A value stored before the limit existed does not stop the daily deletion.
