@@ -25,7 +25,9 @@ async function deleteCategories( requestUtils ) {
 
 test.describe( 'Categories screen', () => {
 	test.beforeAll( async ( { requestUtils } ) => {
-		// The PHP integration tests reinstall the test site, which deactivates the plugin.
+		// The PHP integration tests reinstall the test site, which deactivates the plugin
+		// and leaves the theme `default`, which does not exist; the dropdown test opens a page.
+		await requestUtils.activateTheme( 'twentytwentyfive' );
 		await activatePlugin( requestUtils );
 		await deleteCategories( requestUtils );
 	} );
