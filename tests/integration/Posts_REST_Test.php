@@ -39,6 +39,13 @@ final class Posts_REST_Test extends REST_Test_Case {
 		$this->assertSame( 403, $this->request( 'POST', '/posts/' . $question->id . '/vote', array( 'vote' => -1 ) )->get_status() );
 		$this->assertSame( 0, $this->post( $question->id )->net_votes );
 		$this->assertSame( 200, $this->request( 'POST', '/posts/' . $question->id . '/vote', array( 'vote' => 1 ) )->get_status() );
+
+		// Withdrawing a vote is no downvote: Question2Answer asks `permit_vote_down` only for
+		// `$vote < 0` (`app/votes.php`, `qa_vote_error_html()`) (F-275).
+		$withdrawn = $this->request( 'POST', '/posts/' . $question->id . '/vote', array( 'vote' => 0 ) );
+		$this->assertSame( 200, $withdrawn->get_status() );
+		$this->assertSame( 0, $this->data( $withdrawn )['votes']['user'] );
+		$this->assertSame( 0, $this->post( $question->id )->net_votes );
 	}
 
 	public function test_refuses_votes_on_own_posts_and_from_visitors(): void {
