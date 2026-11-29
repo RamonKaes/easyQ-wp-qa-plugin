@@ -58,6 +58,45 @@ final class Categories_Test extends Test_Case {
 		$this->assertSame( array( $parent, $child ), array_map( static fn ( $category ) => $category->id, $this->categories->path( $child ) ) );
 	}
 
+	public function test_a_double_submit_creates_one_category(): void {
+		global $wpdb;
+		$table  = \EasyQ\Database\Schema::table( 'categories' );
+		$parent = $this->create( null, 'Parent' );
+		$count  = static fn (): int => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE slug = %s', $table, 'twice' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Counts the rows, in a test.
+
+		foreach ( array( null, $parent ) as $parent_id ) {
+			// The other request inserts the same category between the check and the insert of this one.
+			$other = 0;
+			$race  = static function ( string $query ) use ( &$race, &$other, $wpdb, $table, $parent_id ): string {
+				if ( str_starts_with( $query, 'INSERT INTO `' . $table . '`' ) ) {
+					remove_filter( 'query', $race );
+					$wpdb->insert(
+						$table,
+						array(
+							'parent_id'   => $parent_id,
+							'title'       => 'Twice',
+							'slug'        => 'twice',
+							'description' => '',
+							'position'    => 9,
+						)
+					); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- The other request, in a test.
+					$other = (int) $wpdb->insert_id;
+				}
+				return $query;
+			};
+			add_filter( 'query', $race );
+			$suppress = $wpdb->suppress_errors();
+			$id       = $this->categories->create( $parent_id, 'Twice', 'twice' );
+			$wpdb->suppress_errors( $suppress );
+			remove_filter( 'query', $race );
+
+			$this->assertGreaterThan( 0, $other );
+			$this->assertSame( $other, $id, 'The older category wins, as in core.' );
+			$this->assertSame( 1, $count(), null === $parent_id ? 'At the top level.' : 'Below a parent.' );
+			$wpdb->delete( $table, array( 'id' => $other ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Cleans up, in a test.
+		}
+	}
+
 	public function test_positions_new_categories_at_the_end(): void {
 		$first  = $this->create( null, 'First' );
 		$second = $this->create( null, 'Second' );

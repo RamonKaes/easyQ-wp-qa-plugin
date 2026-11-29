@@ -304,6 +304,30 @@ final class Categories {
 			array( '%d', '%s', '%s', '%s', '%d' )
 		);
 
+		// The check above and the insert are two steps: a double submit passes the check twice.
+		// As core checks after the insert (`wp_insert_term()`, wp-includes/taxonomy.php:2659-2690),
+		// the older category with the same parent and slug wins and the new row goes; the unique
+		// key `parent_slug` refuses the second row only below a parent, as NULL never equals NULL.
+		$wpdb  = DB::wpdb();
+		$table = Schema::table( 'categories' );
+		$first = null === $parent_id
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Must read the table as stored, after the insert.
+			? $wpdb->get_var( $wpdb->prepare( 'SELECT MIN(id) FROM %i WHERE parent_id IS NULL AND slug = %s', $table, $slug ) )
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Must read the table as stored, after the insert.
+			: $wpdb->get_var( $wpdb->prepare( 'SELECT MIN(id) FROM %i WHERE parent_id = %d AND slug = %s', $table, $parent_id, $slug ) );
+		$first = is_numeric( $first ) ? (int) $first : 0;
+		if ( 0 !== $first && $first !== $id ) {
+			if ( 0 !== $id ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table; nothing cached the new row yet.
+				$wpdb->delete( $table, array( 'id' => $id ), array( '%d' ) );
+			}
+
+			return $first;
+		}
+		if ( 0 === $id ) {
+			return new WP_Error( 'db_insert_error', __( 'Could not insert the category into the database.', 'easyq' ), array( 'status' => 500 ) );
+		}
+
 		$this->recalc_backpaths( array( $id ) );
 		$this->forget();
 		if ( null !== $position ) {
