@@ -63,6 +63,35 @@ final class Feedback_Test extends REST_Test_Case {
 		$this->assertContains( 'feedback', $this->event_names() );
 	}
 
+	public function test_the_name_and_the_message_reach_the_plain_text_email_as_typed(): void {
+		Options::update( 'emails', array( 'feedback_email' => 'owner@example.org' ) );
+		wp_set_current_user( 0 );
+		$message = "I <3 the site: x<y, <b>bold</b> stays as typed\r\nat https://example.org/K%C3%B6ln and 100%ab.\x07";
+		$name    = "Alex <the reader> 50%off\tnow";
+
+		$this->assertSame(
+			200,
+			$this->request(
+				'POST',
+				'/feedback',
+				array(
+					'message' => $message,
+					'name'    => $name,
+				)
+			)->get_status()
+		);
+
+		$mail = tests_retrieve_phpmailer_instance()->get_sent( 0 );
+		$this->assertNotFalse( $mail );
+		// PHPMailer sends the lines with CRLF.
+		$body = str_replace( "\r\n", "\n", $mail->body );
+		$this->assertStringContainsString( "I <3 the site: x<y, <b>bold</b> stays as typed\nat https://example.org/K%C3%B6ln and 100%ab.\n", $body );
+		$this->assertStringNotContainsString( "\x07", $body, 'Control characters are removed.' );
+		$this->assertStringContainsString( "\nAlex <the reader> 50%off now\n", $body );
+		$this->assertStringNotContainsString( '&lt;', $body );
+		$this->assertSame( "I <3 the site: x<y, <b>bold</b> stays as typed\nat https://example.org/K%C3%B6ln and 100%ab.", $this->event_params( 'feedback' )['message'] ?? null );
+	}
+
 	public function test_the_address_in_the_email_is_shortened_as_stored_addresses_are(): void {
 		Options::update( 'emails', array( 'feedback_email' => 'owner@example.org' ) );
 		$_SERVER['REMOTE_ADDR'] = '203.0.113.77';

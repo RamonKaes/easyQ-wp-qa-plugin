@@ -10,6 +10,7 @@ namespace EasyQ\REST;
 
 use EasyQ\Feedback\Feedback;
 use EasyQ\Services;
+use EasyQ\Util\Text;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -107,8 +108,9 @@ final class Feedback_Controller extends Controller {
 	public function create_item( $request ): WP_REST_Response|WP_Error {
 		$sent = Services::feedback()->send(
 			$this->actor(),
-			sanitize_textarea_field( (string) self::string_param( $request, 'message' ) ),
-			sanitize_text_field( (string) self::string_param( $request, 'name' ) ),
+			// Plain text as typed, as a title (F-298): the email to the site owner is plain text.
+			Text::plain_lines( (string) self::string_param( $request, 'message' ) ),
+			Text::plain_text( (string) self::string_param( $request, 'name' ) ),
 			trim( (string) self::string_param( $request, 'email' ) ),
 			esc_url_raw( (string) self::string_param( $request, 'previous' ) )
 		);
