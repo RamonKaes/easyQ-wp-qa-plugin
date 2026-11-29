@@ -173,6 +173,15 @@ final class Router {
 		$query->is_home     = false;
 		$query->is_404      = false;
 		$query->found_posts = 0;
+		// A Q&A page shows no post. Core takes its public query variables from the address and
+		// from a posted form (WP::parse_request()), so `name` (also the name of a guest in the
+		// answer form) or `attachment` would leave the query singular without a post, which
+		// core never has: it answers such a query with a 404 (WP::handle_404()), which a Q&A
+		// page skips, and get_body_class() reads the post of a singular query.
+		$query->is_single     = false;
+		$query->is_page       = false;
+		$query->is_attachment = false;
+		$query->is_singular   = false;
 
 		return array();
 	}

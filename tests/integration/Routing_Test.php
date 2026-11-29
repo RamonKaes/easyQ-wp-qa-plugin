@@ -114,6 +114,40 @@ final class Routing_Test extends Test_Case {
 		$this->assertSame( array(), $GLOBALS['wp_query']->posts );
 	}
 
+	/**
+	 * Core takes its public query variables from the address and from the posted form
+	 * (WP::parse_request()), so `name` (the name of a guest in the answer form) or `attachment`
+	 * made the query of a Q&A page singular without a post, and get_body_class() read the post
+	 * of a singular query: two PHP warnings per page under block themes (F-300).
+	 */
+	public function test_query_variables_of_single_posts_leave_a_q_and_a_page_without_a_post(): void {
+		$question = $this->ask( $this->user() );
+		$requests = array(
+			'name in the address'       => array( add_query_arg( 'name', 'hello-world', Routes::url( 'questions' ) ), array() ),
+			'attachment in the address' => array( add_query_arg( 'attachment', 'photo', URLs::question( $question ) ), array() ),
+			'name of a guest, posted'   => array( URLs::question( $question ), array( 'name' => 'A guest' ) ),
+		);
+
+		foreach ( $requests as $label => [ $url, $post ] ) {
+			// go_to() empties $_POST; the form is posted as WP::parse_request() starts.
+			$send = static function ( $parse ) use ( $post ) {
+				$_POST = $post;
+				return $parse;
+			};
+			add_filter( 'do_parse_request', $send );
+			$this->go_to( $url );
+			remove_filter( 'do_parse_request', $send );
+			$_POST = array();
+
+			$this->assertNotNull( Block_Context::router()->current(), $label );
+			$this->assertFalse( is_404(), $label );
+			$this->assertFalse( is_singular(), $label );
+			$this->assertFalse( is_single() || is_page() || is_attachment(), $label );
+			// Fails with a PHP warning while the query is singular without a post.
+			$this->assertNotContains( 'wp-singular', get_body_class(), $label );
+		}
+	}
+
 	public function test_the_questions_page_has_its_own_address_and_template(): void {
 		$this->assertSame( home_url( '/questions/questions/' ), Routes::url( 'questions' ) );
 		$this->go_to( Routes::url( 'questions', null, null, array( 'sort' => 'votes' ) ) );
