@@ -89,6 +89,37 @@ final class User_Moderation_Test extends REST_Test_Case {
 		$this->assertSame( 404, $this->request( 'PATCH', '/users/999999', array( 'blocked' => true ) )->get_status() );
 	}
 
+	public function test_moderators_and_higher_levels_cannot_be_blocked(): void {
+		$administrator = (int) $this->user( 'administrator' )->user_id;
+		$editor        = (int) $this->user( 'editor' )->user_id;
+		wp_set_current_user( $administrator );
+		$this->assertTrue( User_Status::may_moderate( new \EasyQ\Actor( $administrator ), $editor ), 'Administrators may edit editors in WordPress.' );
+
+		$refused = $this->request( 'PATCH', '/users/' . $editor, array( 'blocked' => true ) );
+		$this->assertSame( 403, $refused->get_status() );
+		$this->assertSame( 'easyq_not_blockable', $this->data( $refused )['code'] );
+		$this->assertFalse( User_Status::is_blocked( $editor ) );
+		$this->assertNotContains( 'u_block', $this->event_names() );
+
+		// Unblocking is not refused: it lifts a block set before the user became a moderator.
+		$this->assertSame( 200, $this->request( 'PATCH', '/users/' . $editor, array( 'blocked' => false ) )->get_status() );
+	}
+
+	public function test_a_blocked_moderator_moderates_nobody(): void {
+		$user      = (int) $this->user()->user_id;
+		$moderator = (int) $this->user( 'editor' )->user_id;
+		$this->assertTrue( User_Status::may_moderate( new \EasyQ\Actor( $moderator ), $user ) );
+
+		\EasyQ\Users\Site_Meta::update( $moderator, User_Status::BLOCKED_META, 1 );
+		$this->assertFalse( User_Status::may_moderate( new \EasyQ\Actor( $moderator ), $user ) );
+
+		wp_set_current_user( $moderator );
+		$this->assertSame( 403, $this->request( 'PATCH', '/users/' . $user, array( 'blocked' => true ) )->get_status() );
+		$this->assertFalse( User_Status::is_blocked( $user ) );
+		$this->assertSame( 0, ( new \EasyQ\Admin\Users_Screen() )->perform( 'easyq_block', array( $user ), new \EasyQ\Actor( $moderator ) ) );
+		$this->assertFalse( User_Status::is_blocked( $user ) );
+	}
+
 	public function test_the_profile_shows_moderators_the_buttons(): void {
 		$user = get_userdata( (int) $this->user()->user_id );
 		$this->assertInstanceOf( \WP_User::class, $user );
