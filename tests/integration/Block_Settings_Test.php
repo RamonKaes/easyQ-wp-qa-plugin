@@ -194,6 +194,8 @@ final class Block_Settings_Test extends Test_Case {
 
 		$default = $render( array() );
 		$this->assertStringContainsString( 'wp-block-query-pagination-numbers', $default );
+		// A landmark of its own with a name, as core's Query Pagination block (F-283).
+		$this->assertMatchesRegularExpression( '~^<nav [^>]*aria-label="Pagination"~', $default );
 		$this->assertStringContainsString( '>Previous Page</a>', $default );
 		$this->assertStringNotContainsString( '-arrow', $default );
 

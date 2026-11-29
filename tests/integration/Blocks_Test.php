@@ -684,12 +684,40 @@ final class Blocks_Test extends Test_Case {
 	public function test_category_errors_belong_to_the_select(): void {
 		Services::categories()->create( null, 'Software' );
 		wp_set_current_user( (int) $this->user()->user_id );
-		Flash::keep( 'Please check the form.', 'ask', 0, array( 'category' => 'Please select a category.' ) );
+		Flash::keep(
+			'Please check the form.',
+			'ask',
+			0,
+			array(
+				'category' => 'Please select a category.',
+				'title'    => 'Please write a longer title.',
+			)
+		);
 
 		$html = $this->render( '<!-- wp:easyq/ask-form /-->', new Route( 'ask' ) );
 
 		$this->assertStringContainsString( '<select id="easyq-ask-category" name="category" required aria-invalid="true" aria-describedby="easyq-ask-category-error">', $html );
 		$this->assertStringContainsString( '<strong id="easyq-ask-category-error" role="alert">Please select a category.</strong>', $html );
+		// The errors of the other fields are announced the same way (F-283).
+		$this->assertMatchesRegularExpression( '~<input type="text" id="easyq-ask-title" name="title"[^>]* aria-invalid="true" aria-describedby="easyq-ask-title-error"~', $html );
+		$this->assertStringContainsString( '<strong id="easyq-ask-title-error" role="alert">Please write a longer title.</strong>', $html );
+	}
+
+	public function test_the_notification_checkbox_follows_the_default_of_the_site(): void {
+		wp_set_current_user( (int) $this->user()->user_id );
+		$checkbox = function (): string {
+			preg_match( '~<input type="checkbox" name="notify"[^>]*>~', $this->render( '<!-- wp:easyq/ask-form /-->', new Route( 'ask' ) ), $found );
+
+			return $found[0] ?? '';
+		};
+
+		// Consent is not given in advance: unticked unless the site owner turns the default on.
+		$this->assertFalse( Options::get_bool( 'posting', 'notify_users_default' ) );
+		$this->assertNotSame( '', $checkbox() );
+		$this->assertStringNotContainsString( 'checked', $checkbox() );
+
+		Options::update( 'posting', array( 'notify_users_default' => true ) );
+		$this->assertStringContainsString( "checked='checked'", $checkbox() );
 	}
 
 	public function test_closed_questions_have_no_answer_form(): void {

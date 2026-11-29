@@ -126,6 +126,16 @@ final class Rendering_Test extends Test_Case {
 
 		$this->assertSame( 1, substr_count( $html, 'aria-pressed="true"' ), $html );
 		$this->assertSame( 1, substr_count( $html, 'aria-pressed="false"' ) );
+
+		// Also where a site turns off the processing of directives on the server, as core allows
+		// (`interactivity_process_directives`, class-wp-block.php): then only the attribute the
+		// button is rendered with tells assistive technology which vote is pressed (F-283).
+		add_filter( 'interactivity_process_directives', '__return_false' );
+		$html = do_blocks( '<!-- wp:easyq/question --><!-- wp:easyq/post-votes /--><!-- /wp:easyq/question -->' );
+		remove_filter( 'interactivity_process_directives', '__return_false' );
+		$this->assertStringContainsString( 'data-wp-bind--aria-pressed', $html, 'The directives are left unprocessed.' );
+		$this->assertSame( 1, substr_count( $html, 'aria-pressed="true"' ), $html );
+		$this->assertSame( 1, substr_count( $html, 'aria-pressed="false"' ) );
 	}
 
 	public function test_links_in_html_are_marked_as_core_marks_them(): void {
