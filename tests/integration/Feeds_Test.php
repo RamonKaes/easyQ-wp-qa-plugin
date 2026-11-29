@@ -227,8 +227,26 @@ final class Feeds_Test extends Test_Case {
 		add_action( 'rss2_ns', static fn () => print( ' xmlns:test="https://example.org/ns"' ) );
 		add_action( 'rss2_head', static fn () => print( '<test:head>1</test:head>' ) );
 		add_action( 'rss2_item', static fn () => print( '<test:item>1</test:item>' ) );
+		add_action( 'rss_tag_pre', static fn ( string $context ) => print( '<!-- before rss: ' . esc_html( $context ) . ' -->' ) );
+		// Every hook of core's feeds that `docs/hooks.md` promises fires.
+		$this->assertSame( 1, preg_match( '/fires the hooks of the feeds of core: (.*)\./', (string) file_get_contents( dirname( __DIR__, 2 ) . '/docs/hooks.md' ), $promised ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file in a test.
+		preg_match_all( '/`(\w+)`/', $promised[1], $hooks );
+		$this->assertContains( 'rss_tag_pre', $hooks[1] );
+		$fired = array();
+		foreach ( $hooks[1] as $hook ) {
+			add_action(
+				$hook,
+				static function () use ( $hook, &$fired ): void {
+					$fired[ $hook ] = true;
+				}
+			);
+		}
 
-		$xml = simplexml_load_string( $this->feeds->xml( $this->feeds->channel( 'questions', null, new Actor() ) ?? array() ) );
+		$source = $this->feeds->xml( $this->feeds->channel( 'questions', null, new Actor() ) ?? array() );
+		$xml    = simplexml_load_string( $source );
+
+		$this->assertSame( $hooks[1], array_keys( array_intersect_key( array_flip( $hooks[1] ), $fired ) ) );
+		$this->assertMatchesRegularExpression( '/\?>\s*<!-- before rss: rss2 -->\s*<rss /', $source );
 
 		$this->assertNotFalse( $xml );
 		$this->assertNotSame( '', (string) $xml->channel->lastBuildDate );

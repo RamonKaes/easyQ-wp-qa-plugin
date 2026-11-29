@@ -265,6 +265,21 @@ final class Newsletter_Run_Test extends Test_Case {
 		$this->assertContains( 'de_DE', $locales, 'The confirmation.' );
 	}
 
+	public function test_emails_to_a_recipient_of_the_current_language_leave_the_language_as_it_is(): void {
+		[ $user ] = $this->subscribers( 1 );
+		update_user_meta( $user, 'locale', 'de_DE' );
+		// The caller writes in German already, e.g. a tool that switched for a batch of emails.
+		$this->assertTrue( switch_to_locale( 'de_DE' ) );
+
+		Services::newsletter()->send_to( get_userdata( $user ) );
+		$this->assertSame( 'de_DE', determine_locale(), 'The newsletter switched nothing, so it restores nothing.' );
+		Services::newsletter()->subscribe( get_userdata( self::factory()->user->create( array( 'locale' => 'de_DE' ) ) ) );
+		$this->assertSame( 'de_DE', determine_locale(), 'Nor does the confirmation.' );
+
+		$this->assertNotFalse( restore_previous_locale() );
+		$this->assertFalse( is_locale_switched() );
+	}
+
 	public function test_a_failed_confirmation_can_be_asked_for_again(): void {
 		$user          = get_userdata( self::factory()->user->create() );
 		$this->on_send = static fn (): bool => false;

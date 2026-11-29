@@ -80,6 +80,7 @@ final class Site_Health {
 		Installer::install_site();
 
 		wp_safe_redirect( admin_url( 'site-health.php' ) );
+		// Not covered: a test cannot go past exit; it stops at the redirect, after the tables are installed (Site_Health_Test).
 		exit;
 	}
 

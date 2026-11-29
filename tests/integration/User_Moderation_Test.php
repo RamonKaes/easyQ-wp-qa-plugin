@@ -142,6 +142,26 @@ final class User_Moderation_Test extends REST_Test_Case {
 		$this->assertFalse( User_Status::awaits_approval( $user ) );
 	}
 
+	public function test_the_profile_offers_to_approve_a_user_only_while_users_are_moderated(): void {
+		$user = $this->take_part( (int) $this->user()->user_id );
+		\EasyQ\Users\Site_Meta::update( $user, User_Status::UNAPPROVED_META, 1 );
+		$profile = get_userdata( $user );
+		$this->assertInstanceOf( \WP_User::class, $profile );
+		Block_Context::router()->set_current( new Route( 'user', $profile ) );
+		wp_set_current_user( (int) $this->user( 'editor' )->user_id );
+		$render = static fn (): string => do_blocks( '<!-- wp:easyq/user-navigation /-->' );
+
+		$this->assertStringNotContainsString( 'Approve user', $render(), 'Users are not moderated.' );
+
+		Options::update( 'spam', array( 'moderate_users' => true ) );
+		$html = $render();
+		$this->assertMatchesRegularExpression( '/name="easyq_action" value="approve" \/><button type="submit"[^>]*>Approve user<\/button>/', $html );
+		$this->assertStringContainsString( 'Block user', $html, 'Next to the button to block.' );
+
+		User_Status::approve( new \EasyQ\Actor( (int) $this->user( 'editor' )->user_id ), $user );
+		$this->assertStringNotContainsString( 'Approve user', $render(), 'Approved.' );
+	}
+
 	public function test_moderators_and_higher_levels_cannot_be_blocked(): void {
 		$administrator = (int) $this->user( 'administrator' )->user_id;
 		$editor        = (int) $this->user( 'editor' )->user_id;

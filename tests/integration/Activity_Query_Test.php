@@ -181,4 +181,58 @@ final class Activity_Query_Test extends Test_Case {
 		$this->assertSame( 'answer selected', $item->label() );
 		$this->assertNull( Activity_Item::from_context( 1, 'invalid' ) );
 	}
+
+	public function test_every_activity_has_a_sentence_that_says_what_its_label_says(): void {
+		// The kinds of activity, read from the plugin: the base types, every kind of change of a
+		// post and of the streams of updates, and the creation (null).
+		$changes = array( null );
+		foreach ( ( new \ReflectionClass( Post::class ) )->getConstants() as $name => $value ) {
+			if ( str_starts_with( $name, 'UPDATE_' ) && is_string( $value ) ) {
+				$changes[] = $value;
+			}
+		}
+		foreach ( ( new \ReflectionClass( \EasyQ\Updates\Updates::class ) )->getConstants() as $value ) {
+			if ( is_string( $value ) && 1 === preg_match( '/^[A-Z]$/', $value ) ) {
+				$changes[] = $value;
+			}
+		}
+		$this->assertGreaterThanOrEqual( 11, count( $changes ) );
+
+		// The post in each state that changes the words: open, closed, hidden.
+		$editor = $this->user( 'editor' );
+		$open   = $this->ask( $this->user() );
+		$closed = $this->ask( $this->user(), 'Which theme fits a Q&A site?' );
+		Services::post_service()->close_with_note( $editor, $closed, 'Closed by hand.' );
+		$hidden = $this->ask( $this->user(), 'How do I hide a question?' );
+		Services::post_service()->set_question_status( $editor, $hidden, Post::STATUS_HIDDEN );
+		$posts = array( $this->post( $open->id ), $this->post( $closed->id ), $this->post( $hidden->id ) );
+		$this->assertTrue( $posts[1]->is_closed() );
+		$this->assertTrue( $posts[2]->is_hidden() );
+
+		$labels = array();
+		$wrong  = array();
+		foreach ( array( Post::QUESTION, Post::ANSWER, Post::COMMENT ) as $base ) {
+			foreach ( $changes as $change ) {
+				foreach ( array( false, true ) as $personal ) {
+					foreach ( $posts as $post ) {
+						$item  = new Activity_Item( 7, $post->id, $base, '2026-01-01 10:00:00', $change, 5, $personal );
+						$label = $item->label( $post );
+						$key   = ( $personal ? 'own-' : '' ) . $base . '-' . (string) $change;
+						// One sentence per activity, which begins as its label and leaves the rest to the placeholders.
+						if ( $label . ' %1$s by %2$s' !== $item->sentence( $post, true ) || $label . ' %s' !== $item->sentence( $post, false ) ) {
+							$wrong[] = "$key: $label / " . $item->sentence( $post, true ) . ' / ' . $item->sentence( $post, false );
+						}
+						$labels[ $label ] = true;
+					}
+				}
+			}
+		}
+
+		$this->assertSame( array(), $wrong );
+		// Each kind has its own words; the default `edited` is not all there is.
+		$this->assertGreaterThanOrEqual( 30, count( $labels ) );
+		foreach ( array( 'asked', 'closed', 'reopened', 'answer selected', 'comment moved', 'your question hidden', 'your answer reshown', 'your comment followed', 'asked on your answer' ) as $expected ) {
+			$this->assertArrayHasKey( $expected, $labels );
+		}
+	}
 }

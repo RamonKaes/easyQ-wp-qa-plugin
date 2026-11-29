@@ -209,6 +209,17 @@ final class Users_Admin_Screens_Test extends Test_Case {
 			)
 		);
 		$this->assertNotNull( Services::user_fields()->find( $field->id ) );
+		// The form comes back with the box marked and the reason next to it.
+		$html = $this->render(
+			array( $screen, 'render' ),
+			array(
+				'action' => 'edit',
+				'field'  => (string) $field->id,
+			),
+			'User Fields'
+		);
+		$this->assertStringContainsString( 'required aria-invalid="true" aria-describedby="easyq-user-field-confirm-error" />', $html );
+		$this->assertMatchesRegularExpression( '/<p class="description" id="easyq-user-field-confirm-error"><strong>[^<]+<\/strong><\/p>/', $html );
 
 		$this->assertSame(
 			User_Fields_Screen::url( array( 'message' => 'deleted' ) ),
@@ -270,6 +281,17 @@ final class Users_Admin_Screens_Test extends Test_Case {
 			)
 		);
 		$this->assertStringContainsString( 'The field does not exist.', $this->render( array( new User_Fields_Screen(), 'render' ), array( 'message' => 'missing' ), 'User Fields' ) );
+		$this->assertSame(
+			User_Fields_Screen::url( array( 'message' => 'missing' ) ),
+			$screen->handle(
+				array(
+					'easyq_action' => 'delete',
+					'field'        => '99999',
+					'confirm'      => '1',
+				)
+			),
+			'Nor can it be deleted.'
+		);
 
 		// An action the screen does not know is refused, not passed over.
 		$this->assertNull( $screen->handle( array( 'easyq_action' => 'rename' ) ) );

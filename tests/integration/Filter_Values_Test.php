@@ -54,6 +54,7 @@ final class Filter_Values_Test extends REST_Test_Case {
 
 		$foreign  = new \stdClass();
 		$checked  = 0;
+		$handed   = 0;
 		$failures = array();
 		foreach ( $wp_filter as $hook => $callbacks ) {
 			foreach ( $callbacks->callbacks as $by_priority ) {
@@ -80,8 +81,17 @@ final class Filter_Values_Test extends REST_Test_Case {
 						$args[] = $value;
 					}
 					++$checked;
+					// The plugin owns the value of these: its own options, which keep their stored value
+					// for a value they cannot use (as `sanitize_option()`), and the screen option it saves,
+					// whose first argument is core's `false` (wp-admin/includes/misc.php, `set_screen_options()`).
+					$owned   = str_starts_with( (string) $hook, 'sanitize_option_easyq_' ) || str_starts_with( (string) $hook, 'set_screen_option_easyq_' );
+					$handed += $owned ? 0 : 1;
 					try {
-						call_user_func_array( $function, $args );
+						$result = call_user_func_array( $function, $args );
+						// Handed on as it came, as core's callbacks do; not replaced by a value of the plugin.
+						if ( ! $owned && $foreign !== $result ) {
+							$failures[] = "$hook: " . $method->class . '::' . $method->name . ' – returns another value';
+						}
 					} catch ( \TypeError $e ) {
 						$failures[] = "$hook: " . $method->class . '::' . $method->name . ' – ' . $e->getMessage();
 					}
@@ -90,6 +100,7 @@ final class Filter_Values_Test extends REST_Test_Case {
 		}
 
 		$this->assertGreaterThan( 30, $checked, 'The filters of the plugin, also of the admin screens.' );
+		$this->assertGreaterThan( 30, $handed, 'Most of them filter values of others.' );
 		$this->assertSame( array(), $failures );
 	}
 
@@ -235,6 +246,7 @@ final class Filter_Values_Test extends REST_Test_Case {
 		// cast or a function that casts.
 		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( dirname( __DIR__, 2 ) . '/includes', \FilesystemIterator::SKIP_DOTS ) );
 		$read  = 0;
+		$cast  = array();
 		foreach ( $files as $file ) {
 			if ( 'php' !== $file->getExtension() ) {
 				continue;
@@ -242,8 +254,21 @@ final class Filter_Values_Test extends REST_Test_Case {
 			++$read;
 			$source = (string) file_get_contents( $file->getPathname() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 			$this->assertSame( 0, preg_match( '/(\(\s*(string|int|integer|bool|boolean|array|float|double)\s*\)|\b(strval|intval|boolval|floatval|absint|settype)\s*\()\s*apply_filters(_ref_array)?\s*\(/i', $source ), $file->getFilename() );
+			// Nor later in the function, unless the same line checks the type first.
+			preg_match_all( '/\$(\w+)\s*=\s*apply_filters(?:_ref_array)?\s*\(/', $source, $filtered, PREG_SET_ORDER | PREG_OFFSET_CAPTURE );
+			foreach ( $filtered as $match ) {
+				$name = $match[1][0];
+				$rest = substr( $source, $match[0][1] + strlen( $match[0][0] ) );
+				$end  = preg_match( '/\n\t(?:public |private |protected |static )*function |\n\t}\n/', $rest, $next, PREG_OFFSET_CAPTURE ) ? $next[0][1] : strlen( $rest );
+				foreach ( explode( "\n", substr( $rest, 0, $end ) ) as $line ) {
+					if ( preg_match( '/(\(\s*(string|int|integer|bool|boolean|array|float|double)\s*\)\s*|\b(strval|intval|boolval|floatval|absint|settype)\s*\(\s*)\$' . $name . '\b/i', $line ) && ! preg_match( '/\bis_\w+\(\s*\$' . $name . '\b/', $line ) ) {
+						$cast[] = $file->getFilename() . ': ' . trim( $line );
+					}
+				}
+			}
 		}
 		$this->assertGreaterThan( 100, $read );
+		$this->assertSame( array(), $cast );
 
 		// The markup of a classic page with a filter that returns no string: the page as without the filter.
 		switch_theme( 'twentytwentyone' );

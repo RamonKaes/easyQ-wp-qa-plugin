@@ -9,6 +9,7 @@ namespace EasyQ\Tests\Integration;
 
 use EasyQ\Actor;
 use EasyQ\Blocks\Block_Context;
+use EasyQ\Database\Schema;
 use EasyQ\Frontend\Route;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
@@ -132,6 +133,36 @@ final class Voters_Flaggers_Test extends REST_Test_Case {
 		// A moderator below the level of the setting, which is the administrators by default.
 		wp_set_current_user( (int) $this->user( 'editor' )->user_id );
 		$this->assertStringNotContainsString( 'flagged by', $content() );
+	}
+
+	public function test_the_voters_of_a_post_are_kept_per_site(): void {
+		global $wpdb;
+		if ( ! is_multisite() ) {
+			$this->markTestSkipped( 'Post IDs repeat only across the sites of a network.' );
+		}
+		$this->activate_network_wide();
+		$site     = self::factory()->blog->create();
+		$question = $this->ask( $this->user() );
+		$first    = $this->user();
+		Services::votes()->vote( $first, $question, 1 );
+		$this->assertSame( array( (int) $first->user_id ), array_column( Services::votes()->voters_flaggers( array( $question->id ) )[ $question->id ], 'user_id' ) );
+
+		// The same post ID on another site has other voters; the list of the first site is not taken for it.
+		$second = $this->user();
+		switch_to_blog( $site );
+		$wpdb->insert(
+			Schema::table( 'uservotes' ),
+			array(
+				'post_id' => $question->id,
+				'user_id' => (int) $second->user_id,
+				'vote'    => -1,
+			)
+		);
+		$voters = Services::votes()->voters_flaggers( array( $question->id ) )[ $question->id ];
+		restore_current_blog();
+
+		$this->assertSame( array( (int) $second->user_id ), array_column( $voters, 'user_id' ) );
+		$this->assertSame( array( (int) $first->user_id ), array_column( Services::votes()->voters_flaggers( array( $question->id ) )[ $question->id ], 'user_id' ), 'Back on the first site.' );
 	}
 
 	public function test_the_privacy_text_names_who_may_see_who_voted(): void {

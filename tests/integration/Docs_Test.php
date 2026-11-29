@@ -524,13 +524,48 @@ final class Docs_Test extends Test_Case {
 		$this->assertGreaterThan( 20, count( $routes ) );
 		$this->assertSame( array(), array_values( array_diff( $routes, $documented ) ), 'Routes without documentation.' );
 		$this->assertSame( array(), array_values( array_diff( $documented, $routes ) ), 'Documented routes that do not exist.' );
+
+		// And the methods of each route, as the server has them and as the first cell names them.
+		$served = array();
+		foreach ( rest_get_server()->get_routes( 'easyq/v1' ) as $route => $handlers ) {
+			$path = $this->normal_route( '/' . ltrim( substr( $route, strlen( '/easyq/v1' ) ), '/' ) );
+			foreach ( $handlers as $handler ) {
+				foreach ( array_keys( (array) ( $handler['methods'] ?? array() ) ) as $method ) {
+					if ( '/' !== $path && 'HEAD' !== $method ) {
+						$served[] = "$method $path";
+					}
+				}
+			}
+		}
+		$named = array();
+		foreach ( $cells[1] as $cell ) {
+			// `GET`, `PUT`/`PATCH /a/{id}`: methods without a path belong to the next path.
+			$pending = array();
+			preg_match_all( '/`([^`]*)`/', $cell, $parts );
+			foreach ( $parts[1] as $part ) {
+				preg_match_all( '/\b(GET|POST|PUT|PATCH|DELETE)\b/', $part, $methods );
+				$pending = array_merge( $pending, $methods[1] );
+				if ( preg_match( '#/[a-z][\w/{}-]*#', $part, $path ) ) {
+					foreach ( $pending as $method ) {
+						$named[] = $method . ' ' . $this->normal_route( $path[0] );
+					}
+					$pending = array();
+				}
+			}
+		}
+		$served = array_values( array_unique( $served ) );
+		$named  = array_values( array_unique( $named ) );
+		sort( $served );
+		sort( $named );
+		$this->assertContains( 'PATCH /posts/{}/vote', $served );
+		$this->assertSame( $served, $named, 'The methods of the routes as documented.' );
 	}
 
 	public function test_the_values_route_parameters_take_are_documented(): void {
 		$document = $this->read( self::root() . 'docs/rest-api.md' );
 		$row      = static function ( string $route ) use ( $document ): string {
 			// Every row of the route, one per method.
-			preg_match_all( '/^\| `(?:[A-Z]+`\/`)?[A-Z]+ ' . preg_quote( $route, '/' ) . '` \|.*$/m', $document, $match );
+			preg_match_all( '/^\| (?:`[A-Z]+`(?:\/|, |; | or ))*`[A-Z]+ ' . preg_quote( $route, '/' ) . '` \|.*$/m', $document, $match );
 			return implode( "\n", $match[0] );
 		};
 		$missing  = array();

@@ -85,6 +85,26 @@ final class Admin_Capabilities_Test extends Test_Case {
 		return $capabilities;
 	}
 
+	/**
+	 * Registers the screens and returns every page they add to any menu, also outside the
+	 * easyQ menu and hidden ones, with its parent.
+	 *
+	 * @return array<string, string> Parent by page slug.
+	 */
+	private function pages(): array {
+		global $submenu;
+
+		$this->menu();
+		$pages = array();
+		foreach ( (array) $submenu as $parent => $entries ) {
+			foreach ( (array) $entries as $entry ) {
+				$pages[ (string) $entry[2] ] = (string) $parent;
+			}
+		}
+
+		return $pages;
+	}
+
 	public function test_the_plugin_registers_every_screen_in_the_admin(): void {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file in a test.
 		$source = (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/class-plugin.php' );
@@ -278,20 +298,22 @@ final class Admin_Capabilities_Test extends Test_Case {
 			$this->assertStringContainsString( 'For more information:', (string) get_current_screen()?->get_help_sidebar(), $class );
 			$helped[] = $class;
 		}
-		unset( $_REQUEST['user_id'] );
 		$this->assertGreaterThanOrEqual( 6, count( $helped ) );
 
-		// Every entry of the easyQ menu, read from the menu, gives help when its screen loads.
-		$pages = array_keys( $this->menu() );
+		// Every page the screens add, read from the menus of the admin (the easyQ menu, others, hidden
+		// ones), gives help when its screen loads.
+		$pages = $this->pages();
 		$this->assertGreaterThanOrEqual( 9, count( $pages ) );
-		foreach ( $pages as $page ) {
-			$hook = (string) get_plugin_page_hookname( $page, 'easyq' );
+		$this->assertArrayHasKey( \EasyQ\Admin\User_Levels_Screen::PAGE, $pages );
+		foreach ( $pages as $page => $parent ) {
+			$hook = (string) get_plugin_page_hookname( $page, $parent );
 			set_current_screen( $hook );
 			do_action( 'load-' . $hook ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- The hook of core's admin screens (wp-admin/admin.php).
 			$this->assertNotNull( get_current_screen()?->get_help_tab( 'easyq-overview' ), $page );
 			// With the sidebar core gives every screen with help tabs.
 			$this->assertStringContainsString( 'For more information:', (string) get_current_screen()?->get_help_sidebar(), $page );
 		}
+		unset( $_REQUEST['user_id'] );
 
 		// The users list of core, to which easyQ adds its bulk actions.
 		( new \EasyQ\Admin\Users_Screen() )->register();

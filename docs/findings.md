@@ -37,7 +37,6 @@ with a reason.
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
 | F-293 | low | An upgrade from schema 1 with duplicate names of user fields never finishes (`ADD UNIQUE KEY name` fails, retried hourly; Site Health does not say why). Only development installs. Cross-check 2026-11-22, commit f935125. | O Error path | — | — |
-| F-297 | low | Guards with blind spots (mutations GREEN on both suites): `Filter_Values_Test` only catches a `TypeError` (a foreign value replaced by `array()` passes); a cast after an assignment before `apply_filters` passes the source net; the documented `rss_tag_pre` is not checked (`class-feeds.php:393`); the help guard reads only `$submenu['easyq']`; reverts of 5f42055 (`restore_previous_locale()` unconditional) and a39aebd (cache key of voters without the site) stay GREEN; `Docs_Test` compares REST paths, not methods. Lines added since 2026-11-19 without a test and without a comment: 81 (67 in `includes/posts/class-activity-item.php`, the sentences of most activity types; the approve button of a profile). Cross-check 2026-11-22, commit f935125. | P, all rows | — | — |
 
 ## Open suspicions
 

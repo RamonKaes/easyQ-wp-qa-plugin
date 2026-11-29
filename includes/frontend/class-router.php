@@ -229,6 +229,7 @@ final class Router {
 			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- The constant of the page caches, not one of easyQ.
 		}
 		if ( ! headers_sent() ) {
+			// Not covered: PHPUnit prints before the tests run, so headers are always sent there; the constant above is checked (Routing_Test).
 			nocache_headers();
 		}
 	}

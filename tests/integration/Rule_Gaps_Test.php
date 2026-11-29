@@ -396,4 +396,94 @@ final class Rule_Gaps_Test extends REST_Test_Case {
 		$this->assertStringContainsString( '&lt;em&gt;Walruses&lt;/em&gt;<br />', $html );
 		$this->assertStringNotContainsString( '<em>', $html );
 	}
+
+	public function test_the_error_of_a_form_shows_only_where_the_form_does(): void {
+		$question = $this->ask( $this->user() );
+		$this->assertTrue(
+			\EasyQ\Blocks\Render\Forms::shows_its_error(
+				array(
+					'form'   => 'ask',
+					'target' => 0,
+				)
+			),
+			'Forms of their own page.'
+		);
+		$this->assertTrue(
+			\EasyQ\Blocks\Render\Forms::shows_its_error(
+				array(
+					'form'   => 'answer',
+					'target' => $question->id,
+				)
+			)
+		);
+
+		// A tab that stayed open while the question was hidden sends to a page without the form.
+		Services::post_service()->set_question_status( $this->user( 'editor' ), $question, Post::STATUS_HIDDEN );
+		$this->assertFalse(
+			\EasyQ\Blocks\Render\Forms::shows_its_error(
+				array(
+					'form'   => 'answer',
+					'target' => $question->id,
+				)
+			)
+		);
+		$this->assertFalse(
+			\EasyQ\Blocks\Render\Forms::shows_its_error(
+				array(
+					'form'   => 'comment',
+					'target' => 999999,
+				)
+			),
+			'A post deleted in the meantime.'
+		);
+	}
+
+	public function test_posts_of_members_need_no_confirmation_and_posts_without_address_none_to_give(): void {
+		$question = $this->ask( $this->user() );
+		$this->assertTrue( \EasyQ\Mail\Unsubscribe::is_confirmed( $question ), 'The address of the account.' );
+
+		$visitor = new Actor( null, 4711, '192.0.2.9' );
+		$silent  = $this->post( Services::post_service()->create_question( $visitor, 'A question without an address', 'Text.' ) );
+		$this->assertNull( $silent->notify );
+		\EasyQ\Mail\Unsubscribe::confirm( $silent );
+		$this->assertSame( '', get_metadata( 'easyq_post', $silent->id, \EasyQ\Mail\Unsubscribe::CONFIRMED_META, true ) );
+	}
+
+	public function test_voters_whose_accounts_are_gone_are_left_out(): void {
+		Options::update( 'permissions', array( 'permit_view_voters_flaggers' => Permits::USERS ) );
+		$question = $this->ask( $this->user() );
+		$voter    = $this->user();
+		$gone     = $this->user();
+		Services::votes()->vote( $voter, $question, 1 );
+		Services::votes()->vote( $gone, $question, -1 );
+		global $wpdb;
+		// Deleted without the cleanup of the plugin, as a row may outlive its user.
+		$wpdb->delete( $wpdb->users, array( 'ID' => (int) $gone->user_id ) );
+		clean_user_cache( (int) $gone->user_id );
+		\EasyQ\Votes\Votes::forget();
+
+		[ $voters ] = \EasyQ\REST\Post_Formatter::voters_flaggers( $this->post( $question->id ) );
+
+		$this->assertSame( array( (int) $voter->user_id ), array_column( $voters, 'id' ) );
+	}
+
+	public function test_a_refusal_the_wall_finds_after_the_check_is_handed_on_as_it_is(): void {
+		Options::update( 'users', array( 'allow_user_walls' => true ) );
+		$owner = $this->take_part( (int) $this->user()->user_id );
+		wp_set_current_user( 0 );
+		$request = new \WP_REST_Request( 'POST', '/easyq/v1/users/' . $owner . '/wall' );
+		$request->set_param( 'id', $owner );
+		$request->set_param( 'content', 'Hello.' );
+
+		// The callback alone, as when the state changes between the check of the route and the callback.
+		$result = ( new \EasyQ\REST\Messages_Controller() )->create_wall_post( $request );
+
+		$this->assertWPError( $result );
+		$this->assertNotSame( 'rest_invalid_param', $result->get_error_code(), 'A refusal is no invalid parameter.' );
+		$profile = get_userdata( $owner );
+		$this->assertInstanceOf( \WP_User::class, $profile );
+		$reason = Services::messages()->wall_error( new Actor(), $profile );
+		$this->assertNotNull( $reason );
+		$this->assertSame( \EasyQ\Messages\Messages::refused( $reason, 'create_wall_post' )->get_error_code(), $result->get_error_code() );
+	}
 }
