@@ -257,7 +257,7 @@ final class Forms {
 				'required' => 'required',
 			)
 		);
-		$fields .= self::field( 'feedback', 'name', __( 'Your name (optional)', 'easyq' ), 'text', $value( 'name', false === $user ? '' : $user->display_name ), array( 'autocomplete' => 'name' ) );
+		$fields .= self::field( 'feedback', 'easyq_author', __( 'Your name (optional)', 'easyq' ), 'text', $value( 'easyq_author', false === $user ? '' : $user->display_name ), array( 'autocomplete' => 'name' ) );
 		$fields .= self::field( 'feedback', 'email', __( 'Your email address (optional)', 'easyq' ), 'email', $value( 'email', false === $user ? '' : $user->user_email ), array( 'autocomplete' => 'email' ), Options::get_string( 'emails', 'email_privacy' ) );
 
 		return self::form( 'feedback', 0, $fields, __( 'Send feedback', 'easyq' ), array( 'previous' => false === $previous ? '' : $previous ) );
@@ -659,7 +659,7 @@ final class Forms {
 		$viewer = Block_Context::viewer();
 		// The author without an account names themselves again, as when posting.
 		if ( Post_Input::may_rename( $post, $viewer ) ) {
-			$fields .= self::field( 'edit', 'name', __( 'Your name (optional)', 'easyq' ), 'text', $value( 'name', (string) $post->author_name ), array( 'autocomplete' => 'name' ), '', '', $post->id );
+			$fields .= self::field( 'edit', 'easyq_author', __( 'Your name (optional)', 'easyq' ), 'text', $value( 'easyq_author', (string) $post->author_name ), array( 'autocomplete' => 'name' ), '', '', $post->id );
 		}
 		if ( null !== $viewer->user_id && user_can( $viewer->user_id, 'easyq_edit_silently' ) ) {
 			$fields .= sprintf(
@@ -869,7 +869,7 @@ final class Forms {
 		$class = match ( true ) {
 			'textarea' === $type => 'comment-form-comment',
 			'email' === $type    => 'comment-form-email',
-			'name' === $name     => 'comment-form-author',
+			'easyq_author' === $name => 'comment-form-author',
 			default              => '',
 		};
 
@@ -1002,7 +1002,7 @@ final class Forms {
 
 			if ( Options::get_bool( 'posting', 'allow_anonymous_naming' ) ) {
 				// As core's comment form fills the fields of a guest (`comment_form()`, WCAG 1.3.5).
-				$html .= self::field( $form, 'name', __( 'Your name (optional)', 'easyq' ), 'text', Flash::value( $form, 'name', $target ), array( 'autocomplete' => 'name' ), '', $id_prefix, $target );
+				$html .= self::field( $form, 'easyq_author', __( 'Your name (optional)', 'easyq' ), 'text', Flash::value( $form, 'easyq_author', $target ), array( 'autocomplete' => 'name' ), '', $id_prefix, $target );
 			}
 
 			$privacy = get_privacy_policy_url();

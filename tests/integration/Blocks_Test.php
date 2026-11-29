@@ -498,7 +498,7 @@ final class Blocks_Test extends Test_Case {
 
 		// As `comment_form()` (WCAG 1.3.5, F-266).
 		$this->assertMatchesRegularExpression( '/<input type="email"[^>]* name="email"[^>]* autocomplete="email"/', $html );
-		$this->assertMatchesRegularExpression( '/<input type="text"[^>]* name="name"[^>]* autocomplete="name"/', $html );
+		$this->assertMatchesRegularExpression( '/<input type="text"[^>]* name="easyq_author"[^>]* autocomplete="name"/', $html );
 	}
 
 	public function test_forms_ask_visitors_to_log_in(): void {

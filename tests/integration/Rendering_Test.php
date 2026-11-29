@@ -267,4 +267,131 @@ final class Rendering_Test extends Test_Case {
 		Render::reset_ids();
 		$this->assertSame( 'easyq-x', Render::unique_id( 'easyq-x' ) );
 	}
+
+	/**
+	 * Returns the names of the fields of the forms in HTML, by method.
+	 *
+	 * @param string $html HTML.
+	 * @return array{get: array<string, true>, post: array<string, true>, forms: array<string, true>}
+	 */
+	private static function form_fields( string $html ): array {
+		$found = array(
+			'get'   => array(),
+			'post'  => array(),
+			'forms' => array(),
+		);
+		preg_match_all( '~<form\b([^>]*)>(.*?)</form>~s', $html, $forms, PREG_SET_ORDER );
+		foreach ( $forms as $form ) {
+			$method = 1 === preg_match( '/\smethod="post"/i', $form[1] ) ? 'post' : 'get';
+			preg_match_all( '/<(?:input|select|textarea|button)\b[^>]*\sname="([^"]+)"/', $form[2], $names );
+			foreach ( $names[1] as $name ) {
+				$found[ $method ][ html_entity_decode( $name ) ] = true;
+			}
+			if ( 1 === preg_match( '/name="easyq_form" value="([a-z_]+)"/', $form[2], $name ) ) {
+				$found['forms'][ $name[1] ] = true;
+			}
+		}
+
+		return $found;
+	}
+
+	public function test_no_field_of_a_form_is_named_like_a_public_query_variable(): void {
+		global $wp;
+		// The public query variables core takes from a request, posted or not (`WP::parse_request()`):
+		// its list, the filter, and the query variables of viewable post types and taxonomies.
+		$public = apply_filters( 'query_vars', $wp->public_query_vars );
+		foreach ( get_post_types( array(), 'objects' ) as $type ) {
+			if ( is_post_type_viewable( $type ) && is_string( $type->query_var ) && '' !== $type->query_var ) {
+				$public[] = $type->query_var;
+			}
+		}
+		foreach ( get_taxonomies( array(), 'objects' ) as $taxonomy ) {
+			if ( is_string( $taxonomy->query_var ) && '' !== $taxonomy->query_var ) {
+				$public[] = $taxonomy->query_var;
+			}
+		}
+		$this->assertContains( 'name', $public );
+		$this->assertContains( 'author', $public, 'Core\'s comment form names its field `author` because it posts to wp-comments-post.php.' );
+		$this->assertContains( \EasyQ\Frontend\Routes::ROUTE_VAR, $public );
+
+		// The pages of easyQ with every form: as a guest who may name themselves and as an
+		// administrator, with comments on and the question in edit mode and closing.
+		Options::update(
+			'posting',
+			array(
+				'comment_on_qs'          => true,
+				'allow_anonymous_naming' => true,
+			)
+		);
+		Options::update(
+			'permissions',
+			array(
+				'permit_post_q' => \EasyQ\Users\Permits::ALL,
+				'permit_post_a' => \EasyQ\Users\Permits::ALL,
+				'permit_post_c' => \EasyQ\Users\Permits::ALL,
+			)
+		);
+		Options::update( 'users', array( 'avatar_allow_upload' => true ) );
+		$author   = $this->user();
+		$other    = $this->user();
+		$question = $this->ask( $author );
+		$answer   = $this->answer( $other, $question );
+		$this->comment( $author, $question, $answer );
+		$routes = array(
+			new Route( 'question', $question ),
+			new Route( 'ask' ),
+			new Route( 'account' ),
+			new Route( 'feedback' ),
+			new Route( 'messages' ),
+			new Route( 'user', get_userdata( (int) $other->user_id ) ),
+			new Route( 'unsubscribe' ),
+		);
+		$found  = array(
+			'get'   => array(),
+			'post'  => array(),
+			'forms' => array(),
+		);
+		foreach ( array( 0, $this->administrator(), (int) $author->user_id ) as $viewer ) {
+			wp_set_current_user( $viewer );
+			$_GET = array(
+				\EasyQ\Blocks\Render\Forms::EDIT_VAR => (string) $question->id,
+			);
+			foreach ( $routes as $route ) {
+				Block_Context::router()->set_current( $route );
+				foreach ( WP_Block_Type_Registry::get_instance()->get_all_registered() as $name => $type ) {
+					if ( ! str_starts_with( $name, 'easyq/' ) ) {
+						continue;
+					}
+					Lists::reset();
+					$html  = ( new WP_Block(
+						array(
+							'blockName'    => $name,
+							'attrs'        => array( 'questionId' => $question->id ),
+							'innerBlocks'  => parse_blocks( '<!-- wp:easyq/post-title /--><!-- wp:easyq/post-votes /-->' ),
+							'innerHTML'    => '',
+							'innerContent' => array( null, null ),
+						),
+						array( 'easyq/postId' => $question->id )
+					) )->render();
+					$found = array_merge_recursive( $found, self::form_fields( $html ) );
+				}
+			}
+		}
+		$_GET = array();
+		Block_Context::router()->set_current( null );
+
+		$this->assertSame( array(), array_values( array_intersect( array_keys( $found['post'] ), $public ) ), 'A posted field named like a public query variable becomes one; one that differs from the address ends in "A variable mismatch has been detected."' );
+		$own = array( \EasyQ\Frontend\Routes::ROUTE_VAR, \EasyQ\Frontend\Routes::ARG_VAR, \EasyQ\Frontend\Routes::SECTION_VAR );
+		$this->assertSame( array(), array_values( array_diff( array_intersect( array_keys( $found['get'] ), $public ), $own ) ), 'A search form of easyQ sends no query variable of core.' );
+		$this->assertArrayHasKey( 'easyq_author', $found['post'], 'The form of a guest who may name themselves was reached.' );
+
+		// The forms rendered here are the forms the handler takes, with their fields; the fields
+		// of a form not reached here are checked from the list of the handler.
+		$fields = (array) ( new \ReflectionClassConstant( \EasyQ\Frontend\Form_Handler::class, 'FIELDS' ) )->getValue();
+		$this->assertSame( array(), array_values( array_diff( array_keys( $found['forms'] ), array_keys( $fields ) ) ) );
+		$this->assertGreaterThanOrEqual( 10, count( $found['forms'] ), implode( ', ', array_keys( $found['forms'] ) ) );
+		foreach ( $fields as $form => $names ) {
+			$this->assertSame( array(), array_values( array_intersect( (array) $names, $public ) ), "Fields of the form $form" );
+		}
+	}
 }

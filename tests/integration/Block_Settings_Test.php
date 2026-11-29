@@ -510,7 +510,7 @@ final class Block_Settings_Test extends Test_Case {
 
 		$this->assertStringContainsString( '<p class="comment-form-comment"><label for="easyq-answer-content">', $html );
 		$this->assertStringContainsString( '<p class="comment-form-email"><label for="easyq-answer-email">', $html );
-		$this->assertStringContainsString( '<p class="comment-form-author"><label for="easyq-answer-name">', $html );
+		$this->assertStringContainsString( '<p class="comment-form-author"><label for="easyq-answer-easyq_author">', $html );
 		$this->assertStringContainsString( '<p class="comment-form-cookies-consent"><label><input type="checkbox" name="notify"', $html );
 		$this->assertStringContainsString( '<p class="comment-notes"><small>', $html );
 		$this->assertStringContainsString( '<p class="form-submit wp-block-button"><button type="submit" class="wp-block-button__link wp-element-button">Answer</button></p>', $html );

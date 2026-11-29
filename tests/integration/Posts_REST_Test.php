@@ -368,7 +368,7 @@ final class Posts_REST_Test extends REST_Test_Case {
 		// As Question2Answer offers the field to the author (pages/question-post.php); stored as typed (F-262).
 		\EasyQ\Blocks\Block_Context::router()->set_current( new \EasyQ\Frontend\Route( 'question', $question ) );
 		// Filled by the browser as core's comment form (`autocomplete="name"`, WCAG 1.3.5, F-266).
-		$this->assertMatchesRegularExpression( '/<input type="text"[^>]* name="name"[^>]* autocomplete="name"/', \EasyQ\Blocks\Render\Forms::edit_form( $question ) );
+		$this->assertMatchesRegularExpression( '/<input type="text"[^>]* name="easyq_author"[^>]* autocomplete="name"/', \EasyQ\Blocks\Render\Forms::edit_form( $question ) );
 		$this->assertSame( 200, $this->request( 'PUT', '/questions/' . $question->id, array( 'name' => "Ada <3 %ab\t" ) )->get_status() );
 		Services::posts()->forget( $question->id );
 		$this->assertSame( 'Ada <3 %ab', $this->post( $question->id )->author_name );
@@ -376,7 +376,7 @@ final class Posts_REST_Test extends REST_Test_Case {
 		// Not someone else, who edits with an account.
 		unset( $_COOKIE[ $cookie ] );
 		wp_set_current_user( $this->administrator() );
-		$this->assertStringNotContainsString( 'name="name"', \EasyQ\Blocks\Render\Forms::edit_form( $this->post( $question->id ) ) );
+		$this->assertStringNotContainsString( 'name="easyq_author"', \EasyQ\Blocks\Render\Forms::edit_form( $this->post( $question->id ) ) );
 		$this->request( 'PUT', '/questions/' . $question->id, array( 'name' => 'Not the author' ) );
 		Services::posts()->forget( $question->id );
 		$this->assertSame( 'Ada <3 %ab', $this->post( $question->id )->author_name );

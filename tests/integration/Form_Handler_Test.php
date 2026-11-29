@@ -175,6 +175,45 @@ final class Form_Handler_Test extends REST_Test_Case {
 		$this->assertSame( array( 'forms', 'php' ), $ids[0]->tag_list() );
 	}
 
+	public function test_the_name_of_a_guest_reaches_the_rest_api_and_its_error_its_field(): void {
+		Options::update( 'posting', array( 'allow_anonymous_naming' => true ) );
+		Options::update( 'permissions', array( 'permit_post_a' => \EasyQ\Users\Permits::ALL ) );
+		$question = $this->ask( $this->user() );
+		wp_set_current_user( 0 );
+		$from = URLs::question( $question );
+
+		// The field is not named `name`: core would take it as its query variable (F-301).
+		$this->assertNotSame(
+			'',
+			$this->submit(
+				'answer',
+				array(
+					'easyq_post'   => (string) $question->id,
+					'content'      => 'An answer of a guest who names themselves.',
+					'easyq_author' => 'Grace <3',
+				),
+				true,
+				$from
+			)
+		);
+		global $wpdb;
+		$id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(id) FROM %i WHERE parent_id = %d', \EasyQ\Database\Schema::table( 'posts' ), $question->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The answer just posted, in a test.
+		$this->assertSame( 'Grace <3', $this->post( $id )->author_name );
+
+		$this->submit(
+			'answer',
+			array(
+				'easyq_post'   => (string) $question->id,
+				'content'      => 'Another answer of a guest who names themselves.',
+				'easyq_author' => "Grace \xff",
+			),
+			true,
+			$from
+		);
+		$this->assertNotSame( '', Flash::error( 'answer', 'easyq_author', $question->id ), 'The error of the REST parameter `name` shows at its field.' );
+		$this->assertSame( "Grace \xff", Flash::kept( 'answer', 'easyq_author', $question->id ) );
+	}
+
 	public function test_keeps_values_and_field_errors_after_failures(): void {
 		$this->login();
 

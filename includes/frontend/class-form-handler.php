@@ -49,10 +49,10 @@ final class Form_Handler {
 	 * @var array<string, string[]>
 	 */
 	private const FIELDS = array(
-		'ask'                => array( 'title', 'content', 'tags', 'category', 'notify', 'email', 'name', 'remember', 'extra', 'follow' ),
-		'answer'             => array( 'content', 'notify', 'email', 'name', 'remember' ),
-		'comment'            => array( 'content', 'notify', 'email', 'name', 'remember' ),
-		'edit'               => array( 'title', 'content', 'tags', 'category', 'extra', 'silent', 'name' ),
+		'ask'                => array( 'title', 'content', 'tags', 'category', 'notify', 'email', 'easyq_author', 'remember', 'extra', 'follow' ),
+		'answer'             => array( 'content', 'notify', 'email', 'easyq_author', 'remember' ),
+		'comment'            => array( 'content', 'notify', 'email', 'easyq_author', 'remember' ),
+		'edit'               => array( 'title', 'content', 'tags', 'category', 'extra', 'silent', 'easyq_author' ),
 		'vote'               => array( 'vote' ),
 		'action'             => array( 'answer', 'duplicate_of', 'note', 'parent', 'category' ),
 		'account'            => array( 'remove_avatar', 'notifications', 'messages', 'wall', 'newsletter' ),
@@ -64,9 +64,26 @@ final class Form_Handler {
 		'wall'               => array( 'content' ),
 		'wall_delete'        => array(),
 		'message'            => array( 'content', 'to' ),
-		'feedback'           => array( 'message', 'name', 'email', 'previous' ),
+		'feedback'           => array( 'message', 'easyq_author', 'email', 'previous' ),
 		'message_delete'     => array(),
 	);
+
+	/**
+	 * Fields of the forms named otherwise than the parameter of the REST API they fill.
+	 *
+	 * The forms post to the page itself, and core takes its public query variables from a
+	 * posted form as well (`WP::parse_request()`, wp-includes/class-wp.php:318-331): a field
+	 * named `name` becomes the query variable of a post's slug, and one that differs from the
+	 * address ends in "A variable mismatch has been detected.". Core's comment form can name the
+	 * field `author` because it posts to `wp-comments-post.php`; `author` is a public query
+	 * variable as well, so the name of a guest carries the prefix of the plugin, as the hidden
+	 * fields do.
+	 *
+	 * @since 0.1.0
+	 *
+	 * @var array<string, string>
+	 */
+	private const PARAMS = array( 'easyq_author' => 'name' );
 
 	/**
 	 * Forms a visitor sends without the key of the browser: the links of emails carry a token
@@ -301,7 +318,7 @@ final class Form_Handler {
 		}
 		foreach ( $params as $key => $value ) {
 			// The choice "no category" of a form is empty; the REST API takes it as null.
-			$request->set_param( $key, 'category' === $key && '' === $value ? null : $value );
+			$request->set_param( self::PARAMS[ $key ] ?? $key, 'category' === $key && '' === $value ? null : $value );
 		}
 		// The delete button of a wall post deletes it for good, which the REST API asks to confirm.
 		if ( 'wall_delete' === $form ) {
@@ -320,12 +337,13 @@ final class Form_Handler {
 			$data    = $error->get_error_data();
 			$fields  = array();
 			$missing = 'rest_missing_callback_param' === $error->get_error_code();
+			$names   = array_flip( self::PARAMS );
 			foreach ( is_array( $data ) && is_array( $data['params'] ?? null ) ? $data['params'] : array() as $field => $message ) {
 				if ( is_string( $field ) && is_string( $message ) ) {
-					$fields[ $field ] = $message;
+					$fields[ $names[ $field ] ?? $field ] = $message;
 				} elseif ( $missing && is_string( $message ) ) {
 					// Core lists the names of missing parameters, e.g. of a field sent as a list.
-					$fields[ $message ] = __( 'Please fill in this field.', 'easyq' );
+					$fields[ $names[ $message ] ?? $message ] = __( 'Please fill in this field.', 'easyq' );
 				}
 			}
 
