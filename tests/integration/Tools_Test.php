@@ -263,6 +263,43 @@ final class Tools_Test extends Test_Case {
 		$this->assertIsArray( $tools->run( $actor, 'reindex' ) );
 	}
 
+	public function test_a_stale_lock_is_taken_over_by_one_starter_only(): void {
+		global $wpdb;
+		$tools = new Tools();
+		$actor = Actor::user( $this->administrator() );
+
+		// Five minutes without a batch end a run (F-287), not less.
+		update_option( Tools::RUN_OPTION, 'live|' . ( time() - 5 * MINUTE_IN_SECONDS + 10 ), false );
+		$this->assertWPError( $tools->run( $actor, 'refill_events' ), 'A run that sent a batch in the last five minutes goes on.' );
+		update_option( Tools::RUN_OPTION, 'gone|' . ( time() - 5 * MINUTE_IN_SECONDS - 1 ), false );
+		$taken = $tools->run( $actor, 'refill_events' );
+		$this->assertIsArray( $taken );
+		$this->assertStringStartsWith( $taken['run'] . '|', (string) get_option( Tools::RUN_OPTION ) );
+
+		// Another starter takes the stale lock between the read and the write of this one: the
+		// write compares, as Newsletter::lock() does, and this starter waits.
+		update_option( Tools::RUN_OPTION, 'gone|' . ( time() - HOUR_IN_SECONDS ), false );
+		$other = 'other|' . time();
+		$race  = static function ( string $query ) use ( &$race, $wpdb, $other ): string {
+			if ( str_starts_with( $query, 'UPDATE' ) && str_contains( $query, Tools::RUN_OPTION ) ) {
+				remove_filter( 'query', $race );
+				$wpdb->update( $wpdb->options, array( 'option_value' => $other ), array( 'option_name' => Tools::RUN_OPTION ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The other starter, in a test.
+			}
+			return $query;
+		};
+		add_filter( 'query', $race );
+		$second = $tools->run( $actor, 'refill_events' );
+		remove_filter( 'query', $race );
+		$this->assertWPError( $second );
+		$this->assertSame( 409, $second->get_error_data()['status'] ?? null );
+		wp_cache_delete( Tools::RUN_OPTION, 'options' );
+		$this->assertSame( $other, get_option( Tools::RUN_OPTION ), 'The lock of the other starter stays.' );
+
+		// A persistent cache that still lists the option as missing does not hide a live lock.
+		wp_cache_set( 'notoptions', array( Tools::RUN_OPTION => true ), 'options' );
+		$this->assertWPError( $tools->run( $actor, 'refill_events' ) );
+	}
+
 	public function test_the_command_line_offers_every_tool(): void {
 		$doc = (string) ( new \ReflectionMethod( \EasyQ\CLI\Command::class, 'recalc' ) )->getDocComment();
 		$this->assertSame( 1, preg_match( '/options:\s*\n((?:\s*\*\s+- [a-z-]+\n)+)/', $doc, $list ) );

@@ -397,16 +397,28 @@ final class Tools {
 			return $token;
 		}
 
-		wp_cache_delete( self::RUN_OPTION, 'options' );
-		$held           = get_option( self::RUN_OPTION );
+		// Read from the table, not through the object cache: a persistent cache may still list the
+		// option as missing (`notoptions`) although another request has just inserted it.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The lock must be read as stored.
+		$held           = $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, self::RUN_OPTION ) );
 		[ $owner, $at ] = array_pad( explode( '|', is_string( $held ) ? $held : '' ), 2, '0' );
-		if ( $owner !== $token && (int) $at > time() - 5 * MINUTE_IN_SECONDS ) {
-			return new WP_Error( 'easyq_tools_running', __( 'The tools are running already, from another screen or the command line. Please wait until they are done.', 'easyq' ), array( 'status' => 409 ) );
+		$busy           = new WP_Error( 'easyq_tools_running', __( 'The tools are running already, from another screen or the command line. Please wait until they are done.', 'easyq' ), array( 'status' => 409 ) );
+		if ( ! is_string( $held ) || ( $owner !== $token && (int) $at > time() - 5 * MINUTE_IN_SECONDS ) ) {
+			return $busy;
+		}
+		if ( $held === $value ) {
+			// The next batch of the same run in the same second: nothing to change.
+			return $token;
 		}
 
-		update_option( self::RUN_OPTION, $value, false );
+		// The next batch of the run, or the lock of a run without a batch for five minutes: taken
+		// only if no other request took it first, in one statement, as `Newsletter::lock()`, so
+		// that two starters that both saw it stale do not both run.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- An atomic compare and set of the lock.
+		$taken = $wpdb->query( (string) $wpdb->prepare( 'UPDATE %i SET option_value = %s WHERE option_name = %s AND option_value = %s', $wpdb->options, $value, self::RUN_OPTION, $held ) );
+		wp_cache_delete( self::RUN_OPTION, 'options' );
 
-		return $token;
+		return 1 === $taken ? $token : $busy;
 	}
 
 	/**
