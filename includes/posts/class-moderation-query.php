@@ -112,8 +112,8 @@ final class Moderation_Query {
 		// The newest first, the most flagged first in the flagged view, as core lists its posts by date.
 		$order = 1 === $v['flagged'] ? 'flag_count DESC, created DESC, id DESC' : 'created DESC, id DESC';
 		$ids   = DB::int_col(
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The conditions of where(), each with its placeholders; custom tables without a WordPress API.
-			$wpdb->get_col( (string) $wpdb->prepare( "SELECT id FROM %i WHERE $where ORDER BY $order LIMIT %d, %d", array_merge( array( Schema::table( 'posts' ) ), $args, array( ( $page - 1 ) * $per_page, $per_page ) ) ) )
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The conditions of where(), each with its placeholders; custom tables without a WordPress API.
+			$wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE $where ORDER BY $order LIMIT %d, %d", array_merge( array( Schema::table( 'posts' ) ), $args, array( ( $page - 1 ) * $per_page, $per_page ) ) ) )
 		);
 
 		$found = $this->posts->find_many( $ids );
@@ -209,8 +209,8 @@ final class Moderation_Query {
 		$wpdb             = DB::wpdb();
 		[ $where, $args ] = $this->where( $v );
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The conditions of where(), each with its placeholders; custom tables without a WordPress API.
-		return (int) $wpdb->get_var( (string) $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE $where", array_merge( array( Schema::table( 'posts' ) ), $args ) ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The conditions of where(), each with its placeholders; custom tables without a WordPress API.
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE $where", array_merge( array( Schema::table( 'posts' ) ), $args ) ) );
 	}
 
 	/**

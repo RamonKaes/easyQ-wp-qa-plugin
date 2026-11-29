@@ -105,21 +105,12 @@ final class IP_Retention {
 
 		$wpdb    = DB::wpdb();
 		$cookies = Schema::table( 'cookies' );
-		$sql     = $wpdb->prepare( 'UPDATE %i SET created_ip = NULL WHERE created_ip IS NOT NULL AND created < %s', $cookies, $cutoff );
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
-		$sql = $wpdb->prepare( 'UPDATE %i SET written_ip = NULL WHERE written_ip IS NOT NULL AND COALESCE(written, created) < %s', $cookies, $cutoff );
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET created_ip = NULL WHERE created_ip IS NOT NULL AND created < %s', $cookies, $cutoff ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET written_ip = NULL WHERE written_ip IS NOT NULL AND COALESCE(written, created) < %s', $cookies, $cutoff ) );
 		// A counter counts only within its hour, see Limits::used().
-		$sql = $wpdb->prepare( 'DELETE FROM %i WHERE period < %d', Schema::table( 'iplimits' ), Limits::period() );
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE period < %d', Schema::table( 'iplimits' ), Limits::period() ) );
 	}
 }

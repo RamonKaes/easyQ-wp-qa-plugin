@@ -152,7 +152,7 @@ final class Feeds {
 	 * @since 0.1.0
 	 *
 	 * @param mixed $headers HTTP headers.
-	 * @return mixed string|false>
+	 * @return mixed The headers without the cache headers of WordPress; any other value as it came.
 	 */
 	public function headers( mixed $headers ): mixed {
 		// Another filter may hand on any type; it is passed on unchanged, as core does.

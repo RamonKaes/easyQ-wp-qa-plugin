@@ -56,7 +56,7 @@ final class Page_Meta {
 	 * @since 0.1.0
 	 *
 	 * @param mixed $parts Title parts.
-	 * @return mixed string>
+	 * @return mixed The title parts of a Q&A page; any other value as it came.
 	 */
 	public function title( mixed $parts ): mixed {
 		// Another filter may hand on any type; it is passed on unchanged, as core does.
@@ -125,7 +125,7 @@ final class Page_Meta {
 	 * @since 0.1.0
 	 *
 	 * @param mixed $robots Robots directives.
-	 * @return mixed bool|string>
+	 * @return mixed The robots directives; any other value as it came.
 	 */
 	public function robots( mixed $robots ): mixed {
 		// Another filter may hand on any type; it is passed on unchanged, as core does.

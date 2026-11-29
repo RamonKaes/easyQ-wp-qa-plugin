@@ -202,10 +202,9 @@ final class Notices {
 		}
 
 		$wpdb = DB::wpdb();
-		$sql  = $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d AND id = %d', Schema::table( 'usernotices' ), $actor->user_id, (int) $id );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared here; custom tables without a WordPress API.
-		return null !== $sql && (int) $wpdb->query( $sql ) > 0;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		return (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d AND id = %d', Schema::table( 'usernotices' ), $actor->user_id, (int) $id ) ) > 0;
 	}
 
 	/**

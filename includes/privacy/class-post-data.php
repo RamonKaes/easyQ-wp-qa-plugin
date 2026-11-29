@@ -356,16 +356,15 @@ final class Post_Data {
 
 		$wpdb  = DB::wpdb();
 		$table = Schema::table( 'posts' );
-		$sql   = $replies_first
-			? $wpdb->prepare( "SELECT * FROM %i WHERE user_id = %d OR last_user_id = %d OR (user_id IS NULL AND notify = %s) ORDER BY LEFT(type, 1) = 'C' DESC, LEFT(type, 1) = 'A' DESC, id DESC LIMIT %d OFFSET %d", $table, $user_id, $user_id, $email, $limit, $offset )
-			: $wpdb->prepare( 'SELECT * FROM %i WHERE user_id = %d OR last_user_id = %d OR (user_id IS NULL AND notify = %s) ORDER BY id LIMIT %d OFFSET %d', $table, $user_id, $user_id, $email, $limit, $offset );
-		// Not reachable: prepare() with a fixed format never returns null; the check keeps the type.
-		if ( null === $sql ) {
-			return array();
+		if ( $replies_first ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE user_id = %d OR last_user_id = %d OR (user_id IS NULL AND notify = %s) ORDER BY LEFT(type, 1) = 'C' DESC, LEFT(type, 1) = 'A' DESC, id DESC LIMIT %d OFFSET %d", $table, $user_id, $user_id, $email, $limit, $offset ) );
+		} else {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE user_id = %d OR last_user_id = %d OR (user_id IS NULL AND notify = %s) ORDER BY id LIMIT %d OFFSET %d', $table, $user_id, $user_id, $email, $limit, $offset ) );
 		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-		return array_values( array_map( array( Post::class, 'from_row' ), DB::rows( $wpdb->get_results( $sql ) ) ) );
+		return array_values( array_map( array( Post::class, 'from_row' ), DB::rows( $rows ) ) );
 	}
 
 	/**

@@ -1,0 +1,23 @@
+<?php
+/**
+ * Corrects the stub of `wpdb::query()` for PHPStan.
+ *
+ * The stub wants a string, while `wpdb::prepare()` may return null. Core hands the result of
+ * `prepare()` straight to `query()`, which returns false for an empty query
+ * (wp-includes/class-wpdb.php, `if ( ! $query )` in `query()`); the plugin writes its queries
+ * the same way.
+ *
+ * @package easyQ
+ */
+
+// phpcs:ignoreFile -- A stub for PHPStan, not loaded by WordPress.
+
+class wpdb {
+	/**
+	 * Performs a database query.
+	 *
+	 * @param string|null $query Database query, or null if `prepare()` had nothing to prepare.
+	 * @return int|bool
+	 */
+	public function query( $query ) {}
+}

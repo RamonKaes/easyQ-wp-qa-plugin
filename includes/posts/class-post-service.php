@@ -1256,17 +1256,16 @@ final class Post_Service {
 
 		$wpdb = DB::wpdb();
 
-		$sql = $wpdb->prepare(
-			'UPDATE %i SET user_id = %d, last_user_id = IF(updated IS NULL, last_user_id, COALESCE(last_user_id, %d)) WHERE id = %d',
-			Schema::table( 'posts' ),
-			$actor->user_id,
-			$actor->user_id,
-			$post->id
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i SET user_id = %d, last_user_id = IF(updated IS NULL, last_user_id, COALESCE(last_user_id, %d)) WHERE id = %d',
+				Schema::table( 'posts' ),
+				$actor->user_id,
+				$actor->user_id,
+				$post->id
+			)
 		);
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
 		$this->posts->forget( $post->id );
 		// The own vote goes, with what follows it: the counts of the post, the highest vote of the
 		// answers of its question, the hotness.

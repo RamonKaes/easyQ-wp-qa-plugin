@@ -337,16 +337,15 @@ final class Uninstaller {
 	private static function delete_transients(): void {
 		$wpdb = DB::wpdb();
 
-		$sql = $wpdb->prepare(
-			'DELETE FROM %i WHERE option_name LIKE %s OR option_name LIKE %s',
-			$wpdb->options,
-			$wpdb->esc_like( '_transient_' . self::TRANSIENT_PREFIX ) . '%',
-			$wpdb->esc_like( '_transient_timeout_' . self::TRANSIENT_PREFIX ) . '%'
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-off cleanup on uninstall; no API deletes transients by prefix.
+		$wpdb->query(
+			$wpdb->prepare(
+				'DELETE FROM %i WHERE option_name LIKE %s OR option_name LIKE %s',
+				$wpdb->options,
+				$wpdb->esc_like( '_transient_' . self::TRANSIENT_PREFIX ) . '%',
+				$wpdb->esc_like( '_transient_timeout_' . self::TRANSIENT_PREFIX ) . '%'
+			)
 		);
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- One-off cleanup on uninstall; no API deletes transients by prefix. Prepared above.
-			$wpdb->query( $sql );
-		}
 		wp_cache_delete( 'alloptions', 'options' );
 	}
 
@@ -453,11 +452,8 @@ final class Uninstaller {
 
 		foreach ( $deleted as $site_id ) {
 			foreach ( Schema::table_names( $wpdb->get_blog_prefix( $site_id ) ) as $table ) {
-				$sql = $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table );
-				if ( null !== $sql ) {
-					// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; the tables of easyQ of a site that no longer exists.
-					$wpdb->query( $sql );
-				}
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The tables of easyQ of a site that no longer exists.
+				$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table ) );
 			}
 			self::delete_meta_with_prefix( $wpdb->get_blog_prefix( $site_id ) . self::USER_META_PREFIX );
 			Installer::forget_site( $site_id );

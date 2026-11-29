@@ -1,8 +1,9 @@
 * text=auto eol=lf
 
 # Kept out of `git archive` (the source downloads of GitHub). The release archive is
-# built by `npm run plugin-zip` from the `files` of package.json; Docs_Test checks
-# that both leave out the same paths.
+# built by `npm run plugin-zip` from the `files` of package.json and what npm-packlist
+# always adds (package.json, README, LICENSE); Docs_Test checks that both leave out the
+# same paths.
 /.github                     export-ignore
 /docs                        export-ignore
 /tests                       export-ignore
@@ -14,7 +15,6 @@
 /.wp-env.test.json           export-ignore
 /composer.json               export-ignore
 /composer.lock               export-ignore
-/package.json                export-ignore
 /package-lock.json           export-ignore
 /phpcs.xml.dist              export-ignore
 /phpstan.neon.dist           export-ignore
@@ -23,4 +23,3 @@
 /phpunit-unit.xml.dist       export-ignore
 /playwright.config.js        export-ignore
 /webpack.config.js           export-ignore
-/README.md                   export-ignore

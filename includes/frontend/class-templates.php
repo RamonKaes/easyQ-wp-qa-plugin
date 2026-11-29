@@ -203,7 +203,7 @@ final class Templates {
 			}
 		}
 
-		// Not reachable: core activates no classic theme without index.php; the view keeps the page working if one is.
+		// Filters of `page_template`, `singular_template` and `index_template` may leave no file (`get_query_template()`); the view keeps the page working then.
 		return \EasyQ\PLUGIN_DIR . '/includes/frontend/views/classic.php';
 	}
 
@@ -337,7 +337,7 @@ final class Templates {
 	 * @since 0.1.0
 	 *
 	 * @param mixed $args Comment query arguments.
-	 * @return mixed mixed>
+	 * @return mixed The arguments, marked for the page of a Q&A page; any other value as it came.
 	 */
 	public static function classic_comment_query( mixed $args ): mixed {
 		// Another filter may hand on any type; it is passed on unchanged, as core does.

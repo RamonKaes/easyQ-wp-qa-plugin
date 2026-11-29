@@ -45,7 +45,7 @@ final class Privacy {
 	 * @since 0.1.0
 	 *
 	 * @param mixed $exporters Exporters.
-	 * @return mixed mixed>
+	 * @return mixed The exporters with those of easyQ; any other value as it came.
 	 */
 	public function add_exporters( mixed $exporters ): mixed {
 		// Another filter may hand on any type; it is passed on unchanged, as core does.
@@ -102,7 +102,7 @@ final class Privacy {
 	 * @since 0.1.0
 	 *
 	 * @param mixed $erasers Erasers.
-	 * @return mixed mixed>
+	 * @return mixed The erasers with those of easyQ; any other value as it came.
 	 */
 	public function add_erasers( mixed $erasers ): mixed {
 		// Another filter may hand on any type; it is passed on unchanged, as core does.
@@ -332,11 +332,8 @@ final class Privacy {
 		$removed = 0;
 		if ( false !== $user ) {
 			$wpdb = DB::wpdb();
-			$sql  = $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d', Schema::table( 'usernotices' ), $user->ID );
-			if ( null !== $sql ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				$removed = (int) $wpdb->query( $sql );
-			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$removed = (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d', Schema::table( 'usernotices' ), $user->ID ) );
 			Site_Meta::delete( $user->ID, Notices::WELCOME_META );
 		}
 
@@ -518,11 +515,8 @@ final class Privacy {
 		$removed = 0;
 		if ( false !== $user ) {
 			$wpdb = DB::wpdb();
-			$sql  = $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d', Schema::table( 'userfavorites' ), $user->ID );
-			if ( null !== $sql ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				$removed = (int) $wpdb->query( $sql );
-			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$removed = (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d', Schema::table( 'userfavorites' ), $user->ID ) );
 		}
 
 		return array(

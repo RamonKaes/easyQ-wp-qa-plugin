@@ -196,12 +196,12 @@ final class Favorites {
 
 		$wpdb  = DB::wpdb();
 		$table = Schema::table( 'userfavorites' );
-		$sql   = $favorite
-			? $wpdb->prepare( 'INSERT IGNORE INTO %i (user_id, entity_type, entity_id, no_user_events) VALUES (%d, %s, %d, 0)', $table, $user_id, $code, $entity )
-			: $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d AND entity_type = %s AND entity_id = %d', $table, $user_id, $code, $entity );
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
+		if ( $favorite ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (user_id, entity_type, entity_id, no_user_events) VALUES (%d, %s, %d, 0)', $table, $user_id, $code, $entity ) );
+		} else {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d AND entity_type = %s AND entity_id = %d', $table, $user_id, $code, $entity ) );
 		}
 		unset( $this->loaded[ $user_id . ':' . $code ] );
 
@@ -319,10 +319,7 @@ final class Favorites {
 	 */
 	public static function forget( string $type, int $id ): void {
 		$wpdb = DB::wpdb();
-		$sql  = $wpdb->prepare( 'DELETE FROM %i WHERE entity_type = %s AND entity_id = %d', Schema::table( 'userfavorites' ), self::TYPES[ $type ] ?? '', $id );
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE entity_type = %s AND entity_id = %d', Schema::table( 'userfavorites' ), self::TYPES[ $type ] ?? '', $id ) );
 	}
 }

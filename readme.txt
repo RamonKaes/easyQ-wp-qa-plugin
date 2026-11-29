@@ -73,7 +73,7 @@ In the admin menu under easyQ → Settings. The tabs are General, Permissions, E
 
 = What do the tools do? =
 
-Under easyQ → Tools you can recount the answers, votes and flags of all posts, rebuild the search index, and recalculate points and categories, for example after importing data. Each tool runs in small steps with a progress bar, so it also works on large sites.
+Under easyQ → Tools you can recount the answers, votes and flags of all posts, rebuild the search index, recalculate points and categories, and refill what the updates pages of users show, for example after importing data. Another tool deletes all hidden posts that have no answers or comments of their own; it asks first, because this cannot be undone. Each tool runs in small steps with a progress bar, so it also works on large sites.
 
 = Where do I moderate posts? =
 

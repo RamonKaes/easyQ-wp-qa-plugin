@@ -106,7 +106,7 @@ final class Avatars {
 	 *
 	 * @param mixed $args        Avatar arguments.
 	 * @param mixed $id_or_email User ID, email, user, post or comment.
-	 * @return mixed mixed>
+	 * @return mixed The avatar arguments, with the uploaded avatar if there is one; any other value as it came.
 	 */
 	public function avatar_data( mixed $args, mixed $id_or_email ): mixed {
 		// Another filter may hand on any type; it is passed on unchanged, as core does.

@@ -259,36 +259,34 @@ final class Limits {
 		$wpdb   = DB::wpdb();
 
 		if ( null !== $actor->user_id ) {
-			$sql = $wpdb->prepare(
-				'INSERT INTO %i (user_id, action, period, count) VALUES (%d, %s, %d, 1) ON DUPLICATE KEY UPDATE count = IF(period = %d, count + 1, 1), period = %d',
-				Schema::table( 'userlimits' ),
-				$actor->user_id,
-				$action,
-				$period,
-				$period,
-				$period
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->query(
+				$wpdb->prepare(
+					'INSERT INTO %i (user_id, action, period, count) VALUES (%d, %s, %d, 1) ON DUPLICATE KEY UPDATE count = IF(period = %d, count + 1, 1), period = %d',
+					Schema::table( 'userlimits' ),
+					$actor->user_id,
+					$action,
+					$period,
+					$period,
+					$period
+				)
 			);
-			if ( null !== $sql ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				$wpdb->query( $sql );
-			}
 		}
 
 		$ip = self::ip_key( $actor );
 		if ( '' !== $ip ) {
-			$sql = $wpdb->prepare(
-				'INSERT INTO %i (ip, action, period, count) VALUES (%s, %s, %d, 1) ON DUPLICATE KEY UPDATE count = IF(period = %d, count + 1, 1), period = %d',
-				Schema::table( 'iplimits' ),
-				$ip,
-				$action,
-				$period,
-				$period,
-				$period
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->query(
+				$wpdb->prepare(
+					'INSERT INTO %i (ip, action, period, count) VALUES (%s, %s, %d, 1) ON DUPLICATE KEY UPDATE count = IF(period = %d, count + 1, 1), period = %d',
+					Schema::table( 'iplimits' ),
+					$ip,
+					$action,
+					$period,
+					$period,
+					$period
+				)
 			);
-			if ( null !== $sql ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				$wpdb->query( $sql );
-			}
 		}
 	}
 

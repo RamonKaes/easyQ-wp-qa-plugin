@@ -66,8 +66,9 @@ your theme decides how it looks.
   Comments screen, with the posts awaiting approval counted in the menu and the admin
   bar, and blocking of IP addresses
 - A dashboard with the figures of the Q&A area, and maintenance tools that recount
-  posts, rebuild the search index and recalculate points and categories, also on the
-  command line with `wp easyq recalc`
+  posts, rebuild the search index, recalculate points and categories, refill the
+  updates pages of users and delete hidden posts, also on the command line with
+  `wp easyq recalc`
 - Site Health tests of the database tables, the permalinks and the read-only mode,
   and an easyQ section on the Info tab
 - A REST API for every action and documented hooks for extensions
@@ -79,7 +80,7 @@ your theme decides how it looks.
 ## What is next
 
 easyQ is built in phases, see the
-[phase plan](docs/feature-mapping.md#13-phases):
+[phase plan](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/docs/feature-mapping.md#13-phases):
 
 1. **Release:** translations (German included), screenshots and the wordpress.org
    release
@@ -119,8 +120,8 @@ checks, and the official Plugin Check.
 - **High compatibility.** Everything is extensible through documented hooks.
 
 The full mapping of Question2Answer features to WordPress is documented in
-[docs/feature-mapping.md](docs/feature-mapping.md), the public hooks in
-[docs/hooks.md](docs/hooks.md) and the REST API in [docs/rest-api.md](docs/rest-api.md).
+[docs/feature-mapping.md](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/docs/feature-mapping.md), the public hooks in
+[docs/hooks.md](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/docs/hooks.md) and the REST API in [docs/rest-api.md](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/docs/rest-api.md).
 
 ## Development
 
@@ -160,7 +161,7 @@ test site with `npm run env:test -- <command>`, e.g. `npm run env:test -- run cl
 | `npm run start` | Rebuild JavaScript on changes |
 | `npm run lint:js` | JavaScript coding standards |
 | `npm run lint:md` | Markdown coding standards |
-| `npm run plugin-check` | Official Plugin Check on the development site (`WP_ENV_CONFIG=.wp-env.test.json` for the test site) |
+| `npm run plugin-check` | Official Plugin Check on the development site, which `.wp-env.json` sets up with it |
 | `npm run i18n:pot` | Regenerate `languages/easyq.pot` |
 | `npm run plugin-zip` | Build the release archive |
 
@@ -171,10 +172,13 @@ To test against another WordPress or PHP version, create `.wp-env.test.override.
 { "core": "WordPress/WordPress#6.7", "phpVersion": "8.2" }
 ```
 
+If the override also changes the `port` of the test site, give the end-to-end tests the
+address: `WP_BASE_URL=http://localhost:8890 npm run test:e2e`.
+
 ### Continuous integration
 
 GitHub Actions checks every push to `main` and every pull request
-([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
+([`.github/workflows/ci.yml`](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/.github/workflows/ci.yml)):
 
 - Markdown linting;
 - coding standards (WPCS, PHPCompatibilityWP) and PHPStan, JavaScript and `package.json`

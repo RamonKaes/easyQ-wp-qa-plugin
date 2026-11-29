@@ -59,7 +59,7 @@ final class Blocks {
 	 * @since 0.1.0
 	 *
 	 * @param mixed $parsed_block Parsed block.
-	 * @return mixed mixed>
+	 * @return mixed The parsed block, a list with its ID; any other value as it came.
 	 */
 	public function give_list_an_id( mixed $parsed_block ): mixed {
 		// Another filter may hand on any type; it is passed on unchanged, as core does.
@@ -123,7 +123,7 @@ final class Blocks {
 	 * @since 0.1.0
 	 *
 	 * @param mixed $categories Block categories.
-	 * @return mixed array<string, mixed>>
+	 * @return mixed The block categories with the category of easyQ; any other value as it came.
 	 */
 	public function add_category( mixed $categories ): mixed {
 		// Another filter may hand on any type; it is passed on unchanged, as core does.

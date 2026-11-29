@@ -90,7 +90,7 @@ final class Navigation {
 	 *
 	 * @param mixed         $variations Variations.
 	 * @param WP_Block_Type $block_type Block type.
-	 * @return mixed array<string, mixed>>
+	 * @return mixed The variations with the Q&A pages; any other value as it came.
 	 */
 	public function variations( mixed $variations, WP_Block_Type $block_type ): mixed {
 		// Another filter may hand on any type; it is passed on unchanged, as core does.

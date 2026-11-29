@@ -337,25 +337,24 @@ final class Points {
 			default => self::COMMENT_VOTE_POINTS,
 		};
 
-		$sql = $wpdb->prepare(
-			'UPDATE %i AS u LEFT JOIN (
-				SELECT user_id, SUM(LEAST(%d * CAST(upvotes AS SIGNED), %d) - LEAST(%d * CAST(downvotes AS SIGNED), %d)) AS total
-				FROM %i WHERE LEFT(type, 1) = %s AND user_id IS NOT NULL GROUP BY user_id
-			) AS v ON v.user_id = u.user_id
-			SET u.%i = COALESCE(v.total, 0)',
-			Schema::table( 'userpoints' ),
-			Options::get_int( 'points', "points_per_{$prefix}_voted_up" ),
-			Options::get_int( 'points', "points_{$prefix}_voted_max_gain" ),
-			Options::get_int( 'points', "points_per_{$prefix}_voted_down" ),
-			Options::get_int( 'points', "points_{$prefix}_voted_max_loss" ),
-			Schema::table( 'posts' ),
-			self::VOTE_PREFIXES[ $prefix ] ?? 'C',
-			$column
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i AS u LEFT JOIN (
+					SELECT user_id, SUM(LEAST(%d * CAST(upvotes AS SIGNED), %d) - LEAST(%d * CAST(downvotes AS SIGNED), %d)) AS total
+					FROM %i WHERE LEFT(type, 1) = %s AND user_id IS NOT NULL GROUP BY user_id
+				) AS v ON v.user_id = u.user_id
+				SET u.%i = COALESCE(v.total, 0)',
+				Schema::table( 'userpoints' ),
+				Options::get_int( 'points', "points_per_{$prefix}_voted_up" ),
+				Options::get_int( 'points', "points_{$prefix}_voted_max_gain" ),
+				Options::get_int( 'points', "points_per_{$prefix}_voted_down" ),
+				Options::get_int( 'points', "points_{$prefix}_voted_max_loss" ),
+				Schema::table( 'posts' ),
+				self::VOTE_PREFIXES[ $prefix ] ?? 'C',
+				$column
+			)
 		);
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
 		$this->loaded  = array();
 		$this->has_row = array();
 	}
@@ -369,36 +368,35 @@ final class Points {
 		$wpdb = DB::wpdb();
 		$m    = $this->multipliers();
 
-		$sql = $wpdb->prepare(
-			'UPDATE %i SET points = %d + bonus
-				+ %d * questions + %d * answers + %d * comments + %d * selections + %d * answers_selected
-				+ %d * question_upvotes + %d * question_downvotes + %d * answer_upvotes + %d * answer_downvotes
-				+ %d * comment_upvotes + %d * comment_downvotes
-				+ %d * question_vote_points + %d * answer_vote_points + %d * comment_vote_points
-				+ %d * upvotes_received + %d * downvotes_received',
-			Schema::table( 'userpoints' ),
-			Options::get_int( 'points', 'points_base' ),
-			$m[ self::QUESTIONS ],
-			$m[ self::ANSWERS ],
-			$m[ self::COMMENTS ],
-			$m[ self::SELECTIONS ],
-			$m[ self::ANSWERS_SELECTED ],
-			$m[ self::QUESTION_UPVOTES ],
-			$m[ self::QUESTION_DOWNVOTES ],
-			$m[ self::ANSWER_UPVOTES ],
-			$m[ self::ANSWER_DOWNVOTES ],
-			$m[ self::COMMENT_UPVOTES ],
-			$m[ self::COMMENT_DOWNVOTES ],
-			$m[ self::QUESTION_VOTE_POINTS ],
-			$m[ self::ANSWER_VOTE_POINTS ],
-			$m[ self::COMMENT_VOTE_POINTS ],
-			$m[ self::UPVOTES_RECEIVED ],
-			$m[ self::DOWNVOTES_RECEIVED ]
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i SET points = %d + bonus
+					+ %d * questions + %d * answers + %d * comments + %d * selections + %d * answers_selected
+					+ %d * question_upvotes + %d * question_downvotes + %d * answer_upvotes + %d * answer_downvotes
+					+ %d * comment_upvotes + %d * comment_downvotes
+					+ %d * question_vote_points + %d * answer_vote_points + %d * comment_vote_points
+					+ %d * upvotes_received + %d * downvotes_received',
+				Schema::table( 'userpoints' ),
+				Options::get_int( 'points', 'points_base' ),
+				$m[ self::QUESTIONS ],
+				$m[ self::ANSWERS ],
+				$m[ self::COMMENTS ],
+				$m[ self::SELECTIONS ],
+				$m[ self::ANSWERS_SELECTED ],
+				$m[ self::QUESTION_UPVOTES ],
+				$m[ self::QUESTION_DOWNVOTES ],
+				$m[ self::ANSWER_UPVOTES ],
+				$m[ self::ANSWER_DOWNVOTES ],
+				$m[ self::COMMENT_UPVOTES ],
+				$m[ self::COMMENT_DOWNVOTES ],
+				$m[ self::QUESTION_VOTE_POINTS ],
+				$m[ self::ANSWER_VOTE_POINTS ],
+				$m[ self::COMMENT_VOTE_POINTS ],
+				$m[ self::UPVOTES_RECEIVED ],
+				$m[ self::DOWNVOTES_RECEIVED ]
+			)
 		);
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
 		$this->loaded  = array();
 		$this->has_row = array();
 	}
@@ -476,17 +474,16 @@ final class Points {
 		$wpdb  = DB::wpdb();
 		$table = Schema::table( 'userpoints' );
 
-		$sql = $wpdb->prepare(
-			'INSERT INTO %i (user_id, bonus) VALUES (%d, %d) ON DUPLICATE KEY UPDATE bonus = %d',
-			$table,
-			$user_id,
-			$bonus,
-			$bonus
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query(
+			$wpdb->prepare(
+				'INSERT INTO %i (user_id, bonus) VALUES (%d, %d) ON DUPLICATE KEY UPDATE bonus = %d',
+				$table,
+				$user_id,
+				$bonus,
+				$bonus
+			)
 		);
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
 
 		$this->update( $user_id, array() );
 	}

@@ -8,6 +8,8 @@ parameters:
 		- tests/phpstan-bootstrap.php
 	scanFiles:
 		- tests/phpstan-wp-cli-stubs.php
+	stubFiles:
+		- tests/phpstan-wpdb.stub
 	treatPhpDocTypesAsCertain: false
 	ignoreErrors:
 		# Meta tables are registered on wpdb at runtime, see Schema::register_meta_tables().

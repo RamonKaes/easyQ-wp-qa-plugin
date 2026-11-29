@@ -308,20 +308,19 @@ final class Votes {
 		}
 
 		$now = DB::now();
-		$sql = $wpdb->prepare(
-			'INSERT INTO %i (post_id, user_id, vote, flag, vote_created) VALUES (%d, %d, %d, 0, %s) ON DUPLICATE KEY UPDATE vote = %d, vote_updated = %s',
-			Schema::table( 'uservotes' ),
-			$post->id,
-			$actor->user_id,
-			$vote,
-			$now,
-			$vote,
-			$now
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query(
+			$wpdb->prepare(
+				'INSERT INTO %i (post_id, user_id, vote, flag, vote_created) VALUES (%d, %d, %d, 0, %s) ON DUPLICATE KEY UPDATE vote = %d, vote_updated = %s',
+				Schema::table( 'uservotes' ),
+				$post->id,
+				$actor->user_id,
+				$vote,
+				$now,
+				$vote,
+				$now
+			)
 		);
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
 		self::forget();
 
 		$this->posts->recount_votes( $post->id );
@@ -455,11 +454,8 @@ final class Votes {
 	 */
 	public function clear_flags( Actor $actor, Post $post ): void {
 		$wpdb = DB::wpdb();
-		$sql  = $wpdb->prepare( 'UPDATE %i SET flag = 0 WHERE post_id = %d', Schema::table( 'uservotes' ), $post->id );
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET flag = 0 WHERE post_id = %d', Schema::table( 'uservotes' ), $post->id ) );
 		self::forget();
 		$this->posts->recount_flags( $post->id );
 		Counts::invalidate( Counts::FLAGGED );
@@ -485,18 +481,17 @@ final class Votes {
 	 */
 	private function set_flag( int $post_id, int $user_id, bool $flag ): void {
 		$wpdb = DB::wpdb();
-		$sql  = $wpdb->prepare(
-			'INSERT INTO %i (post_id, user_id, vote, flag) VALUES (%d, %d, 0, %d) ON DUPLICATE KEY UPDATE flag = %d',
-			Schema::table( 'uservotes' ),
-			$post_id,
-			$user_id,
-			(int) $flag,
-			(int) $flag
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query(
+			$wpdb->prepare(
+				'INSERT INTO %i (post_id, user_id, vote, flag) VALUES (%d, %d, 0, %d) ON DUPLICATE KEY UPDATE flag = %d',
+				Schema::table( 'uservotes' ),
+				$post_id,
+				$user_id,
+				(int) $flag,
+				(int) $flag
+			)
 		);
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
 		self::forget();
 	}
 

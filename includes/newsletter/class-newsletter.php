@@ -445,9 +445,8 @@ final class Newsletter {
 	private static function lock(): bool {
 		$wpdb = DB::wpdb();
 		$name = self::RUN_OPTION . '_lock';
-		$sql  = $wpdb->prepare( 'INSERT IGNORE INTO %i ( option_name, option_value, autoload ) VALUES ( %s, %s, %s )', $wpdb->options, $name, (string) time(), 'off' );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; an atomic insert, as WP_Upgrader::create_lock().
-		if ( null !== $sql && 1 === (int) $wpdb->query( $sql ) ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- An atomic insert, as WP_Upgrader::create_lock().
+		if ( 1 === (int) $wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i ( option_name, option_value, autoload ) VALUES ( %s, %s, %s )', $wpdb->options, $name, (string) time(), 'off' ) ) ) {
 			return true;
 		}
 

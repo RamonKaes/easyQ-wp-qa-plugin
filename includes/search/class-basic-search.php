@@ -103,49 +103,41 @@ final class Basic_Search implements Search_Provider {
 		$wpdb = DB::wpdb();
 
 		foreach ( $title_ids as $word_id ) {
-			$sql = $wpdb->prepare( 'INSERT IGNORE INTO %i (post_id, word_id) VALUES (%d, %d)', Schema::table( 'titlewords' ), $post->post_id, $word_id );
-			if ( null !== $sql ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				$wpdb->query( $sql );
-			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (post_id, word_id) VALUES (%d, %d)', Schema::table( 'titlewords' ), $post->post_id, $word_id ) );
 		}
 
 		foreach ( $content_ids as $word_id => $count ) {
-			$sql = $wpdb->prepare(
-				'INSERT IGNORE INTO %i (post_id, word_id, count, type, question_id) VALUES (%d, %d, %d, %s, %d)',
-				Schema::table( 'contentwords' ),
-				$post->post_id,
-				$word_id,
-				$count,
-				substr( $post->type, 0, 1 ),
-				$post->question_id
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->query(
+				$wpdb->prepare(
+					'INSERT IGNORE INTO %i (post_id, word_id, count, type, question_id) VALUES (%d, %d, %d, %s, %d)',
+					Schema::table( 'contentwords' ),
+					$post->post_id,
+					$word_id,
+					$count,
+					substr( $post->type, 0, 1 ),
+					$post->question_id
+				)
 			);
-			if ( null !== $sql ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				$wpdb->query( $sql );
-			}
 		}
 
 		foreach ( $tag_ids as $word_id ) {
-			$sql = $wpdb->prepare( 'INSERT IGNORE INTO %i (post_id, word_id) VALUES (%d, %d)', Schema::table( 'tagwords' ), $post->post_id, $word_id );
-			if ( null !== $sql ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				$wpdb->query( $sql );
-			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (post_id, word_id) VALUES (%d, %d)', Schema::table( 'tagwords' ), $post->post_id, $word_id ) );
 		}
 
 		foreach ( $whole_ids as $word_id ) {
-			$sql = $wpdb->prepare(
-				'INSERT IGNORE INTO %i (post_id, word_id, post_created) SELECT id, %d, created FROM %i WHERE id = %d',
-				Schema::table( 'posttags' ),
-				$word_id,
-				Schema::table( 'posts' ),
-				$post->post_id
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->query(
+				$wpdb->prepare(
+					'INSERT IGNORE INTO %i (post_id, word_id, post_created) SELECT id, %d, created FROM %i WHERE id = %d',
+					Schema::table( 'posttags' ),
+					$word_id,
+					Schema::table( 'posts' ),
+					$post->post_id
+				)
 			);
-			if ( null !== $sql ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				$wpdb->query( $sql );
-			}
 		}
 
 		$this->recount( 'titlewords', 'title_count', $title_ids );
@@ -176,11 +168,8 @@ final class Basic_Search implements Search_Provider {
 			$word_ids = DB::int_col( $wpdb->get_col( $wpdb->prepare( 'SELECT word_id FROM %i WHERE post_id = %d', $table, $post_id ) ) );
 
 			if ( array() !== $word_ids ) {
-				$sql = $wpdb->prepare( 'DELETE FROM %i WHERE post_id = %d', $table, $post_id );
-				if ( null !== $sql ) {
-					// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-					$wpdb->query( $sql );
-				}
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+				$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE post_id = %d', $table, $post_id ) );
 				$this->recount( $index, $count_column, $word_ids );
 			}
 		}
@@ -319,15 +308,8 @@ final class Basic_Search implements Search_Provider {
 
 		if ( $create ) {
 			// The unique key on the word column makes concurrent inserts safe.
-			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- One (%s) group per word.
-			$sql = $wpdb->prepare(
-				'INSERT IGNORE INTO %i (word) VALUES ' . implode( ',', array_fill( 0, count( $words ), '(%s)' ) ),
-				array_merge( array( $table ), $words )
-			);
-			if ( null !== $sql ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				$wpdb->query( $sql );
-			}
+			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One (%s) group per word; custom tables without a WordPress API.
+			$wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (word) VALUES ' . implode( ',', array_fill( 0, count( $words ), '(%s)' ) ), array_merge( array( $table ), $words ) ) );
 		}
 
 		$rows = DB::rows(
@@ -381,12 +363,13 @@ final class Basic_Search implements Search_Provider {
 
 		DB::query_derived(
 			static function () use ( $wpdb, $index, $count_column, $word_ids ): int|bool {
-				$sql = $wpdb->prepare(
-					'UPDATE %i AS x, (SELECT w.id, COUNT(i.word_id) AS total FROM %i AS w LEFT JOIN %i AS i ON i.word_id = w.id WHERE w.id IN (' . implode( ',', array_fill( 0, count( $word_ids ), '%d' ) ) . ') GROUP BY w.id) AS a SET x.%i = a.total WHERE x.id = a.id',
-					array_merge( array( Schema::table( 'words' ), Schema::table( 'words' ), Schema::table( $index ) ), $word_ids, array( $count_column ) )
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+				return $wpdb->query(
+					$wpdb->prepare(
+						'UPDATE %i AS x, (SELECT w.id, COUNT(i.word_id) AS total FROM %i AS w LEFT JOIN %i AS i ON i.word_id = w.id WHERE w.id IN (' . implode( ',', array_fill( 0, count( $word_ids ), '%d' ) ) . ') GROUP BY w.id) AS a SET x.%i = a.total WHERE x.id = a.id',
+						array_merge( array( Schema::table( 'words' ), Schema::table( 'words' ), Schema::table( $index ) ), $word_ids, array( $count_column ) )
+					)
 				);
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				return null === $sql ? false : $wpdb->query( $sql );
 			}
 		);
 	}

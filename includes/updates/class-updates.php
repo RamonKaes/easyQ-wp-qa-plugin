@@ -378,11 +378,8 @@ final class Updates {
 	public function truncate(): void {
 		$wpdb = DB::wpdb();
 		foreach ( array( 'userevents', 'sharedevents' ) as $table ) {
-			$sql = $wpdb->prepare( 'DELETE FROM %i', Schema::table( $table ) );
-			if ( null !== $sql ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				$wpdb->query( $sql );
-			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', Schema::table( $table ) ) );
 		}
 	}
 
@@ -459,18 +456,12 @@ final class Updates {
 	public function forget_user( int $user_id ): int {
 		$wpdb    = DB::wpdb();
 		$changed = 0;
-		$sql     = $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d', Schema::table( 'userevents' ), $user_id );
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$changed += (int) $wpdb->query( $sql );
-		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$changed += (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d', Schema::table( 'userevents' ), $user_id ) );
 
 		foreach ( array( 'userevents', 'sharedevents' ) as $table ) {
-			$sql = $wpdb->prepare( 'UPDATE %i SET last_user_id = NULL WHERE last_user_id = %d', Schema::table( $table ), $user_id );
-			if ( null !== $sql ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				$changed += (int) $wpdb->query( $sql );
-			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$changed += (int) $wpdb->query( $wpdb->prepare( 'UPDATE %i SET last_user_id = NULL WHERE last_user_id = %d', Schema::table( $table ), $user_id ) );
 		}
 
 		return $changed;
@@ -749,15 +740,14 @@ final class Updates {
 			return false;
 		}
 
-		$sql = $wpdb->prepare(
-			"DELETE FROM %i WHERE $condition AND ( updated < %s OR ( updated = %s AND id <= %d ) )",
-			array_merge( $values, array( Row::string( $first, 'updated' ), Row::string( $first, 'updated' ), Row::int( $first, 'id' ) ) )
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM %i WHERE $condition AND ( updated < %s OR ( updated = %s AND id <= %d ) )",
+				array_merge( $values, array( Row::string( $first, 'updated' ), Row::string( $first, 'updated' ), Row::int( $first, 'id' ) ) )
+			)
 		);
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
 
 		return true;
 	}
@@ -799,20 +789,18 @@ final class Updates {
 				update_option( self::THRESHOLD_OPTION, $most + 1, false );
 			}
 
-			$sql = $wpdb->prepare( 'UPDATE %i SET no_user_events = 1 WHERE entity_type = %s AND entity_id = %d AND no_user_events = 0', $follow, $code, $entity );
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET no_user_events = 1 WHERE entity_type = %s AND entity_id = %d AND no_user_events = 0', $follow, $code, $entity ) );
 		} else {
-			$sql = $wpdb->prepare(
-				'INSERT INTO %i (user_id, entity_type, entity_id, question_id, last_post_id, update_type, last_user_id, updated) SELECT %d, entity_type, entity_id, question_id, last_post_id, update_type, last_user_id, updated FROM %i WHERE entity_type = %s AND entity_id = %d',
-				Schema::table( 'userevents' ),
-				$user_id,
-				Schema::table( 'sharedevents' ),
-				$code,
-				$entity
+			$wpdb->query(
+				$wpdb->prepare(
+					'INSERT INTO %i (user_id, entity_type, entity_id, question_id, last_post_id, update_type, last_user_id, updated) SELECT %d, entity_type, entity_id, question_id, last_post_id, update_type, last_user_id, updated FROM %i WHERE entity_type = %s AND entity_id = %d',
+					Schema::table( 'userevents' ),
+					$user_id,
+					Schema::table( 'sharedevents' ),
+					$code,
+					$entity
+				)
 			);
-		}
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Prepared above.
-			$wpdb->query( $sql );
 		}
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
@@ -832,11 +820,8 @@ final class Updates {
 	 */
 	private function favorite_removed( int $user_id, string $code, int $entity ): void {
 		$wpdb = DB::wpdb();
-		$sql  = $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d AND entity_type = %s AND entity_id = %d', Schema::table( 'userevents' ), $user_id, $code, $entity );
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d AND entity_type = %s AND entity_id = %d', Schema::table( 'userevents' ), $user_id, $code, $entity ) );
 	}
 
 	/**
@@ -850,11 +835,8 @@ final class Updates {
 	private function delete_where( string $column, int $id ): void {
 		$wpdb = DB::wpdb();
 		foreach ( array( 'userevents', 'sharedevents' ) as $table ) {
-			$sql = $wpdb->prepare( 'DELETE FROM %i WHERE %i = %d', Schema::table( $table ), $column, $id );
-			if ( null !== $sql ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				$wpdb->query( $sql );
-			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE %i = %d', Schema::table( $table ), $column, $id ) );
 		}
 	}
 

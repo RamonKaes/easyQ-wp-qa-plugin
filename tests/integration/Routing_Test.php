@@ -234,6 +234,26 @@ final class Routing_Test extends Test_Case {
 		$this->assertStringEndsWith( '/includes/frontend/views/no-comments.php', (string) apply_filters( 'comments_template', 'comments.php' ) );
 	}
 
+	public function test_classic_themes_whose_templates_are_filtered_away_show_the_view_of_the_plugin(): void {
+		$question = $this->ask( $this->user() );
+		foreach ( array( 'page_template', 'singular_template', 'index_template' ) as $hook ) {
+			add_filter( $hook, '__return_empty_string' );
+		}
+
+		$template = $this->open_in_classic_theme( Routes::url( 'question', $question->id ) );
+
+		$this->assertSame( \EasyQ\PLUGIN_DIR . '/includes/frontend/views/classic.php', $template );
+		$this->assertStringContainsString( 'wp-block-easyq-post-content', Templates::classic_html() );
+		// Tests do not load the functions of a theme, which its header calls.
+		require_once get_template_directory() . '/functions.php';
+		ob_start();
+		require $template;
+		$page = (string) ob_get_clean();
+		$this->assertStringContainsString( '<div class="entry-content">' . "\n\t" . Templates::classic_html(), $page );
+		$this->assertStringContainsString( 'How do I configure the widget?', $page );
+		$this->assertMatchesRegularExpression( '#</html>\s*$#', $page, 'The theme prints its header and footer around the page.' );
+	}
+
 	public function test_the_comments_template_of_classic_themes_loads_no_comments(): void {
 		$post_id = self::factory()->post->create();
 		self::factory()->comment->create( array( 'comment_post_ID' => $post_id ) );

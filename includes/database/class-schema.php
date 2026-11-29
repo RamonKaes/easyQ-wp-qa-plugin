@@ -373,9 +373,8 @@ KEY meta_key (meta_key(191))";
 		$missing  = array();
 		$suppress = $wpdb->suppress_errors();
 		foreach ( self::table_names( $wpdb->prefix ) as $table ) {
-			$sql = $wpdb->prepare( 'DESCRIBE %i', $table );
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Prepared above; checks the schema right after installing it.
-			if ( null === $sql || false === $wpdb->query( $sql ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Checks the schema right after installing it.
+			if ( false === $wpdb->query( $wpdb->prepare( 'DESCRIBE %i', $table ) ) ) {
 				$missing[] = $table;
 			}
 		}
@@ -449,11 +448,8 @@ KEY meta_key (meta_key(191))";
 		$wpdb = DB::wpdb();
 
 		foreach ( self::table_names( $wpdb->prefix ) as $table ) {
-			$sql = $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table );
-			if ( null !== $sql ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; removing the plugin's own tables is a schema change by design.
-				$wpdb->query( $sql );
-			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Removing the plugin's own tables is a schema change by design.
+			$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $table ) );
 		}
 	}
 
@@ -470,11 +466,8 @@ KEY meta_key (meta_key(191))";
 	public static function delete_all_meta( string $meta_type, int $object_id ): void {
 		$wpdb = DB::wpdb();
 
-		$sql = $wpdb->prepare( 'DELETE FROM %i WHERE %i = %d', $wpdb->prefix . $meta_type . 'meta', $meta_type . '_id', $object_id );
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE %i = %d', $wpdb->prefix . $meta_type . 'meta', $meta_type . '_id', $object_id ) );
 		wp_cache_delete( $object_id, $meta_type . '_meta' );
 	}
 

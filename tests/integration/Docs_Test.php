@@ -230,7 +230,22 @@ final class Docs_Test extends Test_Case {
 	public function test_git_archive_and_the_release_archive_leave_out_the_same_paths(): void {
 		preg_match_all( '#^/(\S+)\s+export-ignore$#m', $this->read( self::root() . '.gitattributes' ), $ignored );
 		$package = json_decode( $this->read( self::root() . 'package.json' ), true );
-		$files   = (array) ( is_array( $package ) ? $package['files'] ?? array() : array() );
+		$this->assertIsArray( $package );
+		$files = (array) ( $package['files'] ?? array() );
+		$this->assertContains( 'easyq.php', $files );
+		// `plugin-zip` takes its list from npm-packlist, which adds package.json, the main file and,
+		// whatever `files` says, the readmes and licences of the root (npm-packlist/index.js).
+		$files[] = 'package.json';
+		if ( isset( $package['main'] ) ) {
+			$files[] = (string) $package['main'];
+		}
+		foreach ( array_diff( (array) scandir( self::root() ), array( '.', '..' ) ) as $name ) {
+			if ( is_file( self::root() . $name ) && preg_match( '/^(?:readme|copying|license|licence|npm-shrinkwrap\.json$)/i', (string) $name ) ) {
+				$files[] = (string) $name;
+			}
+		}
+		$files = array_values( array_unique( $files ) );
+		$this->assertContains( 'README.md', $files );
 		// The paths Git keeps: neither ignored (also locally, in `.git/info/exclude`) nor empty folders.
 		$patterns = array( '.git' );
 		foreach ( array( '.gitignore', '.git/info/exclude' ) as $list ) {
@@ -256,6 +271,18 @@ final class Docs_Test extends Test_Case {
 		$this->assertSame( array(), array_values( array_intersect( $ignored[1], $files ) ), 'Shipped paths are not export-ignored.' );
 		$this->assertSame( array(), array_values( array_diff( $tracked, $files, $ignored[1] ) ), 'Every path is shipped or export-ignored.' );
 		$this->assertStringContainsString( 'plugin-zip', $this->read( self::root() . '.gitattributes' ) );
+
+		// A link of a shipped document leads to a shipped path or away from the archive.
+		$dead = array();
+		foreach ( array_filter( $files, static fn ( string $name ): bool => str_ends_with( $name, '.md' ) ) as $document ) {
+			preg_match_all( '/\]\(([^)\s]+)\)/', $this->read( self::root() . $document ), $links );
+			foreach ( $links[1] as $link ) {
+				if ( ! preg_match( '#^(?:[a-z][a-z0-9+.-]*:|\#)#i', $link ) && ! in_array( strtok( ltrim( $link, './' ), '/#' ), $files, true ) ) {
+					$dead[] = "$document: $link";
+				}
+			}
+		}
+		$this->assertSame( array(), $dead, 'Links of the release archive that lead nowhere.' );
 	}
 
 	public function test_each_string_has_one_comment_for_translators(): void {
@@ -292,6 +319,45 @@ final class Docs_Test extends Test_Case {
 		}
 
 		$this->assertSame( array(), $late );
+	}
+
+	public function test_queries_are_prepared_in_the_call_that_runs_them(): void {
+		// As core writes `$wpdb->query( $wpdb->prepare( ... ) )`: a query prepared apart needs an exception of the coding standards.
+		$excepted = array();
+		foreach ( array_merge( $this->sources( 'includes' ), array( 'uninstall.php' => $this->read( self::root() . 'uninstall.php' ) ) ) as $path => $source ) {
+			if ( preg_match( '/PreparedSQL\.NotPrepared\b/', $source ) ) {
+				$excepted[] = basename( (string) $path );
+			}
+		}
+
+		$this->assertSame( array(), $excepted );
+		$this->assertStringContainsString( '$wpdb->query( $wpdb->prepare(', $this->read( self::root() . 'includes/categories/class-categories.php' ) );
+	}
+
+	public function test_the_types_of_the_tags_are_whole(): void {
+		$sources = array_merge(
+			$this->sources( 'includes' ),
+			array(
+				'easyq.php'     => $this->read( self::root() . 'easyq.php' ),
+				'uninstall.php' => $this->read( self::root() . 'uninstall.php' ),
+			)
+		);
+		$broken  = array();
+		$read    = 0;
+		foreach ( $sources as $path => $source ) {
+			preg_match_all( '/^\s*\* @(?:param|return|var)\s+(.*)$/m', $source, $tags );
+			$read += count( $tags[1] );
+			foreach ( $tags[1] as $tag ) {
+				// `<` and `>` of a type come in pairs; arrows of the description are no brackets.
+				$brackets = str_replace( array( '->', '=>' ), '', $tag );
+				if ( substr_count( $brackets, '<' ) !== substr_count( $brackets, '>' ) ) {
+					$broken[] = basename( (string) $path ) . ': ' . $tag;
+				}
+			}
+		}
+
+		$this->assertGreaterThan( 1000, $read, 'The tags are read.' );
+		$this->assertSame( array(), $broken );
 	}
 
 	public function test_methods_said_to_be_called_by_tests_only_have_no_caller_in_the_plugin(): void {

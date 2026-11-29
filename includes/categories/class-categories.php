@@ -491,11 +491,8 @@ final class Categories {
 		$this->set_position( $id, PHP_INT_MAX );
 		Schema::delete_all_meta( 'easyq_category', $id );
 		Favorites::forget( 'category', $id );
-		$sql = $wpdb->prepare( 'DELETE FROM %i WHERE id = %d', Schema::table( 'categories' ), $id );
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id = %d', Schema::table( 'categories' ), $id ) );
 		$this->forget();
 
 		$targets = null === $reassign_to ? array() : array_map( static fn ( Category $ancestor ): int => $ancestor->id, $this->path( $reassign_to ) );
@@ -630,23 +627,22 @@ final class Categories {
 		$posts      = Schema::table( 'posts' );
 
 		foreach ( array_unique( array_filter( $ids ) ) as $id ) {
-			$sql = $wpdb->prepare(
-				"UPDATE %i SET question_count = GREATEST((SELECT COUNT(*) FROM %i WHERE category_id = %d AND type = 'Q'), (SELECT COUNT(*) FROM %i WHERE category_path_1 = %d AND type = 'Q'), (SELECT COUNT(*) FROM %i WHERE category_path_2 = %d AND type = 'Q'), (SELECT COUNT(*) FROM %i WHERE category_path_3 = %d AND type = 'Q')) WHERE id = %d",
-				$categories,
-				$posts,
-				$id,
-				$posts,
-				$id,
-				$posts,
-				$id,
-				$posts,
-				$id,
-				$id
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->query(
+				$wpdb->prepare(
+					"UPDATE %i SET question_count = GREATEST((SELECT COUNT(*) FROM %i WHERE category_id = %d AND type = 'Q'), (SELECT COUNT(*) FROM %i WHERE category_path_1 = %d AND type = 'Q'), (SELECT COUNT(*) FROM %i WHERE category_path_2 = %d AND type = 'Q'), (SELECT COUNT(*) FROM %i WHERE category_path_3 = %d AND type = 'Q')) WHERE id = %d",
+					$categories,
+					$posts,
+					$id,
+					$posts,
+					$id,
+					$posts,
+					$id,
+					$posts,
+					$id,
+					$id
+				)
 			);
-			if ( null !== $sql ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				$wpdb->query( $sql );
-			}
 		}
 
 		$this->forget();
@@ -664,19 +660,18 @@ final class Categories {
 		$table = Schema::table( 'categories' );
 
 		foreach ( $ids as $id ) {
-			$sql = $wpdb->prepare(
-				"UPDATE %i AS x, (SELECT c1.id, CONCAT_WS('/', c1.slug, c2.slug, c3.slug, c4.slug) AS backpath FROM %i AS c1 LEFT JOIN %i AS c2 ON c1.parent_id = c2.id LEFT JOIN %i AS c3 ON c2.parent_id = c3.id LEFT JOIN %i AS c4 ON c3.parent_id = c4.id WHERE c1.id = %d) AS a SET x.backpath = a.backpath WHERE x.id = a.id",
-				$table,
-				$table,
-				$table,
-				$table,
-				$table,
-				$id
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->query(
+				$wpdb->prepare(
+					"UPDATE %i AS x, (SELECT c1.id, CONCAT_WS('/', c1.slug, c2.slug, c3.slug, c4.slug) AS backpath FROM %i AS c1 LEFT JOIN %i AS c2 ON c1.parent_id = c2.id LEFT JOIN %i AS c3 ON c2.parent_id = c3.id LEFT JOIN %i AS c4 ON c3.parent_id = c4.id WHERE c1.id = %d) AS a SET x.backpath = a.backpath WHERE x.id = a.id",
+					$table,
+					$table,
+					$table,
+					$table,
+					$table,
+					$id
+				)
 			);
-			if ( null !== $sql ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				$wpdb->query( $sql );
-			}
 		}
 
 		$this->forget();
@@ -905,11 +900,8 @@ final class Categories {
 		$table = Schema::table( 'categories' );
 
 		foreach ( $ids as $index => $id ) {
-			$sql = $wpdb->prepare( 'UPDATE %i SET position = %d WHERE id = %d', $table, $index + 1, $id );
-			if ( null !== $sql ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				$wpdb->query( $sql );
-			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET position = %d WHERE id = %d', $table, $index + 1, $id ) );
 		}
 
 		$this->forget();

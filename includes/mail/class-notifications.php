@@ -381,7 +381,7 @@ final class Notifications {
 	 *
 	 * @param mixed   $email Core's email.
 	 * @param WP_User $user  New user.
-	 * @return mixed mixed>
+	 * @return mixed Core's email with the text of easyQ; any other value as it came.
 	 */
 	public function registration_email_to_admin( mixed $email, WP_User $user ): mixed {
 		// Another filter may hand on any type; it is passed on unchanged, as core does.
@@ -420,7 +420,7 @@ final class Notifications {
 	 *
 	 * @param mixed   $email Core's email.
 	 * @param WP_User $user  New user.
-	 * @return mixed mixed>
+	 * @return mixed Core's email with the text of easyQ; any other value as it came.
 	 */
 	public function welcome_email( mixed $email, WP_User $user ): mixed {
 		// Another filter may hand on any type; it is passed on unchanged, as core does.

@@ -422,16 +422,15 @@ final class Post_Repository {
 		$table = Schema::table( 'posts' );
 
 		if ( null !== $question->selected_child_id ) {
-			$sql = $wpdb->prepare(
-				'UPDATE %i SET updated = NULL, update_type = NULL, last_user_id = NULL, last_ip = NULL WHERE id = %d AND update_type = %s',
-				$table,
-				$question->selected_child_id,
-				Post::UPDATE_SELECTED
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->query(
+				$wpdb->prepare(
+					'UPDATE %i SET updated = NULL, update_type = NULL, last_user_id = NULL, last_ip = NULL WHERE id = %d AND update_type = %s',
+					$table,
+					$question->selected_child_id,
+					Post::UPDATE_SELECTED
+				)
 			);
-			if ( null !== $sql ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				$wpdb->query( $sql );
-			}
 			$this->forget( $question->selected_child_id );
 		}
 
@@ -460,21 +459,20 @@ final class Post_Repository {
 	public function delete( int $id, ?string $type = null ): bool {
 		$wpdb = DB::wpdb();
 
-		$sql = null === $type
-			? $wpdb->prepare( 'DELETE FROM %i WHERE id = %d', Schema::table( 'posts' ), $id )
-			: $wpdb->prepare( 'DELETE FROM %i WHERE id = %d AND type = %s', Schema::table( 'posts' ), $id, $type );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-		$deleted = null === $sql ? false : $wpdb->query( $sql );
+		if ( null === $type ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$deleted = $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id = %d', Schema::table( 'posts' ), $id ) );
+		} else {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$deleted = $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id = %d AND type = %s', Schema::table( 'posts' ), $id, $type ) );
+		}
 		$this->forget( $id );
 		if ( null !== $type && ( ! is_int( $deleted ) || 0 === $deleted ) ) {
 			return false;
 		}
 
-		$sql = $wpdb->prepare( 'DELETE FROM %i WHERE post_id = %d', Schema::table( 'uservotes' ), $id );
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE post_id = %d', Schema::table( 'uservotes' ), $id ) );
 		Votes::forget();
 		Schema::delete_all_meta( 'easyq_post', $id );
 
@@ -497,24 +495,25 @@ final class Post_Repository {
 
 		DB::query_derived(
 			static function () use ( $wpdb, $posts, $categories, $first_id, $last_id ): int|bool {
-				$sql = $wpdb->prepare(
-					'UPDATE %i AS x, (SELECT p.id, '
-					. 'COALESCE(c2.parent_id, c1.parent_id, c0.parent_id, c0.id) AS path_1, '
-					. 'IF(c2.parent_id IS NOT NULL, c1.parent_id, IF(c1.parent_id IS NOT NULL, c0.parent_id, IF(c0.parent_id IS NOT NULL, c0.id, NULL))) AS path_2, '
-					. 'IF(c2.parent_id IS NOT NULL, c0.parent_id, IF(c1.parent_id IS NOT NULL, c0.id, NULL)) AS path_3 '
-					. 'FROM %i AS p LEFT JOIN %i AS c0 ON p.category_id = c0.id LEFT JOIN %i AS c1 ON c0.parent_id = c1.id LEFT JOIN %i AS c2 ON c1.parent_id = c2.id '
-					. 'WHERE p.id BETWEEN %d AND %d) AS a '
-					. 'SET x.category_path_1 = a.path_1, x.category_path_2 = a.path_2, x.category_path_3 = a.path_3 WHERE x.id = a.id',
-					$posts,
-					$posts,
-					$categories,
-					$categories,
-					$categories,
-					$first_id,
-					$last_id
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+				return $wpdb->query(
+					$wpdb->prepare(
+						'UPDATE %i AS x, (SELECT p.id, '
+						. 'COALESCE(c2.parent_id, c1.parent_id, c0.parent_id, c0.id) AS path_1, '
+						. 'IF(c2.parent_id IS NOT NULL, c1.parent_id, IF(c1.parent_id IS NOT NULL, c0.parent_id, IF(c0.parent_id IS NOT NULL, c0.id, NULL))) AS path_2, '
+						. 'IF(c2.parent_id IS NOT NULL, c0.parent_id, IF(c1.parent_id IS NOT NULL, c0.id, NULL)) AS path_3 '
+						. 'FROM %i AS p LEFT JOIN %i AS c0 ON p.category_id = c0.id LEFT JOIN %i AS c1 ON c0.parent_id = c1.id LEFT JOIN %i AS c2 ON c1.parent_id = c2.id '
+						. 'WHERE p.id BETWEEN %d AND %d) AS a '
+						. 'SET x.category_path_1 = a.path_1, x.category_path_2 = a.path_2, x.category_path_3 = a.path_3 WHERE x.id = a.id',
+						$posts,
+						$posts,
+						$categories,
+						$categories,
+						$categories,
+						$first_id,
+						$last_id
+					)
 				);
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				return null === $sql ? false : $wpdb->query( $sql );
 			}
 		);
 
@@ -600,18 +599,17 @@ final class Post_Repository {
 		$wpdb  = DB::wpdb();
 		$table = Schema::table( 'posts' );
 
-		$sql = $wpdb->prepare(
-			"UPDATE %i AS x, (SELECT COUNT(*) AS answer_count, COALESCE(GREATEST(MAX(net_votes), 0), 0) AS answer_max_votes FROM %i WHERE parent_id = %d AND type = 'A') AS a "
-				. 'SET x.answer_count = a.answer_count, x.answer_max_votes = a.answer_max_votes WHERE x.id = %d',
-			$table,
-			$table,
-			$question_id,
-			$question_id
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query(
+			$wpdb->prepare(
+				"UPDATE %i AS x, (SELECT COUNT(*) AS answer_count, COALESCE(GREATEST(MAX(net_votes), 0), 0) AS answer_max_votes FROM %i WHERE parent_id = %d AND type = 'A') AS a "
+					. 'SET x.answer_count = a.answer_count, x.answer_max_votes = a.answer_max_votes WHERE x.id = %d',
+				$table,
+				$table,
+				$question_id,
+				$question_id
+			)
 		);
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
 
 		$this->forget( $question_id );
 	}
@@ -625,18 +623,17 @@ final class Post_Repository {
 	 */
 	public function recount_votes( int $id ): void {
 		$wpdb = DB::wpdb();
-		$sql  = $wpdb->prepare(
-			'UPDATE %i AS x, (SELECT COALESCE(SUM(GREATEST(0, vote)), 0) AS upvotes, -COALESCE(SUM(LEAST(0, vote)), 0) AS downvotes FROM %i WHERE post_id = %d) AS a '
-				. 'SET x.upvotes = a.upvotes, x.downvotes = a.downvotes, x.net_votes = a.upvotes - a.downvotes WHERE x.id = %d',
-			Schema::table( 'posts' ),
-			Schema::table( 'uservotes' ),
-			$id,
-			$id
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i AS x, (SELECT COALESCE(SUM(GREATEST(0, vote)), 0) AS upvotes, -COALESCE(SUM(LEAST(0, vote)), 0) AS downvotes FROM %i WHERE post_id = %d) AS a '
+					. 'SET x.upvotes = a.upvotes, x.downvotes = a.downvotes, x.net_votes = a.upvotes - a.downvotes WHERE x.id = %d',
+				Schema::table( 'posts' ),
+				Schema::table( 'uservotes' ),
+				$id,
+				$id
+			)
 		);
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
 
 		$this->forget( $id );
 	}
@@ -650,17 +647,16 @@ final class Post_Repository {
 	 */
 	public function recount_flags( int $id ): void {
 		$wpdb = DB::wpdb();
-		$sql  = $wpdb->prepare(
-			'UPDATE %i AS x, (SELECT COUNT(*) AS flag_count FROM %i WHERE post_id = %d AND flag = 1) AS a SET x.flag_count = a.flag_count WHERE x.id = %d',
-			Schema::table( 'posts' ),
-			Schema::table( 'uservotes' ),
-			$id,
-			$id
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i AS x, (SELECT COUNT(*) AS flag_count FROM %i WHERE post_id = %d AND flag = 1) AS a SET x.flag_count = a.flag_count WHERE x.id = %d',
+				Schema::table( 'posts' ),
+				Schema::table( 'uservotes' ),
+				$id,
+				$id
+			)
 		);
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
 
 		$this->forget( $id );
 	}
@@ -682,30 +678,29 @@ final class Post_Repository {
 		$table   = Schema::table( 'posts' );
 
 		// The multipliers come from Question2Answer and give the factors roughly equal influence.
-		$sql = $wpdb->prepare(
-			'UPDATE %i AS x, (SELECT parents.id, MAX(parents.created) AS q_created, COALESCE(MAX(children.created), MAX(parents.created)) AS a_created, '
-				. 'COUNT(children.id) AS answers, MAX(parents.net_votes) AS net_votes, MAX(parents.views) AS views '
-				. "FROM %i AS parents LEFT JOIN %i AS children ON parents.id = children.parent_id AND children.type = 'A' "
-				. 'WHERE parents.id BETWEEN %d AND %d GROUP BY parents.id) AS a SET x.hotness = ('
-				. '((TO_DAYS(a.q_created) - 734138) * 86400.0 + TIME_TO_SEC(a.q_created)) * %f + '
-				. '((TO_DAYS(a.a_created) - 734138) * 86400.0 + TIME_TO_SEC(a.a_created)) * %f + '
-				. '(a.answers + 0.0) * %f + (a.net_votes + 0.0) * %f + (a.views + 0.0) * %f'
-				. ') WHERE x.id = a.id',
-			$table,
-			$table,
-			$table,
-			$first_id,
-			$last_id,
-			Options::get_int( 'lists', 'hot_weight_q_age' ),
-			Options::get_int( 'lists', 'hot_weight_a_age' ),
-			Options::get_int( 'lists', 'hot_weight_answers' ) * 160000,
-			Options::get_int( 'lists', 'hot_weight_votes' ) * 160000,
-			Options::get_int( 'lists', 'hot_weight_views' ) * 4000
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i AS x, (SELECT parents.id, MAX(parents.created) AS q_created, COALESCE(MAX(children.created), MAX(parents.created)) AS a_created, '
+					. 'COUNT(children.id) AS answers, MAX(parents.net_votes) AS net_votes, MAX(parents.views) AS views '
+					. "FROM %i AS parents LEFT JOIN %i AS children ON parents.id = children.parent_id AND children.type = 'A' "
+					. 'WHERE parents.id BETWEEN %d AND %d GROUP BY parents.id) AS a SET x.hotness = ('
+					. '((TO_DAYS(a.q_created) - 734138) * 86400.0 + TIME_TO_SEC(a.q_created)) * %f + '
+					. '((TO_DAYS(a.a_created) - 734138) * 86400.0 + TIME_TO_SEC(a.a_created)) * %f + '
+					. '(a.answers + 0.0) * %f + (a.net_votes + 0.0) * %f + (a.views + 0.0) * %f'
+					. ') WHERE x.id = a.id',
+				$table,
+				$table,
+				$table,
+				$first_id,
+				$last_id,
+				Options::get_int( 'lists', 'hot_weight_q_age' ),
+				Options::get_int( 'lists', 'hot_weight_a_age' ),
+				Options::get_int( 'lists', 'hot_weight_answers' ) * 160000,
+				Options::get_int( 'lists', 'hot_weight_votes' ) * 160000,
+				Options::get_int( 'lists', 'hot_weight_views' ) * 4000
+			)
 		);
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
 
 		$this->forget_range( $first_id, $last_id );
 	}
@@ -732,16 +727,10 @@ final class Post_Repository {
 			return 0;
 		}
 
-		$sql = $wpdb->prepare( 'UPDATE %i SET created_ip = NULL WHERE created_ip IS NOT NULL AND created < %s', $table, $cutoff );
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
-		$sql = $wpdb->prepare( 'UPDATE %i SET last_ip = NULL WHERE last_ip IS NOT NULL AND COALESCE(updated, created) < %s', $table, $cutoff );
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET created_ip = NULL WHERE created_ip IS NOT NULL AND created < %s', $table, $cutoff ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET last_ip = NULL WHERE last_ip IS NOT NULL AND COALESCE(updated, created) < %s', $table, $cutoff ) );
 
 		if ( count( $ids ) > 100 && wp_cache_supports( 'flush_group' ) ) {
 			wp_cache_flush_group( self::CACHE_GROUP );
@@ -762,11 +751,8 @@ final class Post_Repository {
 	 */
 	public function increment_views( int $id ): void {
 		$wpdb = DB::wpdb();
-		$sql  = $wpdb->prepare( 'UPDATE %i SET views = views + 1 WHERE id = %d', Schema::table( 'posts' ), $id );
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET views = views + 1 WHERE id = %d', Schema::table( 'posts' ), $id ) );
 		$this->forget( $id );
 	}
 

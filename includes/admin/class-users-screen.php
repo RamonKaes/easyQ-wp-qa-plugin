@@ -93,7 +93,7 @@ final class Users_Screen {
 	 * @since 0.1.0
 	 *
 	 * @param mixed $columns Columns.
-	 * @return mixed string>
+	 * @return mixed The columns with the level and the points; any other value as it came.
 	 */
 	public function columns( mixed $columns ): mixed {
 		// Another filter may hand on any type; it is passed on unchanged, as core does.
@@ -171,7 +171,7 @@ final class Users_Screen {
 	 * @since 0.1.0
 	 *
 	 * @param mixed $views Views as HTML links.
-	 * @return mixed string>
+	 * @return mixed The views with the two of easyQ; any other value as it came.
 	 */
 	public function views( mixed $views ): mixed {
 		// Another filter may hand on any type; it is passed on unchanged, as core does.
@@ -216,7 +216,7 @@ final class Users_Screen {
 	 * @since 0.1.0
 	 *
 	 * @param mixed $args Arguments of the `WP_User_Query` of the users list table.
-	 * @return mixed mixed>
+	 * @return mixed The arguments limited to the view; any other value as it came.
 	 */
 	public function list_query_args( mixed $args ): mixed {
 		// Another filter may hand on any type; it is passed on unchanged, as core does.
@@ -258,7 +258,7 @@ final class Users_Screen {
 	 * @since 0.1.0
 	 *
 	 * @param mixed $actions Bulk actions.
-	 * @return mixed string>
+	 * @return mixed The bulk actions with those of easyQ; any other value as it came.
 	 */
 	public function bulk_actions( mixed $actions ): mixed {
 		// Another filter may hand on any type; it is passed on unchanged, as core does.

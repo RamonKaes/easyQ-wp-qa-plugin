@@ -300,25 +300,21 @@ final class User_Levels {
 		$table = Schema::table( 'userlevels' );
 
 		if ( null === $level || ! Levels::is_valid( $level ) ) {
-			$sql = $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d AND entity_type = %s AND entity_id = %d', $table, $user_id, self::ENTITY_CATEGORY, $category_id );
-			if ( null !== $sql ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				$wpdb->query( $sql );
-			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d AND entity_type = %s AND entity_id = %d', $table, $user_id, self::ENTITY_CATEGORY, $category_id ) );
 		} else {
-			$sql = $wpdb->prepare(
-				'INSERT INTO %i (user_id, entity_type, entity_id, level) VALUES (%d, %s, %d, %d) ON DUPLICATE KEY UPDATE level = %d',
-				$table,
-				$user_id,
-				self::ENTITY_CATEGORY,
-				$category_id,
-				$level,
-				$level
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->query(
+				$wpdb->prepare(
+					'INSERT INTO %i (user_id, entity_type, entity_id, level) VALUES (%d, %s, %d, %d) ON DUPLICATE KEY UPDATE level = %d',
+					$table,
+					$user_id,
+					self::ENTITY_CATEGORY,
+					$category_id,
+					$level,
+					$level
+				)
 			);
-			if ( null !== $sql ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				$wpdb->query( $sql );
-			}
 		}
 
 		wp_cache_delete( $user_id, self::CACHE_GROUP );

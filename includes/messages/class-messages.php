@@ -117,14 +117,9 @@ final class Messages {
 	 */
 	public static function delete_all_of( int $user_id ): int {
 		$wpdb = DB::wpdb();
-		$sql  = $wpdb->prepare( 'DELETE FROM %i WHERE from_user_id = %d OR to_user_id = %d', Schema::table( 'messages' ), $user_id, $user_id );
-		// Not reachable: prepare() with a fixed format never returns null; the check keeps the type.
-		if ( null === $sql ) {
-			return 0;
-		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-		return (int) $wpdb->query( $sql );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		return (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE from_user_id = %d OR to_user_id = %d', Schema::table( 'messages' ), $user_id, $user_id ) );
 	}
 
 	/**
@@ -480,18 +475,12 @@ final class Messages {
 			$sides[] = 'from_hidden';
 		}
 		foreach ( $sides as $side ) {
-			$sql = $wpdb->prepare( 'UPDATE %i SET %i = 1 WHERE id = %d', $table, $side, $id );
-			if ( null !== $sql ) {
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-				$wpdb->query( $sql );
-			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET %i = 1 WHERE id = %d', $table, $side, $id ) );
 		}
 
-		$sql = $wpdb->prepare( 'DELETE FROM %i WHERE id = %d AND from_hidden = 1 AND to_hidden = 1', $table, $id );
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id = %d AND from_hidden = 1 AND to_hidden = 1', $table, $id ) );
 
 		return $message;
 	}
@@ -653,11 +642,8 @@ final class Messages {
 	 */
 	private function delete( int $id ): void {
 		$wpdb = DB::wpdb();
-		$sql  = $wpdb->prepare( 'DELETE FROM %i WHERE id = %d', Schema::table( 'messages' ), $id );
-		if ( null !== $sql ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Prepared above; custom tables without a WordPress API.
-			$wpdb->query( $sql );
-		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id = %d', Schema::table( 'messages' ), $id ) );
 	}
 
 	/**
