@@ -325,6 +325,18 @@ final class Registration_Test extends Test_Case {
 		$subjects = array_column( tests_retrieve_phpmailer_instance()->mock_sent, 'subject' );
 		$this->assertContains( '[' . wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) . '] Confirm the newsletter', $subjects );
 
+		// A confirmation that could not be sent is not dropped without a word (F-294): it waits as
+		// a notice of the user for the next visit, as nothing else of the registration shows it.
+		$this->assertSame( array(), Services::notices()->for_actor( new \EasyQ\Actor( $on ) ) );
+		add_filter( 'pre_wp_mail', '__return_false' );
+		$failed = register_new_user( 'gina', 'gina@example.org' );
+		remove_filter( 'pre_wp_mail', '__return_false' );
+		$this->assertIsInt( $failed );
+		$this->assertSame( '', Newsletter::state( $failed ) );
+		$notices = Services::notices()->for_actor( new \EasyQ\Actor( $failed ) );
+		$this->assertCount( 1, $notices );
+		$this->assertStringContainsString( 'The email to confirm the newsletter could not be sent.', $notices[0]['content'] ?? '' );
+
 		unset( $_POST['easyq_newsletter'] );
 		$unticked = register_new_user( 'frank', 'frank@example.org' );
 		$this->assertIsInt( $unticked );

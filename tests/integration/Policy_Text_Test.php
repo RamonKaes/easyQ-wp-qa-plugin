@@ -97,6 +97,11 @@ final class Policy_Text_Test extends Test_Case {
 		// Page_Meta::count_view() keeps a hash of the address for an hour.
 		$this->assertStringContainsString( 'a hash of your IP address is kept with the question for one hour, and WordPress removes it within a day after that', $text );
 		$this->assertStringNotContainsString( 'without storing your IP address', $text );
+		// Blocked addresses stay on the block list (F-234 in the ledger), which the text says (F-294).
+		$this->assertStringContainsString( 'IP addresses that the site owner blocked stay on the block list until the site owner removes them.', $text );
+		Options::update( 'spam', array( 'block_ips_write' => '192.0.2.7' ) );
+		\EasyQ\Privacy\IP_Retention::run();
+		$this->assertSame( '192.0.2.7', Options::get_string( 'spam', 'block_ips_write' ) );
 	}
 
 	public function test_describes_posting_without_an_account_only_when_it_is_allowed(): void {

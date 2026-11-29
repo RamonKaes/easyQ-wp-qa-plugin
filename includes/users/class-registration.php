@@ -415,7 +415,17 @@ final class Registration {
 		$user = get_userdata( $user_id );
 		if ( false !== $user && true === ( $input['newsletter'] ?? false ) ) {
 			// Double opt-in: the subscription starts once the user confirms the email. Without a newsletter, subscribe() refuses.
-			Services::newsletter()->subscribe( $user );
+			$subscribed = Services::newsletter()->subscribe( $user );
+			// The registration is done and its page tells nothing more (core's `checkemail` screen, or
+			// the activation of a network): a confirmation that could not be sent waits as a notice for
+			// the next visit, with the words of core for a failed email (`retrieve_password()`).
+			if ( $subscribed instanceof \WP_Error && 'easyq_email_error' === $subscribed->get_error_code() ) {
+				$switched = switch_to_user_locale( $user_id );
+				Services::notices()->add( $user_id, __( 'The email to confirm the newsletter could not be sent. Please ask for the newsletter again in your profile later.', 'easyq' ), '', 'newsletter' );
+				if ( $switched ) {
+					restore_previous_locale();
+				}
+			}
 		}
 	}
 

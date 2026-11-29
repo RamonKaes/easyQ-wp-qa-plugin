@@ -134,8 +134,8 @@ final class Policy_Text {
 		$strings[] = '<p>' . $suggested . sprintf(
 			/* translators: %d: Number of days. */
 			_n(
-				'Questions, answers, comments, votes and profiles are kept until they are deleted. IP addresses are deleted after %d day; those counted to limit how often an action can be performed, by the daily clean-up after the hour they count for.',
-				'Questions, answers, comments, votes and profiles are kept until they are deleted. IP addresses are deleted after %d days; those counted to limit how often an action can be performed, by the daily clean-up after the hour they count for.',
+				'Questions, answers, comments, votes and profiles are kept until they are deleted. IP addresses are deleted after %d day; those counted to limit how often an action can be performed, by the daily clean-up after the hour they count for. IP addresses that the site owner blocked stay on the block list until the site owner removes them.',
+				'Questions, answers, comments, votes and profiles are kept until they are deleted. IP addresses are deleted after %d days; those counted to limit how often an action can be performed, by the daily clean-up after the hour they count for. IP addresses that the site owner blocked stay on the block list until the site owner removes them.',
 				$days,
 				'easyq'
 			),
