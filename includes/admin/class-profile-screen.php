@@ -112,10 +112,18 @@ final class Profile_Screen {
 							);
 							foreach ( $statuses as $status => [ $is_set, $label ] ) :
 								?>
-								<?php $fixed = 'blocked' === $status && ! $is_set && ! User_Status::may_be_blocked( $user->ID ); ?>
-								<label><input type="checkbox" name="<?php echo esc_attr( 'easyq_' . $status ); ?>" value="1" <?php checked( $is_set ); ?> <?php disabled( $fixed ); ?> /> <?php echo esc_html( $label ); ?></label><br />
-								<?php if ( $fixed ) : ?>
-									<span class="description"><?php esc_html_e( 'Moderators and higher levels cannot be blocked.', 'easyq' ); ?></span><br />
+								<?php
+								// As the profile of Question2Answer offers its buttons: approve not while blocked,
+								// block and unblock below Moderator.
+								$fixed = match ( $status ) {
+									'blocked'  => ! User_Status::may_be_blocked( $user->ID ) ? __( 'Moderators and higher levels cannot be blocked or unblocked.', 'easyq' ) : '',
+									'approved' => ! $is_set && ! User_Status::may_be_approved( $user->ID ) ? __( 'A blocked user cannot be approved.', 'easyq' ) : '',
+									default    => '',
+								};
+								?>
+								<label><input type="checkbox" name="<?php echo esc_attr( 'easyq_' . $status ); ?>" value="1" <?php checked( $is_set ); ?> <?php disabled( '' !== $fixed ); ?> /> <?php echo esc_html( $label ); ?></label><br />
+								<?php if ( '' !== $fixed ) : ?>
+									<span class="description"><?php echo esc_html( $fixed ); ?></span><br />
 								<?php endif; ?>
 								<?php // The state the form shows: saving changes only what the moderator changed, not what changed since. ?>
 								<input type="hidden" name="<?php echo esc_attr( 'easyq_shown[' . $status . ']' ); ?>" value="<?php echo $is_set ? '1' : '0'; ?>" />

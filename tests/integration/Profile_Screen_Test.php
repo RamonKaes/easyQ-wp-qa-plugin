@@ -264,6 +264,35 @@ final class Profile_Screen_Test extends Test_Case {
 		$this->assertFalse( User_Status::is_blocked( $user ) );
 	}
 
+	public function test_the_status_offers_what_the_profile_of_question2answer_offers(): void {
+		$moderator = $this->administrator();
+		$user      = self::factory()->user->create();
+		Site_Meta::update( $user, User_Status::UNAPPROVED_META, 1 );
+		User_Status::block( new Actor( $moderator ), $user );
+		$checkbox = static fn ( string $html, string $status ): string => preg_match( '/<input type="checkbox" name="easyq_' . $status . '"[^>]*>/', $html, $match ) ? $match[0] : '';
+
+		// Not approved while blocked (`pages/user-profile.php:112-116`).
+		$html = $this->render( $moderator, $user );
+		$this->assertStringContainsString( 'disabled', $checkbox( $html, 'approved' ) );
+		$this->assertStringContainsString( 'A blocked user cannot be approved.', $html );
+		$this->assertStringNotContainsString( 'disabled', $checkbox( $html, 'blocked' ) );
+
+		// Neither blocked nor unblocked from Moderator on (`:264`), also while blocked.
+		Services::user_levels()->set_level( new Actor( $moderator ), $user, Levels::MODERATOR );
+		$html = $this->render( $moderator, $user );
+		$this->assertStringContainsString( 'disabled', $checkbox( $html, 'blocked' ) );
+		$this->assertStringContainsString( 'Moderators and higher levels cannot be blocked or unblocked.', $html );
+		$this->screen->save( $user, array( 'easyq_shown' => $this->shown( $user ) ), new Actor( $moderator ) );
+		$this->assertTrue( User_Status::is_blocked( $user ) );
+		$this->assertTrue( User_Status::awaits_approval( $user ) );
+
+		Services::user_levels()->set_level( new Actor( $moderator ), $user, null );
+		User_Status::unblock( new Actor( $moderator ), $user );
+		$html = $this->render( $moderator, $user );
+		$this->assertStringNotContainsString( 'disabled', $checkbox( $html, 'approved' ) );
+		$this->assertStringNotContainsString( 'disabled', $checkbox( $html, 'blocked' ) );
+	}
+
 	public function test_a_stale_form_changes_only_what_the_moderator_changed(): void {
 		$moderator = $this->administrator();
 		$user      = self::factory()->user->create();

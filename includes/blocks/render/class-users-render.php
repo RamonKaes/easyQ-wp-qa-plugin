@@ -430,13 +430,14 @@ final class Users_Render {
 		}
 
 		$buttons = array();
-		if ( Options::get_bool( 'spam', 'moderate_users' ) && User_Status::awaits_approval( $user->ID ) ) {
+		if ( Options::get_bool( 'spam', 'moderate_users' ) && User_Status::awaits_approval( $user->ID ) && User_Status::may_be_approved( $user->ID ) ) {
 			$buttons[] = Render::action_button( 'user_action', $user->ID, __( 'Approve user', 'easyq' ), array( 'easyq_action' => 'approve' ) );
 		}
-		if ( User_Status::is_blocked( $user->ID ) ) {
-			$buttons[] = Render::action_button( 'user_action', $user->ID, __( 'Unblock user', 'easyq' ), array( 'easyq_action' => 'unblock' ) );
-		} elseif ( User_Status::may_be_blocked( $user->ID ) ) {
-			$buttons[] = Render::action_button( 'user_action', $user->ID, __( 'Block user', 'easyq' ), array( 'easyq_action' => 'block' ) );
+		// Moderators and higher levels are neither blocked nor unblocked, as in Question2Answer.
+		if ( User_Status::may_be_blocked( $user->ID ) ) {
+			$buttons[] = User_Status::is_blocked( $user->ID )
+				? Render::action_button( 'user_action', $user->ID, __( 'Unblock user', 'easyq' ), array( 'easyq_action' => 'unblock' ) )
+				: Render::action_button( 'user_action', $user->ID, __( 'Block user', 'easyq' ), array( 'easyq_action' => 'block' ) );
 		}
 
 		return array() === $buttons ? '' : Render::buttons( implode( '', $buttons ) );

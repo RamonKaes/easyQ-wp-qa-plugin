@@ -191,7 +191,7 @@ final class User_Status {
 	 * @param int   $user_id User ID.
 	 */
 	public static function approve( Actor $actor, int $user_id ): void {
-		if ( self::is_approved( $user_id ) && ! self::awaits_approval( $user_id ) ) {
+		if ( ( self::is_approved( $user_id ) && ! self::awaits_approval( $user_id ) ) || ! self::may_be_approved( $user_id ) ) {
 			return;
 		}
 
@@ -221,8 +221,21 @@ final class User_Status {
 	}
 
 	/**
-	 * Checks whether a user may be blocked: only below the level Moderator, counting category
-	 * levels, as Question2Answer offers the block (`qa-include/pages/user-profile.php`).
+	 * Checks whether a user may be approved: not while blocked, as Question2Answer offers the
+	 * approve button (`qa-include/pages/user-profile.php:112-116`).
+	 *
+	 * @since 0.1.0
+	 *
+	 * @param int $user_id User ID.
+	 * @return bool
+	 */
+	public static function may_be_approved( int $user_id ): bool {
+		return ! self::is_blocked( $user_id );
+	}
+
+	/**
+	 * Checks whether a user may be blocked or unblocked: only below the level Moderator, counting
+	 * category levels, as Question2Answer offers both buttons (`qa-include/pages/user-profile.php:264`).
 	 *
 	 * @since 0.1.0
 	 *
@@ -289,7 +302,7 @@ final class User_Status {
 	 * @param int   $user_id User ID.
 	 */
 	public static function unblock( Actor $actor, int $user_id ): void {
-		if ( ! self::is_blocked( $user_id ) ) {
+		if ( ! self::is_blocked( $user_id ) || ! self::may_be_blocked( $user_id ) ) {
 			return;
 		}
 

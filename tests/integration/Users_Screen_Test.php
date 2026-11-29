@@ -225,6 +225,41 @@ final class Users_Screen_Test extends Test_Case {
 		remove_filter( 'users_list_table_query_args', array( $this->screen, 'list_query_args' ) );
 	}
 
+	public function test_the_blocked_view_lists_users_of_the_network_who_are_not_members(): void {
+		if ( ! is_multisite() ) {
+			$this->markTestSkipped( 'Users who are no members of the site exist on a network only.' );
+		}
+		$member    = self::factory()->user->create();
+		$visitor   = self::factory()->user->create();
+		$elsewhere = self::factory()->user->create();
+		remove_user_from_blog( $visitor, get_current_blog_id() );
+		remove_user_from_blog( $elsewhere, get_current_blog_id() );
+		$this->assertFalse( is_user_member_of_blog( $visitor ) );
+		// A profile of the Q&A area is blocked from the frontend, also of a user of the network.
+		User_Status::block( \EasyQ\Actor::system(), $member );
+		User_Status::block( \EasyQ\Actor::system(), $visitor );
+		$site = self::factory()->blog->create();
+		switch_to_blog( $site );
+		User_Status::block( \EasyQ\Actor::system(), $elsewhere );
+		restore_current_blog();
+
+		set_current_screen( 'users' );
+		add_filter( 'users_list_table_query_args', array( $this->screen, 'list_query_args' ) );
+		$_GET[ Users_Screen::VIEW_ARG ] = 'blocked';
+		$table                          = _get_list_table( 'WP_Users_List_Table', array( 'screen' => 'users' ) );
+		$table->prepare_items();
+		remove_filter( 'users_list_table_query_args', array( $this->screen, 'list_query_args' ) );
+		$ids = array_map( 'intval', array_keys( $table->items ) );
+		sort( $ids );
+
+		$this->assertSame( array( $member, $visitor ), $ids, 'Blocked on this site, not on another.' );
+		$this->assertStringContainsString( '<span class="count">(2)</span>', $this->screen->views( array() )['easyq_blocked'] );
+
+		// The other views stay with the members of the site, as core lists them.
+		$_GET[ Users_Screen::VIEW_ARG ] = 'unapproved';
+		$this->assertArrayNotHasKey( 'blog_id', (array) $this->screen->list_query_args( array() ) );
+	}
+
 	public function test_shows_a_notice_after_bulk_actions(): void {
 		$_GET['easyq_done']  = 'easyq_block';
 		$_GET['easyq_count'] = '3';

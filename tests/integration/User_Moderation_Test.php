@@ -60,8 +60,9 @@ final class User_Moderation_Test extends REST_Test_Case {
 
 	public function test_nobody_moderates_themselves_their_level_or_higher(): void {
 		$moderator = (int) $this->user( 'editor' )->user_id;
-		$other     = (int) $this->user( 'editor' )->user_id;
-		$expert    = (int) $this->user()->user_id;
+		$other     = $this->take_part( (int) $this->user( 'editor' )->user_id );
+		// Users who took part, so that their profiles are public: a hidden one is not found (below).
+		$expert = $this->take_part( (int) $this->user()->user_id );
 		\EasyQ\Services::user_levels()->set_level( \EasyQ\Actor::system(), $expert, Levels::EXPERT );
 
 		wp_set_current_user( 0 );
@@ -76,17 +77,69 @@ final class User_Moderation_Test extends REST_Test_Case {
 		$in_category = (int) $this->user()->user_id;
 		\EasyQ\Services::user_levels()->set_category_level( \EasyQ\Actor::system(), $in_category, $category, Levels::MODERATOR );
 		wp_set_current_user( $in_category );
-		$this->assertSame( 403, $this->request( 'PATCH', '/users/' . $this->user()->user_id, array( 'blocked' => true ) )->get_status(), 'A level in a category.' );
+		$this->assertSame( 403, $this->request( 'PATCH', '/users/' . $this->take_part( (int) $this->user()->user_id ), array( 'blocked' => true ) )->get_status(), 'A level in a category.' );
 
 		// An expert is above users without a level, but no moderator.
 		wp_set_current_user( $expert );
-		$this->assertSame( 403, $this->request( 'PATCH', '/users/' . $this->user()->user_id, array( 'blocked' => true ) )->get_status(), 'Below the level of moderators.' );
+		$this->assertSame( 403, $this->request( 'PATCH', '/users/' . $this->take_part( (int) $this->user()->user_id ), array( 'blocked' => true ) )->get_status(), 'Below the level of moderators.' );
 
 		wp_set_current_user( $moderator );
 		$this->assertSame( 403, $this->request( 'PATCH', '/users/' . $moderator, array( 'blocked' => false ) )->get_status(), 'Themselves.' );
 		$this->assertSame( 403, $this->request( 'PATCH', '/users/' . $other, array( 'blocked' => false ) )->get_status(), 'Their own level.' );
 		$this->assertSame( 200, $this->request( 'PATCH', '/users/' . $expert, array( 'blocked' => true ) )->get_status(), 'A lower level.' );
 		$this->assertSame( 404, $this->request( 'PATCH', '/users/999999', array( 'blocked' => true ) )->get_status() );
+	}
+
+	public function test_a_user_hidden_from_the_actor_is_not_found_as_at_every_route_of_a_user(): void {
+		// Without a row of points the profile is hidden from those who may not list users.
+		$hidden = (int) $this->user()->user_id;
+		$this->assertFalse( \EasyQ\Services::user_query()->is_shown( get_userdata( $hidden ), (int) $this->user()->user_id ) );
+
+		wp_set_current_user( (int) $this->user()->user_id );
+		$this->assertSame( 404, $this->request( 'GET', '/users/' . $hidden )->get_status() );
+		$refused = $this->request( 'PATCH', '/users/' . $hidden, array( 'blocked' => true ) );
+		$this->assertSame( 404, $refused->get_status(), 'Not 403, which would tell that the user exists.' );
+		$this->assertSame( $this->data( $this->request( 'PATCH', '/users/999999', array( 'blocked' => true ) ) ), $this->data( $refused ) );
+
+		// A moderator sees a new user without points who waits for approval, as Question2Answer
+		// lists them for approval.
+		Options::update( 'spam', array( 'moderate_users' => true ) );
+		\EasyQ\Users\Site_Meta::update( $hidden, User_Status::UNAPPROVED_META, 1 );
+		wp_set_current_user( (int) $this->user( 'editor' )->user_id );
+		$this->assertSame( 200, $this->request( 'PATCH', '/users/' . $hidden, array( 'awaiting_approval' => false ) )->get_status() );
+		$this->assertFalse( User_Status::awaits_approval( $hidden ) );
+	}
+
+	public function test_a_blocked_user_is_not_approved_as_in_question2answer(): void {
+		Options::update( 'spam', array( 'moderate_users' => true ) );
+		$user = (int) $this->user()->user_id;
+		\EasyQ\Users\Site_Meta::update( $user, User_Status::UNAPPROVED_META, 1 );
+		User_Status::block( \EasyQ\Actor::system(), $user );
+		$moderator = (int) $this->user( 'editor' )->user_id;
+		wp_set_current_user( $moderator );
+
+		$refused = $this->request( 'PATCH', '/users/' . $user, array( 'awaiting_approval' => false ) );
+		$this->assertSame( 403, $refused->get_status() );
+		$this->assertSame( 'easyq_not_approvable', $this->data( $refused )['code'] );
+		$this->assertTrue( User_Status::awaits_approval( $user ) );
+
+		User_Status::approve( new \EasyQ\Actor( $moderator ), $user );
+		$this->assertTrue( User_Status::awaits_approval( $user ), 'Nor through the service.' );
+		$this->assertNotContains( 'u_level', $this->event_names() );
+		$this->assertSame( 0, ( new \EasyQ\Admin\Users_Screen() )->perform( 'easyq_approve', array( $user ), new \EasyQ\Actor( $moderator ) ) );
+
+		$profile = get_userdata( $user );
+		$this->assertInstanceOf( \WP_User::class, $profile );
+		Block_Context::router()->set_current( new Route( 'user', $profile ) );
+		$html = do_blocks( '<!-- wp:easyq/user-navigation /-->' );
+		$this->assertStringNotContainsString( 'value="approve"', $html );
+		$this->assertStringContainsString( 'value="unblock"', $html );
+
+		// Unblocked, the user is approved.
+		User_Status::unblock( new \EasyQ\Actor( $moderator ), $user );
+		$this->assertStringContainsString( 'value="approve"', do_blocks( '<!-- wp:easyq/user-navigation /-->' ) );
+		$this->assertSame( 200, $this->request( 'PATCH', '/users/' . $user, array( 'awaiting_approval' => false ) )->get_status() );
+		$this->assertFalse( User_Status::awaits_approval( $user ) );
 	}
 
 	public function test_moderators_and_higher_levels_cannot_be_blocked(): void {
@@ -101,12 +154,28 @@ final class User_Moderation_Test extends REST_Test_Case {
 		$this->assertFalse( User_Status::is_blocked( $editor ) );
 		$this->assertNotContains( 'u_block', $this->event_names() );
 
-		// Unblocking is not refused: it lifts a block set before the user became a moderator.
+		// Sending the state the user has changes nothing and is not refused.
 		$this->assertSame( 200, $this->request( 'PATCH', '/users/' . $editor, array( 'blocked' => false ) )->get_status() );
+
+		// Nor are they unblocked, as Question2Answer offers both buttons only below Moderator
+		// (`qa-include/pages/user-profile.php:264`): a block set before the user became a moderator stays.
+		\EasyQ\Users\Site_Meta::update( $editor, User_Status::BLOCKED_META, 1 );
+		$refused = $this->request( 'PATCH', '/users/' . $editor, array( 'blocked' => false ) );
+		$this->assertSame( 403, $refused->get_status() );
+		$this->assertSame( 'easyq_not_blockable', $this->data( $refused )['code'] );
+		$this->assertSame( 200, $this->request( 'PATCH', '/users/' . $editor, array( 'blocked' => true ) )->get_status(), 'The state the user has.' );
+		User_Status::unblock( new \EasyQ\Actor( $administrator ), $editor );
+		$this->assertTrue( User_Status::is_blocked( $editor ), 'Nor through the service.' );
+		$this->assertNotContains( 'u_unblock', $this->event_names() );
+		$this->assertSame( 0, ( new \EasyQ\Admin\Users_Screen() )->perform( 'easyq_unblock', array( $editor ), new \EasyQ\Actor( $administrator ) ) );
+		$profile = get_userdata( $editor );
+		$this->assertInstanceOf( \WP_User::class, $profile );
+		Block_Context::router()->set_current( new Route( 'user', $profile ) );
+		$this->assertStringNotContainsString( 'value="unblock"', do_blocks( '<!-- wp:easyq/user-navigation /-->' ) );
 	}
 
 	public function test_a_blocked_moderator_moderates_nobody(): void {
-		$user      = (int) $this->user()->user_id;
+		$user      = $this->take_part( (int) $this->user()->user_id );
 		$moderator = (int) $this->user( 'editor' )->user_id;
 		$this->assertTrue( User_Status::may_moderate( new \EasyQ\Actor( $moderator ), $user ) );
 

@@ -199,10 +199,14 @@ final class Users_Controller extends Controller {
 		}
 
 		$user_id = (int) self::int_param( $request, 'id' );
-		if ( false === get_userdata( $user_id ) ) {
+		$user    = get_userdata( $user_id );
+		$allowed = false !== $user && User_Status::may_moderate( $actor, $user_id );
+		// A user the actor may not see is not found, as at every other route of a user; who may
+		// moderate the user sees them, also a new user without points who waits for approval.
+		if ( false === $user || ( ! $allowed && ! Services::user_query()->is_shown( $user, $actor->user_id ) ) ) {
 			return REST_Errors::not_found( 'user' );
 		}
-		if ( ! User_Status::may_moderate( $actor, $user_id ) ) {
+		if ( ! $allowed ) {
 			return REST_Errors::permission( 'level', 'edit_user' );
 		}
 
@@ -214,9 +218,13 @@ final class Users_Controller extends Controller {
 			if ( ! Options::get_bool( 'spam', 'moderate_users' ) ) {
 				return new WP_Error( 'easyq_not_moderated', __( 'Users need no approval on this site.', 'easyq' ), array( 'status' => 400 ) );
 			}
+			if ( ! User_Status::may_be_approved( $user_id ) ) {
+				return new WP_Error( 'easyq_not_approvable', __( 'A blocked user cannot be approved.', 'easyq' ), array( 'status' => 403 ) );
+			}
 		}
-		if ( in_array( 'blocked', $sent, true ) && self::bool_param( $request, 'blocked' ) && ! User_Status::may_be_blocked( $user_id ) ) {
-			return new WP_Error( 'easyq_not_blockable', __( 'Moderators and higher levels cannot be blocked.', 'easyq' ), array( 'status' => 403 ) );
+		// Blocking and unblocking alike, as Question2Answer offers both only below Moderator.
+		if ( in_array( 'blocked', $sent, true ) && self::bool_param( $request, 'blocked' ) !== User_Status::is_blocked( $user_id ) && ! User_Status::may_be_blocked( $user_id ) ) {
+			return new WP_Error( 'easyq_not_blockable', __( 'Moderators and higher levels cannot be blocked or unblocked.', 'easyq' ), array( 'status' => 403 ) );
 		}
 
 		return true;

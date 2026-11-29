@@ -190,7 +190,7 @@ final class Users_Screen {
 		);
 
 		foreach ( $items as $view => [ $label, $meta_key ] ) {
-			$count = $this->count_with_meta( $meta_key );
+			$count = $this->count_with_meta( $meta_key, 'blocked' === $view );
 			if ( 0 === $count && $current !== $view ) {
 				continue;
 			}
@@ -241,6 +241,12 @@ final class Users_Screen {
 				'compare' => 'EXISTS',
 			);
 			$args['meta_query'] = $meta_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Indexed by WordPress.
+			// A user of the network may be blocked on a site without being its member (a profile of
+			// the Q&A area can be blocked from the frontend): the key of the site finds them, as the
+			// list of the network does without a site (`blog_id` 0, wp-admin/includes/class-wp-ms-users-list-table.php:52).
+			if ( 'blocked' === $this->current_view() && is_multisite() ) {
+				$args['blog_id'] = 0;
+			}
 		}
 
 		return $args;
@@ -323,8 +329,13 @@ final class Users_Screen {
 	public function perform( string $action, array $user_ids, Actor $actor ): int {
 		$count = 0;
 		foreach ( $user_ids as $user_id ) {
-			if ( ! User_Status::may_moderate( $actor, $user_id )
-				|| ( 'easyq_block' === $action && ( User_Status::is_blocked( $user_id ) || ! User_Status::may_be_blocked( $user_id ) ) ) ) {
+			// What the profile offers: approve not while blocked, block and unblock below Moderator.
+			$offered = match ( $action ) {
+				'easyq_approve' => User_Status::may_be_approved( $user_id ),
+				'easyq_block'   => ! User_Status::is_blocked( $user_id ) && User_Status::may_be_blocked( $user_id ),
+				default         => User_Status::may_be_blocked( $user_id ),
+			};
+			if ( ! $offered || ! User_Status::may_moderate( $actor, $user_id ) ) {
 				continue;
 			}
 
@@ -390,18 +401,21 @@ final class Users_Screen {
 	 * @since 0.1.0
 	 *
 	 * @param string $meta_key Meta key.
+	 * @param bool   $network  Whether users of the network who are not members of the site count.
 	 * @return int
 	 */
-	private function count_with_meta( string $meta_key ): int {
-		$query = new WP_User_Query(
-			array(
-				'meta_key'     => $meta_key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Indexed by WordPress.
-				'meta_compare' => 'EXISTS',
-				'count_total'  => true,
-				'fields'       => 'ID',
-				'number'       => 1,
-			)
+	private function count_with_meta( string $meta_key, bool $network = false ): int {
+		$args = array(
+			'meta_key'     => $meta_key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Indexed by WordPress.
+			'meta_compare' => 'EXISTS',
+			'count_total'  => true,
+			'fields'       => 'ID',
+			'number'       => 1,
 		);
+		if ( $network && is_multisite() ) {
+			$args['blog_id'] = 0;
+		}
+		$query = new WP_User_Query( $args );
 
 		return $query->get_total();
 	}
