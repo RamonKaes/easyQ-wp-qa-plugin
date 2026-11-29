@@ -254,6 +254,44 @@ final class Avatars_Test extends Test_Case {
 		$this->assertSame( 'easyq_avatar_size', $result->get_error_code() );
 	}
 
+	public function test_a_full_quota_of_the_site_is_named_with_the_words_of_core(): void {
+		if ( ! is_multisite() ) {
+			$this->markTestSkipped( 'Upload quotas exist on a network only.' );
+		}
+		Options::update( 'users', array( 'avatar_allow_upload' => true ) );
+		$check = get_site_option( 'upload_space_check_disabled' );
+		update_site_option( 'upload_space_check_disabled', 0 );
+		$allowed = static fn (): int => 1;
+		add_filter( 'get_space_allowed', $allowed );
+		$used    = static fn (): float => 1.0;
+		add_filter( 'pre_get_space_used', $used );
+		$tmp     = wp_tempnam( 'avatar' );
+		copy( DIR_TESTDATA . '/images/canola.jpg', $tmp );
+		$file = array(
+			'name'     => 'canola.jpg',
+			'type'     => 'image/jpeg',
+			'tmp_name' => $tmp,
+			'size'     => (int) filesize( $tmp ),
+			'error'    => UPLOAD_ERR_OK,
+		);
+
+		$full = Avatars::upload( (int) $this->user()->user_id, $file );
+
+		// Some space left, not enough for the file: its size is what is too large.
+		remove_filter( 'pre_get_space_used', $used );
+		$little = static fn (): float => 1.0 - 100 / MB_IN_BYTES;
+		add_filter( 'pre_get_space_used', $little );
+		$large  = Avatars::upload( (int) $this->user()->user_id, $file );
+		remove_filter( 'pre_get_space_used', $little );
+		remove_filter( 'get_space_allowed', $allowed );
+		update_site_option( 'upload_space_check_disabled', $check );
+
+		$this->assertInstanceOf( \WP_Error::class, $full );
+		$this->assertSame( 'You have used your space quota. Please delete files before uploading.', $full->get_error_message() );
+		$this->assertInstanceOf( \WP_Error::class, $large );
+		$this->assertSame( 'easyq_avatar_size', $large->get_error_code() );
+	}
+
 	public function test_the_avatar_the_user_points_to_stays_when_two_uploads_meet(): void {
 		Options::update( 'users', array( 'avatar_allow_upload' => true ) );
 		$user   = (int) $this->user()->user_id;

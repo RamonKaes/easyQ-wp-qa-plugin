@@ -179,6 +179,13 @@ final class Avatars {
 	 * @return int|WP_Error Attachment ID, or the reason the image was refused.
 	 */
 	public static function upload( int $user_id, array $file ): int|WP_Error {
+		// A full quota of the site first, with core's words (`check_upload_size()` of the media
+		// endpoint, `wp-admin/includes/ms.php:45`): the size below would read "at most 0 B", as
+		// `upload_size_limit_filter()` limits uploads to the space left.
+		if ( is_multisite() && ! is_upload_space_available() ) {
+			return new WP_Error( 'easyq_avatar_quota', __( 'You have used your space quota. Please delete files before uploading.', 'easyq' ) );
+		}
+
 		$too_large = in_array( $file['error'], array( UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ), true ) || $file['size'] > wp_max_upload_size();
 		if ( $too_large ) {
 			/* translators: %s: largest size of an upload, such as "2 MB". */
