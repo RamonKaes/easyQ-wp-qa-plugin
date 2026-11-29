@@ -12,6 +12,7 @@ use EasyQ\Actor;
 use EasyQ\Categories\Categories;
 use EasyQ\Database\DB;
 use EasyQ\Database\Schema;
+use EasyQ\Stats\Counts;
 use EasyQ\Users\Permissions;
 use EasyQ\Util\IP;
 
@@ -156,7 +157,16 @@ final class Moderation_Query {
 	 * @return int
 	 */
 	public function count( Actor $actor, string $view ): int {
-		return $this->total( $this->values( $actor, self::view( array( 'view' => $view ) ), array() ) );
+		$v = $this->values( $actor, self::view( array( 'view' => $view ) ), array() );
+		// The posts awaiting approval of a moderator of every category are the queue of the site,
+		// counted once and kept until a post changes (`Counts::QUEUED`), as core shares one cached
+		// `wp_count_comments()` among the menu, the admin bar and the list, and Question2Answer
+		// keeps `cache_queuedcount`; the menu and the admin bar ask for it on every admin page.
+		if ( 'pending' === $view && '*' === $v['queued_scope'] ) {
+			return Counts::get( Counts::QUEUED );
+		}
+
+		return $this->total( $v );
 	}
 
 	/**

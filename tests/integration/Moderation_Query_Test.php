@@ -99,6 +99,32 @@ final class Moderation_Query_Test extends Test_Case {
 		$this->assertSame( array( $in_other->id, $in_sub->id ), $this->ids( Actor::user( $this->administrator() ), array( 'view' => 'pending' ) ) );
 	}
 
+	public function test_the_count_of_waiting_posts_is_counted_once_and_kept_until_a_post_changes(): void {
+		global $wpdb;
+		$admin  = Actor::user( $this->administrator() );
+		$queued = $this->ask( $this->user(), 'A question awaiting approval', 'x', array(), null, true );
+		$this->ask( $this->user(), 'Another question awaiting approval', 'x', array(), null, true );
+		\EasyQ\Stats\Counts::invalidate();
+		$counted = 0;
+		$record  = static function ( string $query ) use ( &$counted ): string {
+			// The count of the queue alone; the view "all" counts hidden posts with it.
+			$counted += str_starts_with( $query, 'SELECT COUNT(*)' ) && str_contains( $query, 'Q_QUEUED' ) && ! str_contains( $query, 'Q_HIDDEN' ) ? 1 : 0;
+			return $query;
+		};
+		add_filter( 'query', $record );
+		// An admin page asks for it in the menu, the admin bar and the views of the list.
+		for ( $page = 0; $page < 3; $page++ ) {
+			$this->assertSame( 2, Services::moderation_query()->count( $admin, 'pending' ) );
+		}
+		$this->assertSame( 2, Services::moderation_query()->counts( $admin )['pending'] );
+		remove_filter( 'query', $record );
+		$this->assertSame( 1, $counted, 'One count, as core shares one cached wp_count_comments().' );
+
+		// A post that leaves the queue changes it at once.
+		Services::post_service()->set_question_status( $admin, $queued, Post::STATUS_NORMAL );
+		$this->assertSame( 1, Services::moderation_query()->count( $admin, 'pending' ) );
+	}
+
 	public function test_filters_and_pages(): void {
 		$admin    = Actor::user( $this->administrator() );
 		$parent   = $this->category( null, 'Parent' );
