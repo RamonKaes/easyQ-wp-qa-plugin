@@ -56,6 +56,83 @@ test.describe( 'Q&A users, profiles and account', () => {
 		await context.close();
 	} );
 
+	test( 'keeps no metadata of an uploaded photo in the avatar', async ( {
+		page,
+		requestUtils,
+	} ) => {
+		// The web server of wp-env has ImageMagick with its formats (the CLI container of the PHP
+		// tests has none), so this upload goes through Avatar_Editor_Imagick::strip_profiles(),
+		// as on most hosts. Core's editor keeps the EXIF, IPTC and XMP profiles (F-276).
+		const marker = `easyq-private-place-${ Date.now() }`;
+		const segment = ( type, payload ) => {
+			const head = Buffer.alloc( 4 );
+			head.writeUInt16BE( type, 0 );
+			head.writeUInt16BE( payload.length + 2, 2 );
+			return Buffer.concat( [ head, payload ] );
+		};
+		// EXIF with an image description: a TIFF header and one IFD entry, ASCII at offset 26.
+		const text = Buffer.from( `${ marker }\0` );
+		const tiff = Buffer.alloc( 26 );
+		tiff.write( 'II', 0 );
+		tiff.writeUInt16LE( 42, 2 );
+		tiff.writeUInt32LE( 8, 4 );
+		tiff.writeUInt16LE( 1, 8 );
+		tiff.writeUInt16LE( 0x010e, 10 );
+		tiff.writeUInt16LE( 2, 12 );
+		tiff.writeUInt32LE( text.length, 14 );
+		tiff.writeUInt32LE( 26, 18 );
+		const exif = Buffer.concat( [ Buffer.from( 'Exif\0\0' ), tiff, text ] );
+		const xmp = Buffer.from(
+			`http://ns.adobe.com/xap/1.0/\0<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/" dc:source="${ marker }"/></rdf:RDF></x:xmpmeta>`
+		);
+		// A 64 × 64 JPEG without metadata.
+		const jpeg = Buffer.from(
+			'/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCABAAEADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCSiiivGPWCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP/9k=',
+			'base64'
+		);
+		const photo = Buffer.concat( [
+			jpeg.subarray( 0, 2 ),
+			segment( 0xffe1, exif ),
+			segment( 0xffe1, xmp ),
+			segment( 0xfffe, Buffer.from( marker ) ),
+			jpeg.subarray( 2 ),
+		] );
+
+		const settings = ( on ) =>
+			requestUtils.rest( {
+				method: 'POST',
+				path: '/wp/v2/settings',
+				data: { easyq_settings_users: { avatar_allow_upload: on } },
+			} );
+		await settings( true );
+		try {
+			await page.goto( route( 'account' ) );
+			await page.getByLabel( 'Upload a new avatar' ).setInputFiles( {
+				name: 'portrait.jpg',
+				mimeType: 'image/jpeg',
+				buffer: photo,
+			} );
+			await page.getByRole( 'button', { name: 'Save profile' } ).click();
+			await expect(
+				page.getByText( 'Your profile has been saved.' )
+			).toBeVisible();
+
+			const src = await page
+				.getByRole( 'img', { name: 'Your current avatar' } )
+				.getAttribute( 'src' );
+			expect( src ).toContain( '/wp-content/uploads/' );
+			const stored = await ( await page.request.get( src ) ).body();
+			expect( stored.subarray( 0, 2 ).toString( 'hex' ) ).toBe( 'ffd8' );
+			expect( stored.includes( marker ) ).toBe( false );
+			expect( stored.includes( 'Exif\0\0' ) ).toBe( false );
+		} finally {
+			await page.goto( route( 'account' ) );
+			await page.getByLabel( /Remove the uploaded image/ ).check();
+			await page.getByRole( 'button', { name: 'Save profile' } ).click();
+			await settings( false );
+		}
+	} );
+
 	test( 'switches between the sections of a profile', async ( { page } ) => {
 		await page.goto( route( 'user', 'admin' ) );
 
