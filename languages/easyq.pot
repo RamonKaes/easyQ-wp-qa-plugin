@@ -9,14 +9,14 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-29T19:15:42+00:00\n"
+"POT-Creation-Date: 2026-11-29T20:26:47+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: easyq\n"
 
 #. Plugin Name of the plugin
 #: easyq.php
-#: includes/health/class-site-health.php:304
+#: includes/health/class-site-health.php:305
 #: includes/privacy/class-policy-text.php:44
 msgid "easyQ Questions and Answers"
 msgstr ""
@@ -75,7 +75,7 @@ msgstr ""
 #: includes/blocks/render/class-widgets.php:113
 #: includes/blocks/render/class-widgets.php:514
 #: includes/frontend/class-navigation.php:70
-#: includes/health/class-site-health.php:268
+#: includes/health/class-site-health.php:269
 #: includes/settings/class-fields.php:1022
 #: src/editor/edit.js:344
 #: src/editor/edit.js:361
@@ -281,7 +281,7 @@ msgstr ""
 
 #: includes/admin/class-categories-screen.php:460
 #: includes/admin/class-user-fields-screen.php:345
-#: includes/privacy/class-privacy.php:383
+#: includes/privacy/class-privacy.php:380
 msgid "Update"
 msgstr ""
 
@@ -358,8 +358,8 @@ msgstr ""
 #: includes/categories/class-categories.php:372
 #: includes/categories/class-categories.php:399
 #: includes/categories/class-categories.php:477
-#: includes/categories/class-categories.php:521
-#: includes/categories/class-categories.php:610
+#: includes/categories/class-categories.php:518
+#: includes/categories/class-categories.php:607
 msgid "The category does not exist."
 msgstr ""
 
@@ -422,7 +422,7 @@ msgstr ""
 #: includes/admin/class-settings-layout.php:243
 #: includes/admin/class-settings-layout.php:287
 #: includes/blocks/render/class-users-render.php:335
-#: includes/health/class-site-health.php:272
+#: includes/health/class-site-health.php:273
 #: src/editor/edit.js:348
 #: src/editor/edit.js:362
 #: src/editor/inspector.js:217
@@ -445,7 +445,7 @@ msgstr ""
 #: includes/admin/class-settings-layout.php:244
 #: includes/admin/class-settings-layout.php:288
 #: includes/blocks/render/class-users-render.php:347
-#: includes/health/class-site-health.php:276
+#: includes/health/class-site-health.php:277
 #: src/editor/edit.js:351
 #: src/editor/inspector.js:218
 #: src/editor/inspector.js:227
@@ -480,7 +480,7 @@ msgid "Registered users"
 msgstr ""
 
 #: includes/admin/class-dashboard-screen.php:143
-#: includes/health/class-site-health.php:280
+#: includes/health/class-site-health.php:281
 msgid "Users with points"
 msgstr ""
 
@@ -501,12 +501,12 @@ msgid "easyQ version"
 msgstr ""
 
 #: includes/admin/class-dashboard-screen.php:152
-#: includes/health/class-site-health.php:257
+#: includes/health/class-site-health.php:258
 msgid "Database version"
 msgstr ""
 
 #: includes/admin/class-dashboard-screen.php:153
-#: includes/health/class-site-health.php:263
+#: includes/health/class-site-health.php:264
 msgid "Size of the Q&A tables"
 msgstr ""
 
@@ -662,24 +662,29 @@ msgid "The saved text with sample values. Emails about a post also get links to 
 msgstr ""
 
 #. translators: %s: email address.
-#: includes/admin/class-email-templates-screen.php:278
+#: includes/admin/class-email-templates-screen.php:279
 #, php-format
-msgid "Send a test email to %s"
+msgid "A test email goes to your address, %s."
 msgstr ""
 
+#. translators: %s: email address.
 #: includes/admin/class-email-templates-screen.php:280
+msgid "Send a test email"
+msgstr ""
+
+#: includes/admin/class-email-templates-screen.php:282
 msgid "Reset to the default text"
 msgstr ""
 
-#: includes/admin/class-email-templates-screen.php:332
+#: includes/admin/class-email-templates-screen.php:334
 msgid "The default text is back."
 msgstr ""
 
-#: includes/admin/class-email-templates-screen.php:333
+#: includes/admin/class-email-templates-screen.php:335
 msgid "The test email has been sent."
 msgstr ""
 
-#: includes/admin/class-email-templates-screen.php:334
+#: includes/admin/class-email-templates-screen.php:336
 #: includes/rest/class-newsletter-controller.php:197
 msgid "The test email could not be sent."
 msgstr ""
@@ -951,7 +956,7 @@ msgstr ""
 
 #: includes/admin/class-posts-list-table.php:193
 #: includes/blocks/render/class-forms.php:971
-#: includes/privacy/class-privacy.php:478
+#: includes/privacy/class-privacy.php:475
 #: src/editor/edit.js:627
 msgid "Category"
 msgstr ""
@@ -959,7 +964,7 @@ msgstr ""
 #: includes/admin/class-posts-list-table.php:194
 #: includes/privacy/class-post-data.php:103
 #: includes/privacy/class-privacy.php:255
-#: includes/privacy/class-privacy.php:387
+#: includes/privacy/class-privacy.php:384
 #: src/editor/inspector.js:114
 #: src/editor/inspector.js:263
 msgid "Date"
@@ -1064,13 +1069,13 @@ msgstr ""
 #: includes/admin/class-posts-list-table.php:456
 #: includes/blocks/render/class-forms.php:430
 #: includes/blocks/render/class-forms.php:446
-#: includes/privacy/class-post-data.php:539
+#: includes/privacy/class-post-data.php:538
 msgid "Answer"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:369
 #: includes/admin/class-posts-list-table.php:457
-#: includes/privacy/class-post-data.php:540
+#: includes/privacy/class-post-data.php:539
 msgid "Comment"
 msgstr ""
 
@@ -1128,10 +1133,10 @@ msgstr ""
 #. translators: %d: question number.
 #: includes/admin/class-posts-list-table.php:455
 #: includes/blocks/render/class-widgets.php:99
-#: includes/privacy/class-post-data.php:538
-#: includes/privacy/class-privacy.php:378
-#: includes/privacy/class-privacy.php:459
-#: includes/privacy/class-privacy.php:463
+#: includes/privacy/class-post-data.php:537
+#: includes/privacy/class-privacy.php:375
+#: includes/privacy/class-privacy.php:456
+#: includes/privacy/class-privacy.php:460
 #: src/editor/inspector.js:57
 msgid "Question"
 msgstr ""
@@ -1818,13 +1823,13 @@ msgid "No profile fields yet."
 msgstr ""
 
 #: includes/admin/class-user-fields-list-table.php:189
-#: includes/health/class-site-health.php:351
+#: includes/health/class-site-health.php:352
 #: src/editor/inspector.js:254
 msgid "Yes"
 msgstr ""
 
 #: includes/admin/class-user-fields-list-table.php:189
-#: includes/health/class-site-health.php:351
+#: includes/health/class-site-health.php:352
 #: src/editor/inspector.js:255
 msgid "No"
 msgstr ""
@@ -2323,7 +2328,7 @@ msgstr ""
 #. translators: %s: search terms.
 #: includes/blocks/render/class-forms.php:629
 #: includes/blocks/render/class-widgets.php:95
-#: includes/health/class-site-health.php:290
+#: includes/health/class-site-health.php:291
 #: includes/settings/class-fields.php:1026
 msgid "Search"
 msgstr ""
@@ -2342,7 +2347,7 @@ msgid "Extra information"
 msgstr ""
 
 #: includes/blocks/render/class-forms.php:707
-#: includes/privacy/class-post-data.php:541
+#: includes/privacy/class-post-data.php:540
 msgid "Reason for closing"
 msgstr ""
 
@@ -2415,13 +2420,13 @@ msgid "Posting is not possible from your IP address."
 msgstr ""
 
 #: includes/blocks/render/class-forms.php:1086
-#: includes/messages/class-messages.php:553
+#: includes/messages/class-messages.php:542
 #: includes/rest/class-rest-errors.php:49
 msgid "You have reached the limit for this hour. Please try again later."
 msgstr ""
 
 #: includes/blocks/render/class-forms.php:1087
-#: includes/messages/class-messages.php:557
+#: includes/messages/class-messages.php:546
 #: includes/rest/class-rest-errors.php:118
 msgid "Sorry, you are not allowed to do that."
 msgstr ""
@@ -2979,63 +2984,63 @@ msgid "Delete or move the subcategories first."
 msgstr ""
 
 #: includes/categories/class-categories.php:485
-#: includes/categories/class-categories.php:525
+#: includes/categories/class-categories.php:522
 msgid "The posts cannot be moved to this category."
 msgstr ""
 
-#: includes/categories/class-categories.php:603
+#: includes/categories/class-categories.php:600
 msgid "Please choose a category."
 msgstr ""
 
-#: includes/categories/class-categories.php:614
+#: includes/categories/class-categories.php:611
 msgid "Please choose a subcategory."
 msgstr ""
 
-#: includes/categories/class-categories.php:710
+#: includes/categories/class-categories.php:705
 msgid "The parent category does not exist."
 msgstr ""
 
-#: includes/categories/class-categories.php:714
+#: includes/categories/class-categories.php:709
 msgid "Please enter a name."
 msgstr ""
 
 #. translators: %d: maximum number of characters.
-#: includes/categories/class-categories.php:717
-#: includes/users/class-user-fields.php:300
+#: includes/categories/class-categories.php:712
+#: includes/users/class-user-fields.php:297
 #, php-format
 msgid "The name can have at most %d characters."
 msgstr ""
 
-#: includes/categories/class-categories.php:721
+#: includes/categories/class-categories.php:716
 msgid "Another category with this name already exists here."
 msgstr ""
 
 #. translators: %d: maximum number of characters.
-#: includes/categories/class-categories.php:733
+#: includes/categories/class-categories.php:728
 #, php-format
 msgid "The description can have at most %d characters."
 msgstr ""
 
-#: includes/categories/class-categories.php:763
+#: includes/categories/class-categories.php:758
 msgid "Please enter a slug."
 msgstr ""
 
 #. translators: %d: maximum number of characters.
-#: includes/categories/class-categories.php:768
+#: includes/categories/class-categories.php:763
 #, php-format
 msgid "The slug can have at most %d characters."
 msgstr ""
 
-#: includes/categories/class-categories.php:772
+#: includes/categories/class-categories.php:767
 msgid "The slug must not contain + or /."
 msgstr ""
 
-#: includes/categories/class-categories.php:776
+#: includes/categories/class-categories.php:771
 msgid "Another category with this slug already exists here."
 msgstr ""
 
 #. translators: %s: slug or number. Used as the slug of a category whose name gives no usable slug.
-#: includes/categories/class-categories.php:795
+#: includes/categories/class-categories.php:790
 #, php-format
 msgctxt "category slug"
 msgid "category-%s"
@@ -3097,7 +3102,7 @@ msgstr ""
 
 #. translators: %d: number of characters.
 #: includes/feedback/class-feedback.php:110
-#: includes/messages/class-messages.php:603
+#: includes/messages/class-messages.php:592
 #, php-format
 msgid "Please shorten the message to %d characters."
 msgstr ""
@@ -3227,7 +3232,7 @@ msgid "Please check the form."
 msgstr ""
 
 #: includes/frontend/class-navigation.php:69
-#: includes/health/class-site-health.php:326
+#: includes/health/class-site-health.php:327
 msgid "Q&A"
 msgstr ""
 
@@ -3472,122 +3477,122 @@ msgstr ""
 msgid "Sorry, you are not allowed to activate plugins for this site."
 msgstr ""
 
-#: includes/health/class-site-health.php:101
+#: includes/health/class-site-health.php:102
 msgid "Q&A database tables"
 msgstr ""
 
-#: includes/health/class-site-health.php:105
+#: includes/health/class-site-health.php:106
 msgid "Q&A addresses"
 msgstr ""
 
-#: includes/health/class-site-health.php:109
+#: includes/health/class-site-health.php:110
 msgid "Q&A read-only mode"
 msgstr ""
 
-#: includes/health/class-site-health.php:127
+#: includes/health/class-site-health.php:128
 msgid "The Q&A database tables are up to date"
 msgstr ""
 
-#: includes/health/class-site-health.php:128
+#: includes/health/class-site-health.php:129
 msgid "easyQ keeps questions, answers, votes and points in tables of its own. They match this version of the plugin."
 msgstr ""
 
-#: includes/health/class-site-health.php:143
+#: includes/health/class-site-health.php:144
 msgid "The Q&A database tables are missing or out of date"
 msgstr ""
 
-#: includes/health/class-site-health.php:146
+#: includes/health/class-site-health.php:147
 msgid "Some tables of easyQ are missing or differ from what this version of the plugin expects, so questions and answers may fail to show or to save."
 msgstr ""
 
-#: includes/health/class-site-health.php:153
+#: includes/health/class-site-health.php:154
 msgid "Create or update the tables of easyQ for this site"
 msgstr ""
 
-#: includes/health/class-site-health.php:170
+#: includes/health/class-site-health.php:171
 msgid "Q&A pages have readable addresses"
 msgstr ""
 
 #. translators: %s: address of the Q&A start page.
-#: includes/health/class-site-health.php:172
+#: includes/health/class-site-health.php:173
 #, php-format
 msgid "The Q&A pages start at %s."
 msgstr ""
 
-#: includes/health/class-site-health.php:180
+#: includes/health/class-site-health.php:181
 msgid "Q&A pages have addresses with query parameters"
 msgstr ""
 
 #. translators: %s: address of the Q&A start page.
-#: includes/health/class-site-health.php:184
+#: includes/health/class-site-health.php:185
 #, php-format
 msgid "With plain permalinks the Q&A pages work, but their addresses, such as %s, are harder to read and to share. Another permalink structure gives questions addresses like those of posts."
 msgstr ""
 
-#: includes/health/class-site-health.php:189
+#: includes/health/class-site-health.php:190
 msgid "Change the permalink structure"
 msgstr ""
 
-#: includes/health/class-site-health.php:205
+#: includes/health/class-site-health.php:206
 msgid "The Q&A area accepts new posts"
 msgstr ""
 
-#: includes/health/class-site-health.php:206
+#: includes/health/class-site-health.php:207
 msgid "Users can ask, answer, comment and vote as their levels allow."
 msgstr ""
 
-#: includes/health/class-site-health.php:214
+#: includes/health/class-site-health.php:215
 msgid "The Q&A area is in read-only mode"
 msgstr ""
 
-#: includes/health/class-site-health.php:217
+#: includes/health/class-site-health.php:218
 msgid "Only users who manage easyQ can post, vote or change anything. Turn the read-only mode off once the maintenance is done."
 msgstr ""
 
-#: includes/health/class-site-health.php:230
+#: includes/health/class-site-health.php:231
 msgid "Review the read-only mode"
 msgstr ""
 
-#: includes/health/class-site-health.php:253
+#: includes/health/class-site-health.php:254
 msgid "Version"
 msgstr ""
 
 #. translators: 1: installed version of the tables, 2: version the plugin expects.
-#: includes/health/class-site-health.php:259
+#: includes/health/class-site-health.php:260
 #, php-format
 msgid "%1$d (expected: %2$d)"
 msgstr ""
 
-#: includes/health/class-site-health.php:284
+#: includes/health/class-site-health.php:285
 msgid "Q&A address"
 msgstr ""
 
 #. translators: %s: name of a database table.
-#: includes/health/class-site-health.php:370
+#: includes/health/class-site-health.php:371
 #, php-format
 msgid "Missing table: %s"
 msgstr ""
 
 #. translators: %s: column of a database table.
-#: includes/health/class-site-health.php:372
+#: includes/health/class-site-health.php:373
 #, php-format
 msgid "Missing column: %s"
 msgstr ""
 
 #. translators: %s: index of a database table.
-#: includes/health/class-site-health.php:374
+#: includes/health/class-site-health.php:375
 #, php-format
 msgid "Missing index: %s"
 msgstr ""
 
 #. translators: %s: column of a database table.
-#: includes/health/class-site-health.php:376
+#: includes/health/class-site-health.php:377
 #, php-format
 msgid "Column of another type: %s"
 msgstr ""
 
 #. translators: %s: column of a database table.
-#: includes/health/class-site-health.php:378
+#: includes/health/class-site-health.php:379
 #, php-format
 msgid "Column with another default value: %s"
 msgstr ""
@@ -4246,50 +4251,50 @@ msgid ""
 "%1$s"
 msgstr ""
 
-#: includes/messages/class-messages.php:339
+#: includes/messages/class-messages.php:334
 msgid "This post does not exist."
 msgstr ""
 
-#: includes/messages/class-messages.php:470
+#: includes/messages/class-messages.php:465
 msgid "This message does not exist."
 msgstr ""
 
-#: includes/messages/class-messages.php:548
+#: includes/messages/class-messages.php:537
 msgid "User walls are turned off."
 msgstr ""
 
-#: includes/messages/class-messages.php:549
+#: includes/messages/class-messages.php:538
 msgid "This user has turned off posts on their wall."
 msgstr ""
 
-#: includes/messages/class-messages.php:550
+#: includes/messages/class-messages.php:539
 msgid "Private messages are turned off."
 msgstr ""
 
-#: includes/messages/class-messages.php:551
+#: includes/messages/class-messages.php:540
 msgid "This user does not take private messages."
 msgstr ""
 
-#: includes/messages/class-messages.php:552
+#: includes/messages/class-messages.php:541
 msgid "You cannot send a message to yourself."
 msgstr ""
 
-#: includes/messages/class-messages.php:554
+#: includes/messages/class-messages.php:543
 msgid "Please log in first."
 msgstr ""
 
-#: includes/messages/class-messages.php:555
+#: includes/messages/class-messages.php:544
 #: includes/rest/class-rest-errors.php:45
 msgid "Please confirm your email address first."
 msgstr ""
 
-#: includes/messages/class-messages.php:556
+#: includes/messages/class-messages.php:545
 #: includes/rest/class-rest-errors.php:46
 msgid "Your account must be approved first."
 msgstr ""
 
-#: includes/messages/class-messages.php:593
-#: includes/messages/class-messages.php:596
+#: includes/messages/class-messages.php:582
+#: includes/messages/class-messages.php:585
 msgid "Please write a message."
 msgstr ""
 
@@ -4326,15 +4331,15 @@ msgstr ""
 msgid "The confirmation could not be sent. Please try again later."
 msgstr ""
 
-#: includes/newsletter/class-newsletter.php:546
+#: includes/newsletter/class-newsletter.php:545
 msgid "To stop the newsletter:"
 msgstr ""
 
-#: includes/newsletter/class-newsletter.php:578
+#: includes/newsletter/class-newsletter.php:577
 msgid "The newsletter is turned off."
 msgstr ""
 
-#: includes/newsletter/class-newsletter.php:582
+#: includes/newsletter/class-newsletter.php:581
 msgid "Please write the subject and text of the newsletter first."
 msgstr ""
 
@@ -5247,13 +5252,13 @@ msgid "Your votes on posts and the posts you flagged."
 msgstr ""
 
 #. translators: %s: Kind of post, e.g. Question.
-#: includes/privacy/class-post-data.php:546
+#: includes/privacy/class-post-data.php:545
 #, php-format
 msgid "%s (hidden)"
 msgstr ""
 
 #. translators: %s: Kind of post, e.g. Question.
-#: includes/privacy/class-post-data.php:548
+#: includes/privacy/class-post-data.php:547
 #, php-format
 msgid "%s (awaiting approval)"
 msgstr ""
@@ -5266,13 +5271,13 @@ msgstr ""
 
 #: includes/privacy/class-privacy.php:72
 #: includes/privacy/class-privacy.php:129
-#: includes/privacy/class-privacy.php:486
+#: includes/privacy/class-privacy.php:483
 msgid "Q&A favorites"
 msgstr ""
 
 #: includes/privacy/class-privacy.php:77
 #: includes/privacy/class-privacy.php:134
-#: includes/privacy/class-privacy.php:373
+#: includes/privacy/class-privacy.php:370
 msgid "Q&A updates"
 msgstr ""
 
@@ -5338,31 +5343,31 @@ msgstr ""
 msgid "Notice"
 msgstr ""
 
-#: includes/privacy/class-privacy.php:374
+#: includes/privacy/class-privacy.php:371
 msgid "What the updates page shows you."
 msgstr ""
 
 #. translators: %d: question number.
-#: includes/privacy/class-privacy.php:463
+#: includes/privacy/class-privacy.php:460
 #, php-format
 msgid "A question that is not shown (number %d)"
 msgstr ""
 
-#: includes/privacy/class-privacy.php:469
+#: includes/privacy/class-privacy.php:466
 #: src/editor/inspector.js:58
 msgid "User"
 msgstr ""
 
-#: includes/privacy/class-privacy.php:473
+#: includes/privacy/class-privacy.php:470
 #: src/editor/edit.js:652
 msgid "Tag"
 msgstr ""
 
-#: includes/privacy/class-privacy.php:487
+#: includes/privacy/class-privacy.php:484
 msgid "What you follow in the Q&A area."
 msgstr ""
 
-#: includes/privacy/class-privacy.php:495
+#: includes/privacy/class-privacy.php:492
 msgid "Address"
 msgstr ""
 
@@ -5414,7 +5419,7 @@ msgstr ""
 msgid "Your profile on the question and answer pages."
 msgstr ""
 
-#: includes/privacy/class-profile-data.php:202
+#: includes/privacy/class-profile-data.php:199
 msgid "The Q&A points, level, approval or block, email settings and the record of the accepted terms stay with the user account."
 msgstr ""
 
@@ -7787,7 +7792,7 @@ msgstr ""
 msgid "Deletes all hidden questions, answers and comments without answers or comments of their own. This cannot be undone."
 msgstr ""
 
-#: includes/tools/class-tools.php:405
+#: includes/tools/class-tools.php:404
 msgid "The tools are running already, from another screen or the command line. Please wait until they are done."
 msgstr ""
 
@@ -7940,25 +7945,25 @@ msgstr ""
 msgid "I accept the terms and the <a href=\"%s\">privacy policy</a> of this site."
 msgstr ""
 
-#: includes/users/class-user-fields.php:297
+#: includes/users/class-user-fields.php:294
 msgid "Please enter a name using lowercase letters, digits, hyphens or underscores."
 msgstr ""
 
-#: includes/users/class-user-fields.php:304
+#: includes/users/class-user-fields.php:301
 msgid "Another field with this name already exists."
 msgstr ""
 
 #. translators: %d: maximum number of characters.
-#: includes/users/class-user-fields.php:311
+#: includes/users/class-user-fields.php:308
 #, php-format
 msgid "The label can have at most %d characters."
 msgstr ""
 
-#: includes/users/class-user-fields.php:317
+#: includes/users/class-user-fields.php:314
 msgid "Another field with this label already exists."
 msgstr ""
 
-#: includes/users/class-user-fields.php:324
+#: includes/users/class-user-fields.php:321
 msgid "Please choose who may see the field."
 msgstr ""
 
@@ -7978,11 +7983,11 @@ msgstr ""
 msgid "Please log in to vote."
 msgstr ""
 
-#: includes/votes/class-votes.php:384
+#: includes/votes/class-votes.php:383
 msgid "Please log in to flag posts."
 msgstr ""
 
-#: includes/votes/class-votes.php:388
+#: includes/votes/class-votes.php:387
 msgid "Flagging is not available on this post."
 msgstr ""
 
