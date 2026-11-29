@@ -203,7 +203,7 @@ final class Email_Templates_Screen {
 	 */
 	private function render_list(): void {
 		// As wp-admin/edit.php: the title inline, the end of the header for the notices of common.js.
-		printf( '<h1 class="wp-heading-inline">%s</h1><hr class="wp-header-end">', esc_html__( 'Email Templates', 'easyq' ) );
+		printf( '<h1 class="wp-heading-inline">%s</h1><hr class="wp-header-end" />', esc_html__( 'Email Templates', 'easyq' ) );
 		printf( '<p>%s</p>', esc_html__( 'The texts of the emails easyQ sends. Edited texts are used in every language, unless a translation plugin provides others.', 'easyq' ) );
 
 		$table = $this->table ?? new Email_Templates_List_Table();
@@ -236,7 +236,7 @@ final class Email_Templates_Screen {
 		settings_fields( Templates::OPTION );
 		echo '<table class="form-table" role="presentation"><tbody>';
 		printf(
-			'<tr><th scope="row"><label for="easyq-template-subject">%1$s</label></th><td><input type="text" class="large-text" id="easyq-template-subject" name="%2$s[subject]" value="%3$s" aria-required="true"></td></tr>',
+			'<tr><th scope="row"><label for="easyq-template-subject">%1$s</label></th><td><input type="text" class="large-text" id="easyq-template-subject" name="%2$s[subject]" value="%3$s" aria-required="true" /></td></tr>',
 			esc_html__( 'Subject', 'easyq' ),
 			esc_attr( $option ),
 			esc_attr( $template['subject'] )
@@ -264,7 +264,7 @@ final class Email_Templates_Screen {
 		printf( '<p>%s</p>', esc_html__( 'The saved text with sample values. Emails about a post also get links to stop them, which cannot be edited.', 'easyq' ) );
 		echo '<table class="form-table" role="presentation"><tbody>';
 		printf(
-			'<tr><th scope="row"><label for="easyq-preview-subject">%1$s</label></th><td><input type="text" class="large-text" id="easyq-preview-subject" value="%2$s" readonly></td></tr>',
+			'<tr><th scope="row"><label for="easyq-preview-subject">%1$s</label></th><td><input type="text" class="large-text" id="easyq-preview-subject" value="%2$s" readonly /></td></tr>',
 			esc_html__( 'Subject', 'easyq' ),
 			esc_attr( $preview['subject'] )
 		);
@@ -275,7 +275,9 @@ final class Email_Templates_Screen {
 		);
 		echo '</tbody></table>';
 
-		$this->render_action( $name, 'test', sprintf( /* translators: %s: email address. */ __( 'Send a test email to %s', 'easyq' ), wp_get_current_user()->user_email ), 'secondary' );
+		// The address goes in the text: a button does not wrap, and a long address would not fit a narrow screen.
+		printf( '<p>%s</p>', esc_html( sprintf( /* translators: %s: email address. */ __( 'A test email goes to your address, %s.', 'easyq' ), wp_get_current_user()->user_email ) ) );
+		$this->render_action( $name, 'test', __( 'Send a test email', 'easyq' ), 'secondary' );
 		if ( Templates::is_edited( $name ) ) {
 			$this->render_action( $name, 'reset', __( 'Reset to the default text', 'easyq' ), 'delete' );
 		}
@@ -312,7 +314,7 @@ final class Email_Templates_Screen {
 		echo '<form method="post" action="' . esc_url( self::edit_url( $name ) ) . '">';
 		wp_nonce_field( self::NONCE );
 		printf(
-			'<input type="hidden" name="easyq_action" value="%1$s"><input type="hidden" name="template" value="%2$s">',
+			'<input type="hidden" name="easyq_action" value="%1$s" /><input type="hidden" name="template" value="%2$s" />',
 			esc_attr( $action ),
 			esc_attr( $name )
 		);

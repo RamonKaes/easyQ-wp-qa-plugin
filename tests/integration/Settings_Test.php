@@ -559,7 +559,7 @@ final class Settings_Test extends Test_Case {
 		$html = $this->render( 'no-such-tab' );
 
 		$this->assertStringContainsString( 'aria-current="page">General</a>', $html );
-		$this->assertStringContainsString( '<input type="hidden" name="easyq_settings_general[read_only]" value="0"><input type="checkbox" id="easyq-general-read-only" name="easyq_settings_general[read_only]" value="1" aria-describedby="easyq-general-read-only-description">', $html );
+		$this->assertStringContainsString( '<input type="hidden" name="easyq_settings_general[read_only]" value="0" /><input type="checkbox" id="easyq-general-read-only" name="easyq_settings_general[read_only]" value="1" aria-describedby="easyq-general-read-only-description" />', $html );
 		$this->assertStringContainsString( '<label for="easyq-general-role-levels-editor">Editor</label>', $html );
 		$this->assertMatchesRegularExpression( '/<option value="' . Levels::MODERATOR . '"\s+selected=\'selected\'>Moderator<\/option>/', $html );
 	}
@@ -723,9 +723,9 @@ final class Settings_Test extends Test_Case {
 		$html = $this->render( 'posting' );
 		$this->assertMatchesRegularExpression( '/<h2[^>]*>Questions, answers and comments<\/h2>/', $html );
 		$this->assertStringContainsString( '<th scope="row">Closing questions</th><td><fieldset><legend class="screen-reader-text"><span>Closing questions</span></legend>', $html );
-		$this->assertStringContainsString( '<label for="easyq-posting-allow-close-questions"><input type="hidden" name="easyq_settings_posting[allow_close_questions]" value="0"><input type="checkbox" id="easyq-posting-allow-close-questions"', $html );
+		$this->assertStringContainsString( '<label for="easyq-posting-allow-close-questions"><input type="hidden" name="easyq_settings_posting[allow_close_questions]" value="0" /><input type="checkbox" id="easyq-posting-allow-close-questions"', $html );
 		$this->assertStringContainsString( '> Allow questions to be closed</label>', $html );
-		$this->assertStringContainsString( 'name="easyq_settings_posting[min_len_q_title]" value="12" min="1"> <label for="easyq-posting-min-len-q-title">Minimum length of question titles, in characters</label>', $html );
+		$this->assertStringContainsString( 'name="easyq_settings_posting[min_len_q_title]" value="12" min="1" /> <label for="easyq-posting-min-len-q-title">Minimum length of question titles, in characters</label>', $html );
 
 		// A description shared by the settings of a row is shown once, after the controls.
 		$html = $this->render( 'lists' );
@@ -754,7 +754,7 @@ final class Settings_Test extends Test_Case {
 		$this->assertMatchesRegularExpression( '/<option value="' . Permits::POINTS . '" data-points>/', $html );
 		$this->assertStringNotContainsString( '<option value="' . Permits::USERS . '" data-points', $html );
 		// The minimum is always there and enabled; only the script disables it, as core does under Settings → Reading.
-		$this->assertStringContainsString( '</select> <label for="easyq-permissions-permit-post-q-points">Points needed</label> <input type="number" class="small-text" id="easyq-permissions-permit-post-q-points" name="easyq_settings_permissions[permit_post_q_points]" value="0" min="0">', $html );
+		$this->assertStringContainsString( '</select> <label for="easyq-permissions-permit-post-q-points">Points needed</label> <input type="number" class="small-text" id="easyq-permissions-permit-post-q-points" name="easyq_settings_permissions[permit_post_q_points]" value="0" min="0" />', $html );
 		$this->assertStringNotContainsString( 'hidden', (string) strstr( (string) strstr( $html, 'id="easyq-permissions-permit-post-q"' ), '</td>', true ) );
 		// A permission without points has no minimum to show.
 		$this->assertStringContainsString( '<select id="easyq-permissions-permit-view-q-page" name="easyq_settings_permissions[permit_view_q_page]" class="regular-text">', $html );

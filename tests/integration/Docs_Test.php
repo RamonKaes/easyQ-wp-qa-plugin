@@ -334,6 +334,29 @@ final class Docs_Test extends Test_Case {
 		$this->assertStringContainsString( '$wpdb->query( $wpdb->prepare(', $this->read( self::root() . 'includes/categories/class-categories.php' ) );
 	}
 
+	public function test_void_elements_close_themselves(): void {
+		// The convention of README.md, as core writes `<br />` and `<input ... />`.
+		$sources = $this->sources( 'includes' ) + $this->sources( 'blocks' );
+		$open    = array();
+		$seen    = 0;
+		foreach ( $sources as $path => $source ) {
+			preg_match_all( '/<(?:area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)\b(?:[^>]|(?<=[-=])>)*>/', $source, $tags );
+			foreach ( $tags[0] as $tag ) {
+				// `<link>` without attributes is the element of a feed; a tag with PHP inside is closed after it.
+				if ( '<link>' === $tag || str_contains( $tag, '<?php' ) ) {
+					continue;
+				}
+				++$seen;
+				if ( ! str_ends_with( $tag, ' />' ) ) {
+					$open[] = basename( (string) $path ) . ': ' . $tag;
+				}
+			}
+		}
+
+		$this->assertGreaterThan( 50, $seen, 'The tags are read.' );
+		$this->assertSame( array(), $open );
+	}
+
 	public function test_the_types_of_the_tags_are_whole(): void {
 		$sources = array_merge(
 			$this->sources( 'includes' ),

@@ -74,7 +74,7 @@ test.describe( 'Email templates', () => {
 			'page=easyq-email-templates&template=flagged'
 		);
 		await page
-			.getByRole( 'button', { name: /^Send a test email to/ } )
+			.getByRole( 'button', { name: 'Send a test email', exact: true } )
 			.click();
 
 		// Whether the container can send mail depends on the machine; the tests of the PHP code check the email itself.

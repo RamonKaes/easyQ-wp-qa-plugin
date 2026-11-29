@@ -117,4 +117,45 @@ test.describe( 'Settings screen', () => {
 			expect( results.violations, tab ).toEqual( [] );
 		}
 	} );
+
+	// WCAG 1.4.10 Reflow, as core's admin screens: 320 CSS pixels wide without scrolling sideways.
+	test( 'reflows the admin screens of easyQ at 320 pixels', async ( {
+		admin,
+		page,
+	} ) => {
+		await admin.visitAdminPage( 'admin.php', 'page=easyq' );
+		const screens = new Set(
+			await page
+				.locator( '#toplevel_page_easyq a' )
+				.evaluateAll( ( links ) => links.map( ( link ) => link.href ) )
+		);
+		for ( const list of [ 'easyq-settings', 'easyq-email-templates' ] ) {
+			await admin.visitAdminPage( 'admin.php', `page=${ list }` );
+			const links = await page
+				.locator(
+					'#wpbody-content a[href*="page=easyq-settings&tab="], #wpbody-content a[href*="page=easyq-email-templates&template="]'
+				)
+				.evaluateAll( ( found ) => found.map( ( link ) => link.href ) );
+			links.forEach( ( link ) => screens.add( link ) );
+		}
+		expect( screens.size ).toBeGreaterThan( 20 );
+		expect(
+			[ ...screens ].some( ( url ) =>
+				url.includes( 'easyq-user-titles' )
+			)
+		).toBe( true );
+
+		await page.setViewportSize( { width: 320, height: 800 } );
+		const wide = [];
+		for ( const url of screens ) {
+			await page.goto( url );
+			const width = await page.evaluate(
+				() => document.documentElement.scrollWidth
+			);
+			if ( width > 320 ) {
+				wide.push( `${ url }: ${ width }` );
+			}
+		}
+		expect( wide ).toEqual( [] );
+	} );
 } );

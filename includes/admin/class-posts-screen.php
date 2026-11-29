@@ -373,7 +373,7 @@ final class Posts_Screen {
 			/* translators: %s: search terms. */
 			printf( ' <span class="subtitle">%s</span>', esc_html( sprintf( __( 'Search results for: %s', 'easyq' ), $filters['search'] ) ) );
 		}
-		echo '<hr class="wp-header-end">';
+		echo '<hr class="wp-header-end" />';
 
 		$this->render_notice();
 		if ( null !== $filters['ip'] ) {
@@ -382,10 +382,10 @@ final class Posts_Screen {
 
 		$table->views();
 		echo '<form method="get">';
-		printf( '<input type="hidden" name="page" value="%s">', esc_attr( self::PAGE ) );
+		printf( '<input type="hidden" name="page" value="%s" />', esc_attr( self::PAGE ) );
 		foreach ( self::filter_args( $filters ) as $key => $value ) {
 			if ( in_array( $key, array( 'view', 'author', 'ip' ), true ) ) {
-				printf( '<input type="hidden" name="%1$s" value="%2$s">', esc_attr( $key ), esc_attr( (string) $value ) );
+				printf( '<input type="hidden" name="%1$s" value="%2$s" />', esc_attr( $key ), esc_attr( (string) $value ) );
 			}
 		}
 		$table->search_box( __( 'Search Posts', 'easyq' ), 'easyq-post' );

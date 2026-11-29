@@ -403,7 +403,7 @@ final class Posts_List_Table extends WP_List_Table {
 		$user = null === $item->user_id ? false : get_userdata( $item->user_id );
 		if ( false !== $user ) {
 			$html = sprintf(
-				'<strong>%1$s %2$s</strong><br><a href="%3$s">%4$s</a>',
+				'<strong>%1$s %2$s</strong><br /><a href="%3$s">%4$s</a>',
 				get_avatar( $user->ID, 32 ),
 				esc_html( $user->display_name ),
 				esc_url( Posts_Screen::url( array( 'author' => $user->ID ) ) ),
@@ -415,7 +415,7 @@ final class Posts_List_Table extends WP_List_Table {
 
 		$ip = IP::from_binary( $item->created_ip );
 		if ( null === $item->user_id && null !== $ip && current_user_can( 'easyq_view_ips' ) ) {
-			$html .= sprintf( '<br><a href="%1$s">%2$s</a>', esc_url( Posts_Screen::url( array( 'ip' => $ip ) ) ), esc_html( $ip ) );
+			$html .= sprintf( '<br /><a href="%1$s">%2$s</a>', esc_url( Posts_Screen::url( array( 'ip' => $ip ) ) ), esc_html( $ip ) );
 		}
 
 		return $html;

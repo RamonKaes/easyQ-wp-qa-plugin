@@ -128,7 +128,7 @@ final class Categories_Screen_Test extends Test_Case {
 
 		$html = $this->render( new Categories_Screen(), array( 'parent' => $parent ) );
 
-		$this->assertStringContainsString( '<h1 class="wp-heading-inline">Categories</h1><hr class="wp-header-end">', $html );
+		$this->assertStringContainsString( '<h1 class="wp-heading-inline">Categories</h1><hr class="wp-header-end" />', $html );
 		$this->assertStringContainsString( '<strong>— <a class="row-title" href="' . esc_url( Categories_Screen::edit_url( $child ) ) . '">Block Themes</a></strong>', $html );
 		$this->assertSame( 3, substr_count( $html, '>Add subcategory</a>' ) );
 		// The fourth level is not offered as a parent.

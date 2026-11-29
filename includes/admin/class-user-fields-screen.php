@@ -263,7 +263,7 @@ final class User_Fields_Screen {
 		$adding = 'add' === ( $this->input['easyq_action'] ?? '' );
 
 		// As wp-admin/edit-tags.php: the title inline, the end of the header for the notices of common.js.
-		printf( '<h1 class="wp-heading-inline">%s</h1><hr class="wp-header-end">', esc_html__( 'User Fields', 'easyq' ) );
+		printf( '<h1 class="wp-heading-inline">%s</h1><hr class="wp-header-end" />', esc_html__( 'User Fields', 'easyq' ) );
 		$this->render_notices( $message );
 		printf( '<p>%s</p>', esc_html__( 'Users fill in these fields in their profile. Name, email address, website and biography come from the WordPress profile.', 'easyq' ) );
 
@@ -271,7 +271,7 @@ final class User_Fields_Screen {
 		printf( '<h2>%s</h2>', esc_html__( 'Add User Field', 'easyq' ) );
 		echo '<form method="post" action="' . esc_url( self::url() ) . '">';
 		wp_nonce_field( self::NONCE );
-		echo '<input type="hidden" name="easyq_action" value="add">';
+		echo '<input type="hidden" name="easyq_action" value="add" />';
 
 		printf( '<div class="%s">', esc_attr( $this->field_classes( 'label', true ) ) );
 		$this->render_label( 'label', __( 'Label', 'easyq' ) );
@@ -315,8 +315,8 @@ final class User_Fields_Screen {
 
 		echo '<form method="post" action="' . esc_url( self::edit_url( $field->id ) ) . '">';
 		wp_nonce_field( self::NONCE );
-		echo '<input type="hidden" name="easyq_action" value="save">';
-		printf( '<input type="hidden" name="field" value="%d">', (int) $field->id );
+		echo '<input type="hidden" name="easyq_action" value="save" />';
+		printf( '<input type="hidden" name="field" value="%d" />', (int) $field->id );
 		echo '<table class="form-table" role="presentation"><tbody>';
 
 		printf( '<tr class="%s"><th scope="row">', esc_attr( $this->field_classes( 'label', true ) ) );
@@ -349,11 +349,11 @@ final class User_Fields_Screen {
 		printf( '<p>%s</p>', esc_html__( 'Deleting the field also deletes what users entered in it.', 'easyq' ) );
 		echo '<form method="post" action="' . esc_url( self::edit_url( $field->id ) ) . '">';
 		wp_nonce_field( self::NONCE );
-		echo '<input type="hidden" name="easyq_action" value="delete">';
-		printf( '<input type="hidden" name="field" value="%d">', (int) $field->id );
+		echo '<input type="hidden" name="easyq_action" value="delete" />';
+		printf( '<input type="hidden" name="field" value="%d" />', (int) $field->id );
 		$message = $this->error( 'confirm' );
 		printf(
-			'<p><label for="easyq-user-field-confirm"><input type="checkbox" id="easyq-user-field-confirm" name="confirm" value="1" required%1$s> %2$s</label></p>',
+			'<p><label for="easyq-user-field-confirm"><input type="checkbox" id="easyq-user-field-confirm" name="confirm" value="1" required%1$s /> %2$s</label></p>',
 			'' === $message ? '' : ' aria-invalid="true" aria-describedby="easyq-user-field-confirm-error"',
 			esc_html__( 'I understand that the field and its values are deleted for good.', 'easyq' )
 		);
@@ -442,7 +442,7 @@ final class User_Fields_Screen {
 		$ids     = array_filter( array( '' === $message ? '' : $id . '-error', '' === $description ? '' : $id . '-description' ) );
 
 		printf(
-			'<input type="text" class="regular-text" id="%1$s" name="%2$s" value="%3$s" maxlength="%4$d"%5$s%6$s%7$s>',
+			'<input type="text" class="regular-text" id="%1$s" name="%2$s" value="%3$s" maxlength="%4$d"%5$s%6$s%7$s />',
 			esc_attr( $id ),
 			esc_attr( $field ),
 			esc_attr( $value ),
@@ -494,7 +494,7 @@ final class User_Fields_Screen {
 	 */
 	private function render_checkbox( bool $checked ): void {
 		printf(
-			'<label for="easyq-user-field-on-register"><input type="checkbox" id="easyq-user-field-on-register" name="on_register" value="1"%1$s> %2$s</label>',
+			'<label for="easyq-user-field-on-register"><input type="checkbox" id="easyq-user-field-on-register" name="on_register" value="1"%1$s /> %2$s</label>',
 			checked( $checked, true, false ),
 			esc_html__( 'Show on the registration form', 'easyq' )
 		);

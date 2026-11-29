@@ -232,7 +232,7 @@ final class Settings_Screen {
 		settings_fields( Registry::group( $tab ) );
 		// The values as loaded, so that saving keeps what another screen changed meanwhile.
 		foreach ( array_keys( Fields::section( $tab ) ) as $key ) {
-			printf( '<input type="hidden" name="%s" value="%s">', esc_attr( Options::option_name( $tab ) . '[' . Fields::LOADED . '][' . $key . ']' ), esc_attr( Fields::fingerprint( Options::get( $tab, $key ) ) ) );
+			printf( '<input type="hidden" name="%s" value="%s" />', esc_attr( Options::option_name( $tab ) . '[' . Fields::LOADED . '][' . $key . ']' ), esc_attr( Fields::fingerprint( Options::get( $tab, $key ) ) ) );
 		}
 		do_settings_sections( self::page( $tab ) );
 		submit_button();
@@ -385,7 +385,7 @@ final class Settings_Screen {
 			$described = $descriptions[ $field['description'] ?? '' ] ?? '';
 
 			if ( $position > 0 ) {
-				echo '<br>';
+				echo '<br />';
 			}
 			// The control comes first, so that the controls of a row line up.
 			if ( 'bool' === $field['type'] ) {
@@ -430,7 +430,7 @@ final class Settings_Screen {
 			case 'bool':
 				// The hidden field submits "off" for an unchecked box.
 				printf(
-					'<input type="hidden" name="%1$s" value="0"><input type="checkbox" id="%2$s" name="%1$s" value="1"%3$s%4$s>',
+					'<input type="hidden" name="%1$s" value="0" /><input type="checkbox" id="%2$s" name="%1$s" value="1"%3$s%4$s />',
 					esc_attr( $name ),
 					esc_attr( $id ),
 					checked( (bool) $value, true, false ),
@@ -440,7 +440,7 @@ final class Settings_Screen {
 
 			case 'int':
 				printf(
-					'<input type="number" class="small-text" id="%1$s" name="%2$s" value="%3$s" min="%4$s"%5$s%6$s>',
+					'<input type="number" class="small-text" id="%1$s" name="%2$s" value="%3$s" min="%4$s"%5$s%6$s />',
 					esc_attr( $id ),
 					esc_attr( $name ),
 					esc_attr( is_numeric( $value ) ? (string) (int) $value : '' ),
@@ -461,7 +461,7 @@ final class Settings_Screen {
 
 			case 'email':
 				printf(
-					'<input type="email" class="regular-text ltr" id="%1$s" name="%2$s" value="%3$s"%4$s>',
+					'<input type="email" class="regular-text ltr" id="%1$s" name="%2$s" value="%3$s"%4$s />',
 					esc_attr( $id ),
 					esc_attr( $name ),
 					esc_attr( is_string( $value ) ? $value : '' ),
@@ -482,7 +482,7 @@ final class Settings_Screen {
 
 			default:
 				printf(
-					'<input type="text" class="regular-text" id="%1$s" name="%2$s" value="%3$s"%4$s>',
+					'<input type="text" class="regular-text" id="%1$s" name="%2$s" value="%3$s"%4$s />',
 					esc_attr( $id ),
 					esc_attr( $name ),
 					esc_attr( is_scalar( $value ) ? (string) $value : '' ),
@@ -542,7 +542,7 @@ final class Settings_Screen {
 		$value = $defaults ? ( Options::defaults()[ $section ][ $key ] ?? 0 ) : Options::get_int( $section, $key );
 
 		printf(
-			' <label for="%1$s">%2$s</label> <input type="number" class="small-text" id="%1$s" name="%3$s" value="%4$s" min="0">',
+			' <label for="%1$s">%2$s</label> <input type="number" class="small-text" id="%1$s" name="%3$s" value="%4$s" min="0" />',
 			esc_attr( $id ),
 			esc_html__( 'Points needed', 'easyq' ),
 			esc_attr( Options::option_name( $section ) . '[' . $key . ']' ),

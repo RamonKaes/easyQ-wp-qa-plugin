@@ -267,15 +267,15 @@ final class Points_Screen {
 		echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
 		settings_fields( Registry::group( 'points' ) );
 		printf(
-			'<table class="widefat striped" aria-describedby="easyq-titles-description"><thead><tr><th scope="col">%1$s</th><th scope="col">%2$s</th></tr></thead><tbody>',
+			'<table class="widefat fixed striped" aria-describedby="easyq-titles-description"><thead><tr><th scope="col">%1$s</th><th scope="col">%2$s</th></tr></thead><tbody>',
 			esc_html__( 'Points needed', 'easyq' ),
 			esc_html__( 'Title', 'easyq' )
 		);
 		foreach ( $rows as $index => [ $points, $title ] ) {
 			$row = $index + 1;
 			printf(
-				'<tr><td><label class="screen-reader-text" for="easyq-title-points-%1$d">%2$s</label><input type="number" class="small-text" min="0" id="easyq-title-points-%1$d" name="%3$s[%1$d][points]" value="%4$s"></td>'
-				. '<td><label class="screen-reader-text" for="easyq-title-%1$d">%5$s</label><input type="text" class="regular-text" maxlength="%6$d" id="easyq-title-%1$d" name="%3$s[%1$d][title]" value="%7$s"></td></tr>',
+				'<tr><td><label class="screen-reader-text" for="easyq-title-points-%1$d">%2$s</label><input type="number" class="small-text" min="0" id="easyq-title-points-%1$d" name="%3$s[%1$d][points]" value="%4$s" /></td>'
+				. '<td><label class="screen-reader-text" for="easyq-title-%1$d">%5$s</label><input type="text" class="regular-text" maxlength="%6$d" id="easyq-title-%1$d" name="%3$s[%1$d][title]" value="%7$s" /></td></tr>',
 				(int) $row,
 				/* translators: %d: row number. */
 				esc_html( sprintf( __( 'Points needed for title %d', 'easyq' ), $row ) ),

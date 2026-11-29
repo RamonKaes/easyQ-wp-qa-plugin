@@ -275,18 +275,18 @@ final class Tools_Screen {
 			esc_attr( $id )
 		);
 		wp_nonce_field( self::NONCE );
-		printf( '<input type="hidden" name="easyq_tool" value="%s">', esc_attr( $tool ) );
-		printf( '<input type="hidden" name="step" value="%s">', esc_attr( $state['step'] ?? '' ) );
-		printf( '<input type="hidden" name="after" value="%d">', (int) ( $state['after'] ?? 0 ) );
+		printf( '<input type="hidden" name="easyq_tool" value="%s" />', esc_attr( $tool ) );
+		printf( '<input type="hidden" name="step" value="%s" />', esc_attr( $state['step'] ?? '' ) );
+		printf( '<input type="hidden" name="after" value="%d" />', (int) ( $state['after'] ?? 0 ) );
 		// Counted once per step and passed on, with the token of the run.
-		printf( '<input type="hidden" name="total" value="%d">', (int) ( $state['total'] ?? 0 ) );
-		printf( '<input type="hidden" name="done" value="%d">', (int) ( $state['done'] ?? 0 ) );
-		printf( '<input type="hidden" name="run" value="%s">', esc_attr( $state['run'] ?? '' ) );
+		printf( '<input type="hidden" name="total" value="%d" />', (int) ( $state['total'] ?? 0 ) );
+		printf( '<input type="hidden" name="done" value="%d" />', (int) ( $state['done'] ?? 0 ) );
+		printf( '<input type="hidden" name="run" value="%s" />', esc_attr( $state['run'] ?? '' ) );
 		printf( '<p class="description" id="%1$s-description">%2$s</p>', esc_attr( $id ), esc_html( $description ) );
 
 		if ( $confirm ) {
 			printf(
-				'<p class="form-required%4$s"><label for="%1$s-confirm"><input type="checkbox" id="%1$s-confirm" name="confirm" value="1" required%2$s> %3$s</label></p>',
+				'<p class="form-required%4$s"><label for="%1$s-confirm"><input type="checkbox" id="%1$s-confirm" name="confirm" value="1" required%2$s /> %3$s</label></p>',
 				esc_attr( $id ),
 				$this->unconfirmed === $tool ? ' aria-invalid="true" aria-describedby="' . esc_attr( $id ) . '-error"' : '',
 				esc_html__( 'I understand that the posts are deleted for good.', 'easyq' ),

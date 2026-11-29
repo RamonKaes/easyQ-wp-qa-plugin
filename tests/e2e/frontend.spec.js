@@ -166,6 +166,67 @@ test.describe( 'Q&A frontend', () => {
 		await context.close();
 	} );
 
+	test( 'counts a double click on a vote button as one vote', async ( {
+		browser,
+		requestUtils,
+	} ) => {
+		const question = await requestUtils.rest( {
+			method: 'POST',
+			path: '/easyq/v1/questions',
+			data: {
+				title: `Question to vote on twice ${ Date.now() }`,
+				content: 'Please vote.',
+			},
+		} );
+		const username = `twicevoter${ Date.now() }`;
+		await requestUtils.createUser( {
+			username,
+			email: `${ username }@example.com`,
+			password: 'password',
+			roles: [ 'subscriber' ],
+		} );
+		const context = await browser.newContext( {
+			storageState: { cookies: [], origins: [] },
+		} );
+		const page = await context.newPage();
+		await page.goto( `${ requestUtils.baseURL }/wp-login.php` );
+		await page.locator( '#user_login' ).fill( username );
+		await page.locator( '#user_pass' ).fill( 'password' );
+		await page.locator( '#wp-submit' ).click();
+		await page.waitForURL( /wp-admin/ );
+		await page.goto(
+			`${ requestUtils.baseURL }${ route( 'question', question.id ) }`
+		);
+		const votes = page.locator( '.wp-block-easyq-post-votes' ).first();
+		const up = votes.getByRole( 'button', { name: 'Vote up' } );
+
+		// The vote is on its way while the second click comes: without the lock, that click
+		// would send the old state again, or take the vote back.
+		const sent = [];
+		await page.route( /\/vote/, async ( request ) => {
+			sent.push( request.request().postData() );
+			await new Promise( ( resolve ) => setTimeout( resolve, 500 ) );
+			await request.continue();
+		} );
+		await up.dblclick();
+		await expect( up ).toHaveAttribute( 'aria-pressed', 'true' );
+		await expect(
+			votes.locator( '[data-wp-text="context.netText"]' )
+		).toHaveText( '1' );
+		expect( sent ).toEqual( [ JSON.stringify( { vote: 1 } ) ] );
+		await page.unroute( /\/vote/ );
+
+		await page.reload();
+		await expect(
+			page
+				.locator( '.wp-block-easyq-post-votes' )
+				.first()
+				.locator( '[data-wp-text="context.netText"]' )
+		).toHaveText( '1' );
+
+		await context.close();
+	} );
+
 	test( 'question pages have no accessibility violations', async ( {
 		page,
 		requestUtils,

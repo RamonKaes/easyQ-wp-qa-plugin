@@ -307,7 +307,7 @@ final class Categories_Screen {
 	 */
 	private function render_list( Categories $categories, ?int $parent_id, string $message ): void {
 		// As wp-admin/edit-tags.php: the title inline, the end of the header for the notices of common.js.
-		printf( '<h1 class="wp-heading-inline">%s</h1><hr class="wp-header-end">', esc_html__( 'Categories', 'easyq' ) );
+		printf( '<h1 class="wp-heading-inline">%s</h1><hr class="wp-header-end" />', esc_html__( 'Categories', 'easyq' ) );
 		$this->render_notices( $message );
 
 		$missing = Options::get_bool( 'posting', 'allow_no_category' ) || array() === $categories->all() ? 0 : $categories->count_direct_questions( null );
@@ -332,7 +332,7 @@ final class Categories_Screen {
 		printf( '<h2 id="easyq-category-add">%s</h2>', esc_html__( 'Add Category', 'easyq' ) );
 		echo '<form method="post" action="' . esc_url( self::url() ) . '">';
 		wp_nonce_field( self::NONCE );
-		echo '<input type="hidden" name="easyq_action" value="add">';
+		echo '<input type="hidden" name="easyq_action" value="add" />';
 
 		$this->render_input( 'title', __( 'Name', 'easyq' ), $adding ? $this->input['title'] : '', true );
 		$this->render_input( 'slug', __( 'Slug', 'easyq' ), $adding ? $this->input['slug'] : '', false, __( 'The address part of the category page. Derived from the name if left empty.', 'easyq' ) );
@@ -393,8 +393,8 @@ final class Categories_Screen {
 
 		echo '<form method="post" action="' . esc_url( self::edit_url( $category->id ) ) . '">';
 		wp_nonce_field( self::NONCE );
-		echo '<input type="hidden" name="easyq_action" value="save">';
-		printf( '<input type="hidden" name="category" value="%d">', (int) $category->id );
+		echo '<input type="hidden" name="easyq_action" value="save" />';
+		printf( '<input type="hidden" name="category" value="%d" />', (int) $category->id );
 		echo '<table class="form-table" role="presentation"><tbody>';
 
 		$this->render_row( 'title', __( 'Name', 'easyq' ), fn () => $this->render_text( 'title', $saving ? $this->input['title'] : $category->title, true ) );
@@ -469,8 +469,8 @@ final class Categories_Screen {
 
 		echo '<form method="post" action="' . esc_url( self::edit_url( $category->id ) ) . '">';
 		wp_nonce_field( self::NONCE );
-		echo '<input type="hidden" name="easyq_action" value="delete">';
-		printf( '<input type="hidden" name="category" value="%d">', (int) $category->id );
+		echo '<input type="hidden" name="easyq_action" value="delete" />';
+		printf( '<input type="hidden" name="category" value="%d" />', (int) $category->id );
 		echo '<p>';
 		$this->render_label( 'reassign', __( 'Move its questions to', 'easyq' ) );
 		echo ' ';
@@ -523,8 +523,8 @@ final class Categories_Screen {
 			)
 		) . '">';
 		wp_nonce_field( self::NONCE );
-		echo '<input type="hidden" name="easyq_action" value="reassign">';
-		printf( '<input type="hidden" name="category" value="%d">', (int) ( $category->id ?? 0 ) );
+		echo '<input type="hidden" name="easyq_action" value="reassign" />';
+		printf( '<input type="hidden" name="category" value="%d" />', (int) ( $category->id ?? 0 ) );
 		echo '<p>';
 		$this->render_label( 'reassign', $label );
 		echo ' ';
@@ -631,7 +631,7 @@ final class Categories_Screen {
 		$described = '' === $description ? '' : $id . '-description';
 
 		printf(
-			'<input type="text" id="%1$s" name="%2$s" value="%3$s"%4$s%5$s%6$s>',
+			'<input type="text" id="%1$s" name="%2$s" value="%3$s"%4$s%5$s%6$s />',
 			esc_attr( $id ),
 			esc_attr( $field ),
 			esc_attr( $value ),
@@ -760,7 +760,7 @@ final class Categories_Screen {
 	private function render_confirm( string $label ): void {
 		$invalid = '' !== $this->error( 'confirm' );
 		printf(
-			'<p><label for="easyq-category-confirm"><input type="checkbox" id="easyq-category-confirm" name="confirm" value="1" required%1$s> %2$s</label></p>',
+			'<p><label for="easyq-category-confirm"><input type="checkbox" id="easyq-category-confirm" name="confirm" value="1" required%1$s /> %2$s</label></p>',
 			$invalid ? ' aria-invalid="true" aria-describedby="easyq-category-confirm-error"' : '',
 			esc_html( $label )
 		);
