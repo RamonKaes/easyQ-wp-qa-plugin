@@ -194,6 +194,12 @@ GitHub Actions checks every push to `main` and every pull request
 - [Plugin Check](https://github.com/WordPress/plugin-check-action) on the release archive,
   including experimental checks, with warnings failing the run.
 
+A version tag (`1.0.0`) runs
+[`.github/workflows/release.yml`](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/.github/workflows/release.yml):
+it checks that tag, header, `Stable tag` and `package.json` name the same version, builds the
+release archive, runs Plugin Check on it with PHP 8.2 and 8.4 and attaches the archive, its
+SHA-256 and the manifest of its files to a draft release.
+
 Markdown is linted on every run; commits that only change Markdown files skip the other
 jobs. Before pushing, run the
 commands above for the parts you changed, at least `composer lint`, `composer analyse`
