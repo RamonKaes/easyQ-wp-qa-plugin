@@ -112,7 +112,7 @@ final class Moderation_Query {
 		// The newest first, the most flagged first in the flagged view, as core lists its posts by date.
 		$order = 1 === $v['flagged'] ? 'flag_count DESC, created DESC, id DESC' : 'created DESC, id DESC';
 		$ids   = DB::int_col(
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The conditions of where(), each with its placeholders; custom tables without a WordPress API.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- The conditions of where() and the order are fixed SQL with a placeholder for every value, assembled per query as core assembles the WHERE of WP_Query; custom tables without a WordPress API.
 			$wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE $where ORDER BY $order LIMIT %d, %d", array_merge( array( Schema::table( 'posts' ) ), $args, array( ( $page - 1 ) * $per_page, $per_page ) ) ) )
 		);
 
@@ -209,7 +209,7 @@ final class Moderation_Query {
 		$wpdb             = DB::wpdb();
 		[ $where, $args ] = $this->where( $v );
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The conditions of where(), each with its placeholders; custom tables without a WordPress API.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- The conditions of where() and the order are fixed SQL with a placeholder for every value, assembled per query as core assembles the WHERE of WP_Query; custom tables without a WordPress API.
 		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE $where", array_merge( array( Schema::table( 'posts' ) ), $args ) ) );
 	}
 
