@@ -3,7 +3,7 @@
  * and the lists preview real questions and users.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
-const { activatePlugin } = require( './plugin' );
+const { activatePlugin, evalPhp } = require( './plugin' );
 
 test.describe( 'Block editor', () => {
 	test.beforeAll( async ( { requestUtils } ) => {
@@ -73,6 +73,60 @@ test.describe( 'Block editor', () => {
 			)
 		).toHaveCount( 0 );
 		expect( errors ).toEqual( [] );
+	} );
+
+	test( 'shows no picture without an address while the site shows no avatars', async ( {
+		admin,
+		editor,
+		page,
+	} ) => {
+		const warnings = [];
+		page.on( 'console', ( message ) => {
+			if ( /non-boolean attribute/.test( message.text() ) ) {
+				warnings.push( message.text() );
+			}
+		} );
+		evalPhp( "update_option( 'show_avatars', '0' );" );
+		try {
+			await admin.createNewPost();
+			await page.evaluate( () => {
+				const { createBlock } = window.wp.blocks;
+				window.wp.data.dispatch( 'core/block-editor' ).insertBlocks( [
+					createBlock( 'easyq/question-query', {}, [
+						createBlock( 'easyq/question-template', {}, [
+							createBlock( 'easyq/post-author', {
+								showAvatar: true,
+							} ),
+						] ),
+					] ),
+					createBlock( 'easyq/user-query', {}, [
+						createBlock( 'easyq/user-template', {}, [
+							createBlock( 'easyq/user-avatar' ),
+						] ),
+					] ),
+				] );
+			} );
+			// The previews have loaded: the author's name and the user's block are there.
+			await expect(
+				editor.canvas
+					.locator( '[data-type="easyq/post-author"]' )
+					.getByText( 'admin', { exact: true } )
+					.first()
+			).toBeVisible();
+			await expect(
+				editor.canvas
+					.locator( '[data-type="easyq/user-avatar"]' )
+					.first()
+			).toBeAttached();
+
+			// Core leaves the avatar out of the page; an <img> without `src` is a broken picture.
+			await expect(
+				editor.canvas.locator( 'img:not([src])' )
+			).toHaveCount( 0 );
+			expect( warnings ).toEqual( [] );
+		} finally {
+			evalPhp( "update_option( 'show_avatars', '1' );" );
+		}
 	} );
 
 	test( 'gives every easyQ block an icon of its own', async ( {

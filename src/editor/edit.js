@@ -182,7 +182,7 @@ function FieldPreview( { name, attributes, context, title } ) {
 		case 'easyq/post-author':
 			return (
 				<div { ...blockProps }>
-					{ attributes.showAvatar && (
+					{ attributes.showAvatar && post.author.avatar && (
 						<img
 							src={ post.author.avatar }
 							alt=""
@@ -281,12 +281,15 @@ function UserFieldPreview( { name, attributes, context, title } ) {
 		case 'easyq/user-avatar':
 			return (
 				<div { ...blockProps }>
-					<img
-						src={ user.avatar }
-						alt=""
-						width={ attributes.avatarSize }
-						height={ attributes.avatarSize }
-					/>
+					{ /* No picture while the site shows no avatars: the page shows none either. */ }
+					{ user.avatar && (
+						<img
+							src={ user.avatar }
+							alt=""
+							width={ attributes.avatarSize }
+							height={ attributes.avatarSize }
+						/>
+					) }
 				</div>
 			);
 		case 'easyq/user-points':

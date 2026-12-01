@@ -441,6 +441,17 @@ final class Docs_Test extends Test_Case {
 		$this->assertStringNotContainsString( 'not ready', $readme, 'Guideline 16: a plugin in the directory is complete.' );
 	}
 
+	public function test_every_screenshot_of_the_readme_has_its_picture(): void {
+		// `npm run screenshots` makes the pictures (tests/screenshots); the directory numbers them by the captions.
+		preg_match( '/^== Screenshots ==\n\n((?:\d+\. .+\n)+)/m', $this->read( self::root() . 'readme.txt' ), $section );
+		$this->assertNotEmpty( $section );
+		$captions = count( explode( "\n", trim( $section[1] ) ) );
+		$pictures = array_map( 'basename', (array) glob( self::root() . '.wordpress-org/screenshot-*.png' ) );
+		natsort( $pictures );
+
+		$this->assertSame( array_map( static fn ( int $n ): string => "screenshot-$n.png", range( 1, $captions ) ), array_values( $pictures ) );
+	}
+
 	public function test_every_parameter_and_setting_of_the_rest_api_is_documented(): void {
 		$document = $this->read( self::root() . 'docs/rest-api.md' );
 		$missing  = array();
