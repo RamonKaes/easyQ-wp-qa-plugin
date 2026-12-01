@@ -244,7 +244,7 @@ final class Privacy {
 							'value' => Messages::WALL === $message->type ? __( 'Wall post', 'easyq' ) : __( 'Private message', 'easyq' ),
 						),
 						array(
-							'name'  => $message->from_user_id === $user->ID ? __( 'To', 'easyq' ) : __( 'From', 'easyq' ),
+							'name'  => $message->from_user_id === $user->ID ? _x( 'To', 'message', 'easyq' ) : _x( 'From', 'message', 'easyq' ),
 							'value' => false === $other ? __( 'Deleted user', 'easyq' ) : $other->display_name,
 						),
 						array(
@@ -377,7 +377,7 @@ final class Privacy {
 							'value' => esc_html( Services::content_renderer()->text( (string) $question->title ) ),
 						),
 						array(
-							'name'  => __( 'Update', 'easyq' ),
+							'name'  => _x( 'Update', 'an entry of the updates page', 'easyq' ),
 							'value' => $item->label( $post ),
 						),
 						array(

@@ -124,7 +124,7 @@ code, and known vulnerabilities of the dependencies.
 | Enqueue on the right hook, only on the screen that needs it | Met | Settings and tools scripts on their `load-` hook; blocks through `block.json` |
 | Dependencies and version from the build, in the footer with a loading strategy | Met | `Util\Assets`, `in_footer` and `defer` |
 | Bundled WordPress libraries instead of own copies | Met | `wp-api-fetch`, `wp-i18n`, React from core (`react-jsx-runtime`) |
-| Script translations | Met | `wp_set_script_translations()` |
+| Script translations | Met (`Translation_Loading_Test`) | `wp_set_script_translations()` with handle and text domain only, as `register_block_script_handle()` calls it: `load_script_textdomain()` reads a folder it is given before `WP_LANG_DIR`, so a file in the plugin would win over a newer language pack. Only `src/editor` and `src/tools` have strings; the interactivity module has none, since `wp_set_script_module_translations()` exists from WordPress 7.0 only. Measured on 2026-12-01: `wp i18n make-pot` over the release archive, as WordPress.org imports it, finds every string of the editor in `build/editor.js` (115 of 115) and of the tools in `build/tools.js` (4 of 4), so the language packs have a JSON file for both scripts |
 
 ## Cron
 
@@ -137,8 +137,8 @@ code, and known vulnerabilities of the dependencies.
 
 | Rule | Status | Where |
 | --- | --- | --- |
-| Text domain `easyq` as a literal, placeholders, translator comments, plurals | Met for what PHPCS checks; F-31 | PHPCS i18n sniffs |
-| `load_plugin_textdomain()` | Not used | Translations of a plugin on WordPress.org come as language packs, which core loads when a string of the text domain is first used (`_load_textdomain_just_in_time()` in `wp-includes/l10n.php`); easyQ bundles none, only `languages/easyq.pot`. Needed only if translations are bundled, which phase 9 decides |
+| Text domain `easyq` as a literal, placeholders, translator comments, plurals, context | Met for what PHPCS checks; F-31; context read on 2026-12-01 (F-309) | PHPCS i18n sniffs; every string with a placeholder has a translator comment (read in `languages/easyq.pot`); a word that is a verb in one place and a noun in another has a context (`Translation_Loading_Test`) |
+| `load_plugin_textdomain()` | Not used (decision 86; `Translation_Loading_Test`) | Translations come from translate.wordpress.org as language packs, which core loads when a string of the text domain is first used (`_load_textdomain_just_in_time()` in `wp-includes/l10n.php`, from `WP_LANG_DIR/plugins` first); the plugin bundles none, only `languages/easyq.pot`. `load_plugin_textdomain()` is discouraged since 4.6 (Plugin Check, `DiscouragedFunctions`) |
 
 ## Plugin directory
 

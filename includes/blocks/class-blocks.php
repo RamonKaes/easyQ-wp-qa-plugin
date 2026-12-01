@@ -217,7 +217,7 @@ final class Blocks {
 			$editor['version'],
 			array( 'in_footer' => true )
 		);
-		wp_set_script_translations( 'easyq-editor', 'easyq', \EasyQ\PLUGIN_DIR . '/languages' );
+		wp_set_script_translations( 'easyq-editor', 'easyq' );
 
 		$view = Assets::get( 'view' );
 		wp_register_script_module(

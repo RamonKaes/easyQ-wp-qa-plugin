@@ -427,7 +427,7 @@ final class Forms {
 				self::custom_text( 'answer' )
 				. self::field( 'answer', 'content', __( 'Your answer', 'easyq' ), 'textarea', Flash::value( 'answer', 'content' ), array( 'required' => 'required' ) )
 				. self::author_fields( 'answer', __( 'Email me if my answer is selected or commented on', 'easyq' ) ),
-				__( 'Answer', 'easyq' ),
+				_x( 'Answer', 'verb', 'easyq' ),
 				array()
 			)
 			: self::permission_message( $reason );
@@ -443,7 +443,7 @@ final class Forms {
 		// JavaScript in place, see src/view. The heading belongs to the form and appears with it.
 		$button = Render::link_button(
 			add_query_arg( self::ANSWER_VAR, $question->id, URLs::question( $question ) ) . '#easyq-answer-form',
-			__( 'Answer', 'easyq' ),
+			_x( 'Answer', 'verb', 'easyq' ),
 			true,
 			'aria-controls="' . esc_attr( $body_id ) . '" aria-expanded="false" data-wp-on--click="actions.openAnswer" data-wp-bind--aria-expanded="context.answerOpen"'
 		);

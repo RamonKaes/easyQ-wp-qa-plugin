@@ -268,12 +268,12 @@ final class Post_Data {
 			if ( 0 !== $vote ) {
 				$fields[] = array(
 					'name'  => __( 'Vote', 'easyq' ),
-					'value' => $vote > 0 ? __( 'Up', 'easyq' ) : __( 'Down', 'easyq' ),
+					'value' => $vote > 0 ? _x( 'Up', 'vote', 'easyq' ) : _x( 'Down', 'vote', 'easyq' ),
 				);
 			}
 			if ( 0 !== Row::int( $row, 'flag' ) ) {
 				$fields[] = array(
-					'name'  => __( 'Flag', 'easyq' ),
+					'name'  => _x( 'Flag', 'noun', 'easyq' ),
 					'value' => __( 'Flagged', 'easyq' ),
 				);
 			}

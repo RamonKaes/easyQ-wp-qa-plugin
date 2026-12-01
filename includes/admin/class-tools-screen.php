@@ -167,7 +167,7 @@ final class Tools_Screen {
 				'strategy'  => 'defer',
 			)
 		);
-		wp_set_script_translations( 'easyq-tools', 'easyq', \EasyQ\PLUGIN_DIR . '/languages' );
+		wp_set_script_translations( 'easyq-tools', 'easyq' );
 	}
 
 	/**

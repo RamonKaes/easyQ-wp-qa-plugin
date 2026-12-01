@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-29T20:26:47+00:00\n"
+"POT-Creation-Date: 2026-12-01T19:16:57+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: easyq\n"
@@ -281,7 +281,6 @@ msgstr ""
 
 #: includes/admin/class-categories-screen.php:460
 #: includes/admin/class-user-fields-screen.php:345
-#: includes/privacy/class-privacy.php:380
 msgid "Update"
 msgstr ""
 
@@ -1067,8 +1066,6 @@ msgstr ""
 
 #: includes/admin/class-posts-list-table.php:368
 #: includes/admin/class-posts-list-table.php:456
-#: includes/blocks/render/class-forms.php:430
-#: includes/blocks/render/class-forms.php:446
 #: includes/privacy/class-post-data.php:538
 msgid "Answer"
 msgstr ""
@@ -2280,6 +2277,12 @@ msgstr ""
 msgid "Email me if my answer is selected or commented on"
 msgstr ""
 
+#: includes/blocks/render/class-forms.php:430
+#: includes/blocks/render/class-forms.php:446
+msgctxt "verb"
+msgid "Answer"
+msgstr ""
+
 #: includes/blocks/render/class-forms.php:528
 msgid "Your comment"
 msgstr ""
@@ -2653,7 +2656,6 @@ msgid "Ask a related question"
 msgstr ""
 
 #: includes/blocks/render/class-post-fields.php:628
-#: includes/privacy/class-post-data.php:276
 msgid "Flag"
 msgstr ""
 
@@ -5226,11 +5228,18 @@ msgid "Vote"
 msgstr ""
 
 #: includes/privacy/class-post-data.php:271
+msgctxt "vote"
 msgid "Up"
 msgstr ""
 
 #: includes/privacy/class-post-data.php:271
+msgctxt "vote"
 msgid "Down"
+msgstr ""
+
+#: includes/privacy/class-post-data.php:276
+msgctxt "noun"
+msgid "Flag"
 msgstr ""
 
 #: includes/privacy/class-post-data.php:277
@@ -5328,10 +5337,12 @@ msgid "Wall post"
 msgstr ""
 
 #: includes/privacy/class-privacy.php:247
+msgctxt "message"
 msgid "To"
 msgstr ""
 
 #: includes/privacy/class-privacy.php:247
+msgctxt "message"
 msgid "From"
 msgstr ""
 
@@ -5345,6 +5356,11 @@ msgstr ""
 
 #: includes/privacy/class-privacy.php:371
 msgid "What the updates page shows you."
+msgstr ""
+
+#: includes/privacy/class-privacy.php:380
+msgctxt "an entry of the updates page"
+msgid "Update"
 msgstr ""
 
 #. translators: %d: question number.
