@@ -3,7 +3,7 @@
  * Votes and flags.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Votes;
@@ -30,7 +30,7 @@ defined( 'ABSPATH' ) || exit;
  * Ported from Question2Answer `qa-include/app/votes.php` and `db/votes.php`.
  * Permission and rate limit checks happen in the callers.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Votes {
 
@@ -41,7 +41,7 @@ final class Votes {
 	 * clears them; see forget(). The site is part of the key, as post IDs repeat across the
 	 * sites of a network and a request can switch between them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, array{vote: int, flag: int}>
 	 */
@@ -51,7 +51,7 @@ final class Votes {
 	 * Who voted on and who flagged posts, loaded during the current request, keyed by
 	 * `site:post`; cleared with the votes, see forget().
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, list<array{user_id: int, vote: int, flag: int}>>
 	 */
@@ -60,7 +60,7 @@ final class Votes {
 	/**
 	 * Sets up the service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post_Repository $posts        Post storage.
 	 * @param Post_Service    $post_service Post operations, used to hide posts with too many flags.
@@ -76,7 +76,7 @@ final class Votes {
 	/**
 	 * Checks the rules of the post itself for voting: visibility, settings and own posts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post     $post    Post.
 	 * @param int|null $user_id Voting user.
@@ -108,7 +108,7 @@ final class Votes {
 	/**
 	 * Returns the vote of a user on a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $post_id Post ID.
 	 * @param int $user_id User ID.
@@ -121,7 +121,7 @@ final class Votes {
 	/**
 	 * Checks whether a user flagged a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $post_id Post ID.
 	 * @param int $user_id User ID.
@@ -134,7 +134,7 @@ final class Votes {
 	/**
 	 * Loads the votes and flags of a user on several posts with one query.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int[] $post_ids Post IDs.
 	 * @param int   $user_id  User ID.
@@ -174,7 +174,7 @@ final class Votes {
 	 * Loads what the posts of a page show the viewer at once: the votes and flags of the viewer,
 	 * which the rules read, and who voted and flagged where the viewer may see it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int[] $post_ids Post IDs.
 	 * @param Actor $viewer   Viewer.
@@ -194,7 +194,7 @@ final class Votes {
 	 * Returns who voted on and who flagged several posts, with one query, as
 	 * `qa_db_post_voters_flaggers_selectspec()` loads them for the posts of a page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int[] $post_ids Post IDs.
 	 * @return array<int, list<array{user_id: int, vote: int, flag: int}>> Votes and flags by post, ordered by user.
@@ -240,7 +240,7 @@ final class Votes {
 	/**
 	 * Returns the key of a vote in the votes loaded during the current request.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $post_id Post ID.
 	 * @param int $user_id User ID.
@@ -255,7 +255,7 @@ final class Votes {
 	 *
 	 * Call it after changing the uservotes table.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function forget(): void {
 		self::$rows   = array();
@@ -265,7 +265,7 @@ final class Votes {
 	/**
 	 * Returns the vote and flag of a user on a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $post_id Post ID.
 	 * @param int $user_id User ID.
@@ -283,7 +283,7 @@ final class Votes {
 	/**
 	 * Sets the vote of a user on a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor Voting user.
 	 * @param Post  $post  Post.
@@ -371,7 +371,7 @@ final class Votes {
 	/**
 	 * Flags a post as inappropriate. When enough users flagged it, the post is hidden.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor    Flagging user.
 	 * @param Post  $post     Post.
@@ -420,7 +420,7 @@ final class Votes {
 	/**
 	 * Removes the flag of a user from a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor Flagging user.
 	 * @param Post  $post  Post.
@@ -447,7 +447,7 @@ final class Votes {
 	/**
 	 * Removes all flags from a post, e.g. after a moderator checked it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor Moderator.
 	 * @param Post  $post  Post.
@@ -473,7 +473,7 @@ final class Votes {
 	/**
 	 * Stores or removes a flag.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int  $post_id Post ID.
 	 * @param int  $user_id User ID.
@@ -498,7 +498,7 @@ final class Votes {
 	/**
 	 * Hides a post that received too many flags.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post     Post.
 	 * @param Post $question Question the post belongs to.
@@ -516,7 +516,7 @@ final class Votes {
 	/**
 	 * Returns the statistic column for votes a user gave.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $prefix    Post type prefix: q, a or c.
 	 * @param string $direction up or down.
@@ -535,7 +535,7 @@ final class Votes {
 	/**
 	 * Returns the statistic column for vote points a user received.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $prefix Post type prefix: q, a or c.
 	 * @return string

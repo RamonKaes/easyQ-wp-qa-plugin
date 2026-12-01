@@ -3,7 +3,7 @@
  * REST endpoints for favorites.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -27,14 +27,14 @@ defined( 'ABSPATH' ) || exit;
  * - `POST /easyq/v1/favorites` with `type` and `id`
  * - `GET`, `DELETE /easyq/v1/favorites/{type}/{id}`
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Favorites_Controller extends Controller {
 
 	/**
 	 * Route base.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -43,7 +43,7 @@ final class Favorites_Controller extends Controller {
 	/**
 	 * Registers the routes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register_routes(): void {
 		$type = array(
@@ -109,7 +109,7 @@ final class Favorites_Controller extends Controller {
 	/**
 	 * Checks whether the user may read the favorite: their own, if it is one.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -129,7 +129,7 @@ final class Favorites_Controller extends Controller {
 	/**
 	 * Returns a favorite of the user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -146,7 +146,7 @@ final class Favorites_Controller extends Controller {
 	/**
 	 * Checks that the request comes from a logged in user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return true|WP_Error
 	 */
@@ -157,7 +157,7 @@ final class Favorites_Controller extends Controller {
 	/**
 	 * Checks whether the user may add the favorite: it exists, may be seen and is not the user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -170,7 +170,7 @@ final class Favorites_Controller extends Controller {
 	/**
 	 * Checks whether the user may remove the favorite: it exists.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -183,7 +183,7 @@ final class Favorites_Controller extends Controller {
 	/**
 	 * Checks the user and the target of a favorite.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request  Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -205,7 +205,7 @@ final class Favorites_Controller extends Controller {
 	/**
 	 * Lists the favorites of a type.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -247,7 +247,7 @@ final class Favorites_Controller extends Controller {
 	/**
 	 * Adds a favorite.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -273,7 +273,7 @@ final class Favorites_Controller extends Controller {
 	/**
 	 * Removes a favorite and responds with it, as core does for deleted items.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -300,7 +300,7 @@ final class Favorites_Controller extends Controller {
 	/**
 	 * Returns the type and ID of a request; numbers for everything but tags.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -316,7 +316,7 @@ final class Favorites_Controller extends Controller {
 	/**
 	 * Returns the data of a favorite.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string     $type  Type name.
 	 * @param int|string $id    ID, for tags the name.
@@ -365,7 +365,7 @@ final class Favorites_Controller extends Controller {
 	/**
 	 * Prepares a favorite for a response.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed           $item    Data of the favorite.
 	 * @param WP_REST_Request $request Request.
@@ -384,7 +384,7 @@ final class Favorites_Controller extends Controller {
 	/**
 	 * Builds the schema of the response.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */

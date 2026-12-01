@@ -3,7 +3,7 @@
  * Document title, canonical address, structured data and view counting.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Frontend;
@@ -24,14 +24,14 @@ defined( 'ABSPATH' ) || exit;
  * storing their IP address, a salted hash of the address and the question is
  * kept in a transient for an hour.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Page_Meta {
 
 	/**
 	 * Sets up the meta data.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Router $router Router of the current request.
 	 */
@@ -41,7 +41,7 @@ final class Page_Meta {
 	/**
 	 * Hooks the meta data into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_filter( 'document_title_parts', array( $this, 'title' ) );
@@ -53,7 +53,7 @@ final class Page_Meta {
 	/**
 	 * Sets the document title of Q&A pages.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $parts Title parts.
 	 * @return mixed The title parts of a Q&A page; any other value as it came.
@@ -75,7 +75,7 @@ final class Page_Meta {
 	 * Prints the canonical address of questions and profiles and the structured data of questions,
 	 * unless an SEO plugin does, see the filter `easyq_print_seo_meta`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function head(): void {
 		$route = $this->router->current();
@@ -88,7 +88,7 @@ final class Page_Meta {
 		 *
 		 * SEO plugins print their own; by default easyQ leaves them out when Yoast SEO or Rank Math is active.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param bool $print Whether to print them.
 		 */
@@ -122,7 +122,7 @@ final class Page_Meta {
 	 *
 	 * Block templates are rendered before the document head, so the lists of the page are known here.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $robots Robots directives.
 	 * @return mixed The robots directives; any other value as it came.
@@ -154,7 +154,7 @@ final class Page_Meta {
 	/**
 	 * Counts a view of the question page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function count_view(): void {
 		$question = $this->router->shown_question();
@@ -181,7 +181,7 @@ final class Page_Meta {
 	/**
 	 * Returns the schema.org data of a question page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $question Question.
 	 * @return array<string, mixed>
@@ -235,7 +235,7 @@ final class Page_Meta {
 	 * Tells whether the request probably comes from a person, as `qa_is_human_probably()`:
 	 * a browser by its user agent, and no prefetch or prerender.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */
@@ -265,7 +265,7 @@ final class Page_Meta {
 	/**
 	 * Returns HTML as plain text for structured data: without tags and entities.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $html HTML.
 	 * @return string

@@ -3,7 +3,7 @@
  * Site-wide counters.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Stats;
@@ -20,14 +20,14 @@ defined( 'ABSPATH' ) || exit;
  * invalidates them instead and recalculates a count the next time it is read,
  * which keeps them correct without bookkeeping in every code path.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Counts {
 
 	/**
 	 * Option that stores the cached counts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -36,7 +36,7 @@ final class Counts {
 	/**
 	 * Count of visible questions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -45,7 +45,7 @@ final class Counts {
 	/**
 	 * Count of visible answers.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -54,7 +54,7 @@ final class Counts {
 	/**
 	 * Count of visible comments.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -63,7 +63,7 @@ final class Counts {
 	/**
 	 * Count of questions without answers.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -72,7 +72,7 @@ final class Counts {
 	/**
 	 * Count of questions without a selected answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -81,7 +81,7 @@ final class Counts {
 	/**
 	 * Count of questions without upvoted answers.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -90,7 +90,7 @@ final class Counts {
 	/**
 	 * Count of posts waiting for approval.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -99,7 +99,7 @@ final class Counts {
 	/**
 	 * Count of flagged posts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -108,7 +108,7 @@ final class Counts {
 	/**
 	 * Count of tags used by visible questions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -117,7 +117,7 @@ final class Counts {
 	/**
 	 * Count of users who took part in the Q&A area.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -126,7 +126,7 @@ final class Counts {
 	/**
 	 * Counts that depend on visible questions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -135,7 +135,7 @@ final class Counts {
 	/**
 	 * Returns a count, calculating it if it is not cached.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $name One of the class constants.
 	 * @return int
@@ -154,7 +154,7 @@ final class Counts {
 	/**
 	 * Marks counts as outdated.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string ...$names Count names; all counts if none are given.
 	 */
@@ -173,7 +173,7 @@ final class Counts {
 	/**
 	 * Calculates a count from the database.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $name One of the class constants.
 	 * @return int
@@ -205,7 +205,7 @@ final class Counts {
 	/**
 	 * Returns the cached counts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, int>
 	 */

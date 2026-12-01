@@ -3,7 +3,7 @@
  * Creating and changing posts.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Posts;
@@ -35,14 +35,14 @@ defined( 'ABSPATH' ) || exit;
  *
  * Ported from Question2Answer `qa-include/app/post-create.php` and `app/post-update.php`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Post_Service {
 
 	/**
 	 * Post meta key of the extra question field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -51,7 +51,7 @@ final class Post_Service {
 	/**
 	 * Sets up the service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post_Repository $posts      Post storage.
 	 * @param Search          $search     Search index.
@@ -69,7 +69,7 @@ final class Post_Service {
 	/**
 	 * Returns the value stored in the notify column.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor       $actor  Author.
 	 * @param bool        $notify Whether the author wants notifications.
@@ -91,7 +91,7 @@ final class Post_Service {
 	/**
 	 * Returns the value of the extra field of a question, as Question2Answer keeps it in `qa_q_extra`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $question Question.
 	 * @return string Value; empty if there is none.
@@ -106,7 +106,7 @@ final class Post_Service {
 	 * Returns the error of a change that ran into someone else's: the post no longer had the
 	 * state it was read with, or is gone.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return WP_Error The error `easyq_changed` with status 409.
 	 */
@@ -120,7 +120,7 @@ final class Post_Service {
 	 * A question is closed by a duplicate or a note, or, if the site closes
 	 * questions with a selected answer, by selecting an answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $question Question.
 	 * @return bool
@@ -132,7 +132,7 @@ final class Post_Service {
 	/**
 	 * Creates a question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor       $actor         Author.
 	 * @param string      $title         Title.
@@ -199,7 +199,7 @@ final class Post_Service {
 	/**
 	 * Creates an answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor       $actor    Author.
 	 * @param Post        $question Question.
@@ -257,7 +257,7 @@ final class Post_Service {
 	/**
 	 * Creates a comment on a question or an answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor       $actor    Author.
 	 * @param Post        $question Question the comment belongs to.
@@ -318,7 +318,7 @@ final class Post_Service {
 	/**
 	 * Changes title, content and tags of a question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor       $actor      Editor.
 	 * @param Post        $question   Question before the change.
@@ -422,7 +422,7 @@ final class Post_Service {
 	/**
 	 * Changes the content of an answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor       $actor      Editor.
 	 * @param Post        $answer     Answer before the change.
@@ -489,7 +489,7 @@ final class Post_Service {
 	/**
 	 * Changes the content of a comment.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor       $actor      Editor.
 	 * @param Post        $comment    Comment before the change.
@@ -554,7 +554,7 @@ final class Post_Service {
 	/**
 	 * Changes the status of a question, which also affects the visibility of its answers and comments.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor  $actor    Who changes the status.
 	 * @param Post   $question Question before the change.
@@ -612,7 +612,7 @@ final class Post_Service {
 	/**
 	 * Changes the status of an answer, which also affects the visibility of its comments.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor  $actor    Who changes the status.
 	 * @param Post   $answer   Answer before the change.
@@ -681,7 +681,7 @@ final class Post_Service {
 	/**
 	 * Changes the status of a comment.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor  $actor    Who changes the status.
 	 * @param Post   $comment  Comment before the change.
@@ -742,7 +742,7 @@ final class Post_Service {
 	/**
 	 * Permanently deletes a hidden question without answers or comments.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor    Who deletes the question.
 	 * @param Post  $question Question.
@@ -794,7 +794,7 @@ final class Post_Service {
 	/**
 	 * Permanently deletes a hidden answer without comments or follow-on questions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor    Who deletes the answer.
 	 * @param Post  $answer   Answer.
@@ -845,7 +845,7 @@ final class Post_Service {
 	/**
 	 * Permanently deletes a hidden comment.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor    Who deletes the comment.
 	 * @param Post  $comment  Comment.
@@ -888,7 +888,7 @@ final class Post_Service {
 	/**
 	 * Selects the best answer of a question, or clears the selection.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor    $actor     Who selects the answer.
 	 * @param Post     $question  Question.
@@ -961,7 +961,7 @@ final class Post_Service {
 	/**
 	 * Closes a question as a duplicate of another question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor       Who closes the question.
 	 * @param Post  $question    Question.
@@ -998,7 +998,7 @@ final class Post_Service {
 	/**
 	 * Closes a question with a note explaining why.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor  $actor    Who closes the question.
 	 * @param Post   $question Question.
@@ -1054,7 +1054,7 @@ final class Post_Service {
 	/**
 	 * Reopens a closed question; a close note is deleted.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor    Who reopens the question.
 	 * @param Post  $question Question.
@@ -1096,7 +1096,7 @@ final class Post_Service {
 	/**
 	 * Moves a question with its answers and comments to another category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor    $actor       Who moves the question.
 	 * @param Post     $question    Question.
@@ -1150,7 +1150,7 @@ final class Post_Service {
 	 *
 	 * Comments and follow-on questions of the answer move to the new parent.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor       $actor      Who converts the answer.
 	 * @param Post        $answer     Answer before the change.
@@ -1244,7 +1244,7 @@ final class Post_Service {
 	 *
 	 * Votes of the new author on the post are removed, since users cannot vote on their own posts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor   The user claiming the post.
 	 * @param Post  $post    Post.
@@ -1297,7 +1297,7 @@ final class Post_Service {
 	/**
 	 * Counts a view of a question and updates its hotness if the site wants that.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $question Question.
 	 */
@@ -1316,7 +1316,7 @@ final class Post_Service {
 	/**
 	 * Returns the question a post belongs to.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Question, answer, comment or note.
 	 * @return Post|null
@@ -1341,7 +1341,7 @@ final class Post_Service {
 	/**
 	 * Determines the event and whether to record the change for a status change.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $prefix     Event prefix: q, a or c.
 	 * @param string $status     New status.
@@ -1364,7 +1364,7 @@ final class Post_Service {
 	/**
 	 * Updates content columns of an answer or comment.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor       $actor       Editor.
 	 * @param Post        $post        Post.
@@ -1401,7 +1401,7 @@ final class Post_Service {
 	 * The confirmation holds for the address that was confirmed (Unsubscribe::is_confirmed()),
 	 * so a new one is asked again, so nobody gets emails for an address typed for someone else.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post        $post   Post before the change.
 	 * @param string|null $notify New notification value.
@@ -1414,7 +1414,7 @@ final class Post_Service {
 	/**
 	 * Updates the cached values that depend on a question's visibility.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $question Question.
 	 */
@@ -1426,7 +1426,7 @@ final class Post_Service {
 	/**
 	 * Updates the cached values that depend on the visible answers of a question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $question Question.
 	 */
@@ -1439,7 +1439,7 @@ final class Post_Service {
 	/**
 	 * Removes the answers, comments and close note of a question from the index.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $question Question.
 	 */
@@ -1462,7 +1462,7 @@ final class Post_Service {
 	 * Builds the search index of a question anew: with its visible answers, comments
 	 * and close note if the question is visible, otherwise without any of them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $question Question in any state.
 	 */
@@ -1478,7 +1478,7 @@ final class Post_Service {
 	/**
 	 * Indexes a visible question with its visible answers, comments and close note.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $question Question.
 	 */
@@ -1508,7 +1508,7 @@ final class Post_Service {
 	/**
 	 * Returns the comments of a question and its answers, optionally only those on one post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post     $question  Question.
 	 * @param int|null $parent_id Only comments on this post.
@@ -1526,7 +1526,7 @@ final class Post_Service {
 	/**
 	 * Checks whether a comment can be indexed: its question and parent must be visible.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $question Question.
 	 * @param Post $parent_post   Question or answer the comment is on.
@@ -1539,7 +1539,7 @@ final class Post_Service {
 	/**
 	 * Returns the IDs of the visible comments on a post, without one comment.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $parent_post     Question or answer.
 	 * @param int  $comment_id Comment to leave out.
@@ -1559,7 +1559,7 @@ final class Post_Service {
 	/**
 	 * Checks whether a post has children other than the given one.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int      $id        Post ID.
 	 * @param int|null $except_id Child to ignore, e.g. a close note.
@@ -1578,7 +1578,7 @@ final class Post_Service {
 	/**
 	 * Returns the non-zero votes on a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $post_id Post ID.
 	 * @return array<int, int> Votes keyed by user ID.
@@ -1603,7 +1603,7 @@ final class Post_Service {
 	/**
 	 * Returns the event parameters describing a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post.
 	 * @return array<string, mixed>
@@ -1625,7 +1625,7 @@ final class Post_Service {
 	/**
 	 * Returns the extra parameters of a creation event reported after approval.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post as it was queued.
 	 * @return array<string, mixed>
@@ -1640,7 +1640,7 @@ final class Post_Service {
 	/**
 	 * Returns the author of a post as an actor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post.
 	 * @return Actor
@@ -1656,7 +1656,7 @@ final class Post_Service {
 	 * or a moderator and a privacy erasure. The caller then ends with its error result (the
 	 * change ran into someone else's), never with an exception.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $id Post ID.
 	 * @return Post|null Null if the post is gone.

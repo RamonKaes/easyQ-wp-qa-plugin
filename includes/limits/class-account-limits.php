@@ -3,7 +3,7 @@
  * Limits of registrations and logins.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Limits;
@@ -23,14 +23,14 @@ defined( 'ABSPATH' ) || exit;
  * `pages/login.php`); easyQ uses the core hooks of `register_new_user()`, of the network
  * sign-up `wpmu_validate_user_signup()` and of `wp_authenticate()`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Account_Limits {
 
 	/**
 	 * Error code of a login refused by the limit.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -39,7 +39,7 @@ final class Account_Limits {
 	/**
 	 * Hooks the limits into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_filter( 'registration_errors', array( $this, 'check_registration' ) );
@@ -56,7 +56,7 @@ final class Account_Limits {
 	 * Refuses a registration from a blocked IP address or beyond the hourly limit, as
 	 * `pages/register.php` of Question2Answer does.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $errors Errors of the registration.
 	 * @return mixed
@@ -82,7 +82,7 @@ final class Account_Limits {
 	 * Refuses a network sign-up of multisite from a blocked IP address or beyond the hourly
 	 * limit. Administrators who add users pass the same validation and are not limited.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $result Result of `wpmu_validate_user_signup()`.
 	 * @return mixed
@@ -106,7 +106,7 @@ final class Account_Limits {
 	/**
 	 * Counts a completed registration, or a recorded sign-up on multisite.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function count_registration(): void {
 		Services::limits()->increment( Limits::REGISTRATIONS, self::actor() );
@@ -115,7 +115,7 @@ final class Account_Limits {
 	/**
 	 * Refuses a login beyond the hourly limit, even with the right password.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $user     Result of the earlier filters: a user, an error or null.
 	 * @param mixed $username Username or email address.
@@ -140,7 +140,7 @@ final class Account_Limits {
 	 * Unlike Question2Answer, which counts every attempt on its login page, only failed
 	 * attempts count: apps and offices behind one address log in often with the right password.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $username Username or email address.
 	 * @param mixed $error    Why the login failed.
@@ -156,7 +156,7 @@ final class Account_Limits {
 	/**
 	 * Returns the visitor of the request, known only by the IP address.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Actor
 	 */

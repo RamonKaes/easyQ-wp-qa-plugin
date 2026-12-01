@@ -3,7 +3,7 @@
  * Post storage.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Posts;
@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
  * Ported from Question2Answer `qa-include/db/post-create.php`, `db/post-update.php`,
  * `db/votes.php` and `db/hotness.php`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Post_Repository {
 
@@ -32,7 +32,7 @@ final class Post_Repository {
 	 * Pages ask for the answers and comments of a post many times. Every write clears
 	 * them, since all writes go through forget() or forget_range().
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<int, array<int, Post>>
 	 */
@@ -41,7 +41,7 @@ final class Post_Repository {
 	/**
 	 * Object cache group for posts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -50,7 +50,7 @@ final class Post_Repository {
 	/**
 	 * Returns a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $id Post ID.
 	 * @return Post|null
@@ -77,7 +77,7 @@ final class Post_Repository {
 	/**
 	 * Returns several posts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int[] $ids Post IDs.
 	 * @return array<int, Post> Posts keyed by ID, in ID order.
@@ -119,7 +119,7 @@ final class Post_Repository {
 	/**
 	 * Returns the direct children of a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $parent_id Parent post ID.
 	 * @return array<int, Post> Posts keyed by ID, in ID order.
@@ -145,7 +145,7 @@ final class Post_Repository {
 	 *
 	 * The question page asks for the children of every post it shows.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $question_id Question ID.
 	 */
@@ -186,7 +186,7 @@ final class Post_Repository {
 	/**
 	 * Returns all answers of a question, whatever their status.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $question_id Question ID.
 	 * @return array<int, Post> Answers keyed by ID.
@@ -201,7 +201,7 @@ final class Post_Repository {
 	/**
 	 * Returns comments and follow-on questions of a question and of its answers, whatever their status.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $question_id Question ID.
 	 * @return array<int, Post> Posts keyed by ID.
@@ -226,7 +226,7 @@ final class Post_Repository {
 	/**
 	 * Returns the note a question was closed with, if it was closed for another reason than a duplicate.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $question Question.
 	 * @return Post|null
@@ -244,7 +244,7 @@ final class Post_Repository {
 	/**
 	 * Checks whether other questions are closed as duplicates of a question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $question_id Question ID.
 	 * @return bool
@@ -259,7 +259,7 @@ final class Post_Repository {
 	/**
 	 * Inserts a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string      $type        Stored type, e.g. `Q` or `A_QUEUED`.
 	 * @param int|null    $parent_id   Parent post ID.
@@ -306,7 +306,7 @@ final class Post_Repository {
 	/**
 	 * Changes columns of a post and records who changed it, if an actor is given.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int                  $id          Post ID.
 	 * @param array<string, mixed> $columns     New column values.
@@ -337,7 +337,7 @@ final class Post_Repository {
 	 * Two moderators, or a double submission, may act on the same post at once; only the
 	 * first change goes through, so that its events (and their emails) happen once.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int         $id          Post ID.
 	 * @param string      $from        Type the post was read with.
@@ -375,7 +375,7 @@ final class Post_Repository {
 	 * Two moderators may close or reopen the same question at once; only the first change
 	 * goes through, so that no closing note is left without its question pointing to it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int      $id    Question ID.
 	 * @param int|null $from  What closed the question when it was read: a note, the original of
@@ -411,7 +411,7 @@ final class Post_Repository {
 	 *
 	 * The previous answer loses its "selected" change metadata; the new answer records who selected it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post       $question    Question.
 	 * @param int|null   $selected_id Answer ID, or null to clear the selection.
@@ -450,7 +450,7 @@ final class Post_Repository {
 	 *
 	 * The search index must be cleared before, see Search\Index::unindex_post().
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int         $id   Post ID.
 	 * @param string|null $type Type the post was read with, or null to delete it whatever it is.
@@ -482,7 +482,7 @@ final class Post_Repository {
 	/**
 	 * Recalculates the category path columns of a range of posts from their category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int      $first_id First post ID.
 	 * @param int|null $last_id  Last post ID, or null for a single post.
@@ -523,7 +523,7 @@ final class Post_Repository {
 	/**
 	 * Recalculates the category path columns of all posts in the given categories.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int[] $category_ids Category IDs.
 	 */
@@ -552,7 +552,7 @@ final class Post_Repository {
 	/**
 	 * Returns the category and its ancestors of a post, from the category itself upwards.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $id Post ID.
 	 * @return int[] Category IDs; empty if the post has no category.
@@ -569,7 +569,7 @@ final class Post_Repository {
 	/**
 	 * Copies category and category path of a question to other posts, e.g. its answers and comments.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int[] $ids      Post IDs.
 	 * @param Post  $question Question with the new category.
@@ -591,7 +591,7 @@ final class Post_Repository {
 	/**
 	 * Recalculates the answer count and the highest answer vote of a question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $question_id Question ID.
 	 */
@@ -617,7 +617,7 @@ final class Post_Repository {
 	/**
 	 * Recalculates the vote counts of a post from the stored votes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $id Post ID.
 	 */
@@ -641,7 +641,7 @@ final class Post_Repository {
 	/**
 	 * Recalculates the flag count of a post from the stored flags.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $id Post ID.
 	 */
@@ -667,7 +667,7 @@ final class Post_Repository {
 	 * Hotness combines question age, latest answer age, answer count, net votes and
 	 * views, weighted by the site settings. The zero point is 1 January 2010.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int      $first_id First post ID.
 	 * @param int|null $last_id  Last post ID, or null for a single post.
@@ -711,7 +711,7 @@ final class Post_Repository {
 	 * The address of the creation goes when the post is older than the cutoff,
 	 * the address of the last change when that change is.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $cutoff Date and time in UTC, as `Y-m-d H:i:s`.
 	 * @return int Number of posts that kept an address until now.
@@ -745,7 +745,7 @@ final class Post_Repository {
 	/**
 	 * Increments the view counter of a question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $id Question ID.
 	 */
@@ -759,7 +759,7 @@ final class Post_Repository {
 	/**
 	 * Removes a post from the object cache.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $id Post ID.
 	 */
@@ -771,7 +771,7 @@ final class Post_Repository {
 	/**
 	 * Removes a range of posts from the object cache.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $first_id First post ID.
 	 * @param int $last_id  Last post ID.
@@ -792,7 +792,7 @@ final class Post_Repository {
 	/**
 	 * Converts rows into posts keyed by ID.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param object[] $rows Rows of the posts table.
 	 * @return array<int, Post>

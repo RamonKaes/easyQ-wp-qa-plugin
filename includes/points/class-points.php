@@ -3,7 +3,7 @@
  * User points.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Points;
@@ -28,14 +28,14 @@ defined( 'ABSPATH' ) || exit;
  * one statement with MySQL user variables; easyQ runs one prepared query per
  * column, because assigning user variables in expressions is deprecated in MySQL 8.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Points {
 
 	/**
 	 * Smallest bonus: the lowest value of the `bonus` column (`int(11)`).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -44,7 +44,7 @@ final class Points {
 	/**
 	 * Largest bonus: the highest value of the `bonus` column (`int(11)`).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -56,7 +56,7 @@ final class Points {
 	 *
 	 * Pages show the points of the same authors many times. Every write forgets them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<int, int>
 	 */
@@ -67,7 +67,7 @@ final class Points {
 	 *
 	 * Only an action in the Q&A area writes the row; see `User_Query::shown_ids()`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<int, bool>
 	 */
@@ -76,7 +76,7 @@ final class Points {
 	/**
 	 * Statistic column: questions the user asked.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -85,7 +85,7 @@ final class Points {
 	/**
 	 * Statistic column: answers the user wrote.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -94,7 +94,7 @@ final class Points {
 	/**
 	 * Statistic column: comments the user wrote.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -103,7 +103,7 @@ final class Points {
 	/**
 	 * Statistic column: best answers the user selected for own questions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -112,7 +112,7 @@ final class Points {
 	/**
 	 * Statistic column: answers of the user selected as best answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -121,7 +121,7 @@ final class Points {
 	/**
 	 * Statistic column: upvotes the user gave to questions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -130,7 +130,7 @@ final class Points {
 	/**
 	 * Statistic column: downvotes the user gave to questions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -139,7 +139,7 @@ final class Points {
 	/**
 	 * Statistic column: upvotes the user gave to answers.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -148,7 +148,7 @@ final class Points {
 	/**
 	 * Statistic column: downvotes the user gave to answers.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -157,7 +157,7 @@ final class Points {
 	/**
 	 * Statistic column: upvotes the user gave to comments.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -166,7 +166,7 @@ final class Points {
 	/**
 	 * Statistic column: downvotes the user gave to comments.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -175,7 +175,7 @@ final class Points {
 	/**
 	 * Statistic column: net votes the questions of the user received.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -184,7 +184,7 @@ final class Points {
 	/**
 	 * Statistic column: net votes the answers of the user received.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -193,7 +193,7 @@ final class Points {
 	/**
 	 * Statistic column: net votes the comments of the user received.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -202,7 +202,7 @@ final class Points {
 	/**
 	 * Statistic column: upvotes the posts of the user received.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -211,7 +211,7 @@ final class Points {
 	/**
 	 * Statistic column: downvotes the posts of the user received.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -220,7 +220,7 @@ final class Points {
 	/**
 	 * Settings that change how votes on each kind of post count, by the prefix of the vote points.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string> Post type by prefix.
 	 */
@@ -235,7 +235,7 @@ final class Points {
 	 *
 	 * The hooks use the current service, whose loaded points must be forgotten.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		$option = Options::option_name( 'points' );
@@ -247,7 +247,7 @@ final class Points {
 	/**
 	 * Follows a change of the points settings.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $old   Settings before the change.
 	 * @param mixed $value Settings after the change.
@@ -259,7 +259,7 @@ final class Points {
 	/**
 	 * Follows the first save of the points settings.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $name  Option name.
 	 * @param mixed  $value Saved settings.
@@ -275,7 +275,7 @@ final class Points {
 	 * Question2Answer asks for a separate recalculation; here the stored points
 	 * follow the settings right away, with one statement for each changed part.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<mixed> $old   Settings before the change.
 	 * @param array<mixed> $value Settings after the change.
@@ -302,7 +302,7 @@ final class Points {
 	/**
 	 * Returns the points settings that differ between two versions of the settings.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<mixed> $old   Settings before the change.
 	 * @param array<mixed> $value Settings after the change.
@@ -325,7 +325,7 @@ final class Points {
 	/**
 	 * Recalculates the points that all users received for votes on one kind of post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $prefix `q`, `a` or `c`.
 	 */
@@ -362,7 +362,7 @@ final class Points {
 	/**
 	 * Recalculates the total points of all users from their stored statistics.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function recalculate_totals(): void {
 		$wpdb = DB::wpdb();
@@ -404,7 +404,7 @@ final class Points {
 	/**
 	 * Updates statistic columns and the total points of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $user_id User ID; nothing happens for null (anonymous authors).
 	 * @param string[] $columns Columns to recalculate; the total is always updated.
@@ -454,7 +454,7 @@ final class Points {
 	/**
 	 * Recalculates all statistics and the total points of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 */
@@ -465,7 +465,7 @@ final class Points {
 	/**
 	 * Sets the bonus points of a user and updates the total.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @param int $bonus   Bonus points, may be negative.
@@ -491,7 +491,7 @@ final class Points {
 	/**
 	 * Returns the stored points of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return int Points; the base points if the user has none stored.
@@ -514,7 +514,7 @@ final class Points {
 	/**
 	 * Loads the points of several users at once, for lists that show them per item.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int[] $user_ids User IDs.
 	 */
@@ -548,7 +548,7 @@ final class Points {
 	 *
 	 * Loads what it does not know yet at once, and remembers it for the request.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int[] $user_ids User IDs.
 	 * @return int[]
@@ -565,7 +565,7 @@ final class Points {
 	 *
 	 * Call it after changing the userpoints table outside this class.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 */
@@ -576,7 +576,7 @@ final class Points {
 	/**
 	 * Returns the stored statistics of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return array<string, int> Points, bonus and every statistic column; zero for users without activity.
@@ -600,7 +600,7 @@ final class Points {
 	/**
 	 * Returns the rank of a user by points.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return int|null Rank starting at 1, or null if the user has no points stored.
@@ -621,7 +621,7 @@ final class Points {
 	/**
 	 * Returns the multiplier of every statistic column.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, int>
 	 */
@@ -652,7 +652,7 @@ final class Points {
 	/**
 	 * Calculates the total points from statistic values.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<mixed> $values Statistic values keyed by column; missing columns count as 0.
 	 * @return int
@@ -671,7 +671,7 @@ final class Points {
 	/**
 	 * Calculates one statistic column for a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $user_id User ID.
 	 * @param string $column  Column name.
@@ -689,7 +689,7 @@ final class Points {
 	/**
 	 * Returns the database queries that calculate every statistic column.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, callable(int): (string|null)>
 	 */

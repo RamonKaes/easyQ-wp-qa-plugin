@@ -3,7 +3,7 @@
  * REST endpoints for wall posts and private messages.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -31,14 +31,14 @@ defined( 'ABSPATH' ) || exit;
  * - `GET`, `POST /easyq/v1/messages`
  * - `DELETE /easyq/v1/messages/{id}`
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Messages_Controller extends Controller {
 
 	/**
 	 * Route base.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -48,7 +48,7 @@ final class Messages_Controller extends Controller {
 	 * Returns an error of the input of a message as core returns invalid parameters
 	 * (`rest_invalid_param` with `params` and `details`), and any other error as it is.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_Error $error Error of Messages, with its fields in `fields`.
 	 * @return WP_Error
@@ -71,7 +71,7 @@ final class Messages_Controller extends Controller {
 	/**
 	 * Registers the routes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register_routes(): void {
 		$content = array(
@@ -171,7 +171,7 @@ final class Messages_Controller extends Controller {
 	/**
 	 * Checks that the request comes from a logged in user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return true|WP_Error
 	 */
@@ -182,7 +182,7 @@ final class Messages_Controller extends Controller {
 	/**
 	 * Lists the posts on a wall.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -203,7 +203,7 @@ final class Messages_Controller extends Controller {
 	/**
 	 * Posts on a wall.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -230,7 +230,7 @@ final class Messages_Controller extends Controller {
 	 * Checks whether the user may read a wall: as the profile it belongs to, with the
 	 * permission to view the Q&A pages.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return true|WP_Error
 	 */
@@ -242,7 +242,7 @@ final class Messages_Controller extends Controller {
 	 * Checks whether the actor may post on the wall: the site is writable, the wall exists and
 	 * accepts posts from them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -262,7 +262,7 @@ final class Messages_Controller extends Controller {
 	/**
 	 * Checks whether the actor may delete a wall post: the post is on this wall and theirs to delete.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -282,7 +282,7 @@ final class Messages_Controller extends Controller {
 	/**
 	 * Deletes a wall post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -318,7 +318,7 @@ final class Messages_Controller extends Controller {
 	/**
 	 * Lists the received or sent private messages, or the conversation with a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -348,7 +348,7 @@ final class Messages_Controller extends Controller {
 	 * of that user (`Router`), only to a user whose profile the sender may see, and only while
 	 * messages are on, the recipient accepts them and the sender is not blocked or over the limit.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -373,7 +373,7 @@ final class Messages_Controller extends Controller {
 	/**
 	 * Returns the recipient of a request, if the sender may see the profile.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -388,7 +388,7 @@ final class Messages_Controller extends Controller {
 	/**
 	 * Sends a private message.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -423,7 +423,7 @@ final class Messages_Controller extends Controller {
 	/**
 	 * Checks whether the actor may delete a private message: only one they sent or received.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -446,7 +446,7 @@ final class Messages_Controller extends Controller {
 	/**
 	 * Deletes a private message from the box of the current user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -469,7 +469,7 @@ final class Messages_Controller extends Controller {
 	/**
 	 * Prepares a message for a response.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed           $item    Message.
 	 * @param WP_REST_Request $request Request.
@@ -505,7 +505,7 @@ final class Messages_Controller extends Controller {
 	/**
 	 * Returns the owner of the wall of a request, if walls are on.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -523,7 +523,7 @@ final class Messages_Controller extends Controller {
 	/**
 	 * Returns the public data of a user, or null for a deleted one.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $user_id User ID.
 	 * @return array{id: int, name: string, link: string}|null
@@ -541,7 +541,7 @@ final class Messages_Controller extends Controller {
 	/**
 	 * Builds the schema of the response.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */

@@ -3,7 +3,7 @@
  * User profile fields.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Users;
@@ -23,14 +23,14 @@ defined( 'ABSPATH' ) || exit;
  * Question2Answer fields "website" and "about" map to those; the only default
  * field is "location".
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class User_Fields {
 
 	/**
 	 * Longest field value in characters.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -39,7 +39,7 @@ final class User_Fields {
 	/**
 	 * Longest field name and label in characters.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -48,7 +48,7 @@ final class User_Fields {
 	/**
 	 * Object cache key and group.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -57,7 +57,7 @@ final class User_Fields {
 	/**
 	 * Returns all fields in order.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return User_Field[]
 	 */
@@ -80,7 +80,7 @@ final class User_Fields {
 	/**
 	 * Returns a field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $id Field ID.
 	 * @return User_Field|null
@@ -98,7 +98,7 @@ final class User_Fields {
 	/**
 	 * Adds the default fields if no fields exist.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function install_defaults(): void {
 		if ( array() === $this->all() ) {
@@ -109,7 +109,7 @@ final class User_Fields {
 	/**
 	 * Creates a field at the end of the list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string   $name   Internal name: lowercase letters, digits, hyphens and underscores; derived from the label if empty, as in Question2Answer.
 	 * @param string   $label  Label; empty to use the name.
@@ -145,7 +145,7 @@ final class User_Fields {
 	/**
 	 * Changes the label, flags and visibility of a field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int      $id     Field ID.
 	 * @param string   $label  Label.
@@ -183,7 +183,7 @@ final class User_Fields {
 	/**
 	 * Moves a field to a position.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $id       Field ID.
 	 * @param int $position New position, starting at 1; values out of range are clamped.
@@ -201,7 +201,7 @@ final class User_Fields {
 	/**
 	 * Deletes a field and the values users entered.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $id Field ID.
 	 */
@@ -223,7 +223,7 @@ final class User_Fields {
 	/**
 	 * Returns the value a user entered.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int        $user_id User ID.
 	 * @param User_Field $field   Field.
@@ -238,7 +238,7 @@ final class User_Fields {
 	/**
 	 * Stores the value of a field for a user, sanitized for the kind of field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int        $user_id User ID.
 	 * @param User_Field $field   Field.
@@ -262,7 +262,7 @@ final class User_Fields {
 	 * Sanitizes a value as its field takes it, for every way a value arrives (profile,
 	 * registration, REST API): a link as `esc_url_raw()` keeps it, with its percent encoding.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param User_Field $field Field.
 	 * @param string     $value Value, unslashed.
@@ -279,7 +279,7 @@ final class User_Fields {
 	/**
 	 * Validates the name, label and visibility of a field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string   $name   Name.
 	 * @param string   $label  Label.
@@ -329,7 +329,7 @@ final class User_Fields {
 	 * anybody to administrators, without points, and approved users only if new users
 	 * need approval.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<int, string> Names keyed by Permits threshold.
 	 */
@@ -348,7 +348,7 @@ final class User_Fields {
 	/**
 	 * Returns an unused name derived from a label: `website`, `website-2`, `website-3`, …
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $label Label.
 	 * @return string An empty string if the label gives no name, so that validation reports it.
@@ -374,7 +374,7 @@ final class User_Fields {
 	/**
 	 * Stores positions 1, 2, 3, … for fields in the given order.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int[] $ids Field IDs in their new order.
 	 */
@@ -392,7 +392,7 @@ final class User_Fields {
 	/**
 	 * Clears the field cache.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	private function forget(): void {
 		wp_cache_delete( 'all', self::CACHE_GROUP );

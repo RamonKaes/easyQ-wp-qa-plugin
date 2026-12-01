@@ -3,7 +3,7 @@
  * Q&A level of a user, for the administrators of a site.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Admin;
@@ -26,14 +26,14 @@ defined( 'ABSPATH' ) || exit;
  * screen does the same for the rank in the Q&A area: reached from a row action of the users
  * list, checked with `promote_user` and the membership, saved with the rules of the profile.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class User_Levels_Screen {
 
 	/**
 	 * Page slug.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -42,7 +42,7 @@ final class User_Levels_Screen {
 	/**
 	 * Nonce action, followed by the user ID.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -51,7 +51,7 @@ final class User_Levels_Screen {
 	/**
 	 * Hooks the screen into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'add_menu' ) );
@@ -62,7 +62,7 @@ final class User_Levels_Screen {
 	 * Adds the screen, without a menu item of its own: it belongs to one user, as the screen
 	 * that edits a user, under Users.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function add_menu(): void {
 		$hook = add_submenu_page( '', __( 'Q&A Level', 'easyq' ), '', 'promote_users', self::PAGE, array( $this, 'render' ) );
@@ -74,7 +74,7 @@ final class User_Levels_Screen {
 	/**
 	 * Returns the address of the screen for a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return string
@@ -92,7 +92,7 @@ final class User_Levels_Screen {
 	/**
 	 * Tells whether the current user may set the rank of a user here.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return bool
@@ -114,7 +114,7 @@ final class User_Levels_Screen {
 	/**
 	 * Adds the row action to the users list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $actions Row actions.
 	 * @param mixed $user    User of the row.
@@ -139,7 +139,7 @@ final class User_Levels_Screen {
 	/**
 	 * Returns the user of the request.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int
 	 */
@@ -151,7 +151,7 @@ final class User_Levels_Screen {
 	/**
 	 * Checks the request and saves a submitted form before the page starts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function load(): void {
 		// Help as core's screens give it.
@@ -194,7 +194,7 @@ final class User_Levels_Screen {
 	/**
 	 * Saves the rank of a user as the current user, with the rules of the profile.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int   $user_id User ID.
 	 * @param mixed $input   Submitted values, unslashed.
@@ -219,7 +219,7 @@ final class User_Levels_Screen {
 	/**
 	 * Outputs the screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function render(): void {
 		$user = get_userdata( self::requested_user() );

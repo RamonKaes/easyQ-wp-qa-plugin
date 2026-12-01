@@ -3,7 +3,7 @@
  * Messages after form submissions.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Frontend;
@@ -19,14 +19,14 @@ defined( 'ABSPATH' ) || exit;
  * address of the next page, as core redirects with `updated=true` or `message=1`: the
  * message is one of a fixed set, so nothing is stored for it either.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Flash {
 
 	/**
 	 * Query parameter with the form, and `-queued` for a post that waits for moderation.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -35,7 +35,7 @@ final class Flash {
 	/**
 	 * Message of a failed submission in this request.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array{type: string, message: string, form: string, target: int, fields: array<string, string>, values: array<string, mixed>}|null
 	 */
@@ -44,7 +44,7 @@ final class Flash {
 	/**
 	 * Returns the value of the query parameter for a successful submission of a form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $form   Form.
 	 * @param bool   $queued Whether the post waits for moderation.
@@ -57,7 +57,7 @@ final class Flash {
 	/**
 	 * Returns the message of a successful submission of a form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $form   Form.
 	 * @param bool   $queued Whether the post waits for moderation.
@@ -89,7 +89,7 @@ final class Flash {
 	/**
 	 * Keeps the message of a failed submission for the page this request shows.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string                $message Message.
 	 * @param string                $form    Form the message belongs to.
@@ -111,7 +111,7 @@ final class Flash {
 	/**
 	 * Returns the message of the current request.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array{type: string, message: string, form: string, target: int, fields: array<string, string>, values: array<string, mixed>}|null
 	 */
@@ -141,7 +141,7 @@ final class Flash {
 	/**
 	 * Returns the message of the current request if it belongs to a form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string   $form   Form.
 	 * @param int|null $target Post the form is for, or null for a form that a page shows once.
@@ -157,7 +157,7 @@ final class Flash {
 	 * Returns what the user typed into a field of a failed submission, or null if the form
 	 * was not sent in this request. A field the user emptied gives an empty string.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string   $form   Form.
 	 * @param string   $field  Field.
@@ -178,7 +178,7 @@ final class Flash {
 	/**
 	 * Returns the submitted value of a field of a form after a failed submission.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string   $form   Form.
 	 * @param string   $field  Field.
@@ -192,7 +192,7 @@ final class Flash {
 	/**
 	 * Returns the error of a field of a form after a failed submission.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string   $form   Form.
 	 * @param string   $field  Field.

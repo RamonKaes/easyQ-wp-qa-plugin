@@ -3,7 +3,7 @@
  * The person or process performing an action.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ;
@@ -16,14 +16,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Identifies who performs an action: a user, an anonymous visitor with a cookie, or the system.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Actor {
 
 	/**
 	 * Sets up the actor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null    $user_id   WordPress user ID, or null for visitors and the system.
 	 * @param int|null    $cookie_id Visitor cookie ID, or null.
@@ -41,7 +41,7 @@ final class Actor {
 	 *
 	 * The cookie is kept for logged-in users too, so they can claim posts they wrote before registering.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $cookie_id Anonymous visitor cookie ID.
 	 * @return self
@@ -55,7 +55,7 @@ final class Actor {
 	/**
 	 * Returns an actor for actions performed by the system, e.g. scheduled tasks.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return self
 	 */
@@ -66,7 +66,7 @@ final class Actor {
 	/**
 	 * Returns an actor for a user without request context.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id WordPress user ID.
 	 * @return self
@@ -78,7 +78,7 @@ final class Actor {
 	/**
 	 * Returns the IP address in the binary form stored in the database, anonymized if the site asks for it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string|null
 	 */

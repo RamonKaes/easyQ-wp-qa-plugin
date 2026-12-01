@@ -4,7 +4,7 @@ Tags: questions, answers, q&a, community, forum
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 0.1.0
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -125,7 +125,7 @@ WordPress 6.7 or later, PHP 8.2 or later, pretty permalinks (Settings → Permal
 
 == Changelog ==
 
-= 0.1.0 =
+= 1.0.0 =
 * Questions, answers, comments, votes, best answers, categories, tags and search.
 * Points, user levels, user titles, moderation, flags, rate limits and user profiles with custom fields.
 * Emails and notifications, private messages, user walls, favorites, the updates page, a newsletter and a feedback form.
@@ -140,5 +140,5 @@ WordPress 6.7 or later, PHP 8.2 or later, pretty permalinks (Settings → Permal
 
 == Upgrade Notice ==
 
-= 0.1.0 =
+= 1.0.0 =
 The first release of easyQ.

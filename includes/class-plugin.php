@@ -3,7 +3,7 @@
  * Plugin bootstrap.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ;
@@ -13,14 +13,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Wires the plugin components into WordPress.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Plugin {
 
 	/**
 	 * Registers all components. Runs on `plugins_loaded`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		Database\Schema::register_meta_tables();

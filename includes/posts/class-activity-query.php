@@ -3,7 +3,7 @@
  * Activity lists.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Posts;
@@ -22,14 +22,14 @@ defined( 'ABSPATH' ) || exit;
  * Ported from the selectspecs in Question2Answer `qa-include/db/selects.php` and
  * `qa_any_sort_and_dedupe()` in `qa-include/app/format.php`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Activity_Query {
 
 	/**
 	 * Kinds of activity.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -38,7 +38,7 @@ final class Activity_Query {
 	/**
 	 * Events of the same post part that are this close (in seconds) count as one.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -47,7 +47,7 @@ final class Activity_Query {
 	/**
 	 * Sets up the query.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post_Repository $posts      Post storage.
 	 * @param Categories      $categories Categories.
@@ -61,7 +61,7 @@ final class Activity_Query {
 	/**
 	 * Lists the most recent activity, one item per question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string[]             $kinds   Kinds of activity to include, see KINDS.
 	 * @param array<string, mixed> $filters Optional `category_id` and `user_id`.
@@ -82,7 +82,7 @@ final class Activity_Query {
 	/**
 	 * Lists answers or comments of a user page by page, one item per post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $kind     `questions`, `answers` or `comments`.
 	 * @param int    $user_id  Author.
@@ -112,7 +112,7 @@ final class Activity_Query {
 	 *
 	 * Creating a post and editing it shortly after by the same user shows as the creation.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Activity_Item[] $items Items.
 	 * @return list<Activity_Item>
@@ -143,7 +143,7 @@ final class Activity_Query {
 	/**
 	 * Selects activity of one kind. Only visible posts of visible questions are included.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string               $kind    Kind of activity, see KINDS.
 	 * @param array<string, mixed> $filters Optional `category_id` and `user_id`.
@@ -253,7 +253,7 @@ final class Activity_Query {
 	/**
 	 * Counts activity of one kind, like select().
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string               $kind    Kind of activity, see KINDS.
 	 * @param array<string, mixed> $filters Optional `category_id` and `user_id`.
@@ -336,7 +336,7 @@ final class Activity_Query {
 	 * Returns the values of the filters for the queries: category ID, its posts column and user
 	 * ID, with 0 for no filter.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $filters Optional `category_id` and `user_id`.
 	 * @return array{0: int, 1: string, 2: int}|null Null if the category does not exist, so nothing matches.
@@ -354,7 +354,7 @@ final class Activity_Query {
 	/**
 	 * Loads the questions and posts of activity items.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Activity_Item[] $items Items.
 	 * @return array<int, Post> Posts keyed by ID.

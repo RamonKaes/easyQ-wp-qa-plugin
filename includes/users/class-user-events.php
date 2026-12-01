@@ -3,7 +3,7 @@
  * User events and user deletion.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Users;
@@ -27,14 +27,14 @@ defined( 'ABSPATH' ) || exit;
  * Posts of deleted users stay; they are attributed to the user chosen when
  * deleting, or shown without author.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class User_Events {
 
 	/**
 	 * Sets up the handler.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post_Repository $posts  Post storage.
 	 * @param Points          $points User points.
@@ -48,7 +48,7 @@ final class User_Events {
 	/**
 	 * Hooks the handler into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		// Registering, logging in and out, passwords and the WordPress profile are reported by
@@ -64,7 +64,7 @@ final class User_Events {
 	 * On multisite, deleting a user from a site only removes them from that site;
 	 * their data is removed when they are deleted from the network.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int      $user_id  User ID.
 	 * @param int|null $reassign User who receives the posts, or null.
@@ -81,7 +81,7 @@ final class User_Events {
 	/**
 	 * Reports a deleted user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 */
@@ -96,7 +96,7 @@ final class User_Events {
 	/**
 	 * Removes the Q&A data of a user on every site of the network.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 */
@@ -126,7 +126,7 @@ final class User_Events {
 	 * entity type of the row where the column names other things too. Every column of the
 	 * schema that ends in `user_id` is one of them (User_Events_Test).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<int, array{0: string, 1: string, 2?: string}>
 	 */
@@ -158,7 +158,7 @@ final class User_Events {
 	 * of deleted sites, a part at a time: the users of whom a column of easyQ still has a row
 	 * and that `$wpdb->users` no longer has.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $limit Users to handle at most in this run.
 	 * @return int Number of users whose data was removed.
@@ -195,7 +195,7 @@ final class User_Events {
 	/**
 	 * Removes the Q&A data of a user on the current site.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int      $user_id  User ID.
 	 * @param int|null $reassign User who receives the posts, or null to keep them without author.
@@ -249,7 +249,7 @@ final class User_Events {
 	 *
 	 * As `qa_delete_user()`, which deletes the votes with the user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @param int $limit   Posts to handle at most, as the personal data eraser pages; 0 for all.
@@ -292,7 +292,7 @@ final class User_Events {
 	 * Recounts posts after votes or flags on them were removed, as a vote does: the votes and
 	 * flags, the highest vote of the answers of a question, and the hotness of a question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int[] $post_ids Posts.
 	 * @return array<int, true> The authors of the posts, keyed by user ID.
@@ -329,7 +329,7 @@ final class User_Events {
 	 * Removes the votes and flags of a user on posts that became their own, as claim() does:
 	 * users cannot vote on their own posts, nor change such a vote any more.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int   $user_id  User ID.
 	 * @param int[] $post_ids Posts the user received.

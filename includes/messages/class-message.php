@@ -3,7 +3,7 @@
  * A private message or wall post.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Messages;
@@ -15,14 +15,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * A row of the messages table.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Message {
 
 	/**
 	 * Sets up the message.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int      $id           ID.
 	 * @param string   $type         `public` for wall posts, `private` for private messages.
@@ -50,7 +50,7 @@ final class Message {
 	/**
 	 * Creates a message from a database row.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param object $row Row.
 	 * @return self
@@ -72,7 +72,7 @@ final class Message {
 	/**
 	 * Returns the text as HTML: paragraphs and line breaks of the plain text.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */

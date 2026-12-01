@@ -1,7 +1,7 @@
 /**
  * Settings sidebar generated from the block attributes.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 import { __ } from '@wordpress/i18n';
 import {
@@ -30,7 +30,7 @@ import { useEasyQ } from './data';
 /**
  * Labels of the attributes shown in the sidebar.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @type {Object<string, string>}
  */
@@ -83,7 +83,7 @@ const LABELS = {
 /**
  * Labels of the blocks with a heading, which have `showTitle` and `level` as the core Comments Title block.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @type {Object<string, string>}
  */
@@ -94,7 +94,7 @@ const HEADING_LABELS = {
 /**
  * Labels of the search fields, as in the core Search block.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @type {Object<string, string>}
  */
@@ -105,7 +105,7 @@ const SEARCH_LABELS = {
 /**
  * Labels that differ for some blocks.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @type {Object<string, Object<string, string>>}
  */
@@ -134,7 +134,7 @@ const BLOCK_LABELS = {
 /**
  * Help texts of the attributes.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @type {Object<string, string>}
  */
@@ -170,7 +170,7 @@ const HELP = {
 /**
  * Help texts that differ for some blocks.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @type {Object<string, Object<string, string|undefined>>}
  */
@@ -188,7 +188,7 @@ const BLOCK_HELP = {
 /**
  * Conditions under which an attribute is shown, as core hides link options of unlinked blocks.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @type {Object<string, (attributes: Object) => boolean>}
  */
@@ -207,7 +207,7 @@ const SHOWN_IF = {
  *
  * The rows of the profile fields block also include the fields of the site, see RowsControl.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @type {Object<string, Array<{value: string, label: string}>>}
  */
@@ -239,7 +239,7 @@ const SITE_DEFAULT = { value: '', label: __( 'Site default', 'easyq' ) };
 /**
  * Readable options of the attributes with a fixed set of values.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @type {Object<string, Array<{value: string, label: string}>>}
  */
@@ -305,7 +305,7 @@ function decodeEntities( text ) {
 /**
  * Lets editors pick a question by its title.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object}                  props          Properties.
  * @param {string}                  props.label    Label.
@@ -359,7 +359,7 @@ function QuestionPicker( { label, help, value, onChange } ) {
 /**
  * Lets editors pick a user by name.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object}                  props          Properties.
  * @param {string}                  props.label    Label.
@@ -410,7 +410,7 @@ export function UserPicker( { label, help, value, onChange } ) {
 /**
  * Toggles that choose the rows a block shows; without the attribute every row is shown.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object}                              props           Properties.
  * @param {string}                              props.blockName Block name.
@@ -464,7 +464,7 @@ function RowsControl( { blockName, label, value, onChange } ) {
 /**
  * Returns the control of one attribute.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object}                       props               Properties.
  * @param {string}                       props.blockName     Block name.
@@ -634,7 +634,7 @@ function AttributeControl( {
 /**
  * Sidebar with a control for every simple attribute of a block.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object}                       props               Properties.
  * @param {Object}                       props.metadata      Block metadata.

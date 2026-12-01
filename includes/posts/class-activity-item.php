@@ -3,7 +3,7 @@
  * Activity item.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Posts;
@@ -16,14 +16,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Something that happened to a question: it was asked, answered, commented on or changed.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Activity_Item {
 
 	/**
 	 * Sets up the item.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int         $question_id Question the activity belongs to.
 	 * @param int         $post_id     Post that was created or changed: the question, an answer or a comment.
@@ -47,7 +47,7 @@ final class Activity_Item {
 	/**
 	 * Returns the item as block context.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array{postId: int, baseType: string, time: string, updateType: string|null, userId: int|null, personal: bool}
 	 */
@@ -65,7 +65,7 @@ final class Activity_Item {
 	/**
 	 * Creates an item from block context.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int   $question_id Question ID.
 	 * @param mixed $context     Context created by to_context().
@@ -90,7 +90,7 @@ final class Activity_Item {
 	/**
 	 * Returns the item for the creation of a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post     Question, answer or comment.
 	 * @param int  $question Question ID.
@@ -105,7 +105,7 @@ final class Activity_Item {
 	 *
 	 * Ported from Question2Answer `qa_other_to_q_html_fields()`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post|null $post The created or changed post, to tell closing from reopening.
 	 * @return string
@@ -139,7 +139,7 @@ final class Activity_Item {
 	 * inside another string: the time in `%1$s`, the author in `%2$s`, or the time alone in `%s`
 	 * without the author. Translators get one sentence per activity and can make it agree.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post|null $post        The created or changed post, see label().
 	 * @param bool      $with_author Whether the sentence names who did it.
@@ -381,7 +381,7 @@ final class Activity_Item {
 	/**
 	 * Returns the description for the user whose post it is, as the Q2A texts `your_*`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post|null $post The post the activity is about.
 	 * @return string

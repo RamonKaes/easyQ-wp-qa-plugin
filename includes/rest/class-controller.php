@@ -3,7 +3,7 @@
  * Base REST controller.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -29,14 +29,14 @@ defined( 'ABSPATH' ) || exit;
  * also needs the nonce bound to the browser (`Visitor_Key`), see
  * `REST_API::refuse_visitor_without_key()`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 abstract class Controller extends WP_REST_Controller {
 
 	/**
 	 * Route namespace.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -49,7 +49,7 @@ abstract class Controller extends WP_REST_Controller {
 	 * Yes for all of them, unless the handler checks a proof of its own, such as the token
 	 * of an emailed link, or stores nothing.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $callback Name of the method that handles the request.
 	 * @return bool
@@ -61,7 +61,7 @@ abstract class Controller extends WP_REST_Controller {
 	/**
 	 * Route of a post by the `type` of its response.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string>
 	 */
@@ -76,7 +76,7 @@ abstract class Controller extends WP_REST_Controller {
 	 * Whether the items of the controller can be read one by one at `{rest_base}/{id}`, so
 	 * that their responses link to it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var bool
 	 */
@@ -85,7 +85,7 @@ abstract class Controller extends WP_REST_Controller {
 	/**
 	 * Field of a response that names the item in its route.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -94,7 +94,7 @@ abstract class Controller extends WP_REST_Controller {
 	/**
 	 * Sets up the controller.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function __construct() {
 		$this->namespace = self::NAMESPACE;
@@ -106,7 +106,7 @@ abstract class Controller extends WP_REST_Controller {
 	 * Cached in `$this->schema`, as core caches it since WordPress 5.3, with the fields
 	 * that other plugins add through `register_rest_field()`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -128,7 +128,7 @@ abstract class Controller extends WP_REST_Controller {
 	/**
 	 * Builds the schema of the items of the controller.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -140,7 +140,7 @@ abstract class Controller extends WP_REST_Controller {
 	 * not filter), the fields of `register_rest_field()`, and without the fields the context
 	 * does not include.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $data    Data of the item.
 	 * @param WP_REST_Request      $request Request.
@@ -173,7 +173,7 @@ abstract class Controller extends WP_REST_Controller {
 		 * The dynamic part is the object type of the schema without `easyq-`, for example `question`
 		 * for `easyq-question`.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param WP_REST_Response $response The response.
 		 * @param mixed            $item     The item, such as an `EasyQ\Posts\Post` or a `WP_User`; its
@@ -189,7 +189,7 @@ abstract class Controller extends WP_REST_Controller {
 	 * Returns the links of an item, as core's controllers prepare them (`prepare_links()`): the
 	 * item itself and its collection, its author and the post it belongs to, both embeddable.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $data Data of the item.
 	 * @return array<string, array<int|string, mixed>>
@@ -228,7 +228,7 @@ abstract class Controller extends WP_REST_Controller {
 	/**
 	 * Prepares a post for the response; controllers of other items override this.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed           $item    Post.
 	 * @param WP_REST_Request $request Request.
@@ -247,7 +247,7 @@ abstract class Controller extends WP_REST_Controller {
 	/**
 	 * Returns the response for a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post                 $post     Post.
 	 * @param Actor                $actor    Who requests the post.
@@ -264,7 +264,7 @@ abstract class Controller extends WP_REST_Controller {
 	/**
 	 * Returns the response for a created post: status 201, the `Location` header and the edit context, as core responds.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post            $post    Post.
 	 * @param Actor           $actor   Author.
@@ -288,7 +288,7 @@ abstract class Controller extends WP_REST_Controller {
 	 * runs, as core checks in `get_item_permissions_check()`: the post must exist and be visible
 	 * to the actor, and the edit context needs the right to edit it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request      $request Request.
 	 * @param string               $param   Parameter that holds the post ID.
@@ -311,7 +311,7 @@ abstract class Controller extends WP_REST_Controller {
 	 * Returns the posts of a list the actor may see, with the actor's votes and flags, which the
 	 * rules read, loaded for the whole list at once.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post[] $posts Posts.
 	 * @param Actor  $actor The actor.
@@ -329,7 +329,7 @@ abstract class Controller extends WP_REST_Controller {
 	/**
 	 * Returns the prepared items of a list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<mixed>    $items   Items.
 	 * @param WP_REST_Request $request Request.
@@ -374,7 +374,7 @@ abstract class Controller extends WP_REST_Controller {
 	/**
 	 * Returns the context of a request, `view` if it names none.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -391,7 +391,7 @@ abstract class Controller extends WP_REST_Controller {
 	 * `rest_forbidden_context` (`WP_REST_Posts_Controller::get_item_permissions_check()` and
 	 * `get_items_permissions_check()`) instead of leaving fields out.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @param Actor           $actor   The actor.
@@ -417,7 +417,7 @@ abstract class Controller extends WP_REST_Controller {
 	 * Returns the argument `force` of a route that deletes for good, as core declares it for
 	 * terms (`WP_REST_Terms_Controller`).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
@@ -435,7 +435,7 @@ abstract class Controller extends WP_REST_Controller {
 	 * Refuses to delete for good without `force`, as core refuses for terms with
 	 * `rest_trash_not_supported` (501).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -451,7 +451,7 @@ abstract class Controller extends WP_REST_Controller {
 	/**
 	 * Whether a request asks for items as they are embedded in other responses.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -464,7 +464,7 @@ abstract class Controller extends WP_REST_Controller {
 	/**
 	 * Returns the arguments of a route that reads items: the context, as core adds it to such routes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $default_context Default context.
 	 * @return array<string, array<string, mixed>>
@@ -483,7 +483,7 @@ abstract class Controller extends WP_REST_Controller {
 	/**
 	 * Returns the actor of the request.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Actor
 	 */
@@ -494,7 +494,7 @@ abstract class Controller extends WP_REST_Controller {
 	/**
 	 * Returns the formatter for posts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Post_Formatter
 	 */
@@ -505,7 +505,7 @@ abstract class Controller extends WP_REST_Controller {
 	/**
 	 * Checks a permission and returns the error response if it is not granted.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string|null $option       Permission setting.
 	 * @param Actor       $actor        The actor.
@@ -525,7 +525,7 @@ abstract class Controller extends WP_REST_Controller {
 	 * Question2Answer (`qa_user_post_permit_error( 'permit_view_q_page', $question, null, false )`
 	 * in `qa-include/pages/question.php`): a block stops writing, not reading.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string    $option        Permission setting.
 	 * @param Actor     $actor         The actor.
@@ -547,7 +547,7 @@ abstract class Controller extends WP_REST_Controller {
 	 * Unlike `WP_REST_Request::has_param()`, this leaves out the path parameters and the
 	 * defaults of the route, so it tells what the client asks to change.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -574,7 +574,7 @@ abstract class Controller extends WP_REST_Controller {
 	 * belong to the author alone, as in Question2Answer, where only the form of a new post
 	 * sets them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post            $post         Post to change.
 	 * @param Actor           $actor        The actor.
@@ -609,7 +609,7 @@ abstract class Controller extends WP_REST_Controller {
 	 * unconfirmed address or the blocked IP that stops them, as Question2Answer reports it
 	 * (`qa_page_q_permit_edit()`), otherwise the given reason.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post                $post     The post.
 	 * @param Actor               $actor    The actor.
@@ -627,7 +627,7 @@ abstract class Controller extends WP_REST_Controller {
 	 * The post and every post above it must be visible: the question page shows a comment
 	 * only below an answer it shows, as in Question2Answer (`qa-include/pages/question.php`).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int                  $id    Post ID.
 	 * @param Actor                $actor The actor.
@@ -676,7 +676,7 @@ abstract class Controller extends WP_REST_Controller {
 	 * the totals in `X-WP-Total` and `X-WP-TotalPages`, the neighbouring pages in the `Link`
 	 * header, and a page beyond the last refused with 400.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<mixed>    $items    Items of the page.
 	 * @param int             $total    Number of items on all pages.
@@ -712,7 +712,7 @@ abstract class Controller extends WP_REST_Controller {
 	 * its object: `rest_post_invalid_page_number` for posts of any type
 	 * (`WP_REST_Posts_Controller::get_items()`), `term` for categories and tags.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -730,7 +730,7 @@ abstract class Controller extends WP_REST_Controller {
 	/**
 	 * Returns the arguments for page and page size.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $default_per_page Default page size.
 	 * @return array<string, array<string, mixed>>
@@ -759,7 +759,7 @@ abstract class Controller extends WP_REST_Controller {
 	/**
 	 * Returns an integer request parameter.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -775,7 +775,7 @@ abstract class Controller extends WP_REST_Controller {
 	/**
 	 * Returns a string request parameter.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -791,7 +791,7 @@ abstract class Controller extends WP_REST_Controller {
 	/**
 	 * Returns a boolean request parameter.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request

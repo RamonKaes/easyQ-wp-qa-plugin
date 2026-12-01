@@ -3,7 +3,7 @@
  * User lists.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Users;
@@ -23,14 +23,14 @@ defined( 'ABSPATH' ) || exit;
  * - `newest`: the newest users of the site.
  * - `special`: users with a level of expert or higher.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class User_Query {
 
 	/**
 	 * Sort orders and the permission option needed to see them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string|null>
 	 */
@@ -43,7 +43,7 @@ final class User_Query {
 	/**
 	 * Largest page size.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -52,7 +52,7 @@ final class User_Query {
 	/**
 	 * Sets up the query.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param User_Levels $levels User levels.
 	 */
@@ -66,7 +66,7 @@ final class User_Query {
 	 * who took part, or every user for those who may list users, as core sorts users by their
 	 * registration only for them. The list by points has only users who took part anyway.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string   $sort      One of the SORTS keys.
 	 * @param int      $page      Page number, starting at 1.
@@ -90,7 +90,7 @@ final class User_Query {
 	 * Searches users by name, as core searches users for those who may not list them, among
 	 * the profiles the viewer may see (is_shown()), paged and counted by the database.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string   $search    Text the name contains.
 	 * @param int      $page      Page number, starting at 1.
@@ -138,7 +138,7 @@ final class User_Query {
 	 *
 	 * On a network, users of other sites only have a profile here once they took part.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_User $user User.
 	 * @return bool
@@ -162,7 +162,7 @@ final class User_Query {
 	 * or edit users. Taking part means having a row of points, which only an action in the Q&A
 	 * area writes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_User  $user      User.
 	 * @param int|null $viewer_id Viewer, null for a visitor.
@@ -176,7 +176,7 @@ final class User_Query {
 	 * Loads users who are about to be shown, with their points and category levels, at once,
 	 * as `update_post_author_caches()` does in core.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<?int> $user_ids User IDs; empty values are skipped.
 	 */
@@ -193,7 +193,7 @@ final class User_Query {
 	 * Returns those of several users whose profiles a viewer may see, as `is_shown()` decides
 	 * for one, with one query for the whole list instead of one per user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int[]    $user_ids  User IDs.
 	 * @param int|null $viewer_id Viewer, null for a visitor.
@@ -233,7 +233,7 @@ final class User_Query {
 	 * Checks whether a viewer may see when a user registered: core shows it in the edit context
 	 * only, to the user and to those who may list or edit users.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_User  $user      User.
 	 * @param int|null $viewer_id Viewer, null for a visitor.
@@ -246,7 +246,7 @@ final class User_Query {
 	/**
 	 * Lists users by points.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $offset Users to skip.
 	 * @param int $limit  Maximum number of users.
@@ -267,7 +267,7 @@ final class User_Query {
 	/**
 	 * Lists the newest users of the site.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int  $offset Users to skip.
 	 * @param int  $limit  Maximum number of users.
@@ -311,7 +311,7 @@ final class User_Query {
 	/**
 	 * Returns the numeric user IDs of a query result.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<mixed> $results User IDs as returned by WordPress, usually strings.
 	 * @return list<int>
@@ -330,7 +330,7 @@ final class User_Query {
 	/**
 	 * Lists users with a special level, highest level first.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int  $offset Users to skip.
 	 * @param int  $limit  Maximum number of users.

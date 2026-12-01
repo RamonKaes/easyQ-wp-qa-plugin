@@ -3,7 +3,7 @@
  * Capabilities.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ;
@@ -26,14 +26,14 @@ defined( 'ABSPATH' ) || exit;
  * and blocked IP addresses are not part of capabilities; the REST API checks
  * them for the current request.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Capabilities {
 
 	/**
 	 * Manage the plugin: settings, categories, points, tools.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -42,7 +42,7 @@ final class Capabilities {
 	/**
 	 * Access the moderation screens.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -51,7 +51,7 @@ final class Capabilities {
 	/**
 	 * Capabilities without arguments, mapped to a permission setting.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string>
 	 */
@@ -69,7 +69,7 @@ final class Capabilities {
 	/**
 	 * Capabilities about a post, mapped to the post rule that decides them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string>
 	 */
@@ -92,7 +92,7 @@ final class Capabilities {
 	/**
 	 * Hooks the capability mapping into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_filter( 'map_meta_cap', array( $this, 'map_meta_cap' ), 10, 4 );
@@ -101,7 +101,7 @@ final class Capabilities {
 	/**
 	 * Resolves easyQ capabilities.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed   $caps    Primitive capabilities required so far.
 	 * @param string  $cap     Capability being checked.
@@ -130,7 +130,7 @@ final class Capabilities {
 	/**
 	 * Decides an easyQ capability.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string  $cap     Capability.
 	 * @param int     $user_id User ID; 0 for visitors.
@@ -186,7 +186,7 @@ final class Capabilities {
 	/**
 	 * Checks whether a user may vote on a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post  $post  Post.
 	 * @param Actor $actor User.
@@ -213,7 +213,7 @@ final class Capabilities {
 	/**
 	 * Loads the post passed as first capability argument.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed[] $args Capability arguments.
 	 * @return Post|null

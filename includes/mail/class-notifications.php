@@ -3,7 +3,7 @@
  * Notification emails.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Mail;
@@ -28,14 +28,14 @@ defined( 'ABSPATH' ) || exit;
  *
  * Registration emails change core's emails through its filters, as core sends them anyway.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Notifications {
 
 	/**
 	 * User meta that turns off all emails about the posts of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -44,7 +44,7 @@ final class Notifications {
 	/**
 	 * Sets up the notifications.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Mailer $mailer Sends the emails.
 	 */
@@ -54,7 +54,7 @@ final class Notifications {
 	/**
 	 * Hooks the notifications into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'easyq_post_question', array( $this, 'question_posted' ), 10, 2 );
@@ -83,7 +83,7 @@ final class Notifications {
 	/**
 	 * Asks the author of a new post without an account to confirm the address for notifications.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $params Event parameters.
 	 */
@@ -97,7 +97,7 @@ final class Notifications {
 	/**
 	 * Whether a user gets emails about their posts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return bool
@@ -109,7 +109,7 @@ final class Notifications {
 	/**
 	 * Turns the emails about the posts of a user on or off.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int  $user_id User ID.
 	 * @param bool $enabled Whether the user gets the emails.
@@ -125,7 +125,7 @@ final class Notifications {
 	/**
 	 * Notifies about a new question: the author of the answer it follows on from, and the site owner.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $params Event parameters.
 	 * @param Actor                $actor  Author of the question.
@@ -169,7 +169,7 @@ final class Notifications {
 	/**
 	 * Notifies the author of a question about a new answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $params Event parameters.
 	 * @param Actor                $actor  Author of the answer.
@@ -202,7 +202,7 @@ final class Notifications {
 	 * Notifies about a new comment: the author of the post it is on, and the authors of
 	 * the other comments there, each person once.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $params Event parameters.
 	 * @param Actor                $actor  Author of the comment.
@@ -252,7 +252,7 @@ final class Notifications {
 	/**
 	 * Notifies the author of an answer that it was selected.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $params Event parameters.
 	 * @param Actor                $actor  Who selected the answer.
@@ -285,7 +285,7 @@ final class Notifications {
 	/**
 	 * Tells the site owner that a post waits for approval.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $params Event parameters.
 	 * @param Actor                $actor  Author of the post.
@@ -297,7 +297,7 @@ final class Notifications {
 	/**
 	 * Tells the site owner that an edited post waits for approval again.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $params Event parameters.
 	 * @param Actor                $actor  Who edited the post.
@@ -309,7 +309,7 @@ final class Notifications {
 	/**
 	 * Tells the site owner about a flagged post, at the first and then every few flags.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $params Event parameters.
 	 */
@@ -338,7 +338,7 @@ final class Notifications {
 	/**
 	 * Tells a user that they were approved.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $params Event parameters.
 	 */
@@ -360,7 +360,7 @@ final class Notifications {
 	/**
 	 * Applies the setting to core's email about a new user to the site owner.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $send Whether to send the email.
 	 * @return mixed
@@ -377,7 +377,7 @@ final class Notifications {
 	/**
 	 * Changes core's email about a new user to the site owner.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed   $email Core's email.
 	 * @param WP_User $user  New user.
@@ -416,7 +416,7 @@ final class Notifications {
 	/**
 	 * Changes core's email to a new user, which keeps core's link to set the password.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed   $email Core's email.
 	 * @param WP_User $user  New user.
@@ -455,7 +455,7 @@ final class Notifications {
 	/**
 	 * Finishes an email that core sends: core runs the subject through `sprintf()`, so a percent sign is escaped.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string       $name  Template name.
 	 * @param array<mixed> $email The email, as filters of core and others hand it on.
@@ -472,7 +472,7 @@ final class Notifications {
 	/**
 	 * Sends an email about a post that waits for approval.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string               $name   Template name.
 	 * @param array<string, mixed> $params Event parameters.
@@ -500,7 +500,7 @@ final class Notifications {
 	 * Delivers a private message by email, with a link to reply if the sender takes messages,
 	 * as `pages/message.php`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $params Event parameters.
 	 * @param Actor                $actor  Sender.
@@ -528,7 +528,7 @@ final class Notifications {
 	/**
 	 * Tells the owner of a wall about a post by someone else, as the Q2A event module does.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $params Event parameters.
 	 * @param Actor                $actor  Author of the post.
@@ -553,7 +553,7 @@ final class Notifications {
 	/**
 	 * Returns the author of a post as a recipient, if they asked for emails and did not cause the event.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post  $post  Post.
 	 * @param Actor $actor Who caused the event.
@@ -580,7 +580,7 @@ final class Notifications {
 	/**
 	 * Whether the author of a post caused an event themselves.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post  $post  Post.
 	 * @param Actor $actor Who caused the event.
@@ -597,7 +597,7 @@ final class Notifications {
 	/**
 	 * Returns the site owner as a recipient: the address from the settings, otherwise the admin email of the site.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Recipient
 	 */
@@ -611,7 +611,7 @@ final class Notifications {
 	/**
 	 * Returns the name of who caused an event.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor     $actor Who caused the event.
 	 * @param Post|null $post  Post with the name of an anonymous author.
@@ -629,7 +629,7 @@ final class Notifications {
 	/**
 	 * Returns the name of the author of a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post.
 	 * @return string
@@ -646,7 +646,7 @@ final class Notifications {
 	/**
 	 * Returns the uncensored text of a post with its title, for the site owner.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post.
 	 * @return string
@@ -658,7 +658,7 @@ final class Notifications {
 	/**
 	 * Returns text with block words censored.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $text Text.
 	 * @return string
@@ -670,7 +670,7 @@ final class Notifications {
 	/**
 	 * Returns a post from an event parameter.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $id Post ID.
 	 * @return Post|null
@@ -682,7 +682,7 @@ final class Notifications {
 	/**
 	 * Returns the address of a view of the posts screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $view View.
 	 * @return string

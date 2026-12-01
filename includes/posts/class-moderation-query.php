@@ -3,7 +3,7 @@
  * Moderation lists.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Posts;
@@ -28,14 +28,14 @@ defined( 'ABSPATH' ) || exit;
  * checks for each post; with category levels, that is the categories where the
  * actor has a high enough level.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Moderation_Query {
 
 	/**
 	 * Available views.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -44,7 +44,7 @@ final class Moderation_Query {
 	/**
 	 * Post types by name, each with its states.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string>
 	 */
@@ -58,7 +58,7 @@ final class Moderation_Query {
 	 * Most posts per page: the range of the screen options of core (`set_screen_options()`), which
 	 * the posts screen offers. The REST API limits its own requests to 100, as core does.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -67,7 +67,7 @@ final class Moderation_Query {
 	/**
 	 * Sets up the query.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post_Repository $posts       Post storage.
 	 * @param Categories      $categories  Categories.
@@ -83,7 +83,7 @@ final class Moderation_Query {
 	/**
 	 * Lists posts, newest first; flagged posts with the most flags first.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor                $actor The moderator.
 	 * @param array<string, mixed> $args {
@@ -133,7 +133,7 @@ final class Moderation_Query {
 	/**
 	 * Counts the posts in each view that the actor may see, without further filters.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor The moderator.
 	 * @return array<string, int> Count by view.
@@ -150,7 +150,7 @@ final class Moderation_Query {
 	/**
 	 * Counts the posts in a view that the actor may see.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor  $actor The moderator.
 	 * @param string $view  One of VIEWS.
@@ -172,7 +172,7 @@ final class Moderation_Query {
 	/**
 	 * Returns the months in which posts were created, newest first.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string[] Months as `YYYYMM`.
 	 */
@@ -188,7 +188,7 @@ final class Moderation_Query {
 	/**
 	 * Returns the view of the query arguments.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $args Query arguments.
 	 * @return string One of VIEWS.
@@ -200,7 +200,7 @@ final class Moderation_Query {
 	/**
 	 * Counts the posts that match the conditions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, int|string> $v Values of the conditions, see values().
 	 * @return int
@@ -220,7 +220,7 @@ final class Moderation_Query {
 	 * a list, categories in a list, a month as a range of dates), as core builds the query of
 	 * its list of posts for the view it shows (`WP_Query::get_posts()`).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, int|string> $v Values of the conditions, see values().
 	 * @return array{0: literal-string, 1: list<int|string>} SQL with placeholders, and their values.
@@ -299,7 +299,7 @@ final class Moderation_Query {
 	 * Returns the condition of a state of posts: its types of the kind the type filter keeps,
 	 * in the categories of the scope.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string[] $types Types of the state.
 	 * @param string   $scope Categories, see scope(); empty for none.
@@ -337,7 +337,7 @@ final class Moderation_Query {
 	 * Each state has a switch and the categories it is limited to, as category IDs
 	 * separated by commas, or `*` for all; each filter is skipped if its value is empty.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor                $actor The moderator.
 	 * @param string               $view  One of VIEWS.
@@ -377,7 +377,7 @@ final class Moderation_Query {
 	/**
 	 * Returns where an actor may act on posts with one of several permissions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor    $actor   The actor.
 	 * @param string[] $options Permission settings; any of them suffices.

@@ -3,7 +3,7 @@
  * Base REST controller of the routes of single questions, answers and comments.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -31,14 +31,14 @@ defined( 'ABSPATH' ) || exit;
  * for the rights of single fields (`rest_cannot_assign_sticky` in
  * `WP_REST_Posts_Controller::update_item_permissions_check()`).
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 abstract class Post_Item_Controller extends Controller {
 
 	/**
 	 * Fields of a change that are no text of the post, each with the rule of its own.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -47,7 +47,7 @@ abstract class Post_Item_Controller extends Controller {
 	/**
 	 * Base type of the posts of the controller, such as Post::QUESTION.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -56,7 +56,7 @@ abstract class Post_Item_Controller extends Controller {
 	/**
 	 * Arguments of the text and the other fields an author edits.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
@@ -65,7 +65,7 @@ abstract class Post_Item_Controller extends Controller {
 	/**
 	 * Changes the text and the other fields an author edits, after the permission check.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post            $post    Post.
 	 * @param Actor           $actor   The actor.
@@ -78,7 +78,7 @@ abstract class Post_Item_Controller extends Controller {
 	/**
 	 * Fields of the text that the right to retag allows as well.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string[]
 	 */
@@ -89,7 +89,7 @@ abstract class Post_Item_Controller extends Controller {
 	/**
 	 * Registers the route of a single post: read, change, delete.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	protected function register_item_route(): void {
 		register_rest_route(
@@ -130,7 +130,7 @@ abstract class Post_Item_Controller extends Controller {
 	/**
 	 * Returns the arguments of the fields that are no text.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
@@ -174,7 +174,7 @@ abstract class Post_Item_Controller extends Controller {
 	/**
 	 * Checks whether the request may change every field it sends.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -201,7 +201,7 @@ abstract class Post_Item_Controller extends Controller {
 	/**
 	 * Changes the post: first the text, then the other fields.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -241,7 +241,7 @@ abstract class Post_Item_Controller extends Controller {
 	 * Checks whether the request may delete the post for good: a hidden post without
 	 * replies, by the rule of the delete button of Question2Answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -268,7 +268,7 @@ abstract class Post_Item_Controller extends Controller {
 	/**
 	 * Deletes the post for good and responds with it as it was, as core does.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -314,7 +314,7 @@ abstract class Post_Item_Controller extends Controller {
 	 * Whether the request edits the text or other fields an author edits, or sends no field at
 	 * all, which needs the right to edit as in core.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -330,7 +330,7 @@ abstract class Post_Item_Controller extends Controller {
 	 * Returns the rules of a post for the actor, with its parent, siblings and replies, which
 	 * decide whether it may be deleted or claimed.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post  $post  Post.
 	 * @param Actor $actor The actor.
@@ -346,7 +346,7 @@ abstract class Post_Item_Controller extends Controller {
 	/**
 	 * Checks the rule of each field that is no text, as the buttons of Question2Answer ask.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post            $post    Post.
 	 * @param Actor           $actor   The actor.
@@ -388,7 +388,7 @@ abstract class Post_Item_Controller extends Controller {
 	/**
 	 * Changes the fields that are no text.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post            $post    Post.
 	 * @param Actor           $actor   The actor.
@@ -440,7 +440,7 @@ abstract class Post_Item_Controller extends Controller {
 	 * hidden post shown again waits for approval if the posts of the actor are moderated, unless
 	 * the actor may show it at once, as in Question2Answer (`qa_page_q_single_click_q()`).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor The actor.
 	 * @param Post  $post  Post.
@@ -459,7 +459,7 @@ abstract class Post_Item_Controller extends Controller {
 	/**
 	 * Changes the status of a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor  $actor    The actor.
 	 * @param Post   $post     Post.
@@ -480,7 +480,7 @@ abstract class Post_Item_Controller extends Controller {
 	/**
 	 * Returns the parent of a comment, or its question if the parent is gone.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post     Post.
 	 * @param Post $question Question of the post.
@@ -493,7 +493,7 @@ abstract class Post_Item_Controller extends Controller {
 	/**
 	 * Selects an answer of a question, or clears the selection.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor    $actor     The actor.
 	 * @param Post     $question  Question.
@@ -516,7 +516,7 @@ abstract class Post_Item_Controller extends Controller {
 	/**
 	 * Closes a question as duplicate or with a note.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor           $actor    The actor.
 	 * @param Post            $question Question.
@@ -547,7 +547,7 @@ abstract class Post_Item_Controller extends Controller {
 	/**
 	 * Returns a validation error for one field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $field   Field.
 	 * @param string $message Message.

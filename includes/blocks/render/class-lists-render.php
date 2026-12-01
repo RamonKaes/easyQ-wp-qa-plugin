@@ -3,7 +3,7 @@
  * Rendering of list blocks.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Blocks\Render;
@@ -22,14 +22,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Renders question lists, the question block and the answer and comment lists.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Lists_Render {
 
 	/**
 	 * Query parameter with the post whose comments are all shown.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -38,7 +38,7 @@ final class Lists_Render {
 	/**
 	 * Renders the question list container.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -51,7 +51,7 @@ final class Lists_Render {
 	/**
 	 * Renders each question of the list with the inner blocks.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks (unused; rendered per question).
@@ -94,7 +94,7 @@ final class Lists_Render {
 	/**
 	 * Renders pagination links for the nearest list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -161,7 +161,7 @@ final class Lists_Render {
 	/**
 	 * Renders the content shown for an empty list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -182,7 +182,7 @@ final class Lists_Render {
 	/**
 	 * Renders the question of the page with the inner blocks.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks (unused; rendered with the question).
@@ -228,7 +228,7 @@ final class Lists_Render {
 	/**
 	 * Renders the answer list container.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -254,7 +254,7 @@ final class Lists_Render {
 	/**
 	 * Renders each answer with the inner blocks.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks (unused).
@@ -305,7 +305,7 @@ final class Lists_Render {
 	/**
 	 * Renders the comment list container.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -321,7 +321,7 @@ final class Lists_Render {
 	/**
 	 * Renders each comment with the inner blocks.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks (unused).
@@ -371,7 +371,7 @@ final class Lists_Render {
 	/**
 	 * Renders the inner blocks once per post inside a list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_Block $block       Template block.
 	 * @param int[]    $ids         Post IDs.
@@ -399,7 +399,7 @@ final class Lists_Render {
 	/**
 	 * Renders the inner blocks once per item inside a list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_Block                                             $block Template block.
 	 * @param array<array{id: int, context: array<string, mixed>}> $items Items with the post ID of the element and the block context.
@@ -435,7 +435,7 @@ final class Lists_Render {
 	/**
 	 * Returns a positive whole number from a block setting.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $value Setting.
 	 * @return int|null The number, or null if the setting is empty, 0 or invalid.

@@ -3,7 +3,7 @@
  * Categories screen.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Admin;
@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
  * Laid out like the core category screen: the form to add a category next to the
  * list, and a separate page to edit a category.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Categories_Screen {
 
@@ -34,7 +34,7 @@ final class Categories_Screen {
 	 * The list table, built when the screen loads, as `wp-admin/edit.php` builds its own, so
 	 * that Screen Options can offer its columns.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var Categories_List_Table|null
 	 */
@@ -43,7 +43,7 @@ final class Categories_Screen {
 	/**
 	 * Page slug of the screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -52,7 +52,7 @@ final class Categories_Screen {
 	/**
 	 * Nonce action of the forms.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -61,7 +61,7 @@ final class Categories_Screen {
 	/**
 	 * Errors of the last submitted form, keyed by field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var WP_Error|null
 	 */
@@ -70,7 +70,7 @@ final class Categories_Screen {
 	/**
 	 * Values of the last submitted form, shown again with its errors.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string>
 	 */
@@ -79,7 +79,7 @@ final class Categories_Screen {
 	/**
 	 * Hooks the screen into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		// After the dashboard, which creates the easyQ menu.
@@ -89,7 +89,7 @@ final class Categories_Screen {
 	/**
 	 * Adds the screen to the easyQ menu if the site uses categories.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function add_menu(): void {
 		if ( ! Post_Input::uses_categories() ) {
@@ -105,7 +105,7 @@ final class Categories_Screen {
 	/**
 	 * Returns the address of the screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, int|string> $args Query arguments.
 	 * @return string
@@ -117,7 +117,7 @@ final class Categories_Screen {
 	/**
 	 * Returns the address of the page that edits a category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $id Category ID.
 	 * @return string
@@ -134,7 +134,7 @@ final class Categories_Screen {
 	/**
 	 * Handles a submitted form before the screen is shown; redirects after a change.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function load(): void {
 		// Help as core's screens give it.
@@ -171,7 +171,7 @@ final class Categories_Screen {
 	/**
 	 * Carries out a submitted form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<mixed> $post Unslashed form data; the nonce has been checked.
 	 * @return string|null Address to go to after a change, or null to show the form again with its errors.
@@ -271,7 +271,7 @@ final class Categories_Screen {
 	/**
 	 * Renders the screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function render(): void {
 		$categories = Services::categories();
@@ -299,7 +299,7 @@ final class Categories_Screen {
 	/**
 	 * Renders the list with the form to add a category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Categories $categories Category service.
 	 * @param int|null   $parent_id  Preselected parent of a new category.
@@ -358,7 +358,7 @@ final class Categories_Screen {
 	/**
 	 * Renders the form to edit a category, and the form to delete it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Categories $categories Category service.
 	 * @param Category   $category   Category.
@@ -488,7 +488,7 @@ final class Categories_Screen {
 	 * Renders the form that moves questions without a category, or without a
 	 * subcategory, to another category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Categories    $categories Category service.
 	 * @param Category|null $category   Category whose questions lack a subcategory, or null for questions without a category.
@@ -539,7 +539,7 @@ final class Categories_Screen {
 	/**
 	 * Renders the message of the last change and the errors of the submitted form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $message Message key from the last change.
 	 */
@@ -570,7 +570,7 @@ final class Categories_Screen {
 	/**
 	 * Renders a warning with a link that fixes it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $text Warning.
 	 * @param string $url  Address of the fix.
@@ -583,7 +583,7 @@ final class Categories_Screen {
 	/**
 	 * Renders a row of the edit form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string   $field   Field name.
 	 * @param string   $label   Label.
@@ -600,7 +600,7 @@ final class Categories_Screen {
 	/**
 	 * Renders a text field of the add form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $field       Field name.
 	 * @param string $label       Label.
@@ -618,7 +618,7 @@ final class Categories_Screen {
 	/**
 	 * Renders a text input with its error and description.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $field       Field name.
 	 * @param string $value       Value.
@@ -648,7 +648,7 @@ final class Categories_Screen {
 	/**
 	 * Renders the description field of the add form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $field Field name.
 	 * @param string $label Label.
@@ -670,7 +670,7 @@ final class Categories_Screen {
 	/**
 	 * Renders the label of a field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $field Field name.
 	 * @param string $label Label.
@@ -682,7 +682,7 @@ final class Categories_Screen {
 	/**
 	 * Renders a category selection.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string                                 $field     Field name.
 	 * @param array<int, array{0: Category, 1: int}> $options   Categories depth first, each with its depth.
@@ -714,7 +714,7 @@ final class Categories_Screen {
 	/**
 	 * Renders the position selection: first, or after one of the siblings.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Categories $categories Category service.
 	 * @param Category   $category   Category.
@@ -740,7 +740,7 @@ final class Categories_Screen {
 	 * Returns the classes of the row of a field, with `form-invalid` after an error, as core
 	 * marks a field it refused (`wp-admin/css/forms.css`).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $field    Field name.
 	 * @param bool   $required Whether the field is required.
@@ -753,7 +753,7 @@ final class Categories_Screen {
 	/**
 	 * Renders the check box that confirms a deletion, with its error.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $label Label.
 	 */
@@ -770,7 +770,7 @@ final class Categories_Screen {
 	/**
 	 * Renders the error of a field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $field Field name.
 	 */
@@ -784,7 +784,7 @@ final class Categories_Screen {
 	/**
 	 * Returns the attributes that mark a field as invalid and link it to its error and description.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $field     Field name.
 	 * @param string $described ID of the element that describes the field.
@@ -802,7 +802,7 @@ final class Categories_Screen {
 	/**
 	 * Returns the error message of a field from the last submitted form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $field Field name.
 	 * @return string Empty if the field has no error.
@@ -830,7 +830,7 @@ final class Categories_Screen {
 	/**
 	 * Returns a category ID from a form value in which 0 stands for none.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $value Form value.
 	 * @return int|null

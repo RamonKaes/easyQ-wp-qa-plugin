@@ -3,7 +3,7 @@
  * REST endpoints for answers.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -34,14 +34,14 @@ defined( 'ABSPATH' ) || exit;
  * - `DELETE /easyq/v1/answers/{id}` with `force`
  * - `POST /easyq/v1/answers/{id}/convert`: turns the answer into a comment
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Answers_Controller extends Post_Item_Controller {
 
 	/**
 	 * Route base.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -50,7 +50,7 @@ final class Answers_Controller extends Post_Item_Controller {
 	/**
 	 * Registers the routes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register_routes(): void {
 		register_rest_route(
@@ -100,7 +100,7 @@ final class Answers_Controller extends Post_Item_Controller {
 	 *
 	 * Answers are sorted by time or votes as configured, optionally with the selected answer first.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -143,7 +143,7 @@ final class Answers_Controller extends Post_Item_Controller {
 	/**
 	 * Checks whether the request may read the answers of the question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -156,7 +156,7 @@ final class Answers_Controller extends Post_Item_Controller {
 	/**
 	 * Checks whether the request may read the answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -169,7 +169,7 @@ final class Answers_Controller extends Post_Item_Controller {
 	/**
 	 * Returns an answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -192,7 +192,7 @@ final class Answers_Controller extends Post_Item_Controller {
 	/**
 	 * Checks whether the request may answer the question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -218,7 +218,7 @@ final class Answers_Controller extends Post_Item_Controller {
 	/**
 	 * Answers a question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -265,7 +265,7 @@ final class Answers_Controller extends Post_Item_Controller {
 	/**
 	 * Returns the base type of the posts of the controller.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -276,7 +276,7 @@ final class Answers_Controller extends Post_Item_Controller {
 	/**
 	 * Returns the arguments of an edited answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
@@ -293,7 +293,7 @@ final class Answers_Controller extends Post_Item_Controller {
 	/**
 	 * Edits an answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post            $answer  Answer.
 	 * @param Actor           $actor   The actor.
@@ -340,7 +340,7 @@ final class Answers_Controller extends Post_Item_Controller {
 	 * to comment, as Question2Answer offers the conversion in the edit form of an answer
 	 * (`qa_page_q_edit_a_form()`).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -371,7 +371,7 @@ final class Answers_Controller extends Post_Item_Controller {
 	 * conversion is therefore a route of its own, as core has routes of their own for what is no
 	 * field of an item (`/wp/v2/widget-types/{id}/encode`, `WP_REST_Widget_Types_Controller`).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -409,7 +409,7 @@ final class Answers_Controller extends Post_Item_Controller {
 	/**
 	 * Returns the schema of the response to a conversion: the comment.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -420,7 +420,7 @@ final class Answers_Controller extends Post_Item_Controller {
 	/**
 	 * Builds the schema of an answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */

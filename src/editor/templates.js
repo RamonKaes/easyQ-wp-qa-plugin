@@ -6,7 +6,7 @@
  * fixed IDs of the templates, and a user block shows the user's name where the profile
  * template shows the page title, as it may stand on any page.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 const small = { fontSize: 'small' };
@@ -80,7 +80,7 @@ export const QUESTION_LIST = [
 /**
  * Returns a question or answer on the question page, as `Layouts::post_body()` does.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {boolean} isQuestion Whether the blocks are for the question.
  * @return {Array} Blocks.

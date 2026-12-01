@@ -3,7 +3,7 @@
  * Email template list table.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Admin;
@@ -21,14 +21,14 @@ if ( ! class_exists( WP_List_Table::class ) ) {
 /**
  * Lists the emails with who gets them and whether their text was edited.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Email_Templates_List_Table extends WP_List_Table {
 
 	/**
 	 * Sets up the table.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function __construct() {
 		parent::__construct(
@@ -44,7 +44,7 @@ final class Email_Templates_List_Table extends WP_List_Table {
 	/**
 	 * Loads the templates.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function prepare_items(): void {
 		$items = array();
@@ -58,7 +58,7 @@ final class Email_Templates_List_Table extends WP_List_Table {
 	/**
 	 * Returns the columns.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, string>
 	 */
@@ -74,7 +74,7 @@ final class Email_Templates_List_Table extends WP_List_Table {
 	/**
 	 * Renders the table navigation. The list has no bulk actions and no pages.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $which Above or below the table.
 	 */
@@ -84,7 +84,7 @@ final class Email_Templates_List_Table extends WP_List_Table {
 	/**
 	 * Returns a short name for the row header: the name of the email.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array{name: string, label: string, audience: string} $item Template.
 	 * @return string
@@ -96,7 +96,7 @@ final class Email_Templates_List_Table extends WP_List_Table {
 	/**
 	 * Renders the name with the row action.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array{name: string, label: string, audience: string} $item Template.
 	 * @return string
@@ -121,7 +121,7 @@ final class Email_Templates_List_Table extends WP_List_Table {
 	/**
 	 * Renders who gets the email.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array{name: string, label: string, audience: string} $item Template.
 	 * @return string
@@ -133,7 +133,7 @@ final class Email_Templates_List_Table extends WP_List_Table {
 	/**
 	 * Renders the subject.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array{name: string, label: string, audience: string} $item Template.
 	 * @return string
@@ -145,7 +145,7 @@ final class Email_Templates_List_Table extends WP_List_Table {
 	/**
 	 * Renders whether the text was edited.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array{name: string, label: string, audience: string} $item Template.
 	 * @return string
@@ -158,7 +158,7 @@ final class Email_Templates_List_Table extends WP_List_Table {
 	 * Returns the column with the row actions, which core's column info takes when the screen
 	 * computes the headers, so Screen Options can hide the other columns.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */

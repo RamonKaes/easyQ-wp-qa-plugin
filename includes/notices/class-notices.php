@@ -3,7 +3,7 @@
  * Notices at the top of Q&A pages.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Notices;
@@ -26,14 +26,14 @@ defined( 'ABSPATH' ) || exit;
  * Ported from Question2Answer `qa-include/db/notices.php`, `ajax/notice.php` and the notices
  * of `qa_content_prepare()`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Notices {
 
 	/**
 	 * ID of the notice for visitors.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -42,7 +42,7 @@ final class Notices {
 	/**
 	 * ID of the notice for new users.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -51,7 +51,7 @@ final class Notices {
 	/**
 	 * Cookie that says a visitor needs no notice for visitors, as `qa_noticed`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -60,7 +60,7 @@ final class Notices {
 	/**
 	 * User meta that says a user has not dismissed the notice for new users.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -69,7 +69,7 @@ final class Notices {
 	/**
 	 * Hooks the service into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'user_register', array( self::class, 'user_registered' ) );
@@ -79,7 +79,7 @@ final class Notices {
 	/**
 	 * Marks a new user for the notice for new users.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 */
@@ -90,7 +90,7 @@ final class Notices {
 	/**
 	 * Users who logged in on a Q&A page are no first-time visitors after they log out.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function remember_logged_in(): void {
 		// Only while there is a notice for visitors to keep from them: the cookie is for nothing else.
@@ -102,7 +102,7 @@ final class Notices {
 	/**
 	 * Adds a notice for a user, for example from a plugin.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int         $user_id User ID.
 	 * @param string      $content Text.
@@ -130,7 +130,7 @@ final class Notices {
 	/**
 	 * Returns the notices of a user or visitor, the oldest first.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor User or visitor.
 	 * @return list<array{id: string, content: string}> Content as escaped HTML.
@@ -176,7 +176,7 @@ final class Notices {
 	/**
 	 * Dismisses a notice.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor  $actor User or visitor.
 	 * @param string $id    Notice ID.
@@ -210,7 +210,7 @@ final class Notices {
 	/**
 	 * Remembers that this browser needs no notice for visitors.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	private static function remember_visitor(): void {
 		Cookies::set( self::COOKIE, '1', 10 * YEAR_IN_SECONDS );

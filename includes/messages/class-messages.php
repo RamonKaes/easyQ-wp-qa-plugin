@@ -3,7 +3,7 @@
  * Private messages and wall posts.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Messages;
@@ -27,14 +27,14 @@ defined( 'ABSPATH' ) || exit;
  * Ported from Question2Answer `qa-include/app/messages.php`, `db/messages.php` and the pages
  * `message.php`, `messages.php` and `user-wall.php`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Messages {
 
 	/**
 	 * Type of wall posts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -43,7 +43,7 @@ final class Messages {
 	/**
 	 * Type of private messages.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -52,7 +52,7 @@ final class Messages {
 	/**
 	 * User meta: the user takes no private messages, as `QA_USER_FLAGS_NO_MESSAGES`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -61,7 +61,7 @@ final class Messages {
 	/**
 	 * User meta: others may not post on the wall of the user, as `QA_USER_FLAGS_NO_WALL_POSTS`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -70,7 +70,7 @@ final class Messages {
 	/**
 	 * Longest text of a message.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -79,7 +79,7 @@ final class Messages {
 	/**
 	 * Messages of a conversation shown above the form, as `QA_DB_RETRIEVE_MESSAGES`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -88,7 +88,7 @@ final class Messages {
 	/**
 	 * Hooks the service into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'easyq_deleted_user_data', array( self::class, 'user_deleted' ) );
@@ -97,7 +97,7 @@ final class Messages {
 	/**
 	 * Deletes the messages of a deleted user and the posts on their wall.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $params Event parameters with `user_id`.
 	 */
@@ -110,7 +110,7 @@ final class Messages {
 	/**
 	 * Deletes all messages a user wrote or received, and the posts on their wall.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return int Number of deleted messages.
@@ -125,7 +125,7 @@ final class Messages {
 	/**
 	 * Checks whether a user takes private messages.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return bool
@@ -137,7 +137,7 @@ final class Messages {
 	/**
 	 * Checks whether others may post on the wall of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return bool
@@ -149,7 +149,7 @@ final class Messages {
 	/**
 	 * Sets whether a user takes private messages and wall posts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int       $user_id  User ID.
 	 * @param bool|null $messages Private messages; null to leave as it is.
@@ -171,7 +171,7 @@ final class Messages {
 	/**
 	 * Returns why an actor may not post on a wall, as `qa_wall_error_html()`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor   $actor Who wants to post.
 	 * @param WP_User $owner Owner of the wall.
@@ -193,7 +193,7 @@ final class Messages {
 	/**
 	 * Returns why an actor may not send a private message to a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor   $actor Who wants to send.
 	 * @param WP_User $to    Recipient.
@@ -212,7 +212,7 @@ final class Messages {
 	/**
 	 * Posts on the wall of a user, as `qa_wall_add_post()`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor   $actor   Author.
 	 * @param WP_User $owner   Owner of the wall.
@@ -251,7 +251,7 @@ final class Messages {
 	/**
 	 * Lists the posts on a wall, newest first.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $owner_id Owner of the wall.
 	 * @param int $page     Page, starting at 1.
@@ -278,7 +278,7 @@ final class Messages {
 	 * Checks whether an actor may delete a wall post, as `qa_wall_posts_add_rules()`: the owner
 	 * of the wall, the author as long as nobody else posted after it, and moderators.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor   $actor Who wants to delete.
 	 * @param Message $post  Wall post.
@@ -322,7 +322,7 @@ final class Messages {
 	/**
 	 * Deletes a wall post, as `qa_wall_delete_post()`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor Who deletes it.
 	 * @param int   $id    Message ID.
@@ -354,7 +354,7 @@ final class Messages {
 	/**
 	 * Sends a private message: stores it if the history is shown, and reports it, which emails it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor   $actor   Sender.
 	 * @param WP_User $to      Recipient.
@@ -392,7 +392,7 @@ final class Messages {
 	/**
 	 * Lists the received or sent private messages of a user that they did not delete, newest first.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $user_id  User ID.
 	 * @param string $box      `inbox` or `sent`.
@@ -421,7 +421,7 @@ final class Messages {
 	/**
 	 * Returns the latest private messages between two users that the first did not delete, oldest first.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id  User who reads.
 	 * @param int $other_id The other user.
@@ -452,7 +452,7 @@ final class Messages {
 	/**
 	 * Deletes a private message for one side, and for good once both deleted it, as `qa_pm_delete()`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor Sender or recipient.
 	 * @param int   $id    Message ID.
@@ -488,7 +488,7 @@ final class Messages {
 	/**
 	 * Returns a message.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $id Message ID.
 	 * @return Message|null
@@ -506,7 +506,7 @@ final class Messages {
 	/**
 	 * Lists all messages a user wrote or received, for the personal data tools.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @param int $limit   Messages of one page.
@@ -527,7 +527,7 @@ final class Messages {
 	/**
 	 * Returns the message for a reason why something is not allowed.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $reason Reason.
 	 * @return string
@@ -553,7 +553,7 @@ final class Messages {
 	 * The reasons of walls and messages keep the code of easyQ; the others have the code of core
 	 * for the task (REST_Errors::permission()), such as `rest_message_login_required`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $reason Reason.
 	 * @param string $task   What was refused: `create_message` or `create_wall_post`.
@@ -570,7 +570,7 @@ final class Messages {
 	/**
 	 * Checks the text of a message.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $content Text.
 	 * @return true|WP_Error
@@ -607,7 +607,7 @@ final class Messages {
 	/**
 	 * Stores a message.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string   $type    Type.
 	 * @param int|null $from    Author.
@@ -636,7 +636,7 @@ final class Messages {
 	/**
 	 * Deletes a message.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $id Message ID.
 	 */
@@ -649,7 +649,7 @@ final class Messages {
 	/**
 	 * Turns rows into messages.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $rows Rows of a query.
 	 * @return list<Message>

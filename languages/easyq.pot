@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: easyQ Questions and Answers 0.1.0\n"
+"Project-Id-Version: easyQ Questions and Answers 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/easyq\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T19:24:23+00:00\n"
+"POT-Creation-Date: 2026-12-01T20:01:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: easyq\n"
@@ -77,10 +77,10 @@ msgstr ""
 #: includes/frontend/class-navigation.php:70
 #: includes/health/class-site-health.php:269
 #: includes/settings/class-fields.php:1022
-#: src/editor/edit.js:344
-#: src/editor/edit.js:361
-#: src/editor/edit.js:541
-#: src/editor/edit.js:557
+#: src/editor/edit.js:347
+#: src/editor/edit.js:364
+#: src/editor/edit.js:544
+#: src/editor/edit.js:560
 #: src/editor/inspector.js:216
 #: src/editor/inspector.js:225
 msgid "Questions"
@@ -422,8 +422,8 @@ msgstr ""
 #: includes/admin/class-settings-layout.php:287
 #: includes/blocks/render/class-users-render.php:335
 #: includes/health/class-site-health.php:273
-#: src/editor/edit.js:348
-#: src/editor/edit.js:362
+#: src/editor/edit.js:351
+#: src/editor/edit.js:365
 #: src/editor/inspector.js:217
 #: src/editor/inspector.js:226
 msgid "Answers"
@@ -445,7 +445,7 @@ msgstr ""
 #: includes/admin/class-settings-layout.php:288
 #: includes/blocks/render/class-users-render.php:347
 #: includes/health/class-site-health.php:277
-#: src/editor/edit.js:351
+#: src/editor/edit.js:354
 #: src/editor/inspector.js:218
 #: src/editor/inspector.js:227
 msgid "Comments"
@@ -467,8 +467,8 @@ msgstr ""
 #: includes/frontend/class-navigation.php:77
 #: includes/settings/class-fields.php:98
 #: includes/settings/class-fields.php:1029
-#: src/editor/edit.js:692
-#: src/editor/edit.js:707
+#: src/editor/edit.js:695
+#: src/editor/edit.js:710
 #: src/editor/inspector.js:219
 msgid "Users"
 msgstr ""
@@ -780,7 +780,7 @@ msgstr ""
 #: includes/blocks/render/class-users-render.php:328
 #: includes/privacy/class-profile-data.php:76
 #: includes/settings/class-fields.php:117
-#: src/editor/edit.js:341
+#: src/editor/edit.js:344
 #: src/editor/inspector.js:224
 msgid "Points"
 msgstr ""
@@ -940,7 +940,7 @@ msgid "Delete permanently"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:190
-#: src/editor/edit.js:641
+#: src/editor/edit.js:644
 msgid "Author"
 msgstr ""
 
@@ -956,7 +956,7 @@ msgstr ""
 #: includes/admin/class-posts-list-table.php:193
 #: includes/blocks/render/class-forms.php:971
 #: includes/privacy/class-privacy.php:475
-#: src/editor/edit.js:627
+#: src/editor/edit.js:630
 msgid "Category"
 msgstr ""
 
@@ -1043,7 +1043,7 @@ msgid "Filter by category"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:308
-#: src/editor/edit.js:632
+#: src/editor/edit.js:635
 msgid "All categories"
 msgstr ""
 
@@ -1351,7 +1351,7 @@ msgstr ""
 #: includes/admin/class-profile-screen.php:167
 #: includes/admin/class-profile-screen.php:169
 #: includes/blocks/render/class-users-render.php:320
-#: src/editor/edit.js:339
+#: src/editor/edit.js:342
 #: src/editor/inspector.js:223
 msgid "Level"
 msgstr ""
@@ -2605,7 +2605,7 @@ msgstr ""
 #. translators: %s: number of points.
 #: includes/blocks/render/class-post-fields.php:387
 #: includes/blocks/render/class-users-render.php:209
-#: src/editor/edit.js:297
+#: src/editor/edit.js:300
 #, php-format,js-format
 msgid "%s point"
 msgid_plural "%s points"
@@ -2677,7 +2677,7 @@ msgstr ""
 #. translators: %s: rank of the user by points.
 #: includes/blocks/render/class-users-render.php:214
 #: includes/blocks/render/class-users-render.php:326
-#: src/editor/edit.js:305
+#: src/editor/edit.js:308
 #, php-format,js-format
 msgid "(ranked #%s)"
 msgstr ""
@@ -2704,7 +2704,7 @@ msgid "%1$s (%2$s selected as best)"
 msgstr ""
 
 #: includes/blocks/render/class-users-render.php:382
-#: src/editor/edit.js:360
+#: src/editor/edit.js:363
 msgid "Profile"
 msgstr ""
 
@@ -2724,8 +2724,8 @@ msgstr ""
 #: includes/blocks/render/class-widgets.php:100
 #: includes/feeds/class-feeds.php:498
 #: includes/frontend/class-navigation.php:74
-#: src/editor/edit.js:364
-#: src/editor/edit.js:603
+#: src/editor/edit.js:367
+#: src/editor/edit.js:606
 msgid "Recent activity"
 msgstr ""
 
@@ -2764,7 +2764,7 @@ msgstr ""
 
 #: includes/blocks/render/class-widgets.php:87
 #: includes/feeds/class-feeds.php:497
-#: src/editor/edit.js:596
+#: src/editor/edit.js:599
 msgid "Recent questions and answers"
 msgstr ""
 
@@ -2905,22 +2905,22 @@ msgid "What you wrote, which was not sent:"
 msgstr ""
 
 #: includes/blocks/render/class-widgets.php:699
-#: src/editor/edit.js:564
+#: src/editor/edit.js:567
 msgid "Hot"
 msgstr ""
 
 #: includes/blocks/render/class-widgets.php:700
-#: src/editor/edit.js:566
+#: src/editor/edit.js:569
 msgid "Most votes"
 msgstr ""
 
 #: includes/blocks/render/class-widgets.php:701
-#: src/editor/edit.js:570
+#: src/editor/edit.js:573
 msgid "Most answers"
 msgstr ""
 
 #: includes/blocks/render/class-widgets.php:702
-#: src/editor/edit.js:574
+#: src/editor/edit.js:577
 msgid "Most views"
 msgstr ""
 
@@ -2937,12 +2937,12 @@ msgid "Most viewed questions"
 msgstr ""
 
 #: includes/blocks/render/class-widgets.php:733
-#: src/editor/edit.js:715
+#: src/editor/edit.js:718
 msgid "Newest users"
 msgstr ""
 
 #: includes/blocks/render/class-widgets.php:734
-#: src/editor/edit.js:719
+#: src/editor/edit.js:722
 msgid "Special users"
 msgstr ""
 
@@ -5379,7 +5379,7 @@ msgid "User"
 msgstr ""
 
 #: includes/privacy/class-privacy.php:470
-#: src/editor/edit.js:652
+#: src/editor/edit.js:655
 msgid "Tag"
 msgstr ""
 
@@ -8011,64 +8011,64 @@ msgstr ""
 msgid "Flagging is not available on this post."
 msgstr ""
 
-#: src/editor/edit.js:544
+#: src/editor/edit.js:547
 msgid "Questions of the current page"
 msgstr ""
 
-#: src/editor/edit.js:545
+#: src/editor/edit.js:548
 msgid "Shows the questions of the Q&A page, e.g. of the tag or category."
 msgstr ""
 
-#: src/editor/edit.js:561
+#: src/editor/edit.js:564
 msgid "Recent"
 msgstr ""
 
-#: src/editor/edit.js:578
+#: src/editor/edit.js:581
 msgid "Without answers"
 msgstr ""
 
-#: src/editor/edit.js:582
+#: src/editor/edit.js:585
 msgid "Without selected answer"
 msgstr ""
 
-#: src/editor/edit.js:589
+#: src/editor/edit.js:592
 msgid "Without upvoted answers"
 msgstr ""
 
-#: src/editor/edit.js:607
+#: src/editor/edit.js:610
 msgid "Recently answered"
 msgstr ""
 
-#: src/editor/edit.js:611
+#: src/editor/edit.js:614
 msgid "Recently commented"
 msgstr ""
 
-#: src/editor/edit.js:615
-#: src/editor/edit.js:723
+#: src/editor/edit.js:618
+#: src/editor/edit.js:726
 msgid "Favorites of the visitor"
 msgstr ""
 
-#: src/editor/edit.js:642
+#: src/editor/edit.js:645
 msgid "Empty shows the questions of everyone."
 msgstr ""
 
-#: src/editor/edit.js:661
+#: src/editor/edit.js:664
 msgid "Questions per page (0 for the default)"
 msgstr ""
 
-#: src/editor/edit.js:695
+#: src/editor/edit.js:698
 msgid "Sort order of the current page"
 msgstr ""
 
-#: src/editor/edit.js:696
+#: src/editor/edit.js:699
 msgid "Lets visitors switch between top, newest and special users on the users page."
 msgstr ""
 
-#: src/editor/edit.js:711
+#: src/editor/edit.js:714
 msgid "Top users by points"
 msgstr ""
 
-#: src/editor/edit.js:736
+#: src/editor/edit.js:739
 msgid "Users per page (0 for the default)"
 msgstr ""
 

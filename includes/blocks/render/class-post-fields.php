@@ -3,7 +3,7 @@
  * Rendering of post field blocks.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Blocks\Render;
@@ -32,14 +32,14 @@ defined( 'ABSPATH' ) || exit;
  * Every block reads the post from the context `easyq/postId`, or uses the
  * question of the current page.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Post_Fields {
 
 	/**
 	 * Renders the title of a question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -65,7 +65,7 @@ final class Post_Fields {
 	/**
 	 * Renders the content of a post, or its edit form when the viewer edits it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -93,7 +93,7 @@ final class Post_Fields {
 	/**
 	 * Renders a short plain-text excerpt.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -121,7 +121,7 @@ final class Post_Fields {
 	 * The buttons are forms that work without JavaScript; with JavaScript the
 	 * interactivity module sends the vote in the background.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -223,7 +223,7 @@ final class Post_Fields {
 	/**
 	 * Renders the number of answers.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -251,7 +251,7 @@ final class Post_Fields {
 	/**
 	 * Renders the number of views.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -278,7 +278,7 @@ final class Post_Fields {
 	 *
 	 * As in Question2Answer, only while the extra field is on and question pages show it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -309,7 +309,7 @@ final class Post_Fields {
 	/**
 	 * Renders when a post was written, and when and by whom it was last changed.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -348,7 +348,7 @@ final class Post_Fields {
 	/**
 	 * Renders the author with avatar, title and points.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -397,7 +397,7 @@ final class Post_Fields {
 	 * In activity lists the item comes from the context `easyq/activity`;
 	 * otherwise the creation of the post is shown.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -439,7 +439,7 @@ final class Post_Fields {
 	/**
 	 * Returns who created or changed a post, linked to their profile.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Activity_Item $item        Activity.
 	 * @param Post          $post        The created or changed post.
@@ -465,7 +465,7 @@ final class Post_Fields {
 	/**
 	 * Renders the tags of a question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -496,7 +496,7 @@ final class Post_Fields {
 	/**
 	 * Renders the category of a question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -520,7 +520,7 @@ final class Post_Fields {
 	/**
 	 * Renders status notes: closed, best answer, hidden or waiting for approval.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -578,7 +578,7 @@ final class Post_Fields {
 	/**
 	 * Renders buttons for the actions the viewer can perform on a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -671,7 +671,7 @@ final class Post_Fields {
 	/**
 	 * Returns a vote button form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $post_id   Post ID.
 	 * @param int    $direction Direction of the button: 1 for up, -1 for down.
@@ -711,7 +711,7 @@ final class Post_Fields {
 	/**
 	 * Adds the prefix and suffix of a block to its content, with the markup of the core Post Terms block.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes with `prefix` and `suffix`.
 	 * @param string               $html       Content, escaped HTML.

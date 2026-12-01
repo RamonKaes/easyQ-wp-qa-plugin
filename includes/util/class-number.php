@@ -3,7 +3,7 @@
  * Integers read from requests and block attributes.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Util;
@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
  * or a block attribute goes through here, so a value out of range is refused instead of
  * ending in a `TypeError`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Number {
 
@@ -28,7 +28,7 @@ final class Number {
 	 * Large enough for any list, small enough that the offset of a page of a thousand items
 	 * stays an integer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -40,7 +40,7 @@ final class Number {
 	 * Accepts integers, strings of digits with an optional sign, and floats without a
 	 * fraction; everything outside `$min` to `$max` is null.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $value Value to read.
 	 * @param int   $min   Smallest value accepted.
@@ -67,7 +67,7 @@ final class Number {
 	 * For block attributes and arguments: a value beyond the integer range, or no number at
 	 * all, gives the default; a number outside `$min` to `$max` is moved to the nearest end.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $value   Value to read.
 	 * @param int   $fallback Value for anything that is not a whole number.
@@ -84,7 +84,7 @@ final class Number {
 	/**
 	 * Returns a positive ID, or 0.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $value Value to read.
 	 * @return int
@@ -99,7 +99,7 @@ final class Number {
 	 * A page beyond the last one shows an empty page, as in core; a page beyond `MAX_PAGE`
 	 * has no items either.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $value Value to read.
 	 * @return int

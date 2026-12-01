@@ -3,7 +3,7 @@
  * Rate limits.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Limits;
@@ -23,14 +23,14 @@ defined( 'ABSPATH' ) || exit;
  * Ported from Question2Answer `qa-include/app/limits.php`, `db/limits.php` and
  * the event module `qa-event-limits.php`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Limits {
 
 	/**
 	 * Rate limit of asking questions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -39,7 +39,7 @@ final class Limits {
 	/**
 	 * Rate limit of answering.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -48,7 +48,7 @@ final class Limits {
 	/**
 	 * Rate limit of commenting.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -57,7 +57,7 @@ final class Limits {
 	/**
 	 * Rate limit of voting.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -66,7 +66,7 @@ final class Limits {
 	/**
 	 * Rate limit of registrations.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -75,7 +75,7 @@ final class Limits {
 	/**
 	 * Rate limit of logins.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -84,7 +84,7 @@ final class Limits {
 	/**
 	 * Rate limit of uploads.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -93,7 +93,7 @@ final class Limits {
 	/**
 	 * Rate limit of flagging posts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -102,7 +102,7 @@ final class Limits {
 	/**
 	 * Rate limit of private messages.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -111,7 +111,7 @@ final class Limits {
 	/**
 	 * Rate limit of wall posts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -120,7 +120,7 @@ final class Limits {
 	/**
 	 * Rate limit of feedback, a protection that Question2Answer leaves to its captcha.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -129,7 +129,7 @@ final class Limits {
 	/**
 	 * Settings with the maximum per user and per IP address for each action.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, array{0: string|null, 1: string}>
 	 */
@@ -150,7 +150,7 @@ final class Limits {
 	/**
 	 * Events that count towards a limit.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string>
 	 */
@@ -185,7 +185,7 @@ final class Limits {
 	/**
 	 * Hooks the limit counting into the easyQ events.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'easyq_event', array( $this, 'count_event' ), 10, 3 );
@@ -196,7 +196,7 @@ final class Limits {
 	 *
 	 * Delayed events, e.g. `q_post` after a queued question was approved, were counted when they were first reported.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string               $event  Event name.
 	 * @param array<string, mixed> $params Event parameters.
@@ -215,7 +215,7 @@ final class Limits {
 	 *
 	 * The lower of the user limit and the IP address limit applies.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $action One of the class constants.
 	 * @param Actor  $actor  The actor.
@@ -249,7 +249,7 @@ final class Limits {
 	/**
 	 * Records that an actor performed an action.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $action One of the class constants.
 	 * @param Actor  $actor  The actor.
@@ -293,7 +293,7 @@ final class Limits {
 	/**
 	 * Checks whether the IP address of an actor is blocked from writing.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor The actor.
 	 * @return bool
@@ -305,7 +305,7 @@ final class Limits {
 	/**
 	 * Returns the current period: the number of hours since the Unix epoch.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int
 	 */
@@ -316,7 +316,7 @@ final class Limits {
 	/**
 	 * Returns how often an action was performed in the current period.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param object|null $row    Row with the period and count columns.
 	 * @param int         $period Current period.
@@ -332,7 +332,7 @@ final class Limits {
 	 * Requests without a valid address share one limit, the unspecified address `::`, so they
 	 * are not free of limits.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor Actor.
 	 * @return string

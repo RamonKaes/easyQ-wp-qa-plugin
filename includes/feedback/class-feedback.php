@@ -3,7 +3,7 @@
  * Feedback to the site owner.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Feedback;
@@ -24,14 +24,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Sends the feedback form to the site owner, as `pages/feedback.php` of Question2Answer.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Feedback {
 
 	/**
 	 * Longest text of the message.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -40,7 +40,7 @@ final class Feedback {
 	/**
 	 * Sets up the service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Mailer $mailer Sends the email.
 	 */
@@ -50,7 +50,7 @@ final class Feedback {
 	/**
 	 * Returns why an actor may not send feedback.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor User or visitor.
 	 * @return string|null Reason, see Permissions::error(), or `off`; null if allowed.
@@ -66,7 +66,7 @@ final class Feedback {
 	/**
 	 * Returns the error for a reason why the actor may not send feedback, see error().
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $reason Reason.
 	 * @return WP_Error
@@ -87,7 +87,7 @@ final class Feedback {
 	/**
 	 * Sends feedback.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor  $actor    Sender.
 	 * @param string $message  Text.

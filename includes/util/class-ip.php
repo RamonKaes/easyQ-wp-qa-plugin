@@ -3,7 +3,7 @@
  * IP address helpers.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Util;
@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * Block rule matching is ported from Question2Answer `qa-include/app/limits.php`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class IP {
 
@@ -25,7 +25,7 @@ final class IP {
 	 * Only REMOTE_ADDR is trusted. Sites behind a proxy can use the filter to
 	 * return the client address from a trusted header.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string|null The address, or null if it is not available or invalid.
 	 */
@@ -35,7 +35,7 @@ final class IP {
 		/**
 		 * Filters the IP address of the current request.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param string $ip IP address taken from REMOTE_ADDR.
 		 */
@@ -56,7 +56,7 @@ final class IP {
 	 * Returns an IPv4 address mapped into IPv6 (`::ffff:203.0.113.7`) as the IPv4 address, so
 	 * the rules and limits of IPv4 apply to it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $ip IP address.
 	 * @return string
@@ -68,7 +68,7 @@ final class IP {
 	/**
 	 * Converts an IP address into its binary form for storage.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string|null $ip IP address.
 	 * @return string|null Packed address, or null for an empty or invalid address.
@@ -86,7 +86,7 @@ final class IP {
 	/**
 	 * Converts a stored binary IP address back into its text form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string|null $binary Packed address.
 	 * @return string|null
@@ -110,7 +110,7 @@ final class IP {
 	/**
 	 * Removes the host part of an IP address, as WordPress does for privacy exports.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $ip IP address.
 	 * @return string
@@ -122,7 +122,7 @@ final class IP {
 	/**
 	 * Splits a block list into its rules.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $rules Rules separated by spaces, commas or new lines, e.g. `1.2.3.4`, `1.2.*.*` or `1.2.3.4 - 1.2.3.9`.
 	 * @return string[]
@@ -137,7 +137,7 @@ final class IP {
 	/**
 	 * Checks whether an IP address is matched by any rule of a block list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string|null $ip    IP address.
 	 * @param string      $rules Block list, see explode_rules().
@@ -160,7 +160,7 @@ final class IP {
 	/**
 	 * Checks whether an IP address is matched by a single rule with an optional range or wildcards.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $ip   IP address.
 	 * @param string $rule Rule.
@@ -196,7 +196,7 @@ final class IP {
 	/**
 	 * Checks whether an IP address lies within a range, byte by byte.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $ip    IP address.
 	 * @param string $start First address of the range.
@@ -224,7 +224,7 @@ final class IP {
 	/**
 	 * Expands an IPv6 address, which may contain `*` wildcards, to eight groups of four digits.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $ip IPv6 address, e.g. `::ffff:1`.
 	 * @return string Expanded address, e.g. `0000:0000:0000:0000:0000:0000:ffff:0001`.
@@ -262,7 +262,7 @@ final class IP {
 	/**
 	 * Returns the bytes of an IP address.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $ip IP address.
 	 * @return int[]

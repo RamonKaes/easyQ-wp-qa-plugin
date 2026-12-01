@@ -3,7 +3,7 @@
  * Q&A levels of users.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Users;
@@ -31,14 +31,14 @@ defined( 'ABSPATH' ) || exit;
  * Within a category, a user can have a higher level, e.g. be an expert only
  * for one topic. Category levels also apply to all subcategories.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class User_Levels {
 
 	/**
 	 * User meta key of the level set for a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -47,7 +47,7 @@ final class User_Levels {
 	/**
 	 * Object cache group of the levels of users, keyed by user ID.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -56,7 +56,7 @@ final class User_Levels {
 	/**
 	 * Entity type of category levels in the userlevels table.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -65,7 +65,7 @@ final class User_Levels {
 	/**
 	 * Returns the level of a user, without category levels.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $user_id User ID, or null for visitors.
 	 * @return int|null The level, or null for visitors.
@@ -106,7 +106,7 @@ final class User_Levels {
 	/**
 	 * Returns the level of a user within categories.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $user_id      User ID, or null for visitors.
 	 * @param int[]    $category_ids Categories, usually a category and its ancestors.
@@ -130,7 +130,7 @@ final class User_Levels {
 	/**
 	 * Returns the level of a user for a post, taking its category into account.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $user_id User ID, or null for visitors.
 	 * @param Post     $post    Post.
@@ -145,7 +145,7 @@ final class User_Levels {
 	/**
 	 * Returns the highest level a user has anywhere, including category levels.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $user_id User ID, or null for visitors.
 	 * @return int|null
@@ -164,7 +164,7 @@ final class User_Levels {
 	/**
 	 * Returns the level set for a user in their profile.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return int|null Null if no level is set.
@@ -178,7 +178,7 @@ final class User_Levels {
 	/**
 	 * Sets the level of a user, or removes it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor    $actor   Who changes the level.
 	 * @param int      $user_id User ID.
@@ -210,7 +210,7 @@ final class User_Levels {
 	/**
 	 * Returns the category levels of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return array<int, int> Levels keyed by category ID.
@@ -254,7 +254,7 @@ final class User_Levels {
 	/**
 	 * Loads the category levels of several users at once, for lists that show them per item.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int[] $user_ids User IDs.
 	 */
@@ -288,7 +288,7 @@ final class User_Levels {
 	/**
 	 * Sets the level of a user within a category, or removes it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor    $actor       Who changes the level.
 	 * @param int      $user_id     User ID.
@@ -333,7 +333,7 @@ final class User_Levels {
 	/**
 	 * Returns the users with a special level: an assigned level of expert or higher, or a category level.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int[] User IDs.
 	 */
@@ -359,7 +359,7 @@ final class User_Levels {
 	/**
 	 * Returns the level of each role from the settings.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, int>
 	 */

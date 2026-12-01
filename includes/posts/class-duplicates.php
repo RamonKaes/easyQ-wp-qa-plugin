@@ -3,7 +3,7 @@
  * Refusal of content posted twice.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Posts;
@@ -27,14 +27,14 @@ defined( 'ABSPATH' ) || exit;
  * step, so that a double submission does not pass twice; it also keeps posts created at
  * once from locking the shared counts of words and the hotness in opposite orders.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Duplicates {
 
 	/**
 	 * Newest questions a new question is compared with, as in Question2Answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -43,7 +43,7 @@ final class Duplicates {
 	/**
 	 * Seconds to wait for a post in progress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -52,7 +52,7 @@ final class Duplicates {
 	/**
 	 * Creates a post unless the same content was posted.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor           $actor   Author.
 	 * @param string          $type    Base type: Post::QUESTION, Post::ANSWER or Post::COMMENT.
@@ -88,7 +88,7 @@ final class Duplicates {
 	/**
 	 * Checks whether the same content was posted.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor    $actor     Author.
 	 * @param string   $type      Base type.
@@ -139,7 +139,7 @@ final class Duplicates {
 	/**
 	 * Tells whether a post is the actor's own.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post  $post  Post.
 	 * @param Actor $actor Actor.
@@ -165,7 +165,7 @@ final class Duplicates {
 	/**
 	 * Returns the words of a text, joined by spaces, as Question2Answer compares them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $text Text.
 	 * @return string

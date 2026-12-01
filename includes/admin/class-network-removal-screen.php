@@ -3,7 +3,7 @@
  * Removal of the data of a network before the plugin is deleted.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Admin;
@@ -34,14 +34,14 @@ defined( 'ABSPATH' ) || exit;
  * Asks for `delete_plugins`, which core gives on a network to super admins only, and to no
  * one where files may not be changed (`map_meta_cap()`), as deleting the plugin itself.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Network_Removal_Screen {
 
 	/**
 	 * Page slug.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -50,7 +50,7 @@ final class Network_Removal_Screen {
 	/**
 	 * Nonce action.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -59,7 +59,7 @@ final class Network_Removal_Screen {
 	/**
 	 * Capability, the one core asks to delete plugins.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -68,7 +68,7 @@ final class Network_Removal_Screen {
 	/**
 	 * Sites done in this request.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int[]
 	 */
@@ -77,7 +77,7 @@ final class Network_Removal_Screen {
 	/**
 	 * Hooks the screen into the network admin.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		if ( is_multisite() ) {
@@ -88,7 +88,7 @@ final class Network_Removal_Screen {
 	/**
 	 * Adds the screen under Plugins, where the plugin is deleted.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function add_menu(): void {
 		$hook = add_submenu_page( 'plugins.php', __( 'Remove Q&A Data', 'easyq' ), __( 'Remove Q&A Data', 'easyq' ), self::CAPABILITY, self::PAGE, array( $this, 'render' ) );
@@ -100,7 +100,7 @@ final class Network_Removal_Screen {
 	/**
 	 * Returns the address of the screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, string> $args Query arguments.
 	 * @return string
@@ -112,7 +112,7 @@ final class Network_Removal_Screen {
 	/**
 	 * Returns the address of the next step of the removal.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -128,7 +128,7 @@ final class Network_Removal_Screen {
 	/**
 	 * Returns the action of the request.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -140,7 +140,7 @@ final class Network_Removal_Screen {
 	/**
 	 * Adds help and runs an action before the page starts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function load(): void {
 		get_current_screen()?->add_help_tab(
@@ -182,7 +182,7 @@ final class Network_Removal_Screen {
 	/**
 	 * Outputs the screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function render(): void {
 		echo '<div class="wrap">';
@@ -211,7 +211,7 @@ final class Network_Removal_Screen {
 	/**
 	 * Outputs the start of the removal.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	private function render_start(): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only shows the result of a verified action.
@@ -248,7 +248,7 @@ final class Network_Removal_Screen {
 	/**
 	 * Outputs the sites of this step and goes on to the next ones, as core's upgrade does.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	private function render_step(): void {
 		echo '<ul>';
@@ -270,7 +270,7 @@ final class Network_Removal_Screen {
 	/**
 	 * Outputs the button that stops the removal.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	private function render_stop(): void {
 		printf( '<h2>%s</h2>', esc_html__( 'Keep easyQ', 'easyq' ) );

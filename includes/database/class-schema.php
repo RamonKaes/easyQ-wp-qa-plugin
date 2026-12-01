@@ -3,7 +3,7 @@
  * Database schema.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Database;
@@ -36,14 +36,14 @@ defined( 'ABSPATH' ) || exit;
  * Definitions are written in the format dbDelta() expects: one column per line,
  * lowercase types, named keys and two spaces after `PRIMARY KEY`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Schema {
 
 	/**
 	 * Prefix of every easyQ table, appended to the WordPress table prefix.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -54,7 +54,7 @@ final class Schema {
 	 *
 	 * Each type `easyq_x` uses the table `easyq_xmeta` with the object ID column `easyq_x_id`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -63,7 +63,7 @@ final class Schema {
 	/**
 	 * Returns the full name of an easyQ table for the current site.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $name Table name without prefixes, e.g. `posts`.
 	 * @return string
@@ -77,7 +77,7 @@ final class Schema {
 	/**
 	 * Returns the full names of all easyQ tables for a table prefix.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $prefix WordPress table prefix of a site.
 	 * @return string[]
@@ -89,7 +89,7 @@ final class Schema {
 	/**
 	 * Returns the CREATE TABLE statements of all tables.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $prefix          WordPress table prefix of the site.
 	 * @param string $charset_collate Charset and collation clause, see wpdb::get_charset_collate().
@@ -349,7 +349,7 @@ KEY meta_key (meta_key(191))";
 	/**
 	 * Creates or updates all tables of the current site.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string[] Messages describing the changes dbDelta() made.
 	 */
@@ -364,7 +364,7 @@ KEY meta_key (meta_key(191))";
 	/**
 	 * Returns the tables of the current site that do not exist.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string[]
 	 */
@@ -388,7 +388,7 @@ KEY meta_key (meta_key(191))";
 	 *
 	 * An empty result means the installed schema matches the definitions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string[]
 	 */
@@ -405,7 +405,7 @@ KEY meta_key (meta_key(191))";
 	 * levels of users, and the metadata of the meta tables (`{type}_meta`, as the metadata API
 	 * of core names them).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string[]
 	 */
@@ -425,7 +425,7 @@ KEY meta_key (meta_key(191))";
 	 * where the cache can (`wp_cache_flush_group()`, since 6.1, as `WP_AI_Client_Cache::clear()`);
 	 * a cache that cannot is flushed whole, as core does.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function flush_caches(): void {
 		if ( ! wp_cache_supports( 'flush_group' ) ) {
@@ -442,7 +442,7 @@ KEY meta_key (meta_key(191))";
 	/**
 	 * Drops all tables of the current site.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function drop(): void {
 		$wpdb = DB::wpdb();
@@ -458,7 +458,7 @@ KEY meta_key (meta_key(191))";
 	 *
 	 * The metadata API needs a meta key to delete, so this removes the rows directly and clears the meta cache.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $meta_type One of META_TYPES.
 	 * @param int    $object_id Object ID.
@@ -476,7 +476,7 @@ KEY meta_key (meta_key(191))";
 	 *
 	 * Must run again whenever the current site changes on multisite.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function register_meta_tables(): void {
 		$wpdb = DB::wpdb();

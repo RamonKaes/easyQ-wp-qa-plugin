@@ -3,7 +3,7 @@
  * Rendering helpers of the blocks.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Blocks;
@@ -23,14 +23,14 @@ defined( 'ABSPATH' ) || exit;
  * Markup reuses core class names (buttons, pagination, terms) so the active
  * theme styles it; easyQ ships no stylesheet.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Render {
 
 	/**
 	 * Loads the authors of posts and their points at once, as `update_post_author_caches()` does in core.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<int, Post> $posts    Posts about to be shown.
 	 * @param array<?int>      $user_ids Further users about to be shown.
@@ -47,7 +47,7 @@ final class Render {
 	/**
 	 * Renders the inner blocks of a block once with extra context, like core loops do.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_Block             $block   Block whose inner blocks to render.
 	 * @param array<string, mixed> $context Context added for the inner blocks.
@@ -68,7 +68,7 @@ final class Render {
 	/**
 	 * Returns a form with one button that submits an action without JavaScript.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string                $form    Form name, see Form_Handler.
 	 * @param int                   $post_id Post the action is about.
@@ -108,7 +108,7 @@ final class Render {
 	/**
 	 * Element IDs handed out during the request.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, int>
 	 */
@@ -119,7 +119,7 @@ final class Render {
 	 * number after it when a block or form appears again, as core numbers form fields
 	 * (`wp_unique_id()`). The first stays as it was, so addresses with `#` keep working.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $id Element ID.
 	 * @return string
@@ -134,7 +134,7 @@ final class Render {
 	 * Forgets the element IDs handed out, for a new page. Only the tests call it: a
 	 * request renders one page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function reset_ids(): void {
 		self::$ids = array();
@@ -143,7 +143,7 @@ final class Render {
 	/**
 	 * Tells the script how to reach the REST API, for blocks that send requests from the browser.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function rest_state(): void {
 		global $wp_locale;
@@ -161,7 +161,7 @@ final class Render {
 	/**
 	 * Returns a link with the outline style, as a core button block.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $url      Address.
 	 * @param string $label    Text.
@@ -188,7 +188,7 @@ final class Render {
 	/**
 	 * Wraps buttons in a core buttons block, so that its layout and the theme's gap apply.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $buttons    Buttons, escaped HTML.
 	 * @param string $classes    Further class names of the wrapper.
@@ -216,7 +216,7 @@ final class Render {
 	 * buttons by inheritance. The preset becomes its class and a custom size an inline style, as
 	 * the typography support of core does for a button block; without a size the theme's applies.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array{0: string, 1: string} Class names and a style attribute, each escaped and with a leading space, or empty.
 	 */
@@ -248,7 +248,7 @@ final class Render {
 	 * Core gives the block a class and styles of its own for the variation of the theme, see
 	 * `wp_render_block_style_variation_support_styles()`; without them the fill of the theme wins.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $html Markup of the button with its wrapper, escaped.
 	 * @return string
@@ -268,7 +268,7 @@ final class Render {
 	/**
 	 * Returns the displayed name of a post's author.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post.
 	 * @return string
@@ -285,7 +285,7 @@ final class Render {
 	/**
 	 * Formats a time: relative within the configured number of days, otherwise as date.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $mysql_gmt Time in UTC, MySQL format.
 	 * @param string $display   `relative` ("5 minutes ago"), `absolute`, or empty for the site setting (relative for recent dates).
@@ -320,7 +320,7 @@ final class Render {
 	 *
 	 * Blocks with a heading have the attributes `showTitle` and `level`, as the core Comments Title block.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Block attributes.
 	 * @param string               $text       Heading, not escaped.
@@ -343,7 +343,7 @@ final class Render {
 	 *
 	 * Without the attribute every row is shown; unknown keys are ignored.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Block attributes.
 	 * @param string[]             $keys       Keys of all rows, in order.
@@ -363,7 +363,7 @@ final class Render {
 	 * `rel` comes from the attribute of the same name, see the core Post Title block; core adds
 	 * nothing for `_blank`, as browsers imply `noopener` for it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Block attributes.
 	 * @return string Escaped attributes with a leading space, or empty.
@@ -379,7 +379,7 @@ final class Render {
 	 * Returns the avatar image of a user with the class of the core Avatar block,
 	 * so the theme's avatar styles (e.g. the border radius) apply.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $user_id User ID; 0 for an anonymous author.
 	 * @param int    $size    Size in pixels.
@@ -395,7 +395,7 @@ final class Render {
 	/**
 	 * Formats a count compactly if configured, e.g. 1.2k.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $count Count.
 	 * @return string
@@ -412,7 +412,7 @@ final class Render {
 	/**
 	 * Returns the post rules of the viewer for a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post.
 	 * @return array<string, bool>

@@ -3,7 +3,7 @@
  * JSON schemas of the REST responses other than posts.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -17,14 +17,14 @@ defined( 'ABSPATH' ) || exit;
  * Lists use the schema of one item; posts are described by Post_Schema. Each route
  * names its schema in `register_rest_route()`, so `OPTIONS` requests return it.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Schemas {
 
 	/**
 	 * Contexts of most properties.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -33,7 +33,7 @@ final class Schemas {
 	/**
 	 * Contexts of the properties that identify an item, also when it is embedded.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -42,7 +42,7 @@ final class Schemas {
 	/**
 	 * Returns the schema of the questions similar to a title and the tags they suggest.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -59,7 +59,7 @@ final class Schemas {
 	/**
 	 * Returns the schema of a category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -82,7 +82,7 @@ final class Schemas {
 	/**
 	 * Returns the schema of the result of moving questions to another category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -98,7 +98,7 @@ final class Schemas {
 	/**
 	 * Returns the schema of a tag.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -117,7 +117,7 @@ final class Schemas {
 	 *
 	 * Lists contain the properties up to `points`; single users and the current user all of them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -175,7 +175,7 @@ final class Schemas {
 	/**
 	 * Returns the schema of a profile field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -197,7 +197,7 @@ final class Schemas {
 	/**
 	 * Returns the schema of an IP address.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -221,7 +221,7 @@ final class Schemas {
 	/**
 	 * Returns the schema of a batch of a tool.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -245,7 +245,7 @@ final class Schemas {
 	/**
 	 * Returns the schema of the response to stopping the emails about a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -264,7 +264,7 @@ final class Schemas {
 	/**
 	 * Returns the schema of the newsletter responses.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -283,7 +283,7 @@ final class Schemas {
 	/**
 	 * Returns the schema of the response to feedback.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -299,7 +299,7 @@ final class Schemas {
 	/**
 	 * Returns the schema of a wall post or private message.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -340,7 +340,7 @@ final class Schemas {
 	/**
 	 * Returns the schema of a notice.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -357,7 +357,7 @@ final class Schemas {
 	/**
 	 * Returns the schema of a favorite.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -376,7 +376,7 @@ final class Schemas {
 	/**
 	 * Returns the schema of an email template.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -412,7 +412,7 @@ final class Schemas {
 	/**
 	 * Returns the schema of the response to a test email.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -429,7 +429,7 @@ final class Schemas {
 	/**
 	 * Marks a property that clients may send, which core does not mark read-only.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, bool>
 	 */
@@ -438,7 +438,7 @@ final class Schemas {
 	/**
 	 * Returns a read-only property.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string          $description Description.
 	 * @param string|string[] $type        JSON type.
@@ -458,7 +458,7 @@ final class Schemas {
 	/**
 	 * Returns a schema.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string                              $title      Title of the schema.
 	 * @param array<string, array<string, mixed>> $properties Properties.

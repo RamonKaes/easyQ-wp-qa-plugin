@@ -3,7 +3,7 @@
  * Q&A section of the user profile screen.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Admin;
@@ -27,14 +27,14 @@ defined( 'ABSPATH' ) || exit;
  * confirm, approve and block users; administrators of the plugin can set levels
  * and bonus points, but never above their own level.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Profile_Screen {
 
 	/**
 	 * Nonce action prefix; the user ID is appended.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -43,7 +43,7 @@ final class Profile_Screen {
 	/**
 	 * Name of the nonce field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -52,7 +52,7 @@ final class Profile_Screen {
 	/**
 	 * Hooks the section into the profile screens.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'show_user_profile', array( $this, 'render' ) );
@@ -64,7 +64,7 @@ final class Profile_Screen {
 	/**
 	 * Outputs the Q&A section.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_User $user The user being edited.
 	 */
@@ -141,7 +141,7 @@ final class Profile_Screen {
 	 * Outputs the rows of points, bonus points, level and levels in categories, which
 	 * `User_Levels_Screen` shows as well.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor   $editor Who edits the profile.
 	 * @param WP_User $user   The user being edited.
@@ -197,7 +197,7 @@ final class Profile_Screen {
 	/**
 	 * Saves the Q&A section after verifying the nonce.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id ID of the edited user.
 	 */
@@ -220,7 +220,7 @@ final class Profile_Screen {
 	/**
 	 * Saves the Q&A section from sanitized input, checking every change against the editor's capabilities.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int                  $user_id ID of the edited user.
 	 * @param array<string, mixed> $input   Submitted values.
@@ -252,7 +252,7 @@ final class Profile_Screen {
 	 * Saves the bonus points, the level and the levels in categories, each only as far as the
 	 * editor may change them; `User_Levels_Screen` saves through it as well.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int                  $user_id ID of the edited user.
 	 * @param array<string, mixed> $input   Submitted values.
@@ -287,7 +287,7 @@ final class Profile_Screen {
 	 * their address or be approved first. Question2Answer does not save the profile of a blocked
 	 * user either.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $editor  Who edits the profile.
 	 * @param int   $user_id The user being edited.
@@ -306,7 +306,7 @@ final class Profile_Screen {
 	/**
 	 * Saves the level and category levels.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int                  $user_id User ID.
 	 * @param array<string, mixed> $input   Submitted values.
@@ -342,7 +342,7 @@ final class Profile_Screen {
 	/**
 	 * Saves the confirmation, approval and block status.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int                  $user_id User ID.
 	 * @param array<string, mixed> $input   Submitted values.
@@ -370,7 +370,7 @@ final class Profile_Screen {
 	/**
 	 * Outputs the category level rows.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor   $editor Who edits the profile.
 	 * @param WP_User $user   The user being edited.
@@ -413,7 +413,7 @@ final class Profile_Screen {
 	 * Checks whether the editor may change any of the bonus points, the level or the levels in
 	 * categories of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $editor  Who edits.
 	 * @param int   $user_id The user being edited.
@@ -427,7 +427,7 @@ final class Profile_Screen {
 	 * Checks whether the editor may change the bonus points of a user: a manager, not on
 	 * their own account.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $editor  Who edits the profile.
 	 * @param int   $user_id The user being edited.
@@ -443,7 +443,7 @@ final class Profile_Screen {
 	 *
 	 * Nobody can change their own level, and the edited user's level must not be above the editor's.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $editor  Who edits the profile.
 	 * @param int   $user_id The user being edited.
@@ -461,7 +461,7 @@ final class Profile_Screen {
 	 * Returns the levels an editor may assign: up to their own level, and up to Editor for a
 	 * blocked user, as Question2Answer limits it (`qa-include/pages/user-profile.php`).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $editor  Who edits the profile.
 	 * @param int   $user_id The user being edited.
@@ -479,7 +479,7 @@ final class Profile_Screen {
 	/**
 	 * Returns the level of the editor; WordPress administrators count as Q&A administrators.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $editor Who edits the profile.
 	 * @return int
@@ -493,7 +493,7 @@ final class Profile_Screen {
 	/**
 	 * Returns the bonus points of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return int
@@ -510,7 +510,7 @@ final class Profile_Screen {
 	/**
 	 * Returns the name of a level.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $level Level.
 	 * @return string

@@ -3,7 +3,7 @@
  * Rendering of navigation and overview blocks.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Blocks\Render;
@@ -30,14 +30,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Renders page titles, sorting, tags, categories, related questions, statistics, breadcrumbs and notices.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Widgets {
 
 	/**
 	 * Characters of a question title in the breadcrumbs.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -46,7 +46,7 @@ final class Widgets {
 	/**
 	 * Renders the title of the current Q&A page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @return string
@@ -66,7 +66,7 @@ final class Widgets {
 	/**
 	 * Returns the title of the current Q&A page, also used for the document title.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -117,7 +117,7 @@ final class Widgets {
 	/**
 	 * Returns the titles of the updates page, by the value of `show`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, string>
 	 */
@@ -131,7 +131,7 @@ final class Widgets {
 	/**
 	 * Renders links to sort the question list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -191,7 +191,7 @@ final class Widgets {
 	/**
 	 * Renders popular tags.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @return string
@@ -222,7 +222,7 @@ final class Widgets {
 	/**
 	 * Renders the categories as nested list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @return string
@@ -265,7 +265,7 @@ final class Widgets {
 	 *
 	 * As `hide_empty` of `wp_list_categories()`, an empty category stays when it has categories with questions below it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $parent_id  Parent category, null for the top level.
 	 * @param bool     $show_empty Whether to keep categories without questions.
@@ -294,7 +294,7 @@ final class Widgets {
 	 * Core's Categories block navigates with a script; this form works without JavaScript: it sends
 	 * the route and the path of the category as the query variables the router reads.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param list<array{category: Category, depth: int}>       $tree    Categories in tree order.
 	 * @param array{counts: bool, hierarchy: bool, empty: bool} $options Display options.
@@ -334,7 +334,7 @@ final class Widgets {
 	/**
 	 * Renders the categories the viewer follows.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param bool $show_counts Whether to show the number of questions.
 	 * @return string
@@ -361,7 +361,7 @@ final class Widgets {
 	/**
 	 * Renders the button to add the current question, user, tag or category to the favorites.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -427,7 +427,7 @@ final class Widgets {
 	/**
 	 * Renders questions similar to the current question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -465,7 +465,7 @@ final class Widgets {
 	/**
 	 * Renders the numbers of questions, answers, comments and users.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes; `rows` lists the numbers shown.
 	 * @return string
@@ -500,7 +500,7 @@ final class Widgets {
 	/**
 	 * Renders the path to the current page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -588,7 +588,7 @@ final class Widgets {
 	/**
 	 * Renders the message after a form submission.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -639,7 +639,7 @@ final class Widgets {
 	/**
 	 * Returns what a user typed into a form that failed and is not on the page, to copy.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array{form: string, target: int} $flash The kept message of the form (Flash::current()).
 	 * @return string HTML; empty if nothing was typed.
@@ -657,7 +657,7 @@ final class Widgets {
 	/**
 	 * Renders categories in tree order as nested list, or as flat list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param list<array{category: Category, depth: int}> $tree        Categories in tree order.
 	 * @param bool                                        $show_counts Whether to show the number of questions.
@@ -689,7 +689,7 @@ final class Widgets {
 	/**
 	 * Returns the sort orders of question lists with their names.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, string>
 	 */
@@ -706,7 +706,7 @@ final class Widgets {
 	/**
 	 * Returns the titles of the questions page for each sort order, as in Question2Answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, string>
 	 */
@@ -723,7 +723,7 @@ final class Widgets {
 	/**
 	 * Returns the sort orders of user lists with their names.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, string>
 	 */
@@ -738,7 +738,7 @@ final class Widgets {
 	/**
 	 * Returns the title of a profile page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Route $route Route of a profile page.
 	 * @return string
@@ -760,7 +760,7 @@ final class Widgets {
 	/**
 	 * Returns the kinds of unanswered lists with their names.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, string>
 	 */

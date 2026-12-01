@@ -3,7 +3,7 @@
  * Moderation list table.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Admin;
@@ -26,14 +26,14 @@ if ( ! class_exists( WP_List_Table::class ) ) {
  * Lists questions, answers and comments with views, filters, row and bulk
  * actions, like the core Comments screen.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Posts_List_Table extends WP_List_Table {
 
 	/**
 	 * Row actions with their labels; the keys are the REST actions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string> Post rule by action.
 	 */
@@ -50,7 +50,7 @@ final class Posts_List_Table extends WP_List_Table {
 	/**
 	 * The moderator.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var Actor
 	 */
@@ -59,7 +59,7 @@ final class Posts_List_Table extends WP_List_Table {
 	/**
 	 * Current filters.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array{view: string, type: string, category_id: int|null, user_id: int|null, ip: string|null, search: string, month: string}
 	 */
@@ -68,7 +68,7 @@ final class Posts_List_Table extends WP_List_Table {
 	/**
 	 * Sets up the table.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array{view: string, type: string, category_id: int|null, user_id: int|null, ip: string|null, search: string, month: string} $filters Current filters.
 	 */
@@ -90,7 +90,7 @@ final class Posts_List_Table extends WP_List_Table {
 	 * Returns the accessible names of the row actions, as core names those of comments
 	 * ("Approve this comment"): whole phrases, not a label put together with a number.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, string>
 	 */
@@ -109,7 +109,7 @@ final class Posts_List_Table extends WP_List_Table {
 	/**
 	 * Returns the labels of the actions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, string>
 	 */
@@ -128,7 +128,7 @@ final class Posts_List_Table extends WP_List_Table {
 	/**
 	 * Loads the posts of the current page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function prepare_items(): void {
 		$per_page = $this->get_items_per_page( Posts_Screen::PER_PAGE_OPTION, Posts_Screen::PER_PAGE_DEFAULT );
@@ -155,7 +155,7 @@ final class Posts_List_Table extends WP_List_Table {
 	 * questions of answers and comments, and the votes and flags of the moderator, which the
 	 * rules of the row actions read.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post[] $posts Posts of the page.
 	 */
@@ -180,7 +180,7 @@ final class Posts_List_Table extends WP_List_Table {
 	/**
 	 * Returns the columns.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, string>
 	 */
@@ -199,7 +199,7 @@ final class Posts_List_Table extends WP_List_Table {
 	 * Returns the classes of the table; without fixed column widths, so that author
 	 * names fit, as core gives that column only a tenth of the width.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string[]
 	 */
@@ -210,7 +210,7 @@ final class Posts_List_Table extends WP_List_Table {
 	/**
 	 * Returns the text shown when no post matches.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function no_items(): void {
 		match ( $this->filters['view'] ) {
@@ -224,7 +224,7 @@ final class Posts_List_Table extends WP_List_Table {
 	/**
 	 * Returns the view links with their counts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string> View links keyed by view, from `get_views_links()`.
 	 */
@@ -259,7 +259,7 @@ final class Posts_List_Table extends WP_List_Table {
 	/**
 	 * Returns the bulk actions of the current view.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, string>
 	 */
@@ -278,7 +278,7 @@ final class Posts_List_Table extends WP_List_Table {
 	/**
 	 * Renders the filters above the table.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $which Above or below the table.
 	 */
@@ -338,7 +338,7 @@ final class Posts_List_Table extends WP_List_Table {
 	/**
 	 * Renders a row.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $item Post.
 	 */
@@ -354,7 +354,7 @@ final class Posts_List_Table extends WP_List_Table {
 	 * Returns a short name for the row header, instead of its whole content with
 	 * states, excerpt and row actions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $item Post.
 	 * @return string
@@ -376,7 +376,7 @@ final class Posts_List_Table extends WP_List_Table {
 	/**
 	 * Renders the checkbox column.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $item Post.
 	 * @return string
@@ -394,7 +394,7 @@ final class Posts_List_Table extends WP_List_Table {
 	 * Renders the author: name and avatar, a link to their other posts, and the IP
 	 * address of anonymous posts for users who may see it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $item Post.
 	 * @return string
@@ -424,7 +424,7 @@ final class Posts_List_Table extends WP_List_Table {
 	/**
 	 * Renders the post: its states, title, an excerpt and the row actions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $item Post.
 	 * @return string
@@ -469,7 +469,7 @@ final class Posts_List_Table extends WP_List_Table {
 	/**
 	 * Renders the question an answer or comment belongs to.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $item Post.
 	 * @return string
@@ -491,7 +491,7 @@ final class Posts_List_Table extends WP_List_Table {
 	/**
 	 * Renders the category, with a link that filters by it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $item Post.
 	 * @return string
@@ -508,7 +508,7 @@ final class Posts_List_Table extends WP_List_Table {
 	/**
 	 * Renders the date the post was created.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $item Post.
 	 * @return string
@@ -530,7 +530,7 @@ final class Posts_List_Table extends WP_List_Table {
 	/**
 	 * Returns the row actions the moderator may perform on a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $item Post.
 	 * @return string
@@ -573,7 +573,7 @@ final class Posts_List_Table extends WP_List_Table {
 	 * Returns the column with the row actions, which core's column info takes when the screen
 	 * computes the headers, so Screen Options can hide the other columns.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */

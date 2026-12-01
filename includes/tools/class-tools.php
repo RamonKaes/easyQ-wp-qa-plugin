@@ -3,7 +3,7 @@
  * Maintenance tools.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Tools;
@@ -25,14 +25,14 @@ defined( 'ABSPATH' ) || exit;
  * Each call handles one batch of one step and returns where to go on, so a long
  * run is split into short requests and needs no stored state.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Tools {
 
 	/**
 	 * Steps of each tool, in order, with the number of items in one batch.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, array<string, int>>
 	 */
@@ -69,7 +69,7 @@ final class Tools {
 	/**
 	 * Returns the names and descriptions of the tools.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array{0: string, 1: string}>
 	 */
@@ -91,7 +91,7 @@ final class Tools {
 	 * step; the caller passes the total and the items done back with the next batch. A run has
 	 * a token: while one runs, another is refused, so two runs never write the same items twice.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor    $actor Who runs the tool.
 	 * @param string   $tool  A key of STEPS.
@@ -151,7 +151,7 @@ final class Tools {
 	/**
 	 * Returns the items of the next batch of a step.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $tool  Tool.
 	 * @param string $step  Step.
@@ -196,7 +196,7 @@ final class Tools {
 	/**
 	 * Counts the items of a step after an item.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $tool  Tool.
 	 * @param string $step  Step.
@@ -234,7 +234,7 @@ final class Tools {
 	/**
 	 * Returns what the items of a step are: users, or posts of some types.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $tool Tool.
 	 * @param string $step Step.
@@ -259,7 +259,7 @@ final class Tools {
 	/**
 	 * Handles the items of a batch.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor  $actor Who runs the tool.
 	 * @param string $tool  Tool.
@@ -345,7 +345,7 @@ final class Tools {
 	/**
 	 * Deletes hidden posts that have no answers or comments of their own; others stay.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor Who deletes the posts.
 	 * @param int[] $ids   Post IDs.
@@ -371,7 +371,7 @@ final class Tools {
 	/**
 	 * Option that holds the token of the run that goes on and the time of its last batch.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -381,7 +381,7 @@ final class Tools {
 	 * Takes or keeps the lock of the tools for a run, with an atomic insert as
 	 * `WP_Upgrader::create_lock()`; a run without a batch for five minutes is over.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $run Token of the run; empty to start one.
 	 * @return string|WP_Error The token, or an error while another run goes on.
@@ -423,7 +423,7 @@ final class Tools {
 	/**
 	 * Releases the lock of the tools at the end of a run.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $run Token of the run.
 	 */

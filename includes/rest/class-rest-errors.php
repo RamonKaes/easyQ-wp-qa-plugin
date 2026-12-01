@@ -3,7 +3,7 @@
  * REST error responses.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Builds the error responses of the REST API.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class REST_Errors {
 
@@ -34,7 +34,7 @@ final class REST_Errors {
 	 * callback that returns false (`WP_REST_Server::respond_to_request()`). The reasons only
 	 * easyQ has keep its prefix.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $reason Reason from Permissions::error().
 	 * @param string $task   What the request does, a key of task(); empty for none.
@@ -69,7 +69,7 @@ final class REST_Errors {
 	 * Returns the code and the message of a refused task, and the code and the message for a
 	 * visitor if logging in may help.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $task Task, such as `edit_post`.
 	 * @return array{0: string, 1: string, 2: string|null, 3: string|null}
@@ -123,7 +123,7 @@ final class REST_Errors {
 	 * Returns the task of a request to a route that manages a resource, by its method, for
 	 * routes whose permission callback serves every method.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param \WP_REST_Request $request  Request.
 	 * @phpstan-param \WP_REST_Request<array<string, mixed>> $request
@@ -148,7 +148,7 @@ final class REST_Errors {
 	 * gives for its kind (`WP_REST_Posts_Controller::get_post()`, `WP_REST_Users_Controller::get_user()`,
 	 * `WP_REST_Terms_Controller::get_term()`). Kinds core does not have keep the code of easyQ.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $kind `post` (questions, answers, comments), `user`, `category`, or `other`.
 	 * @return WP_Error
@@ -169,7 +169,7 @@ final class REST_Errors {
 	 * `WP_REST_Request::has_valid_params()`): the names in the message, the message of each
 	 * parameter in `params` and its error in `details`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_Error $errors Errors keyed by field.
 	 * @return WP_Error
@@ -201,7 +201,7 @@ final class REST_Errors {
 	/**
 	 * Adds an HTTP status to an error from a service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_Error $error  Error.
 	 * @param int      $status HTTP status.

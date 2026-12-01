@@ -3,7 +3,7 @@
  * Email templates screen.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Admin;
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
  * Lists the emails and edits their texts through the Settings API, with the
  * placeholders, a preview, a test email and going back to the default.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Email_Templates_Screen {
 
@@ -27,7 +27,7 @@ final class Email_Templates_Screen {
 	 * The list table, built when the screen loads, as `wp-admin/edit.php` builds its own, so
 	 * that Screen Options can offer its columns.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var Email_Templates_List_Table|null
 	 */
@@ -36,7 +36,7 @@ final class Email_Templates_Screen {
 	/**
 	 * Page slug of the screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -45,7 +45,7 @@ final class Email_Templates_Screen {
 	/**
 	 * Nonce action of the forms to reset a template and to send a test email.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -54,7 +54,7 @@ final class Email_Templates_Screen {
 	/**
 	 * Hooks the screen into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'add_menu' ), 13 );
@@ -63,7 +63,7 @@ final class Email_Templates_Screen {
 	/**
 	 * Adds the screen to the easyQ menu.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function add_menu(): void {
 		$hook = add_submenu_page( Dashboard_Screen::PAGE, __( 'Email Templates', 'easyq' ), __( 'Email Templates', 'easyq' ), Capabilities::MANAGE, self::PAGE, array( $this, 'render' ) );
@@ -75,7 +75,7 @@ final class Email_Templates_Screen {
 	/**
 	 * Returns the address of the screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, string> $args Query arguments.
 	 * @return string
@@ -87,7 +87,7 @@ final class Email_Templates_Screen {
 	/**
 	 * Returns the address of the page that edits a template.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $name Template name.
 	 * @return string
@@ -99,7 +99,7 @@ final class Email_Templates_Screen {
 	/**
 	 * Handles a submitted form before the page starts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function load(): void {
 		// Help as core's screens give it.
@@ -133,7 +133,7 @@ final class Email_Templates_Screen {
 	/**
 	 * Carries out a submitted form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<mixed> $post Unslashed form data; the nonce has been checked.
 	 * @return string Address to go to.
@@ -161,7 +161,7 @@ final class Email_Templates_Screen {
 	/**
 	 * Sends a template with sample values to the current user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $name Template name.
 	 * @return bool Whether `wp_mail()` accepted the email.
@@ -179,7 +179,7 @@ final class Email_Templates_Screen {
 	/**
 	 * Renders the screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function render(): void {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Only selects what to show; changes are posted with a nonce.
@@ -199,7 +199,7 @@ final class Email_Templates_Screen {
 	/**
 	 * Renders the list of emails.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	private function render_list(): void {
 		// As wp-admin/edit.php: the title inline, the end of the header for the notices of common.js.
@@ -214,7 +214,7 @@ final class Email_Templates_Screen {
 	/**
 	 * Renders the form to edit a template, the preview and the further actions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $name    Template name.
 	 * @param string $message Message key from the last action.
@@ -286,7 +286,7 @@ final class Email_Templates_Screen {
 	/**
 	 * Renders the list of placeholders of a template.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $name Template name.
 	 */
@@ -303,7 +303,7 @@ final class Email_Templates_Screen {
 	/**
 	 * Renders a form with one button for an action on a template.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $name   Template name.
 	 * @param string $action Action.
@@ -325,7 +325,7 @@ final class Email_Templates_Screen {
 	/**
 	 * Renders the notice about the last action.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $message Message key.
 	 */

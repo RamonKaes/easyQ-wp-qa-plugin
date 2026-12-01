@@ -3,7 +3,7 @@
  * Installation and upgrades.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Database;
@@ -17,14 +17,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Installs and upgrades the plugin data on single sites and multisite networks.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Installer {
 
 	/**
 	 * Current database schema version. Increase it with every schema change.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -33,7 +33,7 @@ final class Installer {
 	/**
 	 * Option that stores the installed schema version of a site.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -42,7 +42,7 @@ final class Installer {
 	/**
 	 * Option with the time of the last upgrade dbDelta() could not finish.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -51,7 +51,7 @@ final class Installer {
 	/**
 	 * Seconds before a request tries a failed upgrade again; activating the plugin tries at once.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -65,7 +65,7 @@ final class Installer {
 	 * database may hold another install whose prefix starts with the same letters. When easyQ
 	 * was not loaded as a site was deleted, this list tells which tables were its own.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -74,7 +74,7 @@ final class Installer {
 	/**
 	 * Hooks the installer into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'wp_initialize_site', array( self::class, 'initialize_site' ), 200 );
@@ -98,7 +98,7 @@ final class Installer {
 	 * of a network one by one instead of in one request (`network/upgrade.php`), and spam,
 	 * deleted and archived sites, which serve no requests, are left alone.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param bool $network_wide Whether the plugin is being activated for the whole network.
 	 */
@@ -113,7 +113,7 @@ final class Installer {
 	 *
 	 * Data is kept; it is only removed on uninstall when the site owner asked for it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param bool $network_wide Whether the plugin is being deactivated for the whole network.
 	 */
@@ -151,7 +151,7 @@ final class Installer {
 	 * a site may have activated it in its own `active_plugins` as well, as core lists it
 	 * (`wp_get_active_and_valid_plugins()`), and its sending and scheduled events go on there.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	private static function deactivate_network_site(): void {
 		if ( in_array( plugin_basename( \EasyQ\PLUGIN_FILE ), (array) get_option( 'active_plugins', array() ), true ) ) {
@@ -164,7 +164,7 @@ final class Installer {
 	/**
 	 * Removes the temporary data of the current site: rewrite rules and scheduled events.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function deactivate_site(): void {
 		// WordPress rebuilds the rewrite rules without the Q&A routes on the next request.
@@ -182,7 +182,7 @@ final class Installer {
 	 * at once collide ("already exists", a duplicate default field). A request that finds the
 	 * install running goes on with the schema as it is, and the next one checks again.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param bool $only_if_outdated Whether to stop if another request has finished the upgrade meanwhile.
 	 */
@@ -241,7 +241,7 @@ final class Installer {
 	 * After an upgrade dbDelta() could not finish, requests wait an hour before they try again,
 	 * so that not every request runs it; Site Health shows what is left meanwhile.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function maybe_upgrade(): void {
 		// A removal from the network admin keeps easyQ off, see Uninstaller::removing().
@@ -261,7 +261,7 @@ final class Installer {
 	 * Returns the schema version as stored, past the object cache, which another request
 	 * may have changed meanwhile.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int
 	 */
@@ -277,7 +277,7 @@ final class Installer {
 	/**
 	 * Returns the schema version installed on the current site.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int The version, or 0 if the plugin has not been installed.
 	 */
@@ -290,7 +290,7 @@ final class Installer {
 	/**
 	 * Returns the sites of the network on which easyQ created its tables.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int[] Site IDs, deleted sites whose tables are left included.
 	 */
@@ -307,7 +307,7 @@ final class Installer {
 	/**
 	 * Notes a site of the network on which easyQ creates or keeps its tables.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $site_id Site ID.
 	 */
@@ -322,7 +322,7 @@ final class Installer {
 	/**
 	 * Forgets a site of the network whose tables of easyQ are gone.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $site_id Site ID.
 	 */
@@ -343,7 +343,7 @@ final class Installer {
 	/**
 	 * Installs a new site of the network if the plugin is network-activated.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_Site $site The new site.
 	 */
@@ -360,7 +360,7 @@ final class Installer {
 	/**
 	 * Adds the tables of a site that is being deleted to the list of tables to drop.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $tables  Tables WordPress drops.
 	 * @param int   $site_id ID of the deleted site.
@@ -380,7 +380,7 @@ final class Installer {
 	/**
 	 * Removes the user meta of a site that is deleted, with its tables.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_Site $site The deleted site.
 	 */
@@ -392,7 +392,7 @@ final class Installer {
 	/**
 	 * Checks whether the plugin is activated for the whole network.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */

@@ -4,7 +4,7 @@
  * Every interactive element is a regular form that works without JavaScript;
  * this module sends it in the background and updates the page in place.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 import * as interactivity from '@wordpress/interactivity';
 
@@ -25,7 +25,7 @@ const withSyncEvent =
  * in the HTML of someone else, on any other element or run by itself, never votes,
  * adds a favorite or dismisses a notice for the reader.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Event} [event] Event of the action.
  * @return {HTMLFormElement|null} The form, or null.
@@ -43,7 +43,7 @@ function submittedForm( event ) {
  * submits the form normally, as `submit` does, so the server says why, as without
  * JavaScript; nothing on the page changes before the server has answered.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {string} url     Address of the REST route.
  * @param {Object} options Options of `fetch()`.
@@ -71,7 +71,7 @@ function* requestJson( url, options ) {
  * is loaded as a whole, as core's router does when it cannot load a page
  * (`forcePageReload()`), or `fallback` runs, e.g. to send a form as without JavaScript.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {string}            url                Address to load.
  * @param {string|null}       [html]             The page itself, when the server sent it instead of an address.
@@ -134,7 +134,7 @@ function* navigateTo(
  * Announces a message to screen readers with core's `speak()`; the message stays on the
  * page when the module cannot be loaded.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {string} message    Message.
  * @param {string} politeness `polite` or `assertive`.
@@ -167,7 +167,7 @@ const { state } = store( 'easyq', {
 		/**
 		 * Whether the vote button of the current context matches the visitor's vote.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @return {boolean} Whether the button is pressed.
 		 */
@@ -179,7 +179,7 @@ const { state } = store( 'easyq', {
 		/**
 		 * Which comment forms are open, by the key `c{post ID}`; the server fills it, see Forms::comment_form().
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @type {Object<string, boolean>}
 		 */
@@ -188,7 +188,7 @@ const { state } = store( 'easyq', {
 		/**
 		 * Key of the comment form that a Reply button opened and whose field gets the focus.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @type {string}
 		 */
@@ -198,7 +198,7 @@ const { state } = store( 'easyq', {
 		 * Errors of forms sent in the background that the server gave no usable answer for,
 		 * by the key of the form (`formKey` of its context).
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @type {Object<string, string>}
 		 */
@@ -207,7 +207,7 @@ const { state } = store( 'easyq', {
 		/**
 		 * The error of the form of the current context, shown next to its button.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @return {string} Error, or ''.
 		 */
@@ -220,7 +220,7 @@ const { state } = store( 'easyq', {
 		 * Moves the focus into the answer form once the Answer button opened it,
 		 * as the button disappears.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 */
 		focusAnswer() {
 			if ( getContext().answerOpen ) {
@@ -231,7 +231,7 @@ const { state } = store( 'easyq', {
 		/**
 		 * Moves the focus into a comment form once a Reply button opened it.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 */
 		focusComment() {
 			const { ref } = getElement();
@@ -247,7 +247,7 @@ const { state } = store( 'easyq', {
 		 * Follows a link within the Q&A area without reloading the page, e.g.
 		 * "Show previous comments". Links opened in a new tab work as usual.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param {MouseEvent} event Click event of the link.
 		 */
@@ -269,7 +269,7 @@ const { state } = store( 'easyq', {
 		 * Opens the answer form in place of the Answer button, which without
 		 * JavaScript loads the page with the form.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param {MouseEvent} event Click event of the button.
 		 */
@@ -292,7 +292,7 @@ const { state } = store( 'easyq', {
 		 * its Reply button, as Question2Answer does. Links opened in a new tab
 		 * work as usual.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param {MouseEvent} event Click event of the button.
 		 */
@@ -315,7 +315,7 @@ const { state } = store( 'easyq', {
 		/**
 		 * Keeps the state of a comment form in step when it is opened or closed by its summary.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param {Event} event Toggle event of the details element.
 		 */
@@ -332,7 +332,7 @@ const { state } = store( 'easyq', {
 		 * Question2Answer completes tags. The suggestions are the field's text
 		 * with the word completed, offered by the field's datalist.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param {InputEvent} event Input event of the field.
 		 */
@@ -388,7 +388,7 @@ const { state } = store( 'easyq', {
 		 * normally; with an unusable one (an error page, a broken answer) the form
 		 * keeps what was typed and says so.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param {SubmitEvent} event Submit event of the form.
 		 */
@@ -489,7 +489,7 @@ const { state } = store( 'easyq', {
 		 * example because the visitor must log in or the connection is gone,
 		 * the form is submitted normally so the page explains why.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param {SubmitEvent} event Submit event of the vote form.
 		 */
@@ -554,7 +554,7 @@ const { state } = store( 'easyq', {
 		/**
 		 * Dismisses a notice. Without a usable answer the form is submitted normally.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param {SubmitEvent} event Submit event of the notice form.
 		 */
@@ -592,7 +592,7 @@ const { state } = store( 'easyq', {
 		 * Adds or removes a favorite. Without a usable answer the form is
 		 * submitted normally so the page explains why.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param {SubmitEvent} event Submit event of the favorite form.
 		 */

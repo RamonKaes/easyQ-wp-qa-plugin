@@ -3,7 +3,7 @@
  * Form submissions without JavaScript.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Frontend;
@@ -28,14 +28,14 @@ defined( 'ABSPATH' ) || exit;
  * validation and rate limits apply. Afterwards the visitor is redirected
  * (post/redirect/get) with a message.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Form_Handler {
 
 	/**
 	 * Field with the form name.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -44,7 +44,7 @@ final class Form_Handler {
 	/**
 	 * Fields passed on to the REST API, per form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string[]>
 	 */
@@ -79,7 +79,7 @@ final class Form_Handler {
 	 * variable as well, so the name of a guest carries the prefix of the plugin, as the hidden
 	 * fields do.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string>
 	 */
@@ -91,7 +91,7 @@ final class Form_Handler {
 	 * buttons on every question but never vote (the least permission is a user): the REST API
 	 * refuses them with the reason, and readers get no cookie for the buttons.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -100,7 +100,7 @@ final class Form_Handler {
 	/**
 	 * Prefix of the profile field inputs of the account form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -109,7 +109,7 @@ final class Form_Handler {
 	/**
 	 * Hooks the handler into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'template_redirect', array( $this, 'handle' ), 5 );
@@ -118,7 +118,7 @@ final class Form_Handler {
 	/**
 	 * Returns the hidden fields every form needs.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $form    Form name.
 	 * @param int    $post_id Post, or user for a wall, the form is for; 0 for none.
@@ -142,7 +142,7 @@ final class Form_Handler {
 	 * Returns the nonce action of a form: as specific as core makes its own, for example
 	 * `delete-comment_{id}`, so a nonce for one post and action holds for no other.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $form    Form name.
 	 * @param int    $post_id Post, or user for a wall, the form is for; 0 for none.
@@ -158,7 +158,7 @@ final class Form_Handler {
 	 * all, as Question2Answer checks (`qa_post_limit_exceeded()`); otherwise the request would
 	 * end without a word.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	private static function report_too_large(): void {
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) && is_string( $_SERVER['REQUEST_METHOD'] ) ? sanitize_key( $_SERVER['REQUEST_METHOD'] ) : '';
@@ -179,7 +179,7 @@ final class Form_Handler {
 	/**
 	 * Handles a submitted form and redirects after a successful submission.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function handle(): void {
 		$url = $this->process();
@@ -208,7 +208,7 @@ final class Form_Handler {
 	 * for a form no longer on its page (F-224). A form sent in the background gets the message
 	 * as JSON with the status, which src/view shows next to the form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	private function refuse_without_page(): void {
 		$flash = Flash::current();
@@ -237,7 +237,7 @@ final class Form_Handler {
 	 * A failed submission returns null as well: the page of the form shows the message and
 	 * the values `Flash::keep()` holds.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string|null The address to redirect to after a successful submission, or null.
 	 */
@@ -369,7 +369,7 @@ final class Form_Handler {
 	 * Returns the request of the favorite button: adding to the collection, or removing the
 	 * favorite at its own route.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, string> $values Values of the form.
 	 * @return array{0: string, 1: string}
@@ -385,7 +385,7 @@ final class Form_Handler {
 	/**
 	 * Returns the message a delete button was for.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int
 	 */
@@ -397,7 +397,7 @@ final class Form_Handler {
 	/**
 	 * Returns the submitted values the REST API accepts for a form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $form Form name.
 	 * @return array<string, string>
@@ -420,7 +420,7 @@ final class Form_Handler {
 	/**
 	 * Adds the profile fields and the uploaded avatar of the account form to a request.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request to the REST API.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -453,7 +453,7 @@ final class Form_Handler {
 	/**
 	 * Returns the ID of the post a form relates to.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int
 	 */
@@ -465,7 +465,7 @@ final class Form_Handler {
 	/**
 	 * Returns the REST route to edit a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $id Post ID.
 	 * @return string
@@ -483,7 +483,7 @@ final class Form_Handler {
 	/**
 	 * Returns where to go after a successful submission.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $form Form name.
 	 * @param int    $id   ID of the created or changed post.
@@ -521,7 +521,7 @@ final class Form_Handler {
 	/**
 	 * Returns the address of the page the form was submitted from.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -537,7 +537,7 @@ final class Form_Handler {
 	/**
 	 * Adds the code of the message to an address.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $url   Address, possibly with a fragment.
 	 * @param string $token Code of the message, see Flash::code().

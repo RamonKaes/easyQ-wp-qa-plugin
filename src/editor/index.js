@@ -1,7 +1,7 @@
 /**
  * Registers the easyQ blocks in the editor.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 import { registerBlockType } from '@wordpress/blocks';
 import { InnerBlocks } from '@wordpress/block-editor';
@@ -70,7 +70,7 @@ const CONTAINERS = [
 /**
  * Icons of the blocks, from the core icon library; blocks with a core counterpart use its icon.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @type {Object<string, Element>}
  */
@@ -132,7 +132,7 @@ const ICONS = {
 /**
  * Icons of the block variations, keyed by block name and variation name.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @type {Object<string, Object<string, Element>>}
  */

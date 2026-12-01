@@ -3,7 +3,7 @@
  * REST endpoints for categories.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -30,14 +30,14 @@ defined( 'ABSPATH' ) || exit;
  *
  * Tags are in Tags_Controller.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Categories_Controller extends Controller {
 
 	/**
 	 * Route base.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -46,7 +46,7 @@ final class Categories_Controller extends Controller {
 	/**
 	 * Whether the items can be read one by one, so that responses link to them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var bool
 	 */
@@ -55,7 +55,7 @@ final class Categories_Controller extends Controller {
 	/**
 	 * Registers the routes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register_routes(): void {
 		register_rest_route(
@@ -140,7 +140,7 @@ final class Categories_Controller extends Controller {
 	/**
 	 * Checks whether the request may see the Q&A area.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -153,7 +153,7 @@ final class Categories_Controller extends Controller {
 	/**
 	 * Checks whether the current user may change categories.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -173,7 +173,7 @@ final class Categories_Controller extends Controller {
 	/**
 	 * Lists categories.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -199,7 +199,7 @@ final class Categories_Controller extends Controller {
 	/**
 	 * Returns a category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -214,7 +214,7 @@ final class Categories_Controller extends Controller {
 	/**
 	 * Creates a category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -253,7 +253,7 @@ final class Categories_Controller extends Controller {
 	/**
 	 * Changes a category. Parameters that are not passed keep their value.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -287,7 +287,7 @@ final class Categories_Controller extends Controller {
 	/**
 	 * Deletes a category without subcategories.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -322,7 +322,7 @@ final class Categories_Controller extends Controller {
 	/**
 	 * Moves the questions directly in a category, or without a category, to another category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -347,7 +347,7 @@ final class Categories_Controller extends Controller {
 	/**
 	 * Returns the arguments for creating or changing a category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param bool $create Whether the category is created, which requires a name.
 	 * @return array<string, array<string, mixed>>
@@ -383,7 +383,7 @@ final class Categories_Controller extends Controller {
 	/**
 	 * Returns a category ID parameter in which 0 stands for none.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -399,7 +399,7 @@ final class Categories_Controller extends Controller {
 	/**
 	 * Describes a category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Category $category Category.
 	 * @return array<string, mixed>
@@ -420,7 +420,7 @@ final class Categories_Controller extends Controller {
 	/**
 	 * Prepares a category for the response.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed           $item    Category.
 	 * @param WP_REST_Request $request Request.
@@ -439,7 +439,7 @@ final class Categories_Controller extends Controller {
 	/**
 	 * Builds the schema of a category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -450,7 +450,7 @@ final class Categories_Controller extends Controller {
 	/**
 	 * Returns the schema of the response to moving questions to another category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */

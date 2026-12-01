@@ -3,7 +3,7 @@
  * Blocked usernames and display names.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Users;
@@ -27,14 +27,14 @@ defined( 'ABSPATH' ) || exit;
  * the REST API. Users who may edit other users choose any name, as administrators create
  * users without the check too.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Blocked_Names {
 
 	/**
 	 * Name fields of the profile, with the parameter of the REST API that sets them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string>
 	 */
@@ -48,7 +48,7 @@ final class Blocked_Names {
 	/**
 	 * Hooks the checks into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_filter( 'registration_errors', array( $this, 'check_registration' ), 10, 2 );
@@ -62,7 +62,7 @@ final class Blocked_Names {
 	/**
 	 * Whether a name contains a blocked word, as `filter_handle()` of Question2Answer checks it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $name Username or display name.
 	 * @return bool
@@ -76,7 +76,7 @@ final class Blocked_Names {
 	/**
 	 * Refuses blocked usernames on the registration form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $errors Errors of the registration.
 	 * @param mixed $login  Sanitized username.
@@ -98,7 +98,7 @@ final class Blocked_Names {
 	/**
 	 * Refuses blocked usernames on the network sign-up of multisite.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $result Result of `wpmu_validate_user_signup()`.
 	 * @return mixed
@@ -119,7 +119,7 @@ final class Blocked_Names {
 	/**
 	 * Refuses a blocked display name or nickname on the profile screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $errors Errors of the profile.
 	 * @param mixed $update Whether an existing user is updated.
@@ -144,7 +144,7 @@ final class Blocked_Names {
 	 * (`wp.editProfile`) or another plugin calling `wp_update_user()`: those have no way to
 	 * report an error, so the stored name stays, or for a new user the login.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $data    Data of the users table that `wp_insert_user()` is about to save.
 	 * @param mixed $update  Whether an existing user is updated.
@@ -173,7 +173,7 @@ final class Blocked_Names {
 	/**
 	 * Keeps a blocked nickname out of every other way to save a user, as `keep_display_name()`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $meta   Meta of the user that `wp_insert_user()` is about to save.
 	 * @param mixed $user   The user, as saved so far.
@@ -197,7 +197,7 @@ final class Blocked_Names {
 	/**
 	 * Refuses a blocked display name or nickname sent to the users endpoint of the REST API.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed           $response Response so far; null unless an earlier filter answered.
 	 * @param mixed           $handler  Route handler.
@@ -255,7 +255,7 @@ final class Blocked_Names {
 	 * Whether a name is blocked and differs from the one the user has, so that a user with
 	 * an older name can still save the profile.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $user_id User ID, or 0 for a new user.
 	 * @param string $field   `display_name` or `nickname`.

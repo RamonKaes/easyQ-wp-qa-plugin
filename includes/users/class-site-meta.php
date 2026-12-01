@@ -3,7 +3,7 @@
  * Site-specific user meta.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Users;
@@ -19,14 +19,14 @@ defined( 'ABSPATH' ) || exit;
  * community. Like user roles, these values are stored under a meta key with the
  * table prefix of the site, e.g. `wp_2_easyq_level`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Site_Meta {
 
 	/**
 	 * Returns the meta key of a value on the current site.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $key Key without the site prefix, e.g. `easyq_level`.
 	 * @return string
@@ -38,7 +38,7 @@ final class Site_Meta {
 	/**
 	 * Returns a value.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $user_id User ID.
 	 * @param string $key     Key without the site prefix.
@@ -51,7 +51,7 @@ final class Site_Meta {
 	/**
 	 * Sets a value.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $user_id User ID.
 	 * @param string $key     Key without the site prefix.
@@ -64,7 +64,7 @@ final class Site_Meta {
 	/**
 	 * Removes a value.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $user_id User ID.
 	 * @param string $key     Key without the site prefix.

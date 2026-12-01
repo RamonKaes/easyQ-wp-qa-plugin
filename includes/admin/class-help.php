@@ -13,14 +13,14 @@ defined( 'ABSPATH' ) || exit;
  * Gives every screen of easyQ the help sidebar core gives every screen with help tabs: where
  * to read more and where to ask (e.g. `wp-admin/edit-comments.php`).
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Help {
 
 	/**
 	 * Address of the plugin, as in its header (`Plugin URI`).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -29,7 +29,7 @@ final class Help {
 	/**
 	 * Sets the help sidebar of the current screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function sidebar(): void {
 		get_current_screen()?->set_help_sidebar(

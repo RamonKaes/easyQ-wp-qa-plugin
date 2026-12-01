@@ -3,7 +3,7 @@
  * REST representation of posts.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -24,14 +24,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Converts posts into the arrays returned by the REST API.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Post_Formatter {
 
 	/**
 	 * Names of the post types in responses.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string>
 	 */
@@ -45,7 +45,7 @@ final class Post_Formatter {
 	/**
 	 * Sets up the formatter.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Content_Renderer $renderer Content output.
 	 */
@@ -55,7 +55,7 @@ final class Post_Formatter {
 	/**
 	 * Returns the name of a post type in responses.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post.
 	 * @return string
@@ -67,7 +67,7 @@ final class Post_Formatter {
 	/**
 	 * Converts a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post   $post     Post.
 	 * @param Actor  $viewer   Who requests the post.
@@ -170,7 +170,7 @@ final class Post_Formatter {
 	 * Returns who voted on and who flagged a post, with their names, as Question2Answer shows
 	 * them to those who may view voters and flaggers (`qa-layer-voters-flaggers.php`).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post.
 	 * @return array{0: list<array{id: int, name: string, vote: int}>, 1: list<array{id: int, name: string}>}
@@ -204,7 +204,7 @@ final class Post_Formatter {
 	/**
 	 * Describes the author of a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post.
 	 * @return array<string, mixed>
@@ -233,7 +233,7 @@ final class Post_Formatter {
 	/**
 	 * Describes a category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $category_id Category ID.
 	 * @return array<string, mixed>|null

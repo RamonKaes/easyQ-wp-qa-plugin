@@ -3,7 +3,7 @@
  * Suggested text for the privacy policy.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Privacy;
@@ -21,14 +21,14 @@ defined( 'ABSPATH' ) || exit;
  * the text to copy marked as suggested. The text describes the current settings, so
  * WordPress asks the site owner to review the policy when they change.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Policy_Text {
 
 	/**
 	 * Hooks the text into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'admin_init', array( self::class, 'add' ) );
@@ -37,7 +37,7 @@ final class Policy_Text {
 	/**
 	 * Adds the text to the privacy policy guide.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function add(): void {
 		if ( function_exists( 'wp_add_privacy_policy_content' ) ) {
@@ -48,7 +48,7 @@ final class Policy_Text {
 	/**
 	 * Returns the suggested text for the current settings.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string HTML.
 	 */
@@ -173,7 +173,7 @@ final class Policy_Text {
 	/**
 	 * Checks whether visitors may post questions, answers or comments without an account.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */

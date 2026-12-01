@@ -3,7 +3,7 @@
  * REST endpoints for posts of any type: the moderation list, single posts, votes and flags.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -41,14 +41,14 @@ defined( 'ABSPATH' ) || exit;
  * Hiding, showing, approving, closing, selecting and deleting are changes of the post itself,
  * at the route of its type (`Post_Item_Controller`).
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Posts_Controller extends Controller {
 
 	/**
 	 * Route base.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -58,7 +58,7 @@ final class Posts_Controller extends Controller {
 	 * Base types that can be voted on or acted on. The closing note of a question is read with
 	 * it and changes only when the question is closed or reopened.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -67,7 +67,7 @@ final class Posts_Controller extends Controller {
 	/**
 	 * Registers the routes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register_routes(): void {
 		register_rest_route(
@@ -190,7 +190,7 @@ final class Posts_Controller extends Controller {
 	 * Checks whether the current user may list posts: moderators, and users who may
 	 * see IP addresses when the list is limited to one address.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -207,7 +207,7 @@ final class Posts_Controller extends Controller {
 	/**
 	 * Lists posts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -237,7 +237,7 @@ final class Posts_Controller extends Controller {
 	/**
 	 * Checks whether the request may read the post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -250,7 +250,7 @@ final class Posts_Controller extends Controller {
 	/**
 	 * Returns any post the viewer may see, whatever its type.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -269,7 +269,7 @@ final class Posts_Controller extends Controller {
 	/**
 	 * Checks whether the request may vote on the post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -299,7 +299,7 @@ final class Posts_Controller extends Controller {
 	/**
 	 * Sets the vote of the current user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -324,7 +324,7 @@ final class Posts_Controller extends Controller {
 	/**
 	 * Checks whether the request may flag the post or take back the own flag.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -349,7 +349,7 @@ final class Posts_Controller extends Controller {
 	/**
 	 * Flags the post or takes back the own flag.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -379,7 +379,7 @@ final class Posts_Controller extends Controller {
 	/**
 	 * Checks whether the request may remove the flags of all users.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -400,7 +400,7 @@ final class Posts_Controller extends Controller {
 	/**
 	 * Removes the flags of all users and responds with the post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -422,7 +422,7 @@ final class Posts_Controller extends Controller {
 	/**
 	 * Responds with a post as the actor sees it now.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int             $id      Post ID.
 	 * @param Actor           $actor   The actor.
@@ -440,7 +440,7 @@ final class Posts_Controller extends Controller {
 	/**
 	 * Builds the schema of a post of any type.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */

@@ -3,7 +3,7 @@
  * Removal of stored IP addresses after the retention period.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Privacy;
@@ -25,14 +25,14 @@ defined( 'ABSPATH' ) || exit;
  * hour is over. Scheduled like
  * `wp_schedule_delete_old_privacy_export_files()`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class IP_Retention {
 
 	/**
 	 * Hook of the scheduled event.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -43,7 +43,7 @@ final class IP_Retention {
 	 * this do not fit into a timestamp once they are counted in seconds (`gmdate()` refuses
 	 * the float), and the daily deletion would stop.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -52,7 +52,7 @@ final class IP_Retention {
 	/**
 	 * Hooks the event into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'init', array( self::class, 'schedule' ) );
@@ -62,7 +62,7 @@ final class IP_Retention {
 	/**
 	 * Schedules the daily event if it is not scheduled yet.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function schedule(): void {
 		if ( wp_installing() ) {
@@ -78,7 +78,7 @@ final class IP_Retention {
 	 * Returns the retention period in days, within the limits of the setting also for a value
 	 * stored before the limits existed.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int
 	 */
@@ -89,7 +89,7 @@ final class IP_Retention {
 	/**
 	 * Removes the IP addresses stored longer than the retention period.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function run(): void {
 		// The data of sites deleted from the network while easyQ was not loaded goes too, see Uninstaller;

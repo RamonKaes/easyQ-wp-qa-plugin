@@ -3,7 +3,7 @@
  * User field list table.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Admin;
@@ -24,14 +24,14 @@ if ( ! class_exists( WP_List_Table::class ) ) {
 /**
  * Lists the profile fields in their order.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class User_Fields_List_Table extends WP_List_Table {
 
 	/**
 	 * Sets up the table.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function __construct() {
 		parent::__construct(
@@ -47,7 +47,7 @@ final class User_Fields_List_Table extends WP_List_Table {
 	/**
 	 * Returns the names of the field types.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, string>
 	 */
@@ -62,7 +62,7 @@ final class User_Fields_List_Table extends WP_List_Table {
 	/**
 	 * Loads the fields.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function prepare_items(): void {
 		$this->items = array_values( Services::user_fields()->all() );
@@ -71,7 +71,7 @@ final class User_Fields_List_Table extends WP_List_Table {
 	/**
 	 * Returns the columns.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, string>
 	 */
@@ -88,7 +88,7 @@ final class User_Fields_List_Table extends WP_List_Table {
 	/**
 	 * Returns the text shown when there are no fields.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function no_items(): void {
 		esc_html_e( 'No profile fields yet.', 'easyq' );
@@ -97,7 +97,7 @@ final class User_Fields_List_Table extends WP_List_Table {
 	/**
 	 * Renders the table navigation. The list has no bulk actions and no pages.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $which Above or below the table.
 	 */
@@ -107,7 +107,7 @@ final class User_Fields_List_Table extends WP_List_Table {
 	/**
 	 * Returns a short name for the row header: the label of the field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param User_Field $item Field.
 	 * @return string
@@ -119,7 +119,7 @@ final class User_Fields_List_Table extends WP_List_Table {
 	/**
 	 * Renders the label with the row action.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param User_Field $item Field.
 	 * @return string
@@ -144,7 +144,7 @@ final class User_Fields_List_Table extends WP_List_Table {
 	/**
 	 * Renders the internal name.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param User_Field $item Field.
 	 * @return string
@@ -156,7 +156,7 @@ final class User_Fields_List_Table extends WP_List_Table {
 	/**
 	 * Renders the type.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param User_Field $item Field.
 	 * @return string
@@ -168,7 +168,7 @@ final class User_Fields_List_Table extends WP_List_Table {
 	/**
 	 * Renders who may see the field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param User_Field $item Field.
 	 * @return string
@@ -180,7 +180,7 @@ final class User_Fields_List_Table extends WP_List_Table {
 	/**
 	 * Renders whether the field is on the registration form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param User_Field $item Field.
 	 * @return string
@@ -193,7 +193,7 @@ final class User_Fields_List_Table extends WP_List_Table {
 	 * Returns the column with the row actions, which core's column info takes when the screen
 	 * computes the headers, so Screen Options can hide the other columns.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */

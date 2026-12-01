@@ -3,7 +3,7 @@
  * Write activity tracking.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Events;
@@ -22,14 +22,14 @@ defined( 'ABSPATH' ) || exit;
  * IP address of the last write action. easyQ stores the time for users (no IP
  * address) and both for anonymous visitor cookies.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Activity_Tracker {
 
 	/**
 	 * User meta key with the time of the last write action (Unix timestamp).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -38,7 +38,7 @@ final class Activity_Tracker {
 	/**
 	 * Event name suffixes and names that count as write actions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -76,7 +76,7 @@ final class Activity_Tracker {
 	/**
 	 * Hooks the tracker into the easyQ events.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'easyq_event', array( $this, 'track' ), 10, 3 );
@@ -89,7 +89,7 @@ final class Activity_Tracker {
 	/**
 	 * Records a change of a profile or a password as a write of the current user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function track_user_change(): void {
 		$this->track( 'u_save', array(), Actor::current() );
@@ -98,7 +98,7 @@ final class Activity_Tracker {
 	/**
 	 * Records a write action.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string               $event  Event name.
 	 * @param array<string, mixed> $params Event parameters.

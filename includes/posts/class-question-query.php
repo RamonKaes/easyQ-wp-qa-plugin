@@ -3,7 +3,7 @@
  * Question lists.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Posts;
@@ -22,14 +22,14 @@ defined( 'ABSPATH' ) || exit;
  *
  * Ported from the selectspecs in Question2Answer `qa-include/db/selects.php`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Question_Query {
 
 	/**
 	 * Sort orders and the column they sort by; newer questions come first on equal values.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string>
 	 */
@@ -45,7 +45,7 @@ final class Question_Query {
 	 * Lists of questions without answers, without a selected answer or without upvoted answers;
 	 * their conditions are part of the query in find().
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -54,7 +54,7 @@ final class Question_Query {
 	/**
 	 * Largest page size.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -63,7 +63,7 @@ final class Question_Query {
 	/**
 	 * Sets up the query.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post_Repository $posts      Post storage.
 	 * @param Categories      $categories Categories.
@@ -77,7 +77,7 @@ final class Question_Query {
 	/**
 	 * Returns the available list sources.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string[]
 	 */
@@ -90,7 +90,7 @@ final class Question_Query {
 	 *
 	 * Each depth has its own indexed column; the deepest level uses the category itself.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Categories $categories  Categories.
 	 * @param int        $category_id Category ID.
@@ -110,7 +110,7 @@ final class Question_Query {
 	/**
 	 * Lists questions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $args {
 	 *     Query arguments.

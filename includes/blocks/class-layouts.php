@@ -3,7 +3,7 @@
  * Block layouts shared by templates and patterns.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Blocks;
@@ -16,14 +16,14 @@ defined( 'ABSPATH' ) || exit;
  * Builds the block markup of the Q&A layouts, so the block templates and the block
  * patterns stay alike.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Layouts {
 
 	/**
 	 * Returns the markup of the start page: title, ask box and the recent questions and answers.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -34,7 +34,7 @@ final class Layouts {
 	/**
 	 * Returns the markup of the questions page: title, sort links and the question list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -45,7 +45,7 @@ final class Layouts {
 	/**
 	 * Returns the markup of a question list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $query    Query of the list, see the easyq/question-query block.
 	 * @param int                  $query_id ID of the list, unique on the page.
@@ -87,7 +87,7 @@ final class Layouts {
 	 * The list has no ID: the editor gives each inserted list one of its own, and a list that
 	 * renders without one gets one from Lists::next_id().
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $query Query of the list, see the easyq/question-query block.
 	 * @return string
@@ -110,7 +110,7 @@ final class Layouts {
 	/**
 	 * Returns the markup of the question page: the question with answers, comments and forms.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -146,7 +146,7 @@ final class Layouts {
 	 * The extra field belongs to the question. Answers show their author as core's comment
 	 * template does, with a 40 pixel avatar; the question as core's Post Author block, with 48.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param bool $is_question Whether the markup is for the question.
 	 * @return string
@@ -187,7 +187,7 @@ final class Layouts {
 	/**
 	 * Returns the markup of a user list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $query    Query of the list, see the easyq/user-query block.
 	 * @param int                  $query_id ID of the list, unique on the page.
@@ -225,7 +225,7 @@ final class Layouts {
 	 * The list has no ID: the editor gives each inserted list one of its own, and a list that
 	 * renders without one gets one from Lists::next_id().
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $query Query of the list, see the easyq/user-query block.
 	 * @return string
@@ -252,7 +252,7 @@ final class Layouts {
 	/**
 	 * Returns the markup of a profile page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $content Blocks below the profile header and navigation.
 	 * @return string
@@ -276,7 +276,7 @@ final class Layouts {
 	/**
 	 * Returns the markup of the favorites page: questions, users, tags and categories the viewer follows.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -299,7 +299,7 @@ final class Layouts {
 	/**
 	 * Returns the markup of the updates page: what happened to the favorites and posts of the viewer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -330,7 +330,7 @@ final class Layouts {
 	 *
 	 * Flex rows and inline blocks are as wide as their longest word, so long tags and links need this.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $content Blocks.
 	 * @return string
@@ -346,7 +346,7 @@ final class Layouts {
 	/**
 	 * Encodes block attributes for block comments.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @return string

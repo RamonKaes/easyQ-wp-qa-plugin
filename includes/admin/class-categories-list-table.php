@@ -3,7 +3,7 @@
  * Category list table.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Admin;
@@ -23,14 +23,14 @@ if ( ! class_exists( WP_List_Table::class ) ) {
 /**
  * Lists all categories as a tree, like the core category screen.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Categories_List_Table extends WP_List_Table {
 
 	/**
 	 * Categories depth first, each with its depth.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<int, array{0: Category, 1: int}>
 	 */
@@ -39,7 +39,7 @@ final class Categories_List_Table extends WP_List_Table {
 	/**
 	 * Sets up the table.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Categories $categories Category service.
 	 */
@@ -57,7 +57,7 @@ final class Categories_List_Table extends WP_List_Table {
 	/**
 	 * Loads the categories.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function prepare_items(): void {
 		$this->tree  = $this->categories->tree();
@@ -67,7 +67,7 @@ final class Categories_List_Table extends WP_List_Table {
 	/**
 	 * Returns the columns.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, string>
 	 */
@@ -83,7 +83,7 @@ final class Categories_List_Table extends WP_List_Table {
 	/**
 	 * Returns the text shown when there are no categories.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function no_items(): void {
 		esc_html_e( 'No categories yet. To get started, add the first category.', 'easyq' );
@@ -92,7 +92,7 @@ final class Categories_List_Table extends WP_List_Table {
 	/**
 	 * Renders the table navigation. The list has no bulk actions and no pages.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $which Above or below the table.
 	 */
@@ -102,7 +102,7 @@ final class Categories_List_Table extends WP_List_Table {
 	/**
 	 * Renders a row.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array{0: Category, 1: int} $item Category and depth.
 	 */
@@ -115,7 +115,7 @@ final class Categories_List_Table extends WP_List_Table {
 	/**
 	 * Returns a short name for the row header: the name of the category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array{0: Category, 1: int} $item Category and depth.
 	 * @return string
@@ -127,7 +127,7 @@ final class Categories_List_Table extends WP_List_Table {
 	/**
 	 * Renders the name column with the row actions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array{0: Category, 1: int} $item Category and depth.
 	 * @return string
@@ -148,7 +148,7 @@ final class Categories_List_Table extends WP_List_Table {
 	/**
 	 * Renders the description column.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array{0: Category, 1: int} $item Category and depth.
 	 * @return string
@@ -160,7 +160,7 @@ final class Categories_List_Table extends WP_List_Table {
 	/**
 	 * Renders the slug column.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array{0: Category, 1: int} $item Category and depth.
 	 * @return string
@@ -172,7 +172,7 @@ final class Categories_List_Table extends WP_List_Table {
 	/**
 	 * Renders the question count, including subcategories, with a link to the category page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array{0: Category, 1: int} $item Category and depth.
 	 * @return string
@@ -184,7 +184,7 @@ final class Categories_List_Table extends WP_List_Table {
 	/**
 	 * Returns the row actions of a category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Category $category Category.
 	 * @param int      $depth    Depth, 0 for the top level.
@@ -226,7 +226,7 @@ final class Categories_List_Table extends WP_List_Table {
 	 * Returns the column with the row actions, which core's column info takes when the screen
 	 * computes the headers, so Screen Options can hide the other columns.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */

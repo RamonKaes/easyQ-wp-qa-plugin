@@ -26,14 +26,14 @@ defined( 'ABSPATH' ) || exit;
  * Only `Avatars::upload()` uses this editor, through `wp_image_editors`, after core has
  * loaded the class it extends.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Avatar_Editor_Imagick extends WP_Image_Editor_Imagick {
 
 	/**
 	 * Profiles an avatar keeps: the colour profiles.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -42,7 +42,7 @@ final class Avatar_Editor_Imagick extends WP_Image_Editor_Imagick {
 	/**
 	 * Removes every profile but the colour profiles, the comment and the text chunks of PNG.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return true|WP_Error
 	 */

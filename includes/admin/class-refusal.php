@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Refuses a screen or a change to a user without the right, with the page core shows for it.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Refusal {
 
@@ -20,7 +20,7 @@ final class Refusal {
 	 * Stops with core's page for a missing permission: a heading, the sentence and status 403
 	 * (`wp-admin/options.php`, `wp-admin/edit-tags.php`, `wp-admin/users.php`).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $message What the user may not do, as core words it: "Sorry, you are not allowed to …".
 	 */

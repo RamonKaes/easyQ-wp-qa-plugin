@@ -3,7 +3,7 @@
  * User fields screen.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Admin;
@@ -23,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
  * Adds, changes, orders and deletes the profile fields, like the Question2Answer
  * page `admin/userfields`, laid out like the core category screen.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class User_Fields_Screen {
 
@@ -31,7 +31,7 @@ final class User_Fields_Screen {
 	 * The list table, built when the screen loads, as `wp-admin/edit.php` builds its own, so
 	 * that Screen Options can offer its columns.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var User_Fields_List_Table|null
 	 */
@@ -40,7 +40,7 @@ final class User_Fields_Screen {
 	/**
 	 * Page slug of the screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -49,7 +49,7 @@ final class User_Fields_Screen {
 	/**
 	 * Nonce action of the forms.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -58,7 +58,7 @@ final class User_Fields_Screen {
 	/**
 	 * Errors of the last submitted form, keyed by field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var WP_Error|null
 	 */
@@ -67,7 +67,7 @@ final class User_Fields_Screen {
 	/**
 	 * Values of the last submitted form, shown again with its errors.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string>
 	 */
@@ -76,7 +76,7 @@ final class User_Fields_Screen {
 	/**
 	 * Hooks the screen into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'add_menu' ), 13 );
@@ -85,7 +85,7 @@ final class User_Fields_Screen {
 	/**
 	 * Adds the screen to the easyQ menu.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function add_menu(): void {
 		$hook = add_submenu_page( Dashboard_Screen::PAGE, __( 'User Fields', 'easyq' ), __( 'User Fields', 'easyq' ), Capabilities::MANAGE, self::PAGE, array( $this, 'render' ) );
@@ -97,7 +97,7 @@ final class User_Fields_Screen {
 	/**
 	 * Returns the address of the screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, int|string> $args Query arguments.
 	 * @return string
@@ -109,7 +109,7 @@ final class User_Fields_Screen {
 	/**
 	 * Returns the address of the page that edits a field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $id Field ID.
 	 * @return string
@@ -126,7 +126,7 @@ final class User_Fields_Screen {
 	/**
 	 * Handles a submitted form before the screen is shown; redirects after a change.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function load(): void {
 		// Help as core's screens give it.
@@ -163,7 +163,7 @@ final class User_Fields_Screen {
 	/**
 	 * Carries out a submitted form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<mixed> $post Unslashed form data; the nonce has been checked.
 	 * @return string|null Address to go to after a change, or null to show the form again with its errors.
@@ -233,7 +233,7 @@ final class User_Fields_Screen {
 	/**
 	 * Renders the screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function render(): void {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Only selects what to show; changes are posted with a nonce.
@@ -255,7 +255,7 @@ final class User_Fields_Screen {
 	/**
 	 * Renders the list with the form to add a field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $message Message key from the last change.
 	 */
@@ -301,7 +301,7 @@ final class User_Fields_Screen {
 	/**
 	 * Renders the form to edit a field, and the form to delete it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param User_Field $field   Field.
 	 * @param string     $message Message key from the last change.
@@ -368,7 +368,7 @@ final class User_Fields_Screen {
 	/**
 	 * Returns the positions a field can take: first, or after one of the others.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param User_Field $field Field.
 	 * @return array<int, string>
@@ -387,7 +387,7 @@ final class User_Fields_Screen {
 	/**
 	 * Renders the message of the last change and the errors of the submitted form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $message Message key from the last change.
 	 */
@@ -417,7 +417,7 @@ final class User_Fields_Screen {
 	/**
 	 * Renders the label of a field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $field Field name.
 	 * @param string $label Label.
@@ -429,7 +429,7 @@ final class User_Fields_Screen {
 	/**
 	 * Renders a text input with its error and description.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $field       Field name.
 	 * @param string $value       Value.
@@ -462,7 +462,7 @@ final class User_Fields_Screen {
 	/**
 	 * Renders a selection.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string                    $field    Field name.
 	 * @param array<int|string, string> $choices  Values with their names.
@@ -488,7 +488,7 @@ final class User_Fields_Screen {
 	/**
 	 * Renders the checkbox that puts the field on the registration form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param bool $checked Whether the box is checked.
 	 */
@@ -504,7 +504,7 @@ final class User_Fields_Screen {
 	 * Returns the classes of the row of a field, with `form-invalid` after an error, as core
 	 * marks a field it refused (`wp-admin/css/forms.css`).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $field    Field name.
 	 * @param bool   $required Whether the field is required.
@@ -517,7 +517,7 @@ final class User_Fields_Screen {
 	/**
 	 * Returns the error message of a field from the last submitted form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $field Field name.
 	 * @return string Empty if the field has no error.

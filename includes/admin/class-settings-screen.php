@@ -3,7 +3,7 @@
  * Settings screen.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Admin;
@@ -23,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
  * Adds the easyQ admin menu and its settings page: one tab per settings section,
  * built with the Settings API and core admin markup.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @phpstan-import-type Field from Fields
  */
@@ -32,7 +32,7 @@ final class Settings_Screen {
 	/**
 	 * Page slug of the settings screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -41,7 +41,7 @@ final class Settings_Screen {
 	/**
 	 * Transient, per user, with the error of the last newsletter action.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -50,7 +50,7 @@ final class Settings_Screen {
 	/**
 	 * Hooks the screen into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'add_menu' ), 14 );
@@ -61,7 +61,7 @@ final class Settings_Screen {
 	/**
 	 * Adds the settings page to the easyQ menu.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function add_menu(): void {
 		$hook = add_submenu_page( Dashboard_Screen::PAGE, __( 'Q&A Settings', 'easyq' ), __( 'Settings', 'easyq' ), Capabilities::MANAGE, self::PAGE, array( $this, 'render' ) );
@@ -73,7 +73,7 @@ final class Settings_Screen {
 	/**
 	 * Prepares the settings page while it loads.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function load(): void {
 		// Help as core's screens give it.
@@ -91,7 +91,7 @@ final class Settings_Screen {
 	/**
 	 * Loads the script that disables the points minimum of a permission while it is not needed.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function enqueue(): void {
 		$asset = Assets::get( 'settings' );
@@ -110,7 +110,7 @@ final class Settings_Screen {
 	/**
 	 * Returns the Settings API page of a section.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $section Section name.
 	 * @return string
@@ -122,7 +122,7 @@ final class Settings_Screen {
 	/**
 	 * Adds the fields of all sections to the Settings API.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function add_fields(): void {
 		foreach ( array_keys( Fields::tabs() ) as $tab ) {
@@ -201,7 +201,7 @@ final class Settings_Screen {
 	/**
 	 * Renders the settings page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function render(): void {
 		$tab = $this->current_tab();
@@ -246,7 +246,7 @@ final class Settings_Screen {
 	/**
 	 * Renders the progress of the newsletter and the buttons to send it, as Q2A's mailing page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	private function render_newsletter_actions(): void {
 		$progress = Newsletter::progress();
@@ -293,7 +293,7 @@ final class Settings_Screen {
 	/**
 	 * Handles the buttons of the newsletter through the REST API, and returns to the tab.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function newsletter_action(): void {
 		check_admin_referer( 'easyq_newsletter' );
@@ -332,7 +332,7 @@ final class Settings_Screen {
 	/**
 	 * Renders the control of a field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array{section: string, key: string, defaults?: bool} $args Section and setting name; `defaults` shows the default value instead of the stored one.
 	 */
@@ -358,7 +358,7 @@ final class Settings_Screen {
 	 *
 	 * A description that several settings share is shown once.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array{section: string, title: string, keys: string[], defaults?: bool} $args Section, row title and settings; `defaults` shows the default values.
 	 */
@@ -406,7 +406,7 @@ final class Settings_Screen {
 	/**
 	 * Renders the control of a setting, without its description.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $section   Section name.
 	 * @param string $key       Setting name.
@@ -494,7 +494,7 @@ final class Settings_Screen {
 	/**
 	 * Renders a select box.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string                    $id        Element ID.
 	 * @param string                    $name      Field name.
@@ -531,7 +531,7 @@ final class Settings_Screen {
 	 * The script of the screen disables it while the chosen threshold needs no points;
 	 * a disabled field is not sent, so its stored value stays.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $section  Section name.
 	 * @param string $key      Setting name of the points minimum.
@@ -553,7 +553,7 @@ final class Settings_Screen {
 	/**
 	 * Renders the Q&A level of one role.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array{section: string, key: string, role: string} $args Section, setting name and role.
 	 */
@@ -574,7 +574,7 @@ final class Settings_Screen {
 	/**
 	 * Returns the element ID of a field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $section Section name.
 	 * @param string $key     Setting name.
@@ -587,7 +587,7 @@ final class Settings_Screen {
 	/**
 	 * Returns the tab to show.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */

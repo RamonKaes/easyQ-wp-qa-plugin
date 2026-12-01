@@ -3,7 +3,7 @@
  * Q&A user levels.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Users;
@@ -17,14 +17,14 @@ defined( 'ABSPATH' ) || exit;
  * settings), can be raised per user, and can be raised further within single
  * categories.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Levels {
 
 	/**
 	 * Level of registered users.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -33,7 +33,7 @@ final class Levels {
 	/**
 	 * Level of approved users.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -42,7 +42,7 @@ final class Levels {
 	/**
 	 * Level of experts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -51,7 +51,7 @@ final class Levels {
 	/**
 	 * Level of editors.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -60,7 +60,7 @@ final class Levels {
 	/**
 	 * Level of moderators.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -69,7 +69,7 @@ final class Levels {
 	/**
 	 * Level of administrators.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -78,7 +78,7 @@ final class Levels {
 	/**
 	 * Level of super administrators.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -87,7 +87,7 @@ final class Levels {
 	/**
 	 * Returns all levels with their names.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<int, string>
 	 */
@@ -106,7 +106,7 @@ final class Levels {
 	/**
 	 * Checks whether a value is a valid level.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $level Level.
 	 * @return bool

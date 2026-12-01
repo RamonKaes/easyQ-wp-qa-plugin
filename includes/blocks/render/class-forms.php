@@ -3,7 +3,7 @@
  * Rendering of form blocks.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Blocks\Render;
@@ -38,14 +38,14 @@ defined( 'ABSPATH' ) || exit;
  * The forms are plain HTML forms that work without JavaScript; they use core
  * class names so the theme styles them.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Forms {
 
 	/**
 	 * Forms that show their errors themselves, next to the fields.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -54,7 +54,7 @@ final class Forms {
 	/**
 	 * Forms on the question page that are sent in the background and update the page in place.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -66,7 +66,7 @@ final class Forms {
 	 * Themes style fields only inside core blocks; this class and the block's style
 	 * handle in `block.json` give the forms the look of the theme's comment form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -75,7 +75,7 @@ final class Forms {
 	/**
 	 * Query variable that opens the close form of a question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -84,7 +84,7 @@ final class Forms {
 	/**
 	 * Query variable that opens the edit form of a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -93,7 +93,7 @@ final class Forms {
 	/**
 	 * Query variable that opens the answer form of a question when it is not shown right away.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -102,7 +102,7 @@ final class Forms {
 	/**
 	 * Query variable that opens the comment form of a question or answer, for the Reply buttons of comments.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -111,7 +111,7 @@ final class Forms {
 	/**
 	 * Renders the form to ask a question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -155,7 +155,7 @@ final class Forms {
 	 *
 	 * Email address, password and name are edited in the WordPress profile.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -227,7 +227,7 @@ final class Forms {
 	/**
 	 * Renders the feedback form, as `pages/feedback.php`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -268,7 +268,7 @@ final class Forms {
 	 *
 	 * Opening the page changes nothing, as mail programs and scanners open links in emails.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -349,7 +349,7 @@ final class Forms {
 	/**
 	 * Returns the avatar upload of the account form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return string
@@ -380,7 +380,7 @@ final class Forms {
 	 * its post is shown and may be commented on. A tab that stayed open while the question was
 	 * closed or the post hidden sends to a page without the form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array{form: string, target: int} $flash Message of the failed submission.
 	 * @return bool
@@ -402,7 +402,7 @@ final class Forms {
 	/**
 	 * Renders the form to answer the question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -467,7 +467,7 @@ final class Forms {
 	 * As in Question2Answer, "if no answers" does not count for the author of the question.
 	 * The form also opens when the page asks for it, or after a failed submission.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $question Question.
 	 * @return bool
@@ -487,7 +487,7 @@ final class Forms {
 	/**
 	 * Returns the site owner's text above a form, from the posting settings.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $form `ask`, `answer` or `comment`.
 	 * @return string
@@ -501,7 +501,7 @@ final class Forms {
 	/**
 	 * Renders the form to comment on the post from context.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -557,7 +557,7 @@ final class Forms {
 	/**
 	 * Returns the key of a comment form in the interactive state `commentForms`, which says whether it is open.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $post_id Question or answer of the form.
 	 * @return string
@@ -572,7 +572,7 @@ final class Forms {
 	 * Without JavaScript it is a link to the page with the form open, as the Answer button;
 	 * with JavaScript it opens the form in place.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $parent_post Question or answer the comment belongs to.
 	 * @param Post $comment     Comment the button belongs to; its author names the target, as
@@ -602,7 +602,7 @@ final class Forms {
 	/**
 	 * Renders a field that starts asking a question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @return string
@@ -616,7 +616,7 @@ final class Forms {
 	/**
 	 * Renders the search field for questions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @return string
@@ -632,7 +632,7 @@ final class Forms {
 	/**
 	 * Returns the form to edit a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post.
 	 * @return string
@@ -681,7 +681,7 @@ final class Forms {
 	 * Question2Answer shows the prompt of the setting as it is; a field needs a label, so an
 	 * empty prompt falls back to a general one.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -697,7 +697,7 @@ final class Forms {
 	 * As in Question2Answer, the close button opens the question page in the state `close`
 	 * (`?easyq_close={id}`), so the form needs no JavaScript.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $question Question.
 	 * @return string
@@ -719,7 +719,7 @@ final class Forms {
 	/**
 	 * Whether the current request asks for the close form of a question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $question Question.
 	 * @return bool
@@ -731,7 +731,7 @@ final class Forms {
 	/**
 	 * Whether the current request asks for the edit form of a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post.
 	 * @return bool
@@ -745,7 +745,7 @@ final class Forms {
 	 *
 	 * Such addresses are not indexed, as core does not index the addresses of comment replies.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */
@@ -756,7 +756,7 @@ final class Forms {
 	/**
 	 * Returns the post ID a query variable asks for.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $name Query variable.
 	 * @return int|null
@@ -771,7 +771,7 @@ final class Forms {
 	/**
 	 * Returns a form with fields and a submit button.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string               $form    Form name.
 	 * @param int                  $post_id Post the form relates to; 0 for none.
@@ -827,7 +827,7 @@ final class Forms {
 	/**
 	 * Returns a labeled form field with its error message.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string                $form       Form name.
 	 * @param string                $name       Field name.
@@ -893,7 +893,7 @@ final class Forms {
 	 * through a `<datalist>`, which browsers show and announce as the suggestions of the field.
 	 * Without JavaScript it is a plain text field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string   $form  `ask` or `edit`.
 	 * @param string   $value Current tags.
@@ -940,7 +940,7 @@ final class Forms {
 	/**
 	 * Returns the category selection of the ask form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $selected Selected category ID.
 	 * @return string
@@ -980,7 +980,7 @@ final class Forms {
 	/**
 	 * Returns the notification and anonymous author fields.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string   $form      Form name.
 	 * @param string   $notify    Label of the notification checkbox.
@@ -1038,7 +1038,7 @@ final class Forms {
 	/**
 	 * Returns the message after a failed or successful submission of a form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $form    Form name.
 	 * @param int    $post_id Post the form relates to; 0 for none.
@@ -1056,7 +1056,7 @@ final class Forms {
 	/**
 	 * Returns why the viewer cannot use a form, with login and registration links where they help.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $reason Permission error reason.
 	 * @return string
@@ -1096,7 +1096,7 @@ final class Forms {
 	 * The attributes `label`, `showLabel`, `buttonText` and `buttonPosition` work as in core, see
 	 * `render_block_core_search()`; a hidden label stays for screen readers.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string               $action        Form address.
 	 * @param string               $name          Field name.

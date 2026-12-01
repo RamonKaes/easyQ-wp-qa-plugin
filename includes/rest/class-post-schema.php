@@ -3,7 +3,7 @@
  * JSON schema of posts.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -13,14 +13,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Builds the JSON schema of questions, answers and comments in REST responses.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Post_Schema {
 
 	/**
 	 * Returns the schema of a post type.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $type `question`, `answer` or `comment`, or `post` for lists that mix them.
 	 * @return array<string, mixed>

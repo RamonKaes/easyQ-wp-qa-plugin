@@ -3,7 +3,7 @@
  * REST endpoints for comments.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -33,14 +33,14 @@ defined( 'ABSPATH' ) || exit;
  * - `PUT|PATCH /easyq/v1/comments/{id}`
  * - `DELETE /easyq/v1/comments/{id}` with `force`
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Comments_Controller extends Post_Item_Controller {
 
 	/**
 	 * Route base.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -49,7 +49,7 @@ final class Comments_Controller extends Post_Item_Controller {
 	/**
 	 * Registers the routes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register_routes(): void {
 		register_rest_route(
@@ -78,7 +78,7 @@ final class Comments_Controller extends Post_Item_Controller {
 	/**
 	 * Lists the comments on a post that the current user may see, oldest first.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -110,7 +110,7 @@ final class Comments_Controller extends Post_Item_Controller {
 	/**
 	 * Checks whether the request may read the comments of the post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -123,7 +123,7 @@ final class Comments_Controller extends Post_Item_Controller {
 	/**
 	 * Checks whether the request may read the comment.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -136,7 +136,7 @@ final class Comments_Controller extends Post_Item_Controller {
 	/**
 	 * Returns a comment.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -159,7 +159,7 @@ final class Comments_Controller extends Post_Item_Controller {
 	/**
 	 * Checks whether the request may comment on the post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -185,7 +185,7 @@ final class Comments_Controller extends Post_Item_Controller {
 	/**
 	 * Comments on a question or answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -233,7 +233,7 @@ final class Comments_Controller extends Post_Item_Controller {
 	/**
 	 * Returns the base type of the posts of the controller.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -244,7 +244,7 @@ final class Comments_Controller extends Post_Item_Controller {
 	/**
 	 * Returns the arguments of an edited comment.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
@@ -261,7 +261,7 @@ final class Comments_Controller extends Post_Item_Controller {
 	/**
 	 * Edits a comment.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post            $comment Comment.
 	 * @param Actor           $actor   The actor.
@@ -307,7 +307,7 @@ final class Comments_Controller extends Post_Item_Controller {
 	/**
 	 * Builds the schema of a comment.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */

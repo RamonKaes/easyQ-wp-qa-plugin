@@ -3,7 +3,7 @@
  * Request routing.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Frontend;
@@ -25,14 +25,14 @@ defined( 'ABSPATH' ) || exit;
  * Q&A pages are virtual: WordPress does not query posts for them, and the
  * page content comes from the block template of the route.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Router {
 
 	/**
 	 * Option that remembers a hash of the rewrite rules WordPress has stored.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -41,7 +41,7 @@ final class Router {
 	/**
 	 * Route of the current request, once resolved.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var Route|null
 	 */
@@ -50,7 +50,7 @@ final class Router {
 	/**
 	 * Hooks the router into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'init', array( $this, 'add_rewrite_rules' ) );
@@ -64,7 +64,7 @@ final class Router {
 	/**
 	 * Adds the rewrite rules.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function add_rewrite_rules(): void {
 		foreach ( Routes::rewrite_rules() as $regex => $query ) {
@@ -75,7 +75,7 @@ final class Router {
 	/**
 	 * Rebuilds the rewrite rules after they changed: a new base slug or new routes after an update.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function maybe_flush_rules(): void {
 		$hash = md5( (string) wp_json_encode( Routes::rewrite_rules() ) );
@@ -89,7 +89,7 @@ final class Router {
 	/**
 	 * Registers the query variables.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $vars Public query variables.
 	 * @return mixed
@@ -109,7 +109,7 @@ final class Router {
 	 * Without the permission to view questions the page stays, with the reason in the question
 	 * block, but its title, address and data are not printed.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Post|null
 	 */
@@ -123,7 +123,7 @@ final class Router {
 	 * Returns who views the page: the user, or a visitor with the cookie of their posts, so
 	 * that a visitor sees their own waiting post on its page, as the REST API shows it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Actor
 	 */
@@ -134,7 +134,7 @@ final class Router {
 	/**
 	 * Resolves the route of a Q&A request.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP $wp Request.
 	 */
@@ -154,7 +154,7 @@ final class Router {
 	/**
 	 * Prevents the posts query on Q&A pages; they have no WordPress posts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed    $posts Posts, or null to run the query.
 	 * @param WP_Query $query Query.
@@ -189,7 +189,7 @@ final class Router {
 	/**
 	 * Tells WordPress that Q&A pages exist even though no posts were found.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $handled Whether the 404 handling was already done.
 	 * @return mixed
@@ -221,7 +221,7 @@ final class Router {
 	/**
 	 * Keeps a page out of browser, proxy and page caches.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	private static function no_cache(): void {
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
@@ -237,7 +237,7 @@ final class Router {
 	/**
 	 * Returns the route of the current request.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Route|null Null if the request is not a Q&A page.
 	 */
@@ -249,7 +249,7 @@ final class Router {
 	 * Sets the current route. Only the tests call it; a request gets its route in
 	 * `parse_request()`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Route|null $route Route.
 	 */
@@ -260,7 +260,7 @@ final class Router {
 	/**
 	 * Resolves a route from the request variables.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string      $name    Route name.
 	 * @param string|null $arg     Route argument.
@@ -311,7 +311,7 @@ final class Router {
 	 * Decodes a part of the address once: pretty addresses reach the router as they were
 	 * sent, query parameters already decoded by PHP. `resolve()` gets decoded parts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $part Part of the address.
 	 * @return string

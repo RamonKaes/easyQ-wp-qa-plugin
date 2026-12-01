@@ -3,7 +3,7 @@
  * Q&A parts of the registration form.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Users;
@@ -20,14 +20,14 @@ defined( 'ABSPATH' ) || exit;
  * registration form: a text above the form, the profile fields marked for registration,
  * the terms to accept and the newsletter. Blocked usernames are checked by Blocked_Names.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Registration {
 
 	/**
 	 * User meta: time and text of the terms a user accepted on registration, as proof.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -36,7 +36,7 @@ final class Registration {
 	/**
 	 * Nonce action and field name.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -45,7 +45,7 @@ final class Registration {
 	/**
 	 * Hooks the parts into the registration form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'login_form_register', array( $this, 'add_message' ) );
@@ -68,7 +68,7 @@ final class Registration {
 	/**
 	 * Adds the text above the form, where Question2Answer shows it, on the registration screen only.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function add_message(): void {
 		add_filter( 'login_message', array( $this, 'message' ) );
@@ -77,7 +77,7 @@ final class Registration {
 	/**
 	 * Appends the text above the form to the message of the registration screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $message Message above the form.
 	 * @return string
@@ -103,7 +103,7 @@ final class Registration {
 	 * Outputs the profile fields, the terms and the newsletter, in the registration form and
 	 * in the sign-up form of a network.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $errors Errors of the sign-up form of a network; none for the registration form.
 	 */
@@ -166,7 +166,7 @@ final class Registration {
 	/**
 	 * Refuses registrations without accepted terms.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $errors Errors of the registration.
 	 * @return mixed
@@ -208,7 +208,7 @@ final class Registration {
 	/**
 	 * Saves the input of the registration form for a new user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 */
@@ -223,7 +223,7 @@ final class Registration {
 	 * Prints the text above the sign-up form of a network, as `message()` adds it to the
 	 * registration form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function print_signup_message(): void {
 		echo $this->message( '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- `message()` escapes the text.
@@ -233,7 +233,7 @@ final class Registration {
 	 * Refuses a sign-up of a network without accepted terms, as `validate()` refuses a
 	 * registration.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $result Result of `wpmu_validate_user_signup()`, with `errors`.
 	 * @return mixed
@@ -258,7 +258,7 @@ final class Registration {
 	 * carries the username and the email address, so that the second stage validates and keeps
 	 * it; with a nonce of its own, as the form is a new one.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $context Step of the sign-up: `validate-site` for the site form of a new
 	 *                       account; the other steps have no input of easyQ.
@@ -289,7 +289,7 @@ final class Registration {
 	/**
 	 * Keeps the input of the sign-up form of a network until the account is activated.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $meta Meta of the sign-up.
 	 * @return mixed
@@ -309,7 +309,7 @@ final class Registration {
 	 * Saves the input of the sign-up form of a network once its account is activated, on the
 	 * site it was sent on.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $user_id  ID of the new user.
 	 * @param mixed $password Password, unused.
@@ -340,7 +340,7 @@ final class Registration {
 	 * `activate()` saves it for an account alone: core then fires `wpmu_activate_blog` instead of
 	 * `wpmu_activate_user` (`wpmu_activate_signup()`).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $blog_id  ID of the new site, unused: the input belongs to the site it was sent on.
 	 * @param mixed $user_id  ID of the new user.
@@ -356,7 +356,7 @@ final class Registration {
 	/**
 	 * Returns the input of the registration or sign-up form, or null without a valid nonce.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array{fields: array<int, string>, terms: bool, terms_text: string, time: int, newsletter: bool}|null
 	 */
@@ -388,7 +388,7 @@ final class Registration {
 	 * Saves the input of a registration for a user: profile fields, the consent to the terms
 	 * with its time and text, and the request for the newsletter.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int                  $user_id User ID.
 	 * @param array<string, mixed> $input   Input, see `input()`.
@@ -432,7 +432,7 @@ final class Registration {
 	/**
 	 * Whether the registration form asks new users to accept the terms.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */
@@ -444,7 +444,7 @@ final class Registration {
 	 * Returns the label of the terms checkbox: the text of the site owner, or a sentence that
 	 * links the privacy policy page of WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string HTML.
 	 */
@@ -466,7 +466,7 @@ final class Registration {
 	/**
 	 * Returns the terms a user accepted on registration.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return array{time: int, text: string}|null
@@ -486,7 +486,7 @@ final class Registration {
 	/**
 	 * Whether a checkbox of the form was ticked.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $name Field name.
 	 * @return bool
@@ -499,7 +499,7 @@ final class Registration {
 	/**
 	 * Whether the form came with a valid nonce.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */
@@ -512,7 +512,7 @@ final class Registration {
 	/**
 	 * Returns the fields shown on registration.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return User_Field[]
 	 */

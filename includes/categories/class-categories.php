@@ -3,7 +3,7 @@
  * Category management.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Categories;
@@ -31,14 +31,14 @@ defined( 'ABSPATH' ) || exit;
  * Unlike Question2Answer, posts and counts are updated right away instead of by
  * a separate recalculation step.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Categories {
 
 	/**
 	 * Maximum depth of the category tree.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -47,7 +47,7 @@ final class Categories {
 	/**
 	 * Longest category name in characters.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -56,7 +56,7 @@ final class Categories {
 	/**
 	 * Longest slug in characters.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -65,7 +65,7 @@ final class Categories {
 	/**
 	 * Longest description in characters.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -74,7 +74,7 @@ final class Categories {
 	/**
 	 * Object cache group.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -83,7 +83,7 @@ final class Categories {
 	/**
 	 * Sets up the service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post_Repository $posts  Post storage.
 	 * @param Search          $search Search providers, told when posts change category.
@@ -94,7 +94,7 @@ final class Categories {
 	/**
 	 * Returns a category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $id Category ID.
 	 * @return Category|null
@@ -106,7 +106,7 @@ final class Categories {
 	/**
 	 * Returns all categories ordered by parent and position.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<int, Category> Categories keyed by ID.
 	 */
@@ -145,7 +145,7 @@ final class Categories {
 	/**
 	 * Returns the children of a category in order.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $parent_id Parent category ID, or null for the top level.
 	 * @return Category[]
@@ -160,7 +160,7 @@ final class Categories {
 	/**
 	 * Returns all categories depth first, each with its depth.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $parent_id Category whose descendants to return, or null for all categories.
 	 * @param int      $depth     Depth of the children of the parent; 0 for the top level.
@@ -182,7 +182,7 @@ final class Categories {
 	 * Leaves out the category itself, its subcategories, and categories so deep that
 	 * the category or one of its subcategories would be more than four levels down.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $id Category ID, or null for a new category.
 	 * @return array<int, array{0: Category, 1: int}> Categories depth first, each with its depth.
@@ -202,7 +202,7 @@ final class Categories {
 	/**
 	 * Returns a category and its ancestors, from the top level down.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $id Category ID.
 	 * @return Category[] Empty if the category does not exist.
@@ -228,7 +228,7 @@ final class Categories {
 	/**
 	 * Returns the IDs of a category and all categories below it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $id Category ID.
 	 * @return int[]
@@ -245,7 +245,7 @@ final class Categories {
 	/**
 	 * Returns the category with the given slugs from the top level down.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string[] $slugs Slugs, e.g. `array( 'software', 'WordPress' )`.
 	 * @return Category|null
@@ -268,7 +268,7 @@ final class Categories {
 	 * Without a slug, the slug is derived from the name; if that one cannot be used,
 	 * `category-{slug}` and then `category-1`, `category-2`, … are tried, as in Question2Answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $parent_id   Parent category ID, or null for the top level.
 	 * @param string   $title       Name.
@@ -340,7 +340,7 @@ final class Categories {
 	/**
 	 * Changes name, slug and description of a category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $id          Category ID.
 	 * @param string $title       Name.
@@ -360,7 +360,7 @@ final class Categories {
 	/**
 	 * Moves a category to another parent, at the end of its new siblings.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int      $id            Category ID.
 	 * @param int|null $new_parent_id New parent category ID, or null for the top level.
@@ -383,7 +383,7 @@ final class Categories {
 	 * it and its subcategories get their new category path, and the question counts
 	 * of all affected categories are recalculated.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int      $id          Category ID.
 	 * @param string   $title       Name.
@@ -442,7 +442,7 @@ final class Categories {
 	/**
 	 * Moves a category to a position among its siblings.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $id       Category ID.
 	 * @param int $position New position, starting at 1; values out of range are clamped.
@@ -464,7 +464,7 @@ final class Categories {
 	/**
 	 * Deletes a category without subcategories.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int      $id          Category ID.
 	 * @param int|null $reassign_to Category that receives the posts, or null to leave them without a category.
@@ -507,7 +507,7 @@ final class Categories {
 	 * Only posts directly in the category move, not those in its subcategories, as in
 	 * Question2Answer. Used to give questions a category or subcategory they lack.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $id          Category ID, or null for posts without a category.
 	 * @param int|null $reassign_to Target category ID, or null for no category.
@@ -531,7 +531,7 @@ final class Categories {
 	/**
 	 * Moves all posts of a category to another category, without recounting.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $id          Category ID, or null for posts without a category.
 	 * @param int|null $reassign_to Target category ID, or null for no category.
@@ -559,7 +559,7 @@ final class Categories {
 	/**
 	 * Returns the number of questions directly in a category, not counting its subcategories.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $id Category ID, or null for questions without a category.
 	 * @return int
@@ -584,7 +584,7 @@ final class Categories {
 	 * category must not have subcategories. A question that keeps its category is
 	 * always accepted, as is a question without a category that stays without one.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null  $category_id Chosen category ID, or null for none.
 	 * @param Post|null $question    Question being edited, or null for a new question.
@@ -617,7 +617,7 @@ final class Categories {
 	/**
 	 * Recalculates the number of visible questions in categories, including their subcategories.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int[] $ids Category IDs.
 	 */
@@ -651,7 +651,7 @@ final class Categories {
 	/**
 	 * Recalculates the backpaths of categories.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int[] $ids Category IDs.
 	 */
@@ -680,7 +680,7 @@ final class Categories {
 	/**
 	 * Clears the category cache.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function forget(): void {
 		wp_cache_delete( 'all', self::CACHE_GROUP );
@@ -689,7 +689,7 @@ final class Categories {
 	/**
 	 * Validates the fields of a category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $id          Category ID, or null for a new category.
 	 * @param int|null $parent_id   Parent category ID.
@@ -734,7 +734,7 @@ final class Categories {
 	/**
 	 * Returns the IDs of a category and its ancestors.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $id Category ID, or null for none.
 	 * @return int[]
@@ -746,7 +746,7 @@ final class Categories {
 	/**
 	 * Checks a slug.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $id        Category ID, or null for a new category.
 	 * @param int|null $parent_id Parent category ID.
@@ -779,7 +779,7 @@ final class Categories {
 	 *
 	 * Tries the given slug, then `category-{slug}`, then `category-1`, `category-2`, …
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $parent_id Parent category ID.
 	 * @param string   $slug      Slug derived from the name.
@@ -808,7 +808,7 @@ final class Categories {
 	 * Moves a category to another parent, at the end of its new siblings, and updates
 	 * the posts and counts that depend on it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int      $id        Category ID.
 	 * @param int|null $parent_id New parent category ID, or null for the top level.
@@ -840,7 +840,7 @@ final class Categories {
 	/**
 	 * Checks whether a sibling already uses a slug.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $parent_id Parent category ID.
 	 * @param string   $slug      Slug.
@@ -860,7 +860,7 @@ final class Categories {
 	/**
 	 * Returns the number of levels of a category and its subcategories.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $id Category ID.
 	 * @return int 1 for a category without subcategories.
@@ -877,7 +877,7 @@ final class Categories {
 	/**
 	 * Returns the highest position among the children of a category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $parent_id Parent category ID.
 	 * @return int 0 if there are no children.
@@ -891,7 +891,7 @@ final class Categories {
 	/**
 	 * Stores positions 1, 2, 3, … for categories in the given order.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int[] $ids Category IDs in their new order.
 	 */

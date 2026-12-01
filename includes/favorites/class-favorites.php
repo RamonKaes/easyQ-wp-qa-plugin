@@ -3,7 +3,7 @@
  * Favorites of users.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Favorites;
@@ -27,14 +27,14 @@ defined( 'ABSPATH' ) || exit;
  *
  * Ported from Question2Answer `qa-include/app/favorites.php` and `db/favorites.php`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Favorites {
 
 	/**
 	 * Entity codes of the table by type name.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string>
 	 */
@@ -48,7 +48,7 @@ final class Favorites {
 	/**
 	 * Prefixes of the events by type name.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string>
 	 */
@@ -62,7 +62,7 @@ final class Favorites {
 	/**
 	 * Favorites loaded during the current request, keyed by `user:code`, as lists of entity IDs.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, int[]>
 	 */
@@ -71,7 +71,7 @@ final class Favorites {
 	/**
 	 * Sets up the service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post_Repository $posts      Post storage.
 	 * @param Categories      $categories Categories.
@@ -85,7 +85,7 @@ final class Favorites {
 	/**
 	 * Hooks the service into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'easyq_deleted_question', array( self::class, 'question_deleted' ) );
@@ -94,7 +94,7 @@ final class Favorites {
 	/**
 	 * Removes a deleted question from all favorites.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $params Event parameters with `post_id`.
 	 */
@@ -105,7 +105,7 @@ final class Favorites {
 	/**
 	 * Returns the stored ID of an entity, if it exists and can be a favorite.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string     $type    Type name.
 	 * @param int|string $id      ID, for tags the name.
@@ -144,7 +144,7 @@ final class Favorites {
 	/**
 	 * Tells why a user may not add or remove a favorite.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor      $actor    User.
 	 * @param string     $type     Type name.
@@ -176,7 +176,7 @@ final class Favorites {
 	/**
 	 * Adds or removes a favorite and reports the event, as `qa_user_favorite_set()` does.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor      $actor    Logged in user.
 	 * @param string     $type     Type name.
@@ -222,7 +222,7 @@ final class Favorites {
 	/**
 	 * Checks whether a user has a favorite.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int        $user_id User ID.
 	 * @param string     $type    Type name.
@@ -238,7 +238,7 @@ final class Favorites {
 	/**
 	 * Returns all favorites of a type of a user, newest entity first.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $user_id User ID.
 	 * @param string $type    Type name.
@@ -267,7 +267,7 @@ final class Favorites {
 	 * A followed user may leave the site or the Q&A area later; lists show only those
 	 * whose profile is still shown, as `User_Query::is_shown()` decides.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return int[] User IDs.
@@ -279,7 +279,7 @@ final class Favorites {
 	/**
 	 * Returns the tags a user follows.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return array<int, array{name: string, count: int}>
@@ -312,7 +312,7 @@ final class Favorites {
 	/**
 	 * Removes an entity that no longer exists from all favorites.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $type Type name.
 	 * @param int    $id   Entity ID.

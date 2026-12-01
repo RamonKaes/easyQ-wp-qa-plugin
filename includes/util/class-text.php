@@ -3,7 +3,7 @@
  * Text processing helpers.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Util;
@@ -17,14 +17,14 @@ defined( 'ABSPATH' ) || exit;
  * The functions work on UTF-8 strings; the regular expressions match bytes, as
  * in Question2Answer, which is safe because all separators are ASCII.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Text {
 
 	/**
 	 * Characters that separate words in the search index. `$ & - _ # % @` are not separators.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -33,7 +33,7 @@ final class Text {
 	/**
 	 * Characters that separate words in block word lists. `*` is a wildcard, not a separator.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -42,7 +42,7 @@ final class Text {
 	/**
 	 * Largest part of an expression of block words, in bytes, that PCRE compiles with room to spare.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -51,7 +51,7 @@ final class Text {
 	/**
 	 * Thai, Chinese, Japanese and Korean ideographs in UTF-8; each one is treated as a word.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -60,7 +60,7 @@ final class Text {
 	/**
 	 * HTML elements that end a line when extracting text.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -69,7 +69,7 @@ final class Text {
 	/**
 	 * HTML elements that end a paragraph when extracting text.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -78,7 +78,7 @@ final class Text {
 	/**
 	 * Unicode punctuation converted to ASCII before splitting words.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string>
 	 */
@@ -140,7 +140,7 @@ final class Text {
 	/**
 	 * Splits a string into words.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $text            Input text.
 	 * @param bool   $lowercase       Whether to convert the words to lowercase.
@@ -183,7 +183,7 @@ final class Text {
 	/**
 	 * Parses tags as entered by a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $input           Tags entered in a form field.
 	 * @param bool   $comma_separated Whether tags are separated by commas (and may contain spaces).
@@ -198,7 +198,7 @@ final class Text {
 	/**
 	 * Normalizes tags passed programmatically as an array or comma-separated string.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string|string[] $tags Tags.
 	 * @return string[] Unique lowercase tags, each as tag() normalizes it.
@@ -218,7 +218,7 @@ final class Text {
 	 * U+2069): a tag is printed inside other text without isolation, so such a control would turn
 	 * the text after it around.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $tag Tag as typed or as read from an address.
 	 * @return string The tag, or '' if nothing is left.
@@ -232,7 +232,7 @@ final class Text {
 	/**
 	 * Normalizes tags with tag() and drops empty ones and repeats.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string[] $tags Tags.
 	 * @return string[]
@@ -244,7 +244,7 @@ final class Text {
 	/**
 	 * Converts tags into the string stored in the database.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string[] $tags Tags.
 	 * @return string
@@ -256,7 +256,7 @@ final class Text {
 	/**
 	 * Converts a stored tag string into tags.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string|null $tag_string Stored tag string.
 	 * @return string[]
@@ -268,7 +268,7 @@ final class Text {
 	/**
 	 * Extracts the plain text of post content, used for indexing and length checks.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $content Stored content.
 	 * @param string $format  Content format: '' for plain text or 'html'.
@@ -308,7 +308,7 @@ final class Text {
 	/**
 	 * Splits a block word list as entered by the site owner.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $words Block words separated by spaces, commas or other punctuation; `*` is a wildcard.
 	 * @return string[]
@@ -322,7 +322,7 @@ final class Text {
 	/**
 	 * Builds a regular expression fragment that matches the block words.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $words Block words, see block_words_explode().
 	 * @return string Fragment for block_words_match_all(), or '' if there are no block words.
@@ -356,7 +356,7 @@ final class Text {
 	 * (`qa_block_words_to_preg()`), three stars and a long word reach the backtrack limit of
 	 * PCRE, and the censoring stops without a word.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $word Lowercase block word.
 	 * @return string
@@ -379,7 +379,7 @@ final class Text {
 	/**
 	 * Finds all block words in a string.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $text  Text to search.
 	 * @param string $regex Fragment from block_words_to_regex().
@@ -434,7 +434,7 @@ final class Text {
 	 * builds one expression and stops censoring silently. The alternatives are split at the
 	 * top level, outside escapes and groups, into parts of at most `MAX_REGEX_PART` bytes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $regex Fragment from block_words_to_regex().
 	 * @return string[]
@@ -484,7 +484,7 @@ final class Text {
 	/**
 	 * Replaces block words with a repeated character.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $text      Text to censor.
 	 * @param string $regex     Fragment from block_words_to_regex().
@@ -506,7 +506,7 @@ final class Text {
 	/**
 	 * Shortens a string to a single line, removing words from about two thirds into it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $text     Text to shorten.
 	 * @param int    $length   Maximum length in characters.
@@ -551,7 +551,7 @@ final class Text {
 	/**
 	 * Returns the length of a string in characters.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $text Input string.
 	 * @return int
@@ -563,7 +563,7 @@ final class Text {
 	/**
 	 * Converts a string to lowercase.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $text Input string.
 	 * @return string
@@ -580,7 +580,7 @@ final class Text {
 	 * that lower case never changes the length (`qa_block_words_match_all()`), and with such a
 	 * character the stars of block words landed beside the word or past the end of the text.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $text Text.
 	 * @return string
@@ -615,7 +615,7 @@ final class Text {
 	 * invalid UTF-8, control characters, and line breaks and tabs (spaces, as
 	 * `sanitize_text_field()` does).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $text Text.
 	 * @return string
@@ -634,7 +634,7 @@ final class Text {
 	 * `&lt;`. Removed are invalid UTF-8 and control characters other than line breaks and tabs;
 	 * line breaks become `\n`, as `sanitize_textarea_field()` keeps them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $text Text.
 	 * @return string

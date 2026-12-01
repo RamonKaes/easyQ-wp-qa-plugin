@@ -3,7 +3,7 @@
  * Built-in search engine.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Search;
@@ -25,14 +25,14 @@ defined( 'ABSPATH' ) || exit;
  * Ported from Question2Answer `qa-include/plugins/qa-search-basic.php` and the
  * search query in `qa-include/db/selects.php`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Basic_Search implements Search_Provider {
 
 	/**
 	 * Words that appear in this many posts or more are ignored.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -41,7 +41,7 @@ final class Basic_Search implements Search_Provider {
 	/**
 	 * Longest indexed word in characters; longer words are truncated.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -50,7 +50,7 @@ final class Basic_Search implements Search_Provider {
 	/**
 	 * Highest stored count of a word within one post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -59,7 +59,7 @@ final class Basic_Search implements Search_Provider {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function id(): string {
 		return 'basic';
@@ -68,7 +68,7 @@ final class Basic_Search implements Search_Provider {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function label(): string {
 		return __( 'Built-in search', 'easyq' );
@@ -77,7 +77,7 @@ final class Basic_Search implements Search_Provider {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Indexed_Post $post Post data to index.
 	 */
@@ -149,7 +149,7 @@ final class Basic_Search implements Search_Provider {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $post_id Post ID.
 	 */
@@ -180,7 +180,7 @@ final class Basic_Search implements Search_Provider {
 	 *
 	 * The built-in search ignores categories.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int      $post_id     Post ID.
 	 * @param int|null $category_id New category ID.
@@ -191,7 +191,7 @@ final class Basic_Search implements Search_Provider {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string   $query   Search query as entered by the user.
 	 * @param int      $start   Offset of the first result.
@@ -267,7 +267,7 @@ final class Basic_Search implements Search_Provider {
 	/**
 	 * Splits text into lowercase index words of limited length.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $text Text.
 	 * @return string[]
@@ -279,7 +279,7 @@ final class Basic_Search implements Search_Provider {
 	/**
 	 * Truncates a word to the longest length the index stores.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $word Word.
 	 * @return string
@@ -291,7 +291,7 @@ final class Basic_Search implements Search_Provider {
 	/**
 	 * Maps words to their IDs in the words table.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string[] $words  Words.
 	 * @param bool     $create Whether to add missing words.
@@ -333,7 +333,7 @@ final class Basic_Search implements Search_Provider {
 	/**
 	 * Picks the IDs of some words.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, int> $word_ids IDs keyed by word.
 	 * @param string[]           $words    Words to pick.
@@ -346,7 +346,7 @@ final class Basic_Search implements Search_Provider {
 	/**
 	 * Recalculates how many posts use each word in an index.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $index        Index table name without prefix.
 	 * @param string $count_column Count column in the words table.
@@ -377,7 +377,7 @@ final class Basic_Search implements Search_Provider {
 	/**
 	 * Finds users whose public name matches query words or the whole query.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string[] $words Query words.
 	 * @param string   $query Whole query, for names with spaces.
@@ -405,7 +405,7 @@ final class Basic_Search implements Search_Provider {
 	/**
 	 * Converts a result row and picks the best matching part.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param object $row Result row with question_id, score and match_parts.
 	 * @return Search_Result

@@ -5,7 +5,7 @@
  * ESLint 9 reads neither `.eslintignore` nor `.gitignore`, so the traces of Playwright under
  * `artifacts/` would be linted after an end-to-end run.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 const defaultConfig = require( '@wordpress/scripts/config/eslint.config.cjs' );
 

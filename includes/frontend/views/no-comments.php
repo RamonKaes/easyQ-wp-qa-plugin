@@ -5,7 +5,7 @@
  * Answers and comments on Q&A pages come from easyQ blocks.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 defined( 'ABSPATH' ) || exit;

@@ -3,7 +3,7 @@
  * Post content output.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Posts;
@@ -20,14 +20,14 @@ defined( 'ABSPATH' ) || exit;
  * breaks become paragraphs and web addresses become links; HTML content is
  * filtered as core filters what users write, see `kses()`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Content_Renderer {
 
 	/**
 	 * Tags that end a line or a paragraph; words do not continue across them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -36,7 +36,7 @@ final class Content_Renderer {
 	/**
 	 * Returns the HTML of post content.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $content Stored content.
 	 * @param string $format  Content format: '' or 'html'.
@@ -65,7 +65,7 @@ final class Content_Renderer {
 	 * get the post filter core applies to contributors. Both lose the directives of the
 	 * Interactivity API, see `kses_post()`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $content HTML.
 	 * @param string $type    Base type of the post, see `Post::base_type()`.
@@ -89,7 +89,7 @@ final class Content_Renderer {
 	 * of someone else easyQ prints there goes through here: posts, the affixes of blocks,
 	 * the texts above forms and the notices.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $html HTML.
 	 * @return string
@@ -101,7 +101,7 @@ final class Content_Renderer {
 	/**
 	 * Removes every attribute that starts with `data-wp-`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $html HTML.
 	 * @return string
@@ -120,7 +120,7 @@ final class Content_Renderer {
 	/**
 	 * Returns a title or other plain text with block words censored.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $text Text.
 	 * @return string
@@ -138,7 +138,7 @@ final class Content_Renderer {
 	 * (`da<b></b>rn`) is found; block tags and entities separate words, so `&amp;` is never
 	 * taken for the word `amp`. Each character of a word becomes one `*`; tags stay.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $html HTML.
 	 * @return string
@@ -188,7 +188,7 @@ final class Content_Renderer {
 	/**
 	 * Adds the link attributes the site wants to links created from addresses.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $html HTML with links.
 	 * @return string
@@ -214,7 +214,7 @@ final class Content_Renderer {
 	 * `nofollow` except for a link to the site itself (`wp_rel_callback()`), with `noopener`
 	 * for a new window.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string   $href       Address of the link.
 	 * @param string[] $existing   Values the link has.
@@ -231,7 +231,7 @@ final class Content_Renderer {
 	 * Marks the links of HTML users wrote as `wp_rel_ugc()` does, and opens them in a new
 	 * window as the links of plain text when the site wants it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $html HTML.
 	 * @return string
@@ -256,7 +256,7 @@ final class Content_Renderer {
 	/**
 	 * Returns the regular expression for the block words of the site.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */

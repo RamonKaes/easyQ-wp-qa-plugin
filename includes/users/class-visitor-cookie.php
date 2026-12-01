@@ -3,7 +3,7 @@
  * Cookie of anonymous authors.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Users;
@@ -22,14 +22,14 @@ defined( 'ABSPATH' ) || exit;
  * who only read. It contains a random number and is listed in the privacy
  * policy text of the plugin.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Visitor_Cookie {
 
 	/**
 	 * Cookie name.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -38,7 +38,7 @@ final class Visitor_Cookie {
 	/**
 	 * Returns the ID of the visitor cookie of the current request.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int|null Null if the visitor has no valid cookie.
 	 */
@@ -63,7 +63,7 @@ final class Visitor_Cookie {
 	 * the site asks for it (`show_comments_cookies_opt_in`). Without consent a known cookie is
 	 * still used, but not renewed, and no new one is set.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor   The visitor.
 	 * @param bool  $consent Whether the visitor agreed to be remembered in this browser.

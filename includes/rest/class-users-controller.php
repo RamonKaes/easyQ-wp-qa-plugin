@@ -3,7 +3,7 @@
  * REST endpoints for Q&A user profiles.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -45,14 +45,14 @@ defined( 'ABSPATH' ) || exit;
  * activity counts and the profile fields the viewer may see; and, for those who may approve,
  * block and unblock the user, whether the user waits for approval or is blocked.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Users_Controller extends Controller {
 
 	/**
 	 * Route base.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -61,7 +61,7 @@ final class Users_Controller extends Controller {
 	/**
 	 * Whether the items can be read one by one, so that responses link to them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var bool
 	 */
@@ -70,7 +70,7 @@ final class Users_Controller extends Controller {
 	/**
 	 * Registers the routes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register_routes(): void {
 		register_rest_route(
@@ -186,7 +186,7 @@ final class Users_Controller extends Controller {
 	 * in the same way, by field (`rest_cannot_edit_roles` in
 	 * `WP_REST_Users_Controller::update_item_permissions_check()`).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -234,7 +234,7 @@ final class Users_Controller extends Controller {
 	 * Approves, blocks or unblocks a user, and responds with the profile in the edit context, as
 	 * core responds to a change of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -268,7 +268,7 @@ final class Users_Controller extends Controller {
 	/**
 	 * Checks whether the request may see the requested user list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -289,7 +289,7 @@ final class Users_Controller extends Controller {
 	/**
 	 * Lists users.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -324,7 +324,7 @@ final class Users_Controller extends Controller {
 	/**
 	 * Checks whether the request may see the Q&A area.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -337,7 +337,7 @@ final class Users_Controller extends Controller {
 	/**
 	 * Returns a profile.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -361,7 +361,7 @@ final class Users_Controller extends Controller {
 	/**
 	 * Checks whether the request comes from a logged-in user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -374,7 +374,7 @@ final class Users_Controller extends Controller {
 	/**
 	 * Returns the profile of the current user, with all profile fields.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -393,7 +393,7 @@ final class Users_Controller extends Controller {
 	/**
 	 * Checks whether the current user may change their profile.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -411,7 +411,7 @@ final class Users_Controller extends Controller {
 	/**
 	 * Changes the profile fields and the avatar of the current user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -506,7 +506,7 @@ final class Users_Controller extends Controller {
 	/**
 	 * Returns a profile.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_User $user       User.
 	 * @param bool    $details    Whether to include profile fields, rank and activity counts.
@@ -579,7 +579,7 @@ final class Users_Controller extends Controller {
 	/**
 	 * Returns the uploaded avatar of a request.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -593,7 +593,7 @@ final class Users_Controller extends Controller {
 	/**
 	 * Prepares a user for the response; the `embed` context leaves out profile fields and counts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed           $item    User.
 	 * @param WP_REST_Request $request Request.
@@ -612,7 +612,7 @@ final class Users_Controller extends Controller {
 	/**
 	 * Builds the schema of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */

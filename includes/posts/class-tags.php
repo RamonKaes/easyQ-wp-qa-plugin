@@ -3,7 +3,7 @@
  * Tag lists.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Posts;
@@ -18,14 +18,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Lists tags by popularity, optionally completing a prefix.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Tags {
 
 	/**
 	 * Lists tags used by visible questions, most used first.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $prefix Only tags starting with this text; empty for all.
 	 * @param int    $page   Page number, starting at 1.
@@ -68,7 +68,7 @@ final class Tags {
 	/**
 	 * Tells whether a tag is used by a visible question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $tag Tag.
 	 * @return bool

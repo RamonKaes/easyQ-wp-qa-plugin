@@ -3,7 +3,7 @@
  * Moderation screen.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Admin;
@@ -30,7 +30,7 @@ defined( 'ABSPATH' ) || exit;
  * `admin/hidden` and `ip/{ip}`. Every action goes through the REST API, so the
  * same checks apply as on the site.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Posts_Screen {
 
@@ -38,7 +38,7 @@ final class Posts_Screen {
 	 * The list table, built when the screen loads, as `wp-admin/edit.php` builds its own, so
 	 * that Screen Options can offer its columns.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var Posts_List_Table|null
 	 */
@@ -47,7 +47,7 @@ final class Posts_Screen {
 	/**
 	 * Page slug of the screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -56,7 +56,7 @@ final class Posts_Screen {
 	/**
 	 * User option with the number of posts per page, set under Screen Options.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -65,7 +65,7 @@ final class Posts_Screen {
 	/**
 	 * Number of posts per page until a user sets one, as on core's list screens.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -74,7 +74,7 @@ final class Posts_Screen {
 	/**
 	 * Actions of the IP address panel.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -83,7 +83,7 @@ final class Posts_Screen {
 	/**
 	 * Hooks the screen into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'add_menu' ), 10 );
@@ -96,7 +96,7 @@ final class Posts_Screen {
 	/**
 	 * Removes the result of an action from the address once it is shown, as core does.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $args Query arguments.
 	 * @return mixed
@@ -113,7 +113,7 @@ final class Posts_Screen {
 	/**
 	 * Adds the screen to the easyQ menu, with the number of posts awaiting approval.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function add_menu(): void {
 		$count = current_user_can( Capabilities::MODERATE ) ? Services::moderation_query()->count( Actor::current(), 'pending' ) : 0;
@@ -137,7 +137,7 @@ final class Posts_Screen {
 	/**
 	 * Adds the number of posts awaiting approval to the admin bar.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_Admin_Bar $admin_bar Admin bar.
 	 */
@@ -169,7 +169,7 @@ final class Posts_Screen {
 	/**
 	 * Returns the address of the screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, int|string> $args Query arguments.
 	 * @return string
@@ -181,7 +181,7 @@ final class Posts_Screen {
 	/**
 	 * Returns the address of a row action, with its nonce and the current filters.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $action Action.
 	 * @param int    $id     Post ID.
@@ -203,7 +203,7 @@ final class Posts_Screen {
 	/**
 	 * Carries out a row, bulk or IP action before the screen is shown, then redirects.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function load(): void {
 		// Help as core's screens give it.
@@ -253,7 +253,7 @@ final class Posts_Screen {
 	 * Returns the address of the list without `_wpnonce` and `_wp_http_referer` after a filter or
 	 * search, as `wp-admin/edit.php` redirects, or null if there is nothing to remove.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string|null
 	 */
@@ -272,7 +272,7 @@ final class Posts_Screen {
 	 * Saves the number of posts per page from Screen Options, within the range core allows
 	 * for its own lists.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed  $screen_option Value to save; false to skip saving.
 	 * @param string $option        Option name.
@@ -288,7 +288,7 @@ final class Posts_Screen {
 	/**
 	 * Carries out the requested action.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string|null Address to go to afterwards, or null if nothing was requested.
 	 */
@@ -360,7 +360,7 @@ final class Posts_Screen {
 	/**
 	 * Renders the screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function render(): void {
 		$filters = self::filters();
@@ -396,7 +396,7 @@ final class Posts_Screen {
 	/**
 	 * Renders the result of the last action.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	private function render_notice(): void {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Only shows the result of an action that was checked before.
@@ -462,7 +462,7 @@ final class Posts_Screen {
 	 * Unlike Question2Answer, the host name is not looked up, which would be a
 	 * request to a name server.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $ip IP address.
 	 */
@@ -504,7 +504,7 @@ final class Posts_Screen {
 	/**
 	 * Returns the filters of the current request.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array{view: string, type: string, category_id: int|null, user_id: int|null, ip: string|null, search: string, month: string}
 	 */
@@ -531,7 +531,7 @@ final class Posts_Screen {
 	/**
 	 * Returns the query arguments of filters that are set.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array{view: string, type: string, category_id: int|null, user_id: int|null, ip: string|null, search: string, month: string} $filters Filters.
 	 * @return array<string, int|string>

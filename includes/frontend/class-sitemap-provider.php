@@ -3,7 +3,7 @@
  * Q&A pages in the WordPress sitemaps.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Frontend;
@@ -26,14 +26,14 @@ defined( 'ABSPATH' ) || exit;
  * Only what visitors may see is listed. Profiles are left out by default because they
  * are pages about people (privacy by default); the setting `sitemap_users` adds them.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Sitemap_Provider extends WP_Sitemaps_Provider {
 
 	/**
 	 * Sets up the provider.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function __construct() {
 		$this->name        = 'easyq';
@@ -44,7 +44,7 @@ final class Sitemap_Provider extends WP_Sitemaps_Provider {
 	 * Registers the provider as core asks plugins to (`wp_register_sitemap_provider()`), when the
 	 * sitemaps of core start (`wp_sitemaps_init`).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function register(): void {
 		add_action( 'wp_sitemaps_init', array( self::class, 'add_provider' ) );
@@ -53,7 +53,7 @@ final class Sitemap_Provider extends WP_Sitemaps_Provider {
 	/**
 	 * Adds the provider to the sitemaps of core.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function add_provider(): void {
 		wp_register_sitemap_provider( 'easyq', new self() );
@@ -62,7 +62,7 @@ final class Sitemap_Provider extends WP_Sitemaps_Provider {
 	/**
 	 * Returns the subtypes: one sitemap per kind of Q&A page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, object> Subtypes keyed by name.
 	 */
@@ -87,7 +87,7 @@ final class Sitemap_Provider extends WP_Sitemaps_Provider {
 	/**
 	 * Returns the addresses of a sitemap page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $page_num       Page number, starting at 1.
 	 * @param string $object_subtype Subtype, see get_object_subtypes().
@@ -102,7 +102,7 @@ final class Sitemap_Provider extends WP_Sitemaps_Provider {
 		 * Filters the entries of a page of a sitemap of the Q&A area before they are loaded,
 		 * as `wp_sitemaps_posts_pre_url_list` does for posts.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array<int, array<string, string>>|null $url_list       Entries, or null to load them.
 		 * @param string                                 $object_subtype `questions`, `tags`, `categories` or `users`.
@@ -128,7 +128,7 @@ final class Sitemap_Provider extends WP_Sitemaps_Provider {
 	/**
 	 * Returns the number of pages of a sitemap.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $object_subtype Subtype.
 	 * @return int
@@ -156,7 +156,7 @@ final class Sitemap_Provider extends WP_Sitemaps_Provider {
 	/**
 	 * Returns visible questions, oldest first, so pages stay stable when questions are added.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $offset Questions to skip.
 	 * @param int $limit  Maximum number of questions.
@@ -190,7 +190,7 @@ final class Sitemap_Provider extends WP_Sitemaps_Provider {
 	/**
 	 * Returns tags used by visible questions, most used first.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $page  Page number.
 	 * @param int $limit Tags per page.
@@ -206,7 +206,7 @@ final class Sitemap_Provider extends WP_Sitemaps_Provider {
 	/**
 	 * Returns the categories.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $offset Categories to skip.
 	 * @param int $limit  Maximum number of categories.
@@ -224,7 +224,7 @@ final class Sitemap_Provider extends WP_Sitemaps_Provider {
 	/**
 	 * Returns the profiles of users who took part in the Q&A area, by points.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $offset Users to skip.
 	 * @param int $limit  Maximum number of users.
@@ -251,7 +251,7 @@ final class Sitemap_Provider extends WP_Sitemaps_Provider {
 	/**
 	 * Returns the categories the sitemap lists: those with questions, as core leaves out empty terms.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return list<\EasyQ\Categories\Category>
 	 */
@@ -262,7 +262,7 @@ final class Sitemap_Provider extends WP_Sitemaps_Provider {
 	/**
 	 * Filters an entry of a sitemap of the Q&A area, as `wp_sitemaps_posts_entry` does for posts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, string> $entry          Entry with `loc` and maybe `lastmod`.
 	 * @param string                $object_subtype `questions`, `tags`, `categories` or `users`.
@@ -273,7 +273,7 @@ final class Sitemap_Provider extends WP_Sitemaps_Provider {
 		/**
 		 * Filters an entry of a sitemap of the Q&A area.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array<string, string> $entry          Entry with `loc` and maybe `lastmod`.
 		 * @param string                $object_subtype `questions`, `tags`, `categories` or `users`.

@@ -3,7 +3,7 @@
  * WP-CLI commands.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\CLI;
@@ -18,14 +18,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Manages easyQ from the command line.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Command {
 
 	/**
 	 * Tool that deletes posts, which the command runs only when it is named.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -34,7 +34,7 @@ final class Command {
 	/**
 	 * Registers the commands with WP-CLI.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function register(): void {
 		WP_CLI::add_command( 'easyq', self::class );
@@ -76,7 +76,7 @@ final class Command {
 	 *     # Delete hidden posts without answers or comments, without asking.
 	 *     $ wp easyq recalc delete-hidden --yes
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string[]                   $args       Tools, with hyphens.
 	 * @param array<string, bool|string> $assoc_args Flags.
@@ -117,7 +117,7 @@ final class Command {
 	/**
 	 * Runs a tool to the end, with a progress bar for each step that has items.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Tools  $runner Tools.
 	 * @param Actor  $actor  Who runs the tool.

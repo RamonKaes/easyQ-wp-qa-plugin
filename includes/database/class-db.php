@@ -3,7 +3,7 @@
  * Database access.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Database;
@@ -18,14 +18,14 @@ defined( 'ABSPATH' ) || exit;
  * so the coding standards check every statement; these methods only give the
  * results their types.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class DB {
 
 	/**
 	 * Attempts of a query of derived data that MySQL breaks off in a deadlock.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -34,7 +34,7 @@ final class DB {
 	/**
 	 * Returns the WordPress database object.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return \wpdb
 	 */
@@ -52,7 +52,7 @@ final class DB {
 	/**
 	 * Returns the current time in UTC, in MySQL format.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -63,7 +63,7 @@ final class DB {
 	/**
 	 * Returns the row of a wpdb::get_row() call.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $row Result of wpdb::get_row().
 	 * @return object|null
@@ -75,7 +75,7 @@ final class DB {
 	/**
 	 * Returns the rows of a wpdb::get_results() call.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $rows Result of wpdb::get_results().
 	 * @return object[]
@@ -87,7 +87,7 @@ final class DB {
 	/**
 	 * Returns the values of a wpdb::get_col() call as integers.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $values Result of wpdb::get_col().
 	 * @return int[]
@@ -99,7 +99,7 @@ final class DB {
 	/**
 	 * Inserts a row.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string                    $table  Full table name.
 	 * @param array<string, mixed>      $data   Column values.
@@ -128,7 +128,7 @@ final class DB {
 	 * The callers run `wpdb::query()` with `wpdb::prepare()` themselves, in the callback, so
 	 * that the statement and its placeholders stay in one place.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param callable(): (int|bool) $query Runs the query and returns what `wpdb::query()` returns.
 	 */

@@ -3,7 +3,7 @@
  * Settings fields.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Settings;
@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
  * setting gets a field once the feature behind it works; settings without a field
  * keep their stored value.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @phpstan-type Field array{type: string, label: string, description?: string, min?: int, max?: int, choices?: array<int|string, string>, parent?: string, owner?: bool, short?: string}
  */
@@ -33,7 +33,7 @@ final class Fields {
 	/**
 	 * Key of the fingerprints of the values as the settings screen loaded them, see fingerprint().
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -42,7 +42,7 @@ final class Fields {
 	/**
 	 * Longest user title in characters.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -52,7 +52,7 @@ final class Fields {
 	 * Permission settings with the widest and narrowest allowed threshold, and whether
 	 * the thresholds with a points minimum are allowed (from Question2Answer).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, array{0: int, 1: int, 2: bool}>
 	 */
@@ -86,7 +86,7 @@ final class Fields {
 	/**
 	 * Returns the settings sections that have a tab, with their titles.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, string>
 	 */
@@ -109,7 +109,7 @@ final class Fields {
 	 * Returns every settings section with a screen, with its title: the tabs of the
 	 * settings screen and the points.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, string>
 	 */
@@ -120,7 +120,7 @@ final class Fields {
 	/**
 	 * Returns the fields of a section in display order.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $section Section name.
 	 * @return array<string, array> Fields keyed by setting name.
@@ -152,7 +152,7 @@ final class Fields {
 	 * unless the plugin sets them through Options::update(); submitted keys that are
 	 * no setting at all are dropped. A field that is not passed keeps its stored value.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $section Section name.
 	 * @param mixed  $input   Submitted values keyed by setting name.
@@ -205,7 +205,7 @@ final class Fields {
 	 * Returns the fingerprint of a value, which the settings screen sends with each field as
 	 * it loaded it (`LOADED`), so that saving can tell what changed elsewhere meanwhile.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $value Value of a setting.
 	 * @return string
@@ -222,7 +222,7 @@ final class Fields {
 	 * administrators, which Question2Answer does not let administrators do. Without a
 	 * logged-in user, as in WP-CLI, every field may change.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $field Field.
 	 * @phpstan-param Field $field
@@ -235,7 +235,7 @@ final class Fields {
 	/**
 	 * Returns the REST schema of a section.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $section Section name.
 	 * @return array<string, mixed>
@@ -313,7 +313,7 @@ final class Fields {
 	/**
 	 * Sanitizes a single value.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array $field   Field.
 	 * @param mixed $value   Submitted value.
@@ -394,7 +394,7 @@ final class Fields {
 	/**
 	 * Says what happened to a submitted value that could not be saved as it was.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $field Field definition.
 	 * @param mixed                $value Submitted value.
@@ -451,7 +451,7 @@ final class Fields {
 	/**
 	 * Returns the levels a role can grant; the super administrator level comes only with multisite.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<int, string>
 	 */
@@ -462,7 +462,7 @@ final class Fields {
 	/**
 	 * Returns a yes/no field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $label       Label.
 	 * @param string $description Optional description.
@@ -485,7 +485,7 @@ final class Fields {
 	/**
 	 * Returns a number field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string   $label       Label.
 	 * @param int      $min         Smallest allowed value.
@@ -514,7 +514,7 @@ final class Fields {
 	/**
 	 * Returns a selection field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string                    $label       Label.
 	 * @param array<int|string, string> $choices     Allowed values with their names.
@@ -539,7 +539,7 @@ final class Fields {
 	/**
 	 * Returns the choices of the similarity settings (from Question2Answer).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<int, string>
 	 */
@@ -556,7 +556,7 @@ final class Fields {
 	/**
 	 * Returns the fields of the general section.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array>
 	 *
@@ -607,7 +607,7 @@ final class Fields {
 	/**
 	 * Returns the fields of the permissions section.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array>
 	 *
@@ -678,7 +678,7 @@ final class Fields {
 	/**
 	 * Returns the fields of the points section, in the order of Question2Answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array>
 	 *
@@ -728,7 +728,7 @@ final class Fields {
 	 * with `points` and `title` as the form sends them. Rows without a title are
 	 * removed; of several titles for the same points, the first one is kept.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<mixed> $value Submitted titles.
 	 * @return array<int, string> Titles keyed by points, the highest first.
@@ -762,7 +762,7 @@ final class Fields {
 	/**
 	 * Returns the fields of the users section.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array>
 	 *
@@ -814,7 +814,7 @@ final class Fields {
 	/**
 	 * Returns the fields of the newsletter settings.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array>
 	 *
@@ -848,7 +848,7 @@ final class Fields {
 	/**
 	 * Returns the fields of the email section.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array>
 	 *
@@ -882,7 +882,7 @@ final class Fields {
 	/**
 	 * Returns the fields of the posting section.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array>
 	 *
@@ -959,7 +959,7 @@ final class Fields {
 	/**
 	 * Returns the fields of the viewing section.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array>
 	 *
@@ -1010,7 +1010,7 @@ final class Fields {
 	/**
 	 * Returns the fields of the lists section.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array>
 	 *
@@ -1052,7 +1052,7 @@ final class Fields {
 	/**
 	 * Returns the fields of the feeds section.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array>
 	 *
@@ -1076,7 +1076,7 @@ final class Fields {
 	/**
 	 * Returns the fields of the spam section.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array>
 	 *

@@ -3,7 +3,7 @@
  * Points and user titles screens.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Admin;
@@ -23,14 +23,14 @@ defined( 'ABSPATH' ) || exit;
  *
  * Saving the points recalculates the points of all users at once.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Points_Screen {
 
 	/**
 	 * Page slug of the points screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -39,7 +39,7 @@ final class Points_Screen {
 	/**
 	 * Page slug of the user titles screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -48,7 +48,7 @@ final class Points_Screen {
 	/**
 	 * Empty rows offered for new titles.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -57,7 +57,7 @@ final class Points_Screen {
 	/**
 	 * Hooks the screens into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'add_menu' ), 12 );
@@ -70,7 +70,7 @@ final class Points_Screen {
 	/**
 	 * Tells the user that saving recalculated the points of all users.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $old   Settings before the change.
 	 * @param mixed $value Settings after the change.
@@ -85,7 +85,7 @@ final class Points_Screen {
 	 * Tells the user that the first save of the settings recalculated the points of all users,
 	 * as `Points::settings_added()` does for the option core adds then.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $option Option name.
 	 * @param mixed $value  Settings saved.
@@ -97,7 +97,7 @@ final class Points_Screen {
 	/**
 	 * Adds the screens to the easyQ menu.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function add_menu(): void {
 		$points = add_submenu_page( Dashboard_Screen::PAGE, __( 'Points', 'easyq' ), __( 'Points', 'easyq' ), Capabilities::MANAGE, self::PAGE, array( $this, 'render' ) );
@@ -113,7 +113,7 @@ final class Points_Screen {
 	/**
 	 * Adds the help of the points screen, as core's screens give it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function load(): void {
 		get_current_screen()?->add_help_tab(
@@ -129,7 +129,7 @@ final class Points_Screen {
 	/**
 	 * Adds the help of the user titles screen, as core's screens give it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function load_titles(): void {
 		get_current_screen()?->add_help_tab(
@@ -146,7 +146,7 @@ final class Points_Screen {
 	 * Returns the groups of the points form, as Question2Answer separates them, each
 	 * with rows of related settings.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array{0: string, 1: array<string, string[]>}> Title and rows (title and settings) of each group.
 	 */
@@ -184,7 +184,7 @@ final class Points_Screen {
 	/**
 	 * Adds the points fields to the Settings API.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function add_fields(): void {
 		$renderer = new Settings_Screen();
@@ -216,7 +216,7 @@ final class Points_Screen {
 	/**
 	 * Renders the points screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function render(): void {
 		$defaults = $this->showing_defaults();
@@ -244,7 +244,7 @@ final class Points_Screen {
 	/**
 	 * Renders the user titles screen: one row per title, and empty rows for new ones.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function render_titles(): void {
 		$name = Options::option_name( 'points' ) . '[user_titles]';
@@ -295,7 +295,7 @@ final class Points_Screen {
 	/**
 	 * Returns the address of the points screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, int|string> $args Query arguments.
 	 * @return string
@@ -307,7 +307,7 @@ final class Points_Screen {
 	/**
 	 * Checks whether the form shows the default values, as Question2Answer offers.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */

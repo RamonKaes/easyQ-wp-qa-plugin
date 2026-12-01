@@ -332,7 +332,7 @@ these changes:
 
 ## Release gate
 
-Version 0.1.0 is not released while one of these holds:
+Version 1.0.0 is not released while one of these holds:
 
 1. A finding classed **blocker** is open, or an open suspicion whose worst plausible
    outcome is a blocker (`docs/findings.md`, "Open suspicions").

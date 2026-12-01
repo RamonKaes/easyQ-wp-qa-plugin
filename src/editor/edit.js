@@ -1,7 +1,7 @@
 /**
  * Editor components of the easyQ blocks.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 import { __, _n, sprintf } from '@wordpress/i18n';
 import {
@@ -42,7 +42,7 @@ import {
 /**
  * Shows a short text in place of a block that only has content on Q&A pages.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object} props       Properties.
  * @param {string} props.label Text.
@@ -59,7 +59,7 @@ function Placeholder( { label } ) {
 /**
  * Heading level dropdown in the block toolbar, as in the core heading blocks.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object}                       props               Properties.
  * @param {Object}                       props.attributes    Attributes.
@@ -80,7 +80,7 @@ function HeadingLevel( { attributes, setAttributes } ) {
 /**
  * Preview of one field of the post from block context.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object} props            Properties.
  * @param {string} props.name       Block name.
@@ -248,7 +248,7 @@ function FieldPreview( { name, attributes, context, title } ) {
 /**
  * Preview of one part of the user from block context.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object} props            Properties.
  * @param {string} props.name       Block name.
@@ -380,7 +380,7 @@ function UserFieldPreview( { name, attributes, context, title } ) {
 /**
  * Renders inner blocks with a user as context.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object}           props          Properties.
  * @param {number|undefined} props.userId   User ID for the context.
@@ -402,7 +402,7 @@ function UserContextBlocks( { userId, template } ) {
 /**
  * Renders inner blocks with a post as context.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object}           props          Properties.
  * @param {number|undefined} props.postId   Post ID for the context.
@@ -426,7 +426,7 @@ function PostContextBlocks( { postId, template, tagName = 'div' } ) {
 /**
  * Block types whose lists page on their own and need an ID, unique on the page.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 const LIST_TYPES = [
 	'easyq/question-query',
@@ -442,7 +442,7 @@ const LIST_TYPES = [
  * session, still pages on its own. Lists inserted together take the free IDs in their order.
  * IDs start at 100, above those of the templates.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object}                       props               Properties.
  * @param {string}                       props.clientId      Client ID of the block.
@@ -499,7 +499,7 @@ function ListContainer( { clientId, attributes, setAttributes, template } ) {
 /**
  * Returns the options of a category select, with subcategories indented below their parent.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Array|undefined} categories Categories from the REST API.
  * @param {number|null}     parent     Parent category.
@@ -525,7 +525,7 @@ function categoryOptions( categories, parent = null, depth = 0 ) {
 /**
  * Settings of a question list.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object}                       props               Properties.
  * @param {Object}                       props.attributes    Attributes.
@@ -678,7 +678,7 @@ function QueryInspector( { attributes, setAttributes } ) {
 /**
  * Settings of a user list.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object}                       props               Properties.
  * @param {Object}                       props.attributes    Attributes.
@@ -753,7 +753,7 @@ function UserQueryInspector( { attributes, setAttributes } ) {
 /**
  * Returns the editor component of a block.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object} metadata Block metadata.
  * @return {(props: Object) => Element} Edit component.
@@ -906,7 +906,7 @@ export default function editFor( metadata ) {
 /**
  * Editor of the comment list.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @return {Element} Comment list.
  */
@@ -927,7 +927,7 @@ function CommentListEdit() {
  * server renders without them, so colors, spacing and typography apply once; the preview is
  * disabled, so its links and forms do not leave the editor.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object} props            Properties.
  * @param {string} props.name       Block name.
@@ -951,7 +951,7 @@ function ServerRendered( { name, attributes } ) {
 /**
  * Editor of the question template: the first question of the list is shown with editable blocks.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object} props         Properties.
  * @param {Object} props.context Block context with the query.
@@ -973,7 +973,7 @@ function QuestionTemplateEdit( { context } ) {
 /**
  * Editor of the question block: shows the latest question or the chosen one.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object} props            Properties.
  * @param {number} props.questionId Chosen question, 0 for the question of the page.
@@ -990,7 +990,7 @@ function QuestionEdit( { questionId } ) {
 /**
  * Editor of answer and comment templates: shows the first answer or comment.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object} props         Properties.
  * @param {Object} props.context Block context with the parent post.
@@ -1013,7 +1013,7 @@ function ChildTemplateEdit( { context, type } ) {
 /**
  * Editor of the user template: the first user of the list is shown with editable blocks.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object} props         Properties.
  * @param {Object} props.context Block context with the query.
@@ -1029,7 +1029,7 @@ function UserTemplateEdit( { context } ) {
 /**
  * Editor of the user block: shows the chosen user, or the current user as an example.
  *
- * @since 0.1.0
+ * @since 1.0.0
  *
  * @param {Object} props        Properties.
  * @param {number} props.userId Chosen user, 0 for the user of the page.

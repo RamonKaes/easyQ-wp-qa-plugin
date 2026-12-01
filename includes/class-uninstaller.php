@@ -3,7 +3,7 @@
  * Data removal on uninstall.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ;
@@ -27,14 +27,14 @@ defined( 'ABSPATH' ) || exit;
  *
  * Data is only removed from sites whose owner enabled "Delete data on uninstall".
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Uninstaller {
 
 	/**
 	 * Prefix of all user meta keys written by the plugin.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -43,7 +43,7 @@ final class Uninstaller {
 	/**
 	 * Prefix of the names of all transients.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -53,7 +53,7 @@ final class Uninstaller {
 	 * Option of the main network with the state of a removal from the network admin:
 	 * the last site done (`after`) and whether a site done kept its data (`kept`).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -63,7 +63,7 @@ final class Uninstaller {
 	 * Sites done in one request of a removal, as core upgrades a network
 	 * (`wp-admin/network/upgrade.php`).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -72,7 +72,7 @@ final class Uninstaller {
 	/**
 	 * Network option: when the daily run last removed the data of deleted sites.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -86,7 +86,7 @@ final class Uninstaller {
 	 * (`Admin\Network_Removal_Screen`): core deletes a plugin in one request
 	 * (`uninstall_plugin()`), and a network of thousands of sites does not fit into one.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function run(): void {
 		if ( ! is_multisite() ) {
@@ -124,7 +124,7 @@ final class Uninstaller {
 	/**
 	 * Returns the state of a removal from the network admin, or null when none has started.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array{after: int, kept: bool}|null
 	 */
@@ -149,7 +149,7 @@ final class Uninstaller {
 	 * or the removal is stopped, easyQ stays off on every site of the network, as if it were
 	 * deactivated, so that no site installs its tables again.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */
@@ -160,7 +160,7 @@ final class Uninstaller {
 	/**
 	 * Starts a removal from the network admin.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function start_removal(): void {
 		if ( is_multisite() && ! self::removing() ) {
@@ -171,7 +171,7 @@ final class Uninstaller {
 	/**
 	 * Stops a removal: easyQ runs again, and the sites whose data is gone install it anew.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function stop_removal(): void {
 		delete_network_option( get_main_network_id(), self::REMOVAL_OPTION );
@@ -180,7 +180,7 @@ final class Uninstaller {
 	/**
 	 * Removes the data of the next sites of a removal from the network admin.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int[] IDs of the sites done; none when the removal is done or has not started.
 	 */
@@ -206,7 +206,7 @@ final class Uninstaller {
 	/**
 	 * Returns the sites of the network with tables of easyQ that a removal has not done yet.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $after Last site done.
 	 * @return int[] Site IDs in ascending order; sites deleted from the network are left to
@@ -225,7 +225,7 @@ final class Uninstaller {
 	/**
 	 * Saves the state of a removal.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int  $after Last site done.
 	 * @param bool $kept  Whether a site done kept its data.
@@ -244,7 +244,7 @@ final class Uninstaller {
 	/**
 	 * Removes the scheduled events of a site of the network, and its data if it opted in.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $site_id Site ID.
 	 * @return bool False when the site keeps data of easyQ.
@@ -271,7 +271,7 @@ final class Uninstaller {
 	 *
 	 * Deactivation removes them too, but skips the sites of a large network.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	private static function clear_scheduled_events(): void {
 		wp_clear_scheduled_hook( Newsletter::CRON_HOOK );
@@ -281,7 +281,7 @@ final class Uninstaller {
 	/**
 	 * Checks whether the current site asked for its data to be removed.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */
@@ -292,7 +292,7 @@ final class Uninstaller {
 	/**
 	 * Removes tables and options of the current site.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function uninstall_site(): void {
 		Schema::drop();
@@ -315,7 +315,7 @@ final class Uninstaller {
 	 * Removes every other option of the current site whose name starts with the prefix of the
 	 * plugin, such as the locks a stopped run of the tools or of the newsletter leaves behind.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	private static function delete_options(): void {
 		$wpdb = DB::wpdb();
@@ -332,7 +332,7 @@ final class Uninstaller {
 	 *
 	 * Their names hold tokens, so `delete_transient()` cannot find them; see `delete_expired_transients()`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	private static function delete_transients(): void {
 		$wpdb = DB::wpdb();
@@ -352,7 +352,7 @@ final class Uninstaller {
 	/**
 	 * Removes the user meta of the current site, such as levels and blocks.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function delete_site_user_meta(): void {
 		self::delete_meta_with_prefix( Site_Meta::key( self::USER_META_PREFIX ) );
@@ -361,7 +361,7 @@ final class Uninstaller {
 	/**
 	 * Removes all user meta written by the plugin.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function delete_user_meta(): void {
 		self::delete_meta_with_prefix( self::USER_META_PREFIX );
@@ -378,7 +378,7 @@ final class Uninstaller {
 	/**
 	 * Deletes the user meta of all users whose key starts with a prefix.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $prefix Meta key prefix.
 	 */
@@ -414,7 +414,7 @@ final class Uninstaller {
 	 * by a pattern of names, which would also match another install in the same database.
 	 * Not on the main site only, as core: easyQ may not run there.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function sweep_deleted_sites(): void {
 		if ( ! is_multisite() ) {
@@ -435,7 +435,7 @@ final class Uninstaller {
 	 * Removes the tables and the user meta of easyQ that sites deleted from the network left
 	 * behind, now; see sweep_deleted_sites() for the daily run.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function remove_data_of_deleted_sites(): void {
 		if ( ! is_multisite() ) {

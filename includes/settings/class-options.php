@@ -3,7 +3,7 @@
  * Plugin settings storage.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Settings;
@@ -21,14 +21,14 @@ defined( 'ABSPATH' ) || exit;
  * so removed settings need no upgrade routine either. Setting names follow the
  * Question2Answer option names, see docs/feature-mapping.md.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Options {
 
 	/**
 	 * Sections that are not loaded on every request: read on a few screens only.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -37,7 +37,7 @@ final class Options {
 	/**
 	 * Prefix of the option names; the section name is appended.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -46,7 +46,7 @@ final class Options {
 	/**
 	 * Whether the plugin itself is saving a section through update(), see Fields::sanitize().
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var bool
 	 */
@@ -58,7 +58,7 @@ final class Options {
 	 * Deviations from the Question2Answer defaults are privacy related: anonymous
 	 * posting and notifications are off by default.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
@@ -79,7 +79,7 @@ final class Options {
 		 * A filter may change values and add settings; a setting it leaves out keeps the default
 		 * of the plugin, so stored values are still read and removed.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array<string, array<string, mixed>> $defaults Default values keyed by section and setting.
 		 */
@@ -100,7 +100,7 @@ final class Options {
 	/**
 	 * Default values filtered during the request, see defaults().
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, array<string, mixed>>|null
 	 */
@@ -109,7 +109,7 @@ final class Options {
 	/**
 	 * The callbacks of the filter the defaults were filtered with.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -118,7 +118,7 @@ final class Options {
 	/**
 	 * Returns the default values of the plugin, before the filter.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
@@ -388,7 +388,7 @@ final class Options {
 	/**
 	 * Returns the names of all sections.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string[]
 	 */
@@ -400,7 +400,7 @@ final class Options {
 	/**
 	 * Returns the option name of a section.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $section Section name.
 	 * @return string
@@ -412,7 +412,7 @@ final class Options {
 	/**
 	 * Returns all settings of a section, merged with the defaults.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $section Section name.
 	 * @return array<string, mixed>
@@ -435,7 +435,7 @@ final class Options {
 	/**
 	 * Returns a single setting.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $section Section name.
 	 * @param string $key     Setting name.
@@ -448,7 +448,7 @@ final class Options {
 	/**
 	 * Returns a setting as an integer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $section Section name.
 	 * @param string $key     Setting name.
@@ -463,7 +463,7 @@ final class Options {
 	/**
 	 * Returns a setting as a boolean.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $section Section name.
 	 * @param string $key     Setting name.
@@ -476,7 +476,7 @@ final class Options {
 	/**
 	 * Returns a setting as a string.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $section Section name.
 	 * @param string $key     Setting name.
@@ -491,7 +491,7 @@ final class Options {
 	/**
 	 * Updates settings of a section; settings not passed keep their value.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string               $section Section name.
 	 * @param array<string, mixed> $values  New values keyed by setting name.
@@ -511,7 +511,7 @@ final class Options {
 	 * Settings without a field are not part of the settings screen or the REST schema; only
 	 * the plugin itself sets them, through update().
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */
@@ -522,7 +522,7 @@ final class Options {
 	/**
 	 * Adds the options of all sections with their defaults; existing values are kept.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function install(): void {
 		foreach ( self::defaults() as $section => $values ) {
@@ -537,7 +537,7 @@ final class Options {
 	/**
 	 * Deletes the options of all sections.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function delete_all(): void {
 		foreach ( self::sections() as $section ) {

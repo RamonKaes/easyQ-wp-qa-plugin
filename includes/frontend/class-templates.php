@@ -3,7 +3,7 @@
  * Block templates of the Q&A pages.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Frontend;
@@ -20,14 +20,14 @@ defined( 'ABSPATH' ) || exit;
  * header and footer template parts. Site owners can change them in the Site
  * Editor; themes can provide their own `templates/easyq-*.html` files.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Templates {
 
 	/**
 	 * Routes about the logged in user, which visitors cannot see.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -36,7 +36,7 @@ final class Templates {
 	/**
 	 * Rendered Q&A page for classic themes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -45,7 +45,7 @@ final class Templates {
 	/**
 	 * Page that stands for the Q&A page in the main query of classic themes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var \WP_Post|null
 	 */
@@ -54,7 +54,7 @@ final class Templates {
 	/**
 	 * Sets up the templates.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Router $router Router of the current request.
 	 */
@@ -64,7 +64,7 @@ final class Templates {
 	/**
 	 * Hooks the templates into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'init', array( $this, 'register_templates' ) );
@@ -75,7 +75,7 @@ final class Templates {
 	/**
 	 * Registers the block templates.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register_templates(): void {
 		foreach ( $this->definitions() as $slug => $definition ) {
@@ -93,7 +93,7 @@ final class Templates {
 	/**
 	 * Uses the block template of the route for Q&A requests.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $template Template file chosen by WordPress.
 	 * @return mixed
@@ -133,7 +133,7 @@ final class Templates {
 	/**
 	 * Sends visitors of pages about the logged in user to the login form, as `auth_redirect()` does.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function require_login(): void {
 		$route = $this->router->current();
@@ -155,7 +155,7 @@ final class Templates {
 	 * theme's containers, widths and sidebars. Themes can instead provide their own
 	 * `easyq/classic.php`, which prints classic_html() itself.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $slug Template slug, e.g. `easyq-question`.
 	 * @return string Template file.
@@ -172,7 +172,7 @@ final class Templates {
 		 *
 		 * Block themes edit the templates in the Site Editor instead.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param string $content Block markup.
 		 * @param string $slug    Template slug, e.g. `easyq-question`.
@@ -210,7 +210,7 @@ final class Templates {
 	/**
 	 * Enqueues the styles of block style variations rendered before the head.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function enqueue_style_variations(): void {
 		wp_enqueue_style( 'block-style-variation-styles' );
@@ -223,7 +223,7 @@ final class Templates {
 	 * page titles. It has no ID and no comments; its content is put in last, after
 	 * the content filters, so that they do not change the rendered blocks.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	private function set_up_classic_page(): void {
 		global $wp_query, $post;
@@ -270,7 +270,7 @@ final class Templates {
 	/**
 	 * Leaves out the main heading of a Q&A page, a title block of level 1.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed                $html  Rendered block.
 	 * @param array<string, mixed> $block Parsed block.
@@ -294,7 +294,7 @@ final class Templates {
 	/**
 	 * Returns the rendered Q&A page as content of the page that stands for it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $content Content after the content filters.
 	 * @return mixed
@@ -314,7 +314,7 @@ final class Templates {
 	 * Comment queries for post ID 0 are not limited to a post, so the theme would list
 	 * the comments of the whole site.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $template Comments template file.
 	 * @return mixed
@@ -334,7 +334,7 @@ final class Templates {
 	 * The query runs before the template is chosen, see classic_comments(), and for post ID 0 it
 	 * would load the approved comments of the whole site.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $args Comment query arguments.
 	 * @return mixed The arguments, marked for the page of a Q&A page; any other value as it came.
@@ -355,7 +355,7 @@ final class Templates {
 	/**
 	 * Answers the marked comment query without asking the database, see classic_comment_query().
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<int, mixed>|int|null $comments Comments so far; null to run the query.
 	 * @param \WP_Comment_Query          $query    Query.
@@ -375,7 +375,7 @@ final class Templates {
 	 * `get_post( 0 )` returns the global post, so without this the theme and the
 	 * toolbar would link to editing a post with ID 0.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $link    Edit link.
 	 * @param int   $post_id Post ID.
@@ -393,7 +393,7 @@ final class Templates {
 	/**
 	 * Whether a post is the page that stands for the Q&A page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param \WP_Post|null $post Post.
 	 * @return bool
@@ -405,7 +405,7 @@ final class Templates {
 	/**
 	 * Returns the rendered Q&A page for classic themes, see classic_template().
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string HTML.
 	 */
@@ -416,7 +416,7 @@ final class Templates {
 	/**
 	 * Returns the templates with title, description and content.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array{title: string, description: string, content: string}>
 	 */
@@ -565,7 +565,7 @@ final class Templates {
 	/**
 	 * Wraps page content with the theme's header and footer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $content Block markup of the page.
 	 * @return string
@@ -592,7 +592,7 @@ final class Templates {
 	 * Themes name their parts as they like, e.g. `site-header`; `theme.json` says which part
 	 * belongs to the header or footer area. Without one the slug is the area, as in the default themes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $area `header` or `footer`.
 	 * @return string

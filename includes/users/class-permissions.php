@@ -3,7 +3,7 @@
  * Permission checks.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Users;
@@ -36,14 +36,14 @@ defined( 'ABSPATH' ) || exit;
  * Ported from Question2Answer `qa-include/app/users.php` and the post rules in
  * `pages/question-view.php`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Permissions {
 
 	/**
 	 * Sets up the service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param User_Levels $levels User levels.
 	 * @param Points      $points User points.
@@ -61,7 +61,7 @@ final class Permissions {
 	/**
 	 * Checks whether an actor may perform an action.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string|null $option        Permission setting, e.g. `permit_post_q`; null for actions anybody may perform.
 	 * @param Actor       $actor         The actor.
@@ -116,7 +116,7 @@ final class Permissions {
 	/**
 	 * Checks whether an actor may perform an action.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string|null $option Permission setting, e.g. `permit_post_q`.
 	 * @param Actor       $actor  The actor.
@@ -133,7 +133,7 @@ final class Permissions {
 	 * A post is in scope if its category or one of the categories above it is listed,
 	 * which matches the category levels that apply to a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $option Permission setting, e.g. `permit_moderate`.
 	 * @param Actor  $actor  The actor.
@@ -157,7 +157,7 @@ final class Permissions {
 	/**
 	 * Checks whether an actor meets a threshold directly, e.g. the visibility of a profile field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int   $permit Threshold, see Permits.
 	 * @param Actor $actor  The actor.
@@ -175,7 +175,7 @@ final class Permissions {
 	 * categories the post is in (`qa_user_level_for_post()`, `qa_user_level_for_categories()`):
 	 * an expert of a category is not moderated there; the right to moderate is the global one.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor     $actor        Author.
 	 * @param Post|null $post     Post the level is taken for: the question of a new answer, the
@@ -222,7 +222,7 @@ final class Permissions {
 	 * As in the maintenance mode of Question2Answer (`qa-include/app/page.php`), only those who
 	 * manage the Q&A area may change anything while it is on; unlike there, everybody may read.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $user_id User ID, null for a visitor.
 	 * @return bool
@@ -234,7 +234,7 @@ final class Permissions {
 	/**
 	 * Checks whether a post was written by the actor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post  $post  Post.
 	 * @param Actor $actor The actor.
@@ -254,7 +254,7 @@ final class Permissions {
 	 * Returns why a viewer may not view a post, as the REST API refuses it: the permission to
 	 * view questions, checked against the category of the post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post  $post  Post.
 	 * @param Actor $actor Viewer.
@@ -268,7 +268,7 @@ final class Permissions {
 	 * Tells whether a viewer may see a post anywhere outside the editing screens: on its page,
 	 * in a block, a title or a link, as the REST API would return it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post  $post  Post.
 	 * @param Actor $actor Viewer.
@@ -285,7 +285,7 @@ final class Permissions {
 	 * that the user must log in or confirm first; the others mean the action is
 	 * possible right away.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post      $post        The post.
 	 * @param Actor     $actor       The actor.
@@ -429,7 +429,7 @@ final class Permissions {
 	/**
 	 * Checks a threshold against a user's level and status.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int      $permit       Threshold, see Permits.
 	 * @param int|null $user_id      User ID, or null for visitors.

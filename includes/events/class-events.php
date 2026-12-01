@@ -3,7 +3,7 @@
  * Event dispatching.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Events;
@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
  * and resetting a password, and saving a profile in WordPress (`user_register`, `wp_login`,
  * `wp_logout`, `wp_set_password`, `after_password_reset`, `profile_update`).
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Events {
 
@@ -35,7 +35,7 @@ final class Events {
 	 * The method dispatch() refuses others with `_doing_it_wrong()`, so a new event cannot go
 	 * undocumented: the test suite fails on it, and `Docs_Test` compares this list with the document.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string>
 	 */
@@ -123,7 +123,7 @@ final class Events {
 	/**
 	 * Fires an event.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string               $event  Event name as Question2Answer names it, e.g. `q_post`.
 	 * @param array<string, mixed> $params Event parameters.
@@ -131,7 +131,7 @@ final class Events {
 	 */
 	public static function dispatch( string $event, array $params, Actor $actor ): void {
 		if ( ! isset( self::HOOKS[ $event ] ) ) {
-			_doing_it_wrong( __METHOD__, esc_html( sprintf( 'The event "%s" is not listed in Events::HOOKS.', $event ) ), '0.1.0' );
+			_doing_it_wrong( __METHOD__, esc_html( sprintf( 'The event "%s" is not listed in Events::HOOKS.', $event ) ), '1.0.0' );
 			return;
 		}
 		$hook = self::HOOKS[ $event ];
@@ -223,7 +223,7 @@ final class Events {
 		 *  - `easyq_block_ip`
 		 *  - `easyq_unblock_ip`
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array<string, mixed> $params Event parameters.
 		 * @param Actor                $actor  Who caused the event.
@@ -233,7 +233,7 @@ final class Events {
 		/**
 		 * Fires for every easyQ event.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param string               $event  Event name as Question2Answer names it, e.g. `q_post`.
 		 * @param array<string, mixed> $params Event parameters.

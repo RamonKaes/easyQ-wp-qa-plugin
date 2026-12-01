@@ -3,7 +3,7 @@
  * REST endpoints for the newsletter.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -32,14 +32,14 @@ defined( 'ABSPATH' ) || exit;
  * routes of their own for what is no field of an item (`/wp/v2/widget-types/{id}/encode`).
  * - `POST /easyq/v1/newsletter/confirm` with `user` and `key`
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Newsletter_Controller extends Controller {
 
 	/**
 	 * Route base.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -48,7 +48,7 @@ final class Newsletter_Controller extends Controller {
 	/**
 	 * The confirmation needs no key of the browser: the key of the emailed link is the proof.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $callback Name of the method that handles the request.
 	 * @return bool
@@ -60,7 +60,7 @@ final class Newsletter_Controller extends Controller {
 	/**
 	 * Registers the routes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register_routes(): void {
 		register_rest_route(
@@ -131,7 +131,7 @@ final class Newsletter_Controller extends Controller {
 	/**
 	 * Checks that the user may send the newsletter.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -150,7 +150,7 @@ final class Newsletter_Controller extends Controller {
 	/**
 	 * Returns the progress of the sending.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -163,7 +163,7 @@ final class Newsletter_Controller extends Controller {
 	/**
 	 * Starts or cancels the sending.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -185,7 +185,7 @@ final class Newsletter_Controller extends Controller {
 	/**
 	 * Sends the newsletter to the current user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -203,7 +203,7 @@ final class Newsletter_Controller extends Controller {
 	/**
 	 * Checks the key from the confirmation email, which stands in for a login.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -216,7 +216,7 @@ final class Newsletter_Controller extends Controller {
 	/**
 	 * Confirms a subscription.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -231,7 +231,7 @@ final class Newsletter_Controller extends Controller {
 	/**
 	 * Builds the schema of the response.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */

@@ -3,7 +3,7 @@
  * Shared service instances.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ;
@@ -40,14 +40,14 @@ defined( 'ABSPATH' ) || exit;
  * Extensions use these accessors to work with easyQ data, e.g.
  * `EasyQ\Services::posts()->find( $id )`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Services {
 
 	/**
 	 * Created services keyed by name.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, object>
 	 */
@@ -56,7 +56,7 @@ final class Services {
 	/**
 	 * Returns the post storage.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Post_Repository
 	 */
@@ -67,7 +67,7 @@ final class Services {
 	/**
 	 * Returns the post operations.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Post_Service
 	 */
@@ -81,7 +81,7 @@ final class Services {
 	/**
 	 * Returns the post validator.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Post_Validator
 	 */
@@ -92,7 +92,7 @@ final class Services {
 	/**
 	 * Returns the votes and flags service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Votes
 	 */
@@ -103,7 +103,7 @@ final class Services {
 	/**
 	 * Returns the search service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Search
 	 */
@@ -114,7 +114,7 @@ final class Services {
 	/**
 	 * Returns the points service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Points
 	 */
@@ -125,7 +125,7 @@ final class Services {
 	/**
 	 * Returns the categories service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Categories
 	 */
@@ -136,7 +136,7 @@ final class Services {
 	/**
 	 * Returns the rate limits service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Limits
 	 */
@@ -147,7 +147,7 @@ final class Services {
 	/**
 	 * Returns the user levels service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return User_Levels
 	 */
@@ -158,7 +158,7 @@ final class Services {
 	/**
 	 * Returns the favorites service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Favorites
 	 */
@@ -169,7 +169,7 @@ final class Services {
 	/**
 	 * Returns the feedback service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Feedback
 	 */
@@ -180,7 +180,7 @@ final class Services {
 	/**
 	 * Returns the messages service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Messages
 	 */
@@ -191,7 +191,7 @@ final class Services {
 	/**
 	 * Returns the newsletter service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Newsletter
 	 */
@@ -202,7 +202,7 @@ final class Services {
 	/**
 	 * Returns the notices service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Notices
 	 */
@@ -213,7 +213,7 @@ final class Services {
 	/**
 	 * Returns the updates service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Updates
 	 */
@@ -224,7 +224,7 @@ final class Services {
 	/**
 	 * Returns the permission checks.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Permissions
 	 */
@@ -238,7 +238,7 @@ final class Services {
 	/**
 	 * Returns the user profile fields service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return User_Fields
 	 */
@@ -249,7 +249,7 @@ final class Services {
 	/**
 	 * Returns the content renderer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Content_Renderer
 	 */
@@ -260,7 +260,7 @@ final class Services {
 	/**
 	 * Returns the question lists.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Question_Query
 	 */
@@ -271,7 +271,7 @@ final class Services {
 	/**
 	 * Returns the moderation lists.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Moderation_Query
 	 */
@@ -282,7 +282,7 @@ final class Services {
 	/**
 	 * Returns the activity lists.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return Activity_Query
 	 */
@@ -293,7 +293,7 @@ final class Services {
 	/**
 	 * Returns the user lists.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return User_Query
 	 */
@@ -304,7 +304,7 @@ final class Services {
 	/**
 	 * Returns the user titles.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return User_Titles
 	 */
@@ -315,7 +315,7 @@ final class Services {
 	/**
 	 * Forgets all created services, so the next call creates new ones. Used by tests.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function reset(): void {
 		self::$instances = array();
@@ -325,7 +325,7 @@ final class Services {
 	/**
 	 * Returns a shared service, creating it on first use.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @template T of object
 	 * @param string   $name    Service class.

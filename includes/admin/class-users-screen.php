@@ -3,7 +3,7 @@
  * Q&A additions to the users list.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Admin;
@@ -23,14 +23,14 @@ defined( 'ABSPATH' ) || exit;
  * Adds level and points columns, views for users awaiting approval and blocked
  * users, and bulk actions to approve, block and unblock users.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Users_Screen {
 
 	/**
 	 * Bulk actions of easyQ on the users list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -39,7 +39,7 @@ final class Users_Screen {
 	/**
 	 * Query argument that selects a view.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -48,7 +48,7 @@ final class Users_Screen {
 	/**
 	 * The list table whose points are loaded.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var \WP_Users_List_Table|null
 	 */
@@ -57,7 +57,7 @@ final class Users_Screen {
 	/**
 	 * Hooks the additions into the users screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_filter( 'manage_users_columns', array( $this, 'columns' ) );
@@ -73,7 +73,7 @@ final class Users_Screen {
 	/**
 	 * Removes the result of a bulk action from the address once it is shown, as core does.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $args Query arguments to remove.
 	 * @return mixed
@@ -90,7 +90,7 @@ final class Users_Screen {
 	/**
 	 * Adds the level and points columns.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $columns Columns.
 	 * @return mixed The columns with the level and the points; any other value as it came.
@@ -111,7 +111,7 @@ final class Users_Screen {
 	/**
 	 * Returns the value of a Q&A column.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed  $output  Output so far.
 	 * @param string $column  Column name.
@@ -152,7 +152,7 @@ final class Users_Screen {
 	 * Core primes the meta of the users it lists (`cache_users()`), not the points of easyQ;
 	 * the list table is the global that `wp-admin/users.php` sets.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	private function prime_points(): void {
 		global $wp_list_table;
@@ -168,7 +168,7 @@ final class Users_Screen {
 	/**
 	 * Adds the views "Awaiting approval" and "Blocked".
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $views Views as HTML links.
 	 * @return mixed The views with the two of easyQ; any other value as it came.
@@ -213,7 +213,7 @@ final class Users_Screen {
 	 * Hooked on the arguments of the list table only, as core offers them, so that other user
 	 * queries on the screen, such as the counts of the views, stay as they are.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $args Arguments of the `WP_User_Query` of the users list table.
 	 * @return mixed The arguments limited to the view; any other value as it came.
@@ -255,7 +255,7 @@ final class Users_Screen {
 	/**
 	 * Adds the bulk actions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $actions Bulk actions.
 	 * @return mixed The bulk actions with those of easyQ; any other value as it came.
@@ -283,7 +283,7 @@ final class Users_Screen {
 	 * verified before that, here, as core verifies its own bulk actions with
 	 * `check_admin_referer( 'bulk-users' )`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function handle_bulk_request(): void {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- The nonce is verified once the action is ours.
@@ -319,7 +319,7 @@ final class Users_Screen {
 	/**
 	 * Carries out a bulk action on users the actor may edit, never on the actor.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $action   Bulk action, one of `BULK_ACTIONS`.
 	 * @param int[]  $user_ids Selected users.
@@ -353,7 +353,7 @@ final class Users_Screen {
 	/**
 	 * Confirms a bulk action.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function notice(): void {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Only displays the result of a verified action.
@@ -386,7 +386,7 @@ final class Users_Screen {
 	/**
 	 * Returns the selected view.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -398,7 +398,7 @@ final class Users_Screen {
 	/**
 	 * Counts users with a meta key.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $meta_key Meta key.
 	 * @param bool   $network  Whether users of the network who are not members of the site count.

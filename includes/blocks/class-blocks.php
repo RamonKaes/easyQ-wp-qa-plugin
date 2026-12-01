@@ -3,7 +3,7 @@
  * Block registration.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Blocks;
@@ -25,14 +25,14 @@ defined( 'ABSPATH' ) || exit;
  * Every block is server-side rendered by Renderer::render_callback(). The
  * editor script and the interactivity module are shared by all blocks.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Blocks {
 
 	/**
 	 * Blocks that render their inner blocks themselves, once per item.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -41,7 +41,7 @@ final class Blocks {
 	/**
 	 * Hooks the registration into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'init', array( $this, 'register_blocks' ) );
@@ -56,7 +56,7 @@ final class Blocks {
 	 * The editor sets the ID when a list is inserted; a list placed outside the editor, e.g. a
 	 * pattern referenced in a theme file, arrives without one.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $parsed_block Parsed block.
 	 * @return mixed The parsed block, a list with its ID; any other value as it came.
@@ -83,7 +83,7 @@ final class Blocks {
 	/**
 	 * Registers scripts, blocks and the bindings source.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register_blocks(): void {
 		$this->register_scripts();
@@ -120,7 +120,7 @@ final class Blocks {
 	/**
 	 * Adds the block category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $categories Block categories.
 	 * @return mixed The block categories with the category of easyQ; any other value as it came.
@@ -146,7 +146,7 @@ final class Blocks {
 	 * Supported keys: title, content, excerpt, url, author, date, extra. The extra field of a
 	 * question is empty unless question pages show it, as the Extra Field block.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $source_args Binding arguments with the key.
 	 * @param WP_Block             $block       Bound block.
@@ -179,7 +179,7 @@ final class Blocks {
 	 *
 	 * Supported keys: name, url, avatar, points, title, description.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $source_args Binding arguments with the key.
 	 * @param WP_Block             $block       Bound block.
@@ -205,7 +205,7 @@ final class Blocks {
 	/**
 	 * Registers the shared editor script and interactivity module.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	private function register_scripts(): void {
 		$editor = Assets::get( 'editor' );
@@ -231,7 +231,7 @@ final class Blocks {
 	/**
 	 * Returns the module dependencies of a built module: IDs, or arrays with ID and import type.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<int, mixed> $dependencies Dependencies from the asset file.
 	 * @return array<int, string|array<string, string>>

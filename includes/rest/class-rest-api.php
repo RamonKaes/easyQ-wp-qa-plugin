@@ -3,7 +3,7 @@
  * REST API registration.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -18,14 +18,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Registers the controllers of the `easyq/v1` namespace.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class REST_API {
 
 	/**
 	 * Hooks the registration into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
@@ -38,7 +38,7 @@ final class REST_API {
 	 * Describes the parts of the paths of the easyQ API as arguments, as core describes `id` on
 	 * each of its routes, so the index of the API names them with their type.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $endpoints Routes and their handlers.
 	 * @return mixed
@@ -98,7 +98,7 @@ final class REST_API {
 	 * refused here too. The request is recognized by its handler, an easyQ controller, as
 	 * `Blocked_Names::check_rest()` does.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed           $response Response so far, or an error.
 	 * @param mixed           $handler  Handler of the route.
@@ -137,7 +137,7 @@ final class REST_API {
 	 * permissions refuse keeps that answer, such as 401 for a route of users. Answers as core
 	 * answers a nonce that fails its cookie check: `rest_cookie_invalid_nonce`, 403.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed           $result  Result of another filter, or null to run the route.
 	 * @param WP_REST_Request $request Request.
@@ -168,7 +168,7 @@ final class REST_API {
 	/**
 	 * Registers all routes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register_routes(): void {
 		$controllers = array(

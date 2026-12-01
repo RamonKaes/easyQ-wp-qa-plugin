@@ -3,7 +3,7 @@
  * REST endpoint for feedback.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -25,14 +25,14 @@ defined( 'ABSPATH' ) || exit;
  *
  * - `POST /easyq/v1/feedback` with `message`, `name`, `email` and `previous`
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Feedback_Controller extends Controller {
 
 	/**
 	 * Route base.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -41,7 +41,7 @@ final class Feedback_Controller extends Controller {
 	/**
 	 * Registers the routes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register_routes(): void {
 		register_rest_route(
@@ -84,7 +84,7 @@ final class Feedback_Controller extends Controller {
 	/**
 	 * Checks whether the actor may send feedback.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -99,7 +99,7 @@ final class Feedback_Controller extends Controller {
 	/**
 	 * Sends feedback to the site owner.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -124,7 +124,7 @@ final class Feedback_Controller extends Controller {
 	/**
 	 * Builds the schema of the response.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */

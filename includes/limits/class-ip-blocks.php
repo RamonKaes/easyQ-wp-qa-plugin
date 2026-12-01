@@ -3,7 +3,7 @@
  * Blocked IP addresses.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Limits;
@@ -21,14 +21,14 @@ defined( 'ABSPATH' ) || exit;
  * Blocks and unblocks single IP addresses through the block list of the spam
  * settings, as the Question2Answer page `ip/{ip}` does.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class IP_Blocks {
 
 	/**
 	 * Returns the rules of the block list that match an IP address.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $ip IP address.
 	 * @return string[]
@@ -40,7 +40,7 @@ final class IP_Blocks {
 	/**
 	 * Adds an IP address to the block list, unless a rule already matches it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor  $actor Who blocks the address.
 	 * @param string $ip    IP address.
@@ -63,7 +63,7 @@ final class IP_Blocks {
 	 * As in Question2Answer, a range or wildcard rule that matches the address is
 	 * removed as a whole, which unblocks the other addresses it covers too.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor  $actor Who unblocks the address.
 	 * @param string $ip    IP address.
@@ -86,7 +86,7 @@ final class IP_Blocks {
 	/**
 	 * Returns the visible questions, answers and comments created from an IP address.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $ip IP address.
 	 * @return int[] Post IDs, comments and answers before their questions.

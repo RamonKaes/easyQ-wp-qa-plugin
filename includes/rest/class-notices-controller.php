@@ -3,7 +3,7 @@
  * REST endpoints for notices.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -25,14 +25,14 @@ defined( 'ABSPATH' ) || exit;
  * - `GET /easyq/v1/notices`
  * - `DELETE /easyq/v1/notices/{id}`
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Notices_Controller extends Controller {
 
 	/**
 	 * Route base.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -42,7 +42,7 @@ final class Notices_Controller extends Controller {
 	 * Dismissing needs no key of the browser: for a visitor it stores nothing but the cookie
 	 * `easyq_noticed`, and the notice for new visitors must not set a cookie of its own.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $callback Name of the method that handles the request.
 	 * @return bool
@@ -54,7 +54,7 @@ final class Notices_Controller extends Controller {
 	/**
 	 * Registers the routes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register_routes(): void {
 		register_rest_route(
@@ -89,7 +89,7 @@ final class Notices_Controller extends Controller {
 	/**
 	 * Lists the notices.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -102,7 +102,7 @@ final class Notices_Controller extends Controller {
 	/**
 	 * Checks whether the actor may dismiss a notice.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -116,7 +116,7 @@ final class Notices_Controller extends Controller {
 	/**
 	 * Dismisses a notice.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -148,7 +148,7 @@ final class Notices_Controller extends Controller {
 	/**
 	 * Prepares a notice for a response.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed           $item    Notice.
 	 * @param WP_REST_Request $request Request.
@@ -167,7 +167,7 @@ final class Notices_Controller extends Controller {
 	/**
 	 * Builds the schema of the response.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */

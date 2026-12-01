@@ -3,7 +3,7 @@
  * Site Health tests and information.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Health;
@@ -26,14 +26,14 @@ defined( 'ABSPATH' ) || exit;
  * Core already reports missed and late scheduled events, those of easyQ included, so
  * there is no test of its own for them.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Site_Health {
 
 	/**
 	 * Action of the request that creates or updates the tables, see repair_tables().
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -42,7 +42,7 @@ final class Site_Health {
 	/**
 	 * Settings shown on the Info tab, by section.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string[]>
 	 */
@@ -56,7 +56,7 @@ final class Site_Health {
 	 * Hooks into Site Health. Its weekly check runs the tests in a scheduled event, so they are
 	 * added outside the admin too.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_filter( 'site_status_tests', array( $this, 'add_tests' ) );
@@ -68,7 +68,7 @@ final class Site_Health {
 	 * Creates or updates the tables of the current site, as the action of the database test
 	 * offers it, and returns to Site Health.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function repair_tables(): void {
 		check_admin_referer( self::REPAIR_ACTION );
@@ -87,7 +87,7 @@ final class Site_Health {
 	/**
 	 * Adds the tests of easyQ.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $tests Tests by type, `direct` and `async`.
 	 * @return mixed
@@ -118,7 +118,7 @@ final class Site_Health {
 	/**
 	 * Tests whether the tables of easyQ exist and match the version of the plugin.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed> Test result.
 	 */
@@ -160,7 +160,7 @@ final class Site_Health {
 	/**
 	 * Tests whether the Q&A pages have readable addresses, which needs pretty permalinks.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed> Test result.
 	 */
@@ -196,7 +196,7 @@ final class Site_Health {
 	/**
 	 * Tests whether the Q&A area is in read-only mode, which is meant for maintenance only.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed> Test result.
 	 */
@@ -237,7 +237,7 @@ final class Site_Health {
 	/**
 	 * Adds a section about easyQ to the Info tab.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $info Sections of the Info tab.
 	 * @return mixed
@@ -312,7 +312,7 @@ final class Site_Health {
 	/**
 	 * Returns a test result that passed, in the form of the tests of core.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $test        Test name.
 	 * @param string $label       Label of the result.
@@ -336,7 +336,7 @@ final class Site_Health {
 	/**
 	 * Returns the field of a setting for the Info tab.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string                    $label   Label of the setting.
 	 * @param array<int|string, string> $choices Labels of the values, for settings with choices.
@@ -360,7 +360,7 @@ final class Site_Health {
 	/**
 	 * Says what a change of the dry run of `dbDelta()` means: what is missing or differs.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $change A message of `dbDelta()`, such as "Created table wp_easyq_posts".
 	 * @return string

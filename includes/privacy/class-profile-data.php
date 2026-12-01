@@ -3,7 +3,7 @@
  * Personal data of Q&A profiles.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Privacy;
@@ -31,14 +31,14 @@ defined( 'ABSPATH' ) || exit;
  * email settings belong to the account like its role and stay; core keeps the
  * account itself as well.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Profile_Data {
 
 	/**
 	 * Exports the Q&A profile of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $email Email address.
 	 * @return array{data: list<array<string, mixed>>, done: bool}
@@ -155,7 +155,7 @@ final class Profile_Data {
 	/**
 	 * Erases the profile fields, the uploaded avatar and the activity times of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $email Email address.
 	 * @return array{items_removed: bool, items_retained: bool, messages: string[], done: bool}

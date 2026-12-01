@@ -3,7 +3,7 @@
  * Post input of the REST API.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -24,14 +24,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Reads and sanitizes the fields of new and edited posts.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Post_Input {
 
 	/**
 	 * Returns the argument definitions shared by all post types.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param bool $required Whether the content is required.
 	 * @return array<string, array<string, mixed>>
@@ -76,7 +76,7 @@ final class Post_Input {
 	 * silently would store an empty post as a success. The schema is checked as well, by the
 	 * default sanitizer of core (`rest_parse_request_arg()`).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $value Value.
 	 * @return true|WP_Error
@@ -94,7 +94,7 @@ final class Post_Input {
 	 * Returns the arguments of an edited post: those of a new post without the name of an
 	 * anonymous author, which an edit keeps.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
@@ -113,7 +113,7 @@ final class Post_Input {
 	 * Question2Answer offers the field to them (`qa-include/pages/question-post.php`), or null to
 	 * keep the stored name.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @param Post            $post    The post as stored.
@@ -134,7 +134,7 @@ final class Post_Input {
 	 * Tells whether an actor may give the name of a post when editing it: its author without an
 	 * account, while authors without an account may name themselves.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post  $post  Post.
 	 * @param Actor $actor Who edits.
@@ -147,7 +147,7 @@ final class Post_Input {
 	/**
 	 * Returns the content of a request, filtered for its format.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @param string          $type    Base type of the new post, see `Post::base_type()`.
@@ -169,7 +169,7 @@ final class Post_Input {
 	 * Returns the content of an edited post: each of content and format from the request
 	 * if it has it, else as stored, and filtered for the resulting format.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @param Post            $post    The post as stored.
@@ -191,7 +191,7 @@ final class Post_Input {
 	/**
 	 * Returns the tags of a request, as an array or as text entered by a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $value Tags parameter.
 	 * @return string[]
@@ -210,7 +210,7 @@ final class Post_Input {
 	 * As in Question2Answer, the value is only read while the field is active; otherwise it is
 	 * left alone, and an edited question keeps the value it has.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -228,7 +228,7 @@ final class Post_Input {
 	/**
 	 * Checks whether questions have the extra field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */
@@ -239,7 +239,7 @@ final class Post_Input {
 	/**
 	 * Checks whether the site uses tags.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */
@@ -250,7 +250,7 @@ final class Post_Input {
 	/**
 	 * Checks whether the site uses categories.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool
 	 */
@@ -263,7 +263,7 @@ final class Post_Input {
 	 *
 	 * Anonymous authors get a visitor cookie, so they can edit and claim their post later.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor           $actor   The actor.
 	 * @param WP_REST_Request $request Request.
@@ -299,7 +299,7 @@ final class Post_Input {
 	/**
 	 * Returns the fields for the validator.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request      $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request

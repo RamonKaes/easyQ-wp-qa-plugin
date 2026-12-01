@@ -3,7 +3,7 @@
  * Uploaded avatars.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Users;
@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
  * stored in user meta. Gravatar and the default avatar remain governed by the
  * WordPress discussion settings.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Avatars {
 
@@ -35,7 +35,7 @@ final class Avatars {
 	 *
 	 * Attachments belong to a site, so the key is site-specific (see Site_Meta).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -44,7 +44,7 @@ final class Avatars {
 	/**
 	 * Post meta key that marks attachments uploaded as avatar, with the user ID.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -54,7 +54,7 @@ final class Avatars {
 	 * Memory an image editor needs per pixel of an image, with a margin: GD holds a true colour
 	 * image in about 7.1 bytes per pixel (measured with PHP 8.4 and a PNG of 4000 x 4000 pixels).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -63,7 +63,7 @@ final class Avatars {
 	/**
 	 * Image types accepted as avatar.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string>
 	 */
@@ -77,7 +77,7 @@ final class Avatars {
 	/**
 	 * Hooks the avatar lookup into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_filter( 'pre_get_avatar_data', array( $this, 'avatar_data' ), 10, 2 );
@@ -91,7 +91,7 @@ final class Avatars {
 	/**
 	 * Removes the avatar of a user who is deleted or removed from the site.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 */
@@ -102,7 +102,7 @@ final class Avatars {
 	/**
 	 * Uses the uploaded avatar of a user, if there is one.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $args        Avatar arguments.
 	 * @param mixed $id_or_email User ID, email, user, post or comment.
@@ -143,7 +143,7 @@ final class Avatars {
 	/**
 	 * Sets or removes the uploaded avatar of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int      $user_id       User ID.
 	 * @param int|null $attachment_id Attachment ID of an image, or null to remove the avatar.
@@ -171,7 +171,7 @@ final class Avatars {
 	 * configured size, stripped of its metadata (see Avatar_Editor_Imagick), and added
 	 * to the Media Library.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int   $user_id User ID.
 	 * @param array $file    Entry of the uploaded file, see file_entry().
@@ -289,7 +289,7 @@ final class Avatars {
 	 * image editor tries it and PHP stops with a fatal error, as `qa_image_file_too_big()` checks
 	 * it in Question2Answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $path   Image file.
 	 * @param int    $frames Frames of the image, see frames().
@@ -318,7 +318,7 @@ final class Avatars {
 	/**
 	 * Counts the frames of a GIF or WebP image without decoding it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $path Image file.
 	 * @return int The frames; 0 for a GIF or WebP file without an image, 1 for other formats.
@@ -377,7 +377,7 @@ final class Avatars {
 	/**
 	 * Puts the avatar editor before the ImageMagick editor of core, for the upload of an avatar.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $editors Class names of the image editors, in the order core tries them.
 	 * @return mixed
@@ -399,7 +399,7 @@ final class Avatars {
 	/**
 	 * Crops an image to a square, at most as large as the given side.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_Image_Editor $editor Image.
 	 * @param int             $side   Largest side length.
@@ -421,7 +421,7 @@ final class Avatars {
 	 * Question2Answer hides the upload until then (`qa-include/pages/account.php`: while email
 	 * addresses are confirmed, for users below the level of experts).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return bool
@@ -439,7 +439,7 @@ final class Avatars {
 	 * `upload()` says why, as Question2Answer reports the size limit: for the errors of PHP the
 	 * name stays but the type and the temporary file are empty.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $file Entry of an uploaded file.
 	 * @return array|null The entry, or null if no file was sent.
@@ -478,7 +478,7 @@ final class Avatars {
 	/**
 	 * Removes the avatar of a user and deletes the image if it was uploaded as an avatar.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 */
@@ -490,7 +490,7 @@ final class Avatars {
 	/**
 	 * Deletes the uploaded avatars of a user, found by their mark, except one.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @param int $keep    Attachment to keep, 0 for none.
@@ -519,7 +519,7 @@ final class Avatars {
 	 * as core leaves `avatar_urls` out of its REST answers then: the address of a Gravatar is
 	 * a hash of the email address.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID, 0 for an author without an account.
 	 * @param int $size    Size in pixels.
@@ -532,7 +532,7 @@ final class Avatars {
 	/**
 	 * Returns the attachment ID of the uploaded avatar of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return int|null
@@ -546,7 +546,7 @@ final class Avatars {
 	/**
 	 * Finds the user ID for the different ways get_avatar() identifies a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $id_or_email User ID, email, user, post or comment.
 	 * @return int|null

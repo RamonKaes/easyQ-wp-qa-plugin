@@ -3,7 +3,7 @@
  * Cookies of the plugin.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Util;
@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Sets the cookies of the plugin as core sets the comment cookies (`wp_set_comment_cookies()`).
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Cookies {
 
@@ -23,7 +23,7 @@ final class Cookies {
 	 * The cookies point to rows of the tables of one site, and on a network every site shares
 	 * the path; each site has a name of its own, so a visit to another site keeps the cookie.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $name Name of the cookie.
 	 * @return string
@@ -35,7 +35,7 @@ final class Cookies {
 	/**
 	 * Returns the value of a cookie of the current site.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $name Name of the cookie, see name().
 	 * @return string
@@ -50,7 +50,7 @@ final class Cookies {
 	 * Sets a cookie of the current site: with the path and domain of core, `secure` from the
 	 * scheme of the home address, and readable by the server only.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $name     Name of the cookie, see name().
 	 * @param string $value    Value.
@@ -81,7 +81,7 @@ final class Cookies {
 	 * sets the comment cookies: without the setting `show_comments_cookies_opt_in` the cookie
 	 * needs no consent.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param bool $consent Whether the visitor ticked the box.
 	 * @return bool

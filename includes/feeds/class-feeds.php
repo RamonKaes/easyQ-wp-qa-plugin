@@ -3,7 +3,7 @@
  * RSS feeds of the Q&A lists.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Feeds;
@@ -33,14 +33,14 @@ defined( 'ABSPATH' ) || exit;
  *
  * Ported from Question2Answer `qa-feed.php`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Feeds {
 
 	/**
 	 * Name of the feed, as in `?feed=easyq`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -49,7 +49,7 @@ final class Feeds {
 	/**
 	 * Feed types and the setting that enables them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string>
 	 */
@@ -68,7 +68,7 @@ final class Feeds {
 	/**
 	 * Feed types that need an argument: the tag or the search terms.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -77,7 +77,7 @@ final class Feeds {
 	/**
 	 * Kinds of activity of the activity feed types, see Activity_Query::KINDS.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string[]>
 	 */
@@ -91,7 +91,7 @@ final class Feeds {
 	/**
 	 * Sets up the feeds.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Router $router Router of the current request.
 	 */
@@ -101,7 +101,7 @@ final class Feeds {
 	/**
 	 * Hooks the feeds into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'init', array( $this, 'add_feed' ) );
@@ -117,7 +117,7 @@ final class Feeds {
 	 * posts and comments, which says nothing about questions and answers. Runs after
 	 * the router resolved the route.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function ignore_conditional_get(): void {
 		if ( 'feed' === $this->router->current()?->name ) {
@@ -131,7 +131,7 @@ final class Feeds {
 	/**
 	 * `If-None-Match` of the request to the feed, for the request.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -140,7 +140,7 @@ final class Feeds {
 	/**
 	 * `If-Modified-Since` of the request to the feed, for the request.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -149,7 +149,7 @@ final class Feeds {
 	/**
 	 * Removes the cache headers WordPress derives from its own posts from Q&A feeds.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $headers HTTP headers.
 	 * @return mixed The headers without the cache headers of WordPress; any other value as it came.
@@ -171,7 +171,7 @@ final class Feeds {
 	/**
 	 * Registers the feed.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function add_feed(): void {
 		add_feed( self::FEED, array( $this, 'render' ) );
@@ -180,7 +180,7 @@ final class Feeds {
 	/**
 	 * Returns the address of a feed.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string      $type     Feed type, see TYPES.
 	 * @param string|null $argument Tag, search terms or category path (slugs joined by `/`).
@@ -193,7 +193,7 @@ final class Feeds {
 	/**
 	 * Returns the feed that belongs to a Q&A page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Route  $route Route of the page.
 	 * @param string $query Search terms of a search page.
@@ -228,7 +228,7 @@ final class Feeds {
 	/**
 	 * Checks whether a feed type is enabled.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $type        Feed type.
 	 * @param bool   $in_category Whether the feed is limited to a category.
@@ -246,7 +246,7 @@ final class Feeds {
 	/**
 	 * Prints the autodiscovery link of the feed of the current Q&A page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function discovery_link(): void {
 		$route = $this->router->current();
@@ -289,7 +289,7 @@ final class Feeds {
 	/**
 	 * Returns title, address and items of a feed.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string      $type     Feed type, see TYPES.
 	 * @param string|null $argument Tag, search terms or category path.
@@ -334,7 +334,7 @@ final class Feeds {
 	/**
 	 * Prints the feed of the current request.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function render(): void {
 		$route   = $this->router->current();
@@ -373,7 +373,7 @@ final class Feeds {
 	/**
 	 * Returns the RSS 2.0 document of a feed.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array{title: string, link: string, items: list<array{title: string, link: string, description: string|null, category: string|null, author: string, date: string}>} $channel Feed, see channel().
 	 * @return string
@@ -435,7 +435,7 @@ final class Feeds {
 	 * Returns text for XML: escaped, and without the characters XML 1.0 forbids, such as control
 	 * characters, which would make the whole feed invalid.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $text Text.
 	 * @return string
@@ -447,7 +447,7 @@ final class Feeds {
 	/**
 	 * Returns what the callbacks of a hook of the feeds of core print.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param non-empty-string $hook Hook, e.g. `rss2_head`.
 	 * @param mixed            $arg  Argument of the hook.
@@ -467,7 +467,7 @@ final class Feeds {
 	/**
 	 * Returns the time of the newest item of a feed, or now for a feed without items.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array{items: list<array{date: string}>} $channel Feed.
 	 * @return int
@@ -481,7 +481,7 @@ final class Feeds {
 	/**
 	 * Returns the title of a feed, without the site name.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string        $type     Feed type.
 	 * @param string        $argument Tag or search terms.
@@ -510,7 +510,7 @@ final class Feeds {
 	/**
 	 * Returns the address of the Q&A page a feed belongs to.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string        $type     Feed type.
 	 * @param string        $argument Tag or search terms.
@@ -533,7 +533,7 @@ final class Feeds {
 	/**
 	 * Returns questions as feed items.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $args     Question query arguments.
 	 * @param Category|null        $category Category.
@@ -553,7 +553,7 @@ final class Feeds {
 	/**
 	 * Returns activity as feed items, one per question, newest first.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string[]      $kinds    Kinds of activity.
 	 * @param Category|null $category Category.
@@ -580,7 +580,7 @@ final class Feeds {
 	/**
 	 * Returns search results as feed items, by relevance.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $query Search terms.
 	 * @param int    $count Number of items.
@@ -601,7 +601,7 @@ final class Feeds {
 	/**
 	 * Returns a feed item.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post               $question Question.
 	 * @param Post               $post     Question, answer or comment the item is about.

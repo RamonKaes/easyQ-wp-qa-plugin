@@ -3,7 +3,7 @@
  * User titles.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Users;
@@ -22,14 +22,14 @@ defined( 'ABSPATH' ) || exit;
  * (`pages/user-profile.php`) and the title, not the level, beside a post
  * (`qa_post_html_fields()`, `qa-theme-base.php`).
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class User_Titles {
 
 	/**
 	 * Sets up the titles.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Points $points Points.
 	 */
@@ -41,7 +41,7 @@ final class User_Titles {
 	/**
 	 * Returns the title of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return string Title, or an empty string if the user has none.
@@ -53,7 +53,7 @@ final class User_Titles {
 	/**
 	 * Returns the title earned with a number of points.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $points Points.
 	 * @return string Title, or an empty string if no threshold is reached.
@@ -75,7 +75,7 @@ final class User_Titles {
 	/**
 	 * Returns the titles from the settings.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<int, string> Titles keyed by the points needed.
 	 */

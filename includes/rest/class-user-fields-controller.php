@@ -3,7 +3,7 @@
  * REST endpoints for user profile fields.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -30,14 +30,14 @@ defined( 'ABSPATH' ) || exit;
  *
  * The values users enter are part of `/easyq/v1/users/{id}` and `/easyq/v1/users/me`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class User_Fields_Controller extends Controller {
 
 	/**
 	 * Route base.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -46,7 +46,7 @@ final class User_Fields_Controller extends Controller {
 	/**
 	 * Whether the items can be read one by one, so that responses link to them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var bool
 	 */
@@ -55,7 +55,7 @@ final class User_Fields_Controller extends Controller {
 	/**
 	 * Field types with their flags.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, int>
 	 */
@@ -68,7 +68,7 @@ final class User_Fields_Controller extends Controller {
 	/**
 	 * Registers the routes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register_routes(): void {
 		register_rest_route(
@@ -121,7 +121,7 @@ final class User_Fields_Controller extends Controller {
 	/**
 	 * Checks whether the current user may manage the fields.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -138,7 +138,7 @@ final class User_Fields_Controller extends Controller {
 	/**
 	 * Lists the fields in order.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -151,7 +151,7 @@ final class User_Fields_Controller extends Controller {
 	/**
 	 * Returns a field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -166,7 +166,7 @@ final class User_Fields_Controller extends Controller {
 	/**
 	 * Adds a field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -209,7 +209,7 @@ final class User_Fields_Controller extends Controller {
 	/**
 	 * Changes a field. Parameters that are not passed keep their value; the name cannot change.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -246,7 +246,7 @@ final class User_Fields_Controller extends Controller {
 	/**
 	 * Deletes a field and the values users entered.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -277,7 +277,7 @@ final class User_Fields_Controller extends Controller {
 	/**
 	 * Describes a field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param User_Field $field Field.
 	 * @return array<string, mixed>
@@ -297,7 +297,7 @@ final class User_Fields_Controller extends Controller {
 	/**
 	 * Returns the type of a field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param User_Field $field Field.
 	 * @return string A key of TYPES.
@@ -313,7 +313,7 @@ final class User_Fields_Controller extends Controller {
 	/**
 	 * Returns the flags of a field type.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $type        A key of TYPES; others count as `text`.
 	 * @param bool   $on_register Whether the field is on the registration form.
@@ -326,7 +326,7 @@ final class User_Fields_Controller extends Controller {
 	/**
 	 * Returns the stored visibility of a threshold: null for anybody.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int|null $permit Threshold, see Permits.
 	 * @return int|null
@@ -338,7 +338,7 @@ final class User_Fields_Controller extends Controller {
 	/**
 	 * Returns the arguments for adding or changing a field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param bool $create Whether the field is added.
 	 * @return array<string, array<string, mixed>>
@@ -385,7 +385,7 @@ final class User_Fields_Controller extends Controller {
 	/**
 	 * Prepares a profile field for the response.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed           $item    Field.
 	 * @param WP_REST_Request $request Request.
@@ -404,7 +404,7 @@ final class User_Fields_Controller extends Controller {
 	/**
 	 * Builds the schema of a profile field.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */

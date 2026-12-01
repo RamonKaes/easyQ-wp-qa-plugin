@@ -3,7 +3,7 @@
  * Sending emails.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Mail;
@@ -20,14 +20,14 @@ defined( 'ABSPATH' ) || exit;
  * Unlike core, it sets no `Reply-To` with the address of the author, as addresses stay
  * private on a Q&A site.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Mailer {
 
 	/**
 	 * Sends a template to recipients, each in their own language.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string      $name         Template name.
 	 * @param Recipient[] $recipients   Recipients.
@@ -40,7 +40,7 @@ final class Mailer {
 		/**
 		 * Filters the recipients of an email.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param Recipient[] $recipients Recipients.
 		 * @param string      $name       Template name.
@@ -70,7 +70,7 @@ final class Mailer {
 	 * recipient whenever one is given, so an email built outside `send()`, such as the ones
 	 * that replace core's, offers the same placeholders as the template screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string                $name         Template name.
 	 * @param array<string, string> $placeholders Placeholders with their values, besides those of every email.
@@ -108,7 +108,7 @@ final class Mailer {
 	 *
 	 * Display names are stored escaped; plain text shows them as typed, as core decodes the site name.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Recipient $recipient Recipient.
 	 * @return string
@@ -127,7 +127,7 @@ final class Mailer {
 	 * Sends an email that is no template, such as the newsletter and the confirmations, with
 	 * the filters every email of easyQ passes: `easyq_send_email` and `easyq_email_{name}`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string    $name      Name of the email, the dynamic part of `easyq_email_{name}`.
 	 * @param Recipient $recipient Recipient.
@@ -156,7 +156,7 @@ final class Mailer {
 	/**
 	 * Asks the filter whether an email is sent.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string    $name      Name of the email.
 	 * @param Recipient $recipient Recipient.
@@ -166,7 +166,7 @@ final class Mailer {
 		/**
 		 * Filters whether an email is sent.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param bool      $send      Whether to send the email. Default true.
 		 * @param string    $name      Template name, or the name of an email without template:
@@ -182,7 +182,7 @@ final class Mailer {
 	/**
 	 * Filters an email and hands it to `wp_mail()`, the only place easyQ calls it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string       $name      Name of the email.
 	 * @param Recipient    $recipient Recipient.
@@ -204,7 +204,7 @@ final class Mailer {
 	/**
 	 * Applies the filter of a template to an email.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string       $name  Template name.
 	 * @param array<mixed> $email The email with `to`, `subject`, `message` and `headers`.
@@ -216,7 +216,7 @@ final class Mailer {
 		 *
 		 * The dynamic part of the hook name is the template name, e.g. `easyq_email_q_answered`.
 		 *
-		 * @since 0.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array<mixed> $email {
 		 *     Used to build wp_mail().
@@ -235,7 +235,7 @@ final class Mailer {
 	/**
 	 * Sends a template to one recipient.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string    $name         Template name.
 	 * @param Recipient $recipient    Recipient.
@@ -277,7 +277,7 @@ final class Mailer {
 	/**
 	 * Returns the links to stop the emails, which are not part of the editable text, so that they cannot get lost.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string    $name      Name of the email, see send().
 	 * @param Recipient $recipient Recipient.
@@ -314,7 +314,7 @@ final class Mailer {
 	/**
 	 * Returns the headers of an email.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Recipient $recipient Recipient.
 	 * @return string
@@ -346,7 +346,7 @@ final class Mailer {
 	/**
 	 * Returns the name of the site for plain text, as the option is stored escaped.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */

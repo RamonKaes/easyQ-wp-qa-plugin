@@ -3,7 +3,7 @@
  * Lists rendered on the current page.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Blocks;
@@ -19,14 +19,14 @@ defined( 'ABSPATH' ) || exit;
  * list ID through block context. The template block that loops over the items
  * stores the result here, so pagination and "no results" blocks can use it.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Lists {
 
 	/**
 	 * Query parameter with the page number of the main list, the one that follows the route.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -35,7 +35,7 @@ final class Lists {
 	/**
 	 * Query parameter of the page of the answers of a question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -44,7 +44,7 @@ final class Lists {
 	/**
 	 * Results keyed by list ID.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, array{ids: int[], total: int, page: int, per_page: int, page_var: string}>
 	 */
@@ -53,7 +53,7 @@ final class Lists {
 	/**
 	 * Number of IDs given to list blocks without one, see next_id().
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -62,7 +62,7 @@ final class Lists {
 	/**
 	 * Stores the result of a list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $list_id  List ID.
 	 * @param int[]  $ids      IDs of the items on the current page.
@@ -95,7 +95,7 @@ final class Lists {
 	/**
 	 * Returns the result of a list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $list_id List ID.
 	 * @return array{ids: int[], total: int, page: int, per_page: int, page_var: string}|null
@@ -109,7 +109,7 @@ final class Lists {
 	 *
 	 * Also true for page numbers beyond the last page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool False if the page has no main list or it has items.
 	 */
@@ -126,7 +126,7 @@ final class Lists {
 	/**
 	 * Returns the page requested for a list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $page_var Query parameter that holds the page number.
 	 * @return int
@@ -143,7 +143,7 @@ final class Lists {
 	 * that reaches the frontend without one, e.g. from a pattern placed in a theme file, gets
 	 * one from 1000 upwards in rendering order, so each list pages on its own.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int
 	 */
@@ -154,7 +154,7 @@ final class Lists {
 	/**
 	 * Forgets all results and assigned IDs. Used by tests.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function reset(): void {
 		self::$results  = array();

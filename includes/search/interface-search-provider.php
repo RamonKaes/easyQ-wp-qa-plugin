@@ -3,7 +3,7 @@
  * Search provider interface.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Search;
@@ -17,14 +17,14 @@ defined( 'ABSPATH' ) || exit;
  * in the settings answers search queries. Corresponds to the Question2Answer
  * `search` module type.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 interface Search_Provider {
 
 	/**
 	 * Returns the unique ID of the provider.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -33,7 +33,7 @@ interface Search_Provider {
 	/**
 	 * Returns the name shown in the settings.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -42,7 +42,7 @@ interface Search_Provider {
 	/**
 	 * Adds a visible post to the index.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Indexed_Post $post Post data to index.
 	 */
@@ -51,7 +51,7 @@ interface Search_Provider {
 	/**
 	 * Removes a post from the index.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $post_id Post ID.
 	 */
@@ -60,7 +60,7 @@ interface Search_Provider {
 	/**
 	 * Records that a post moved to another category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int      $post_id     Post ID.
 	 * @param int|null $category_id New category ID.
@@ -70,7 +70,7 @@ interface Search_Provider {
 	/**
 	 * Searches questions.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string   $query   Search query as entered by the user.
 	 * @param int      $start   Offset of the first result.

@@ -3,7 +3,7 @@
  * Block render dispatcher.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Blocks;
@@ -21,14 +21,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Routes the render callback of every block to the method that renders it.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Renderer {
 
 	/**
 	 * Renders a block; the render callback of every easyQ block.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Block attributes.
 	 * @param string               $content    Rendered inner blocks.
@@ -42,7 +42,7 @@ final class Renderer {
 	/**
 	 * Renders a block.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string               $name       Block name without namespace.
 	 * @param array<string, mixed> $attributes Block attributes.

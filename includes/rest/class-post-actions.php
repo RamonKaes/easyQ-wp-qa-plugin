@@ -3,7 +3,7 @@
  * Requests of the REST API behind the buttons of a post.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -18,14 +18,14 @@ defined( 'ABSPATH' ) || exit;
  * `approve`, `close` …), into the request of the REST API that does the same, so that every
  * button goes through the same checks as any other client.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Post_Actions {
 
 	/**
 	 * Names of the buttons.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -37,7 +37,7 @@ final class Post_Actions {
 	 * Approving and rejecting are for posts awaiting approval, showing again for hidden posts, as
 	 * the buttons are shown; for another post the button has nothing to do.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int                  $post_id Post.
 	 * @param string               $action  Name of the button.
@@ -90,7 +90,7 @@ final class Post_Actions {
 	/**
 	 * Runs a button through the REST API, as the current user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int                  $post_id Post.
 	 * @param string               $action  Name of the button.

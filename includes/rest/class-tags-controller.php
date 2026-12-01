@@ -3,7 +3,7 @@
  * REST endpoint for tags.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -24,14 +24,14 @@ defined( 'ABSPATH' ) || exit;
  *
  * - `GET /easyq/v1/tags`, optionally with `search` for a prefix
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Tags_Controller extends Controller {
 
 	/**
 	 * Route base.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -40,7 +40,7 @@ final class Tags_Controller extends Controller {
 	/**
 	 * Registers the routes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register_routes(): void {
 		register_rest_route(
@@ -67,7 +67,7 @@ final class Tags_Controller extends Controller {
 	/**
 	 * Checks whether the request may see the Q&A area.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -80,7 +80,7 @@ final class Tags_Controller extends Controller {
 	/**
 	 * Lists tags.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -96,7 +96,7 @@ final class Tags_Controller extends Controller {
 	/**
 	 * Prepares a tag for the response.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed           $item    Tag with `name` and `count`.
 	 * @param WP_REST_Request $request Request.
@@ -120,7 +120,7 @@ final class Tags_Controller extends Controller {
 	/**
 	 * Builds the schema of a tag.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */

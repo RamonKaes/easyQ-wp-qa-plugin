@@ -3,7 +3,7 @@
  * REST endpoints for IP addresses.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -36,14 +36,14 @@ defined( 'ABSPATH' ) || exit;
  *
  * The moderation list of posts is in Posts_Controller; single posts change at the routes of their type.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class IPs_Controller extends Controller {
 
 	/**
 	 * Route base.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -52,7 +52,7 @@ final class IPs_Controller extends Controller {
 	/**
 	 * Whether the items can be read one by one, so that responses link to them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var bool
 	 */
@@ -61,7 +61,7 @@ final class IPs_Controller extends Controller {
 	/**
 	 * Field of a response that names the item in its route.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -70,7 +70,7 @@ final class IPs_Controller extends Controller {
 	/**
 	 * Pattern of an IP address in a route.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -79,7 +79,7 @@ final class IPs_Controller extends Controller {
 	/**
 	 * Registers the routes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register_routes(): void {
 		register_rest_route(
@@ -125,7 +125,7 @@ final class IPs_Controller extends Controller {
 	/**
 	 * Checks whether the current user may see IP addresses.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -143,7 +143,7 @@ final class IPs_Controller extends Controller {
 	 * Checks whether the current user may block and unblock IP addresses: moderators
 	 * in any category, as in Question2Answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -161,7 +161,7 @@ final class IPs_Controller extends Controller {
 	/**
 	 * Checks whether the current user may hide all posts from an IP address.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -179,7 +179,7 @@ final class IPs_Controller extends Controller {
 	/**
 	 * Describes an IP address: whether it is blocked and by which rules.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -194,7 +194,7 @@ final class IPs_Controller extends Controller {
 	/**
 	 * Blocks an IP address, or unblocks it by removing every rule that matches it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -222,7 +222,7 @@ final class IPs_Controller extends Controller {
 	 *
 	 * Each post is hidden through the REST API (`status` of its route), with its checks.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -255,7 +255,7 @@ final class IPs_Controller extends Controller {
 	/**
 	 * Checks whether an actor may block IP addresses: moderators in any category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor The actor.
 	 * @return bool
@@ -268,7 +268,7 @@ final class IPs_Controller extends Controller {
 	/**
 	 * Checks whether an actor may hide all posts from an IP address.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Actor $actor The actor.
 	 * @return bool
@@ -281,7 +281,7 @@ final class IPs_Controller extends Controller {
 	 * Returns what a request does to an address, for the code of a refusal: read it, block or
 	 * unblock it, or hide its posts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -298,7 +298,7 @@ final class IPs_Controller extends Controller {
 	/**
 	 * Returns the IP address of the route, or null if it is not one.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -313,7 +313,7 @@ final class IPs_Controller extends Controller {
 	/**
 	 * Describes an IP address for the current user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $ip IP address.
 	 * @return array<string, mixed>
@@ -334,7 +334,7 @@ final class IPs_Controller extends Controller {
 	/**
 	 * Builds the schema of an IP address.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */

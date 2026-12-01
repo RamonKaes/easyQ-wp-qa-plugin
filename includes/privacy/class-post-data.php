@@ -3,7 +3,7 @@
  * Personal data of posts, votes and flags.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Privacy;
@@ -33,14 +33,14 @@ defined( 'ABSPATH' ) || exit;
  * and removes the votes and flags as `qa_delete_user()` does. With the setting
  * `erase_posts`, posts nobody else replied to are deleted instead.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Post_Data {
 
 	/**
 	 * Number of rows per page of the export or erasure, as in core.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -49,7 +49,7 @@ final class Post_Data {
 	/**
 	 * Posts whose votes the eraser handles per request; each post is recounted with a few queries.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -59,7 +59,7 @@ final class Post_Data {
 	 * Posts the eraser deletes per request: each deletion recounts the question, the points
 	 * and the index with about 35 queries, where anonymizing a post takes one.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -68,7 +68,7 @@ final class Post_Data {
 	/**
 	 * Exports the posts a person wrote or changed last.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $email Email address.
 	 * @param int    $page  Page, starting at 1.
@@ -169,7 +169,7 @@ final class Post_Data {
 	 *
 	 * Erased posts no longer match, so every page reads the first rows that still do.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $email Email address.
 	 * @param int    $page  Page, as core passes it; not needed, see above.
@@ -226,7 +226,7 @@ final class Post_Data {
 	/**
 	 * Exports the votes and flags of a person.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $email Email address.
 	 * @param int    $page  Page, starting at 1.
@@ -303,7 +303,7 @@ final class Post_Data {
 	/**
 	 * Erases the votes and flags of a person and recounts the posts and points they affect.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $email Email address.
 	 * @return array{items_removed: bool, items_retained: bool, messages: string[], done: bool}
@@ -325,7 +325,7 @@ final class Post_Data {
 	/**
 	 * Returns the ID of the account of an email address.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $email Email address.
 	 * @return int User ID, or 0 if there is no account.
@@ -339,7 +339,7 @@ final class Post_Data {
 	/**
 	 * Returns the posts of a person: written or changed last with their account, or written without one under their address.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $user_id       User ID, or 0.
 	 * @param string $email         Email address.
@@ -370,7 +370,7 @@ final class Post_Data {
 	/**
 	 * Checks whether a person wrote a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post   $post    Post.
 	 * @param int    $user_id User ID, or 0.
@@ -387,7 +387,7 @@ final class Post_Data {
 	 *
 	 * Changes without an account have no user; they count for the author without an account.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post   $post    Post.
 	 * @param int    $user_id User ID, or 0.
@@ -401,7 +401,7 @@ final class Post_Data {
 	/**
 	 * Removes the person from a post: the author, their name and address, and shortens the IP addresses.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post   $post    Post.
 	 * @param int    $user_id User ID, or 0.
@@ -429,7 +429,7 @@ final class Post_Data {
 	/**
 	 * Deletes a post as a moderator would: hides it, then deletes it if nobody else replied to it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post written by the person.
 	 * @return bool Whether the post was deleted.
@@ -480,7 +480,7 @@ final class Post_Data {
 	 * Shortens the IP addresses of visitor cookies, as anonymize() shortens those of the posts:
 	 * the address the cookie was set from and the one of the last post written with it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int[] $cookie_ids Cookie IDs.
 	 */
@@ -513,7 +513,7 @@ final class Post_Data {
 	/**
 	 * Shortens a stored IP address as `wp_privacy_anonymize_data()` does.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string|null $binary Stored address, or null.
 	 * @return string|null
@@ -527,7 +527,7 @@ final class Post_Data {
 	/**
 	 * Returns the kind of a post for the export.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post.
 	 * @return string

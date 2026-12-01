@@ -3,7 +3,7 @@
  * Form key of visitors.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Users;
@@ -29,14 +29,14 @@ defined( 'ABSPATH' ) || exit;
  * sent with requests of the site itself only (`SameSite=Lax`), so a form sent from another
  * site arrives without it and is refused.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Visitor_Key {
 
 	/**
 	 * Cookie name.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -46,7 +46,7 @@ final class Visitor_Key {
 	 * Nonce action of requests of visitors to the REST API, sent as the header
 	 * `X-EasyQ-Nonce` or the parameter `_easyq_nonce`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -55,7 +55,7 @@ final class Visitor_Key {
 	/**
 	 * Length of the key, as `QA_FORM_KEY_LENGTH` of Question2Answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -64,7 +64,7 @@ final class Visitor_Key {
 	/**
 	 * Hooks the binding into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_filter( 'nonce_user_logged_out', array( $this, 'bind' ), 10, 2 );
@@ -77,7 +77,7 @@ final class Visitor_Key {
 	 * before it compares the nonce. Other actions keep what they had: nonces of other plugins
 	 * stay as core makes them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $uid    User ID of the nonce, 0 for visitors, or what another filter made of it.
 	 * @param mixed $action Nonce action.
@@ -96,7 +96,7 @@ final class Visitor_Key {
 	/**
 	 * Returns the key of the browser, or an empty string without a valid one.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -112,7 +112,7 @@ final class Visitor_Key {
 	 * Does nothing for logged-in users, whose nonces core binds to the user and the session,
 	 * and nothing when the browser has a key.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function ensure(): void {
 		if ( is_user_logged_in() || '' !== self::key() ) {
@@ -127,7 +127,7 @@ final class Visitor_Key {
 	 *
 	 * A visitor without a key gets one, so that the form shown again after the refusal works.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $nonce  Nonce.
 	 * @param string $action Nonce action.

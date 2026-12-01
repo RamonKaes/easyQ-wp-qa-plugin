@@ -3,7 +3,7 @@
  * Event streams behind the updates page.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Updates;
@@ -29,14 +29,14 @@ defined( 'ABSPATH' ) || exit;
  * every event goes into the shared stream of its entity, and is copied to the streams of
  * its followers until an entity has too many of them. Those then read the shared stream.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Updates {
 
 	/**
 	 * Entity code of events about a user that follow no favorite.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -45,7 +45,7 @@ final class Updates {
 	/**
 	 * Update type: a question was asked on an answer, or a comment followed another.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -54,7 +54,7 @@ final class Updates {
 	/**
 	 * Update type: a comment on a question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -63,7 +63,7 @@ final class Updates {
 	/**
 	 * Update type: a comment on an answer.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -72,7 +72,7 @@ final class Updates {
 	/**
 	 * Events kept per question in a stream, as `QA_DB_MAX_EVENTS_PER_Q`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -81,7 +81,7 @@ final class Updates {
 	/**
 	 * Events kept in a stream, as the Q2A option `max_store_user_updates`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -91,7 +91,7 @@ final class Updates {
 	 * Option with the number of followers from which an entity uses its shared stream only,
 	 * as the Q2A option `max_copy_user_updates`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -100,7 +100,7 @@ final class Updates {
 	/**
 	 * Default of the threshold.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -109,7 +109,7 @@ final class Updates {
 	/**
 	 * Sets up the service.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post_Repository $posts      Post storage.
 	 * @param Categories      $categories Categories.
@@ -123,7 +123,7 @@ final class Updates {
 	/**
 	 * Hooks the service into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'easyq_event', array( $this, 'on_event' ), 10, 3 );
@@ -132,7 +132,7 @@ final class Updates {
 	/**
 	 * Records the events of an action, as the event module of Question2Answer does.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string               $event  Event name.
 	 * @param array<string, mixed> $params Event parameters.
@@ -278,7 +278,7 @@ final class Updates {
 	/**
 	 * Lists the updates of a user, the latest per question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int  $user_id   User ID.
 	 * @param bool $favorites Whether to include updates of favorites.
@@ -335,7 +335,7 @@ final class Updates {
 	 * Keeps one event per question, as `qa_any_sort_and_dedupe()` does: the latest, unless an
 	 * edit just after a post or a personal event just before it says more.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<object> $rows Events, newest first.
 	 * @return list<Activity_Item>
@@ -373,7 +373,7 @@ final class Updates {
 	/**
 	 * Deletes all streams, before they are filled again.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function truncate(): void {
 		$wpdb = DB::wpdb();
@@ -386,7 +386,7 @@ final class Updates {
 	/**
 	 * Fills the streams from what is known about a question, as `dorefillevents_refill` in Q2A.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $question_id Question ID.
 	 */
@@ -448,7 +448,7 @@ final class Updates {
 	/**
 	 * Removes a user from the streams: their own, and as who caused events in others.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return int Number of events changed.
@@ -470,7 +470,7 @@ final class Updates {
 	/**
 	 * Records a new question with what it follows, its tags and its category.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int      $post_id   Question ID.
 	 * @param int      $answer_id Answer it follows, or 0.
@@ -491,7 +491,7 @@ final class Updates {
 	/**
 	 * Records a new comment for those who commented before, and for its question and parent.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $params  Event parameters.
 	 * @param int                  $post_id Comment ID.
@@ -527,7 +527,7 @@ final class Updates {
 	/**
 	 * Adds an event to the streams of a question and its user, and for another user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int         $question_id Question.
 	 * @param int         $post_id     Post it happened to.
@@ -549,7 +549,7 @@ final class Updates {
 	/**
 	 * Adds an event to the streams of the tags of a question.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post|null   $question Question.
 	 * @param string|null $type     Update type.
@@ -570,7 +570,7 @@ final class Updates {
 	/**
 	 * Adds an event to the streams of a category and its ancestors.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int         $category_id Category, or 0.
 	 * @param int         $question_id Question.
@@ -591,7 +591,7 @@ final class Updates {
 	/**
 	 * Adds an event to the shared stream of an entity and to the streams of its followers.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string      $code        Entity code.
 	 * @param int         $entity      Entity ID.
@@ -655,7 +655,7 @@ final class Updates {
 	/**
 	 * Adds an event to the stream of one user, without a favorite.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int         $user_id     User to tell.
 	 * @param int         $question_id Question.
@@ -686,7 +686,7 @@ final class Updates {
 	/**
 	 * Keeps the stream of a user within its limits.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int      $user_id     User ID.
 	 * @param int|null $question_id Question an event was added for.
@@ -711,7 +711,7 @@ final class Updates {
 	 * Deletes the oldest rows of a stream beyond a number. Unlike Q2A, by ID as well as by time:
 	 * events of the same second would otherwise go together.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string                    $table  Table.
 	 * @param array<string, int|string> $where  Columns that select the stream.
@@ -756,7 +756,7 @@ final class Updates {
 	 * Moves an entity with many followers to its shared stream, or copies its recent
 	 * events to the stream of the new follower, as `qa_db_favorite_create()` does.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $user_id User ID.
 	 * @param string $code    Entity code.
@@ -812,7 +812,7 @@ final class Updates {
 	/**
 	 * Removes the events of a former favorite from the stream of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $user_id User ID.
 	 * @param string $code    Entity code.
@@ -827,7 +827,7 @@ final class Updates {
 	/**
 	 * Deletes the events of a deleted post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $column `question_id` or `last_post_id`.
 	 * @param int    $id     Post ID.
@@ -843,7 +843,7 @@ final class Updates {
 	/**
 	 * Returns an integer event parameter.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $params Event parameters.
 	 * @param string               $key    Name.

@@ -3,7 +3,7 @@
  * Dashboard screen and widget.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Admin;
@@ -23,14 +23,14 @@ defined( 'ABSPATH' ) || exit;
  * Unlike Question2Answer, the dashboard does not look up the latest version, which
  * would be an external request; PHP and database versions are in Site Health.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Dashboard_Screen {
 
 	/**
 	 * Page slug of the dashboard, which is also the slug of the easyQ menu.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -39,7 +39,7 @@ final class Dashboard_Screen {
 	/**
 	 * Hooks the screen and the widget into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		// Before the other screens, which add their entries to this menu.
@@ -55,7 +55,7 @@ final class Dashboard_Screen {
 	 * not, so the first entry is one every user of the menu may open. What only managers use
 	 * (the figures of users and of the system, the links to settings and tools) stays theirs.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function add_menu(): void {
 		$hook = add_menu_page( __( 'Q&A Dashboard', 'easyq' ), 'easyQ', Capabilities::MODERATE, self::PAGE, array( $this, 'render' ), 'dashicons-format-chat', 26 );
@@ -66,7 +66,7 @@ final class Dashboard_Screen {
 	/**
 	 * Adds the help of the screen, as core's screens give it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function load(): void {
 		get_current_screen()?->add_help_tab(
@@ -82,7 +82,7 @@ final class Dashboard_Screen {
 	/**
 	 * Adds the widget to the WordPress dashboard of moderators.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function add_widget(): void {
 		if ( current_user_can( Capabilities::MODERATE ) ) {
@@ -93,7 +93,7 @@ final class Dashboard_Screen {
 	/**
 	 * Renders the dashboard.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function render(): void {
 		echo '<div class="wrap"><h1>' . esc_html( get_admin_page_title() ) . '</h1>';
@@ -172,7 +172,7 @@ final class Dashboard_Screen {
 	/**
 	 * Renders the widget: the number of posts and the posts waiting for moderators.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function render_widget(): void {
 		$questions = Counts::get( Counts::QUESTIONS );
@@ -193,7 +193,7 @@ final class Dashboard_Screen {
 	/**
 	 * Renders the posts waiting for moderators, with links to them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	private function render_queues(): void {
 		// Not reachable today: the menu and the widget ask for this capability first; the check stays, as core checks again in its screens.
@@ -232,7 +232,7 @@ final class Dashboard_Screen {
 	/**
 	 * Renders a table of figures.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string             $heading ID of the heading that names the table.
 	 * @param array<string, int> $figures Numbers keyed by their labels.
@@ -248,7 +248,7 @@ final class Dashboard_Screen {
 	/**
 	 * Renders a row of a table.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $label Label.
 	 * @param string $value Value.
@@ -260,7 +260,7 @@ final class Dashboard_Screen {
 	/**
 	 * Renders a count of the widget.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $text  Text with a placeholder for the number.
 	 * @param int    $count Number.

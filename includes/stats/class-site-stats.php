@@ -3,7 +3,7 @@
  * Figures of the dashboard.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Stats;
@@ -18,14 +18,14 @@ defined( 'ABSPATH' ) || exit;
  * posts by visitors without an account, users who posted or voted, and the size of
  * the easyQ tables. These are counted when the dashboard is opened.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Site_Stats {
 
 	/**
 	 * Counts the visible posts of a type by visitors without an account.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $type `Q`, `A` or `C`.
 	 * @return int
@@ -40,7 +40,7 @@ final class Site_Stats {
 	/**
 	 * Counts the users who wrote a question, answer or comment.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int
 	 */
@@ -54,7 +54,7 @@ final class Site_Stats {
 	/**
 	 * Counts the users who voted.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int
 	 */
@@ -68,7 +68,7 @@ final class Site_Stats {
 	/**
 	 * Returns the size of the easyQ tables of the site, with their indexes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int Bytes.
 	 */

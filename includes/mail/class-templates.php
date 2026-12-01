@@ -3,7 +3,7 @@
  * Email templates.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Mail;
@@ -21,14 +21,14 @@ defined( 'ABSPATH' ) || exit;
  * are translated when they are read, so read them in the language of the recipient.
  * Edited texts win; on multilingual sites they go through the string translation hooks.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Templates {
 
 	/**
 	 * Option with the edited templates; also the settings group of the form.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -37,7 +37,7 @@ final class Templates {
 	/**
 	 * Placeholders of every email.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -46,7 +46,7 @@ final class Templates {
 	/**
 	 * Further placeholders per template.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array<string, string[]>
 	 */
@@ -73,7 +73,7 @@ final class Templates {
 	/**
 	 * Registers the edited templates as a setting.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function register_setting(): void {
 		$template = array(
@@ -108,7 +108,7 @@ final class Templates {
 	/**
 	 * Returns the capability to save the templates: users who manage easyQ, without managing the whole site.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -121,7 +121,7 @@ final class Templates {
 	 *
 	 * A template of null, or equal to the default, is removed, so that the default applies.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $input Templates to change, keyed by name.
 	 * @return array<string, array{subject: string, body: string}>
@@ -174,7 +174,7 @@ final class Templates {
 	/**
 	 * Returns the subject and body of a template.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $name Template name.
 	 * @return array{subject: string, body: string}|null The template, or null if there is none with this name.
@@ -194,7 +194,7 @@ final class Templates {
 	/**
 	 * Whether a template has been edited.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $name Template name.
 	 * @return bool
@@ -206,7 +206,7 @@ final class Templates {
 	/**
 	 * Saves a template.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $name    Template name.
 	 * @param string $subject Subject.
@@ -232,7 +232,7 @@ final class Templates {
 	/**
 	 * Goes back to the default of a template.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $name Template name.
 	 */
@@ -243,7 +243,7 @@ final class Templates {
 	/**
 	 * Returns the name of each template and who gets it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array{label: string, audience: string}>
 	 */
@@ -327,7 +327,7 @@ final class Templates {
 	/**
 	 * Returns the placeholders a template can use.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $name Template name.
 	 * @return string[]
@@ -339,7 +339,7 @@ final class Templates {
 	/**
 	 * Returns what each placeholder stands for.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, string>
 	 */
@@ -372,7 +372,7 @@ final class Templates {
 	/**
 	 * Returns sample values of the placeholders, for the preview and the test email.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, string>
 	 */
@@ -402,7 +402,7 @@ final class Templates {
 	/**
 	 * Returns the edited templates.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array{subject: string, body: string}>
 	 */
@@ -424,7 +424,7 @@ final class Templates {
 	/**
 	 * Returns an edited text in the current language, on sites with a string translation plugin.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $text Text.
 	 * @param string $key  Key of the string.
@@ -440,7 +440,7 @@ final class Templates {
 	/**
 	 * Returns the placeholders in a text.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $text Text.
 	 * @return string[]
@@ -457,7 +457,7 @@ final class Templates {
 	 * Core sanitizes twice when an option is first saved, as `update_option()` calls `add_option()`,
 	 * so a message is only added once.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $code    Message code.
 	 * @param string $message Message.
@@ -480,7 +480,7 @@ final class Templates {
 	/**
 	 * Returns the templates.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array{subject: string, body: string}>
 	 */

@@ -3,7 +3,7 @@
  * Rendering of walls and private messages.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Blocks\Render;
@@ -26,14 +26,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Renders the wall and private message blocks, with the markup of the core comment blocks.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Messages_Render {
 
 	/**
 	 * Query variable of the page of a wall or message box.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -42,7 +42,7 @@ final class Messages_Render {
 	/**
 	 * List ID of the messages and wall posts for the pagination block; a page shows one of them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -51,7 +51,7 @@ final class Messages_Render {
 	/**
 	 * Renders the wall of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -106,7 +106,7 @@ final class Messages_Render {
 	/**
 	 * Renders the private messages: the inbox or sent messages, or the conversation with a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @return string
@@ -124,7 +124,7 @@ final class Messages_Render {
 	/**
 	 * Renders the conversation with a user and the form to write to them, as `pages/message.php`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int                  $user_id    Reader.
 	 * @param \WP_User|null        $other      The other user.
@@ -181,7 +181,7 @@ final class Messages_Render {
 	/**
 	 * Renders the received or sent messages, as `pages/messages.php`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id Reader.
 	 * @return string
@@ -229,7 +229,7 @@ final class Messages_Render {
 	/**
 	 * Loads the users of messages at once, as core does for the authors of posts.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Message[] $messages Messages.
 	 */
@@ -246,7 +246,7 @@ final class Messages_Render {
 	/**
 	 * Returns the requested box: `inbox` or `sent`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -258,7 +258,7 @@ final class Messages_Render {
 	/**
 	 * Renders one message with the markup of the core comment blocks.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Message  $message  Message.
 	 * @param int|null $user_id  User to name: the author, or for sent messages the recipient.
@@ -285,7 +285,7 @@ final class Messages_Render {
 	/**
 	 * Returns why something cannot be written, with links to log in where that helps.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $reason Reason from Messages.
 	 * @return string
@@ -299,7 +299,7 @@ final class Messages_Render {
 	/**
 	 * Returns the requested page.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int
 	 */
@@ -311,7 +311,7 @@ final class Messages_Render {
 	/**
 	 * Renders the pagination block for the messages shown, as the lists of questions do.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Message[] $messages Messages on the current page.
 	 * @param int       $page     Current page.

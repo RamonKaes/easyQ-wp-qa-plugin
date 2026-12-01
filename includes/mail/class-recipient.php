@@ -3,7 +3,7 @@
  * Recipient of an email.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Mail;
@@ -15,14 +15,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Describes who receives an email.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Recipient {
 
 	/**
 	 * Sets up the recipient.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string      $email   Email address.
 	 * @param int|null    $user_id User, for the language of the email and the link to the account page.

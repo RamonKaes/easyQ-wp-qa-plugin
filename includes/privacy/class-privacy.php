@@ -3,7 +3,7 @@
  * Personal data exporters and erasers.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Privacy;
@@ -25,14 +25,14 @@ defined( 'ABSPATH' ) || exit;
  *
  * Follows `wp_comments_personal_data_exporter()` and `wp_comments_personal_data_eraser()`.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Privacy {
 
 	/**
 	 * Hooks the tools into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'add_exporters' ) );
@@ -42,7 +42,7 @@ final class Privacy {
 	/**
 	 * Registers the exporters.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $exporters Exporters.
 	 * @return mixed The exporters with those of easyQ; any other value as it came.
@@ -99,7 +99,7 @@ final class Privacy {
 	/**
 	 * Registers the erasers.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $erasers Erasers.
 	 * @return mixed The erasers with those of easyQ; any other value as it came.
@@ -156,7 +156,7 @@ final class Privacy {
 	/**
 	 * Exports the subscription to the newsletter and the time of the consent.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $email Email address.
 	 * @return array{data: list<array<string, mixed>>, done: bool}
@@ -199,7 +199,7 @@ final class Privacy {
 	/**
 	 * Erases the subscription to the newsletter.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $email Email address.
 	 * @return array{items_removed: bool, items_retained: bool, messages: string[], done: bool}
@@ -218,7 +218,7 @@ final class Privacy {
 	/**
 	 * Exports the private messages and wall posts a user wrote or received.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $email Email address.
 	 * @param int    $page  Page of the export, as core asks for them.
@@ -270,7 +270,7 @@ final class Privacy {
 	/**
 	 * Erases the private messages and wall posts a user wrote or received, and the posts on their wall.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $email Email address.
 	 * @return array{items_removed: bool, items_retained: bool, messages: string[], done: bool}
@@ -289,7 +289,7 @@ final class Privacy {
 	/**
 	 * Exports the notices of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $email Email address.
 	 * @param int    $page  Page of the export, as core asks for them.
@@ -322,7 +322,7 @@ final class Privacy {
 	/**
 	 * Erases the notices of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $email Email address.
 	 * @return array{items_removed: bool, items_retained: bool, messages: string[], done: bool}
@@ -348,7 +348,7 @@ final class Privacy {
 	/**
 	 * Exports the updates a user was told of, and the events the user caused.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $email Email address.
 	 * @param int    $page  Page of the export, as core asks for them.
@@ -395,7 +395,7 @@ final class Privacy {
 	/**
 	 * Erases the updates of a user and their name from the events of others.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $email Email address.
 	 * @return array{items_removed: bool, items_retained: bool, messages: string[], done: bool}
@@ -414,7 +414,7 @@ final class Privacy {
 	/**
 	 * Exports the favorites of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $email Email address.
 	 * @param int    $page  Page of the export, as core asks for them.
@@ -505,7 +505,7 @@ final class Privacy {
 	/**
 	 * Erases the favorites of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $email Email address.
 	 * @return array{items_removed: bool, items_retained: bool, messages: string[], done: bool}
@@ -531,7 +531,7 @@ final class Privacy {
 	 * Returns a page of export items, as core pages the export of comments
 	 * (`wp_comments_personal_data_exporter()`), 500 at a time.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param list<array<string, mixed>> $data All items.
 	 * @param int                        $page Page, starting at 1.

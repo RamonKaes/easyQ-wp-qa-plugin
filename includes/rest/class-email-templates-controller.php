@@ -3,7 +3,7 @@
  * REST endpoints for email templates.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -28,14 +28,14 @@ defined( 'ABSPATH' ) || exit;
  * - `GET`, `PUT`/`PATCH` and `DELETE /easyq/v1/email-templates/{name}`; `DELETE` goes back to the default
  * - `POST /easyq/v1/email-templates/{name}/test` sends a test email to the current user
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Email_Templates_Controller extends Controller {
 
 	/**
 	 * Route base.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -44,7 +44,7 @@ final class Email_Templates_Controller extends Controller {
 	/**
 	 * Whether the items can be read one by one, so that responses link to them.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var bool
 	 */
@@ -53,7 +53,7 @@ final class Email_Templates_Controller extends Controller {
 	/**
 	 * Field of a response that names the item in its route.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -62,7 +62,7 @@ final class Email_Templates_Controller extends Controller {
 	/**
 	 * Registers the routes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register_routes(): void {
 		register_rest_route(
@@ -132,7 +132,7 @@ final class Email_Templates_Controller extends Controller {
 	/**
 	 * Checks whether the current user may manage easyQ.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -152,7 +152,7 @@ final class Email_Templates_Controller extends Controller {
 	/**
 	 * Lists the templates.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -165,7 +165,7 @@ final class Email_Templates_Controller extends Controller {
 	/**
 	 * Returns a template.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -178,7 +178,7 @@ final class Email_Templates_Controller extends Controller {
 	/**
 	 * Changes a template.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -200,7 +200,7 @@ final class Email_Templates_Controller extends Controller {
 	/**
 	 * Goes back to the default of a template.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -226,7 +226,7 @@ final class Email_Templates_Controller extends Controller {
 	/**
 	 * Sends a test email to the current user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -249,7 +249,7 @@ final class Email_Templates_Controller extends Controller {
 	/**
 	 * Prepares a template for the response.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed           $item    Template name.
 	 * @param WP_REST_Request $request Request.
@@ -282,7 +282,7 @@ final class Email_Templates_Controller extends Controller {
 	/**
 	 * Builds the schema of a template.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -293,7 +293,7 @@ final class Email_Templates_Controller extends Controller {
 	/**
 	 * Returns the schema of the response to a test email.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */

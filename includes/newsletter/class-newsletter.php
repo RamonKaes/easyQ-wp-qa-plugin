@@ -3,7 +3,7 @@
  * The newsletter: subscriptions with double opt-in and sending in batches.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Newsletter;
@@ -28,14 +28,14 @@ defined( 'ABSPATH' ) || exit;
  * page and confirm by email, as core confirms a new email address. The newsletter goes out
  * in batches by WP-Cron.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Newsletter {
 
 	/**
 	 * User meta: `pending` while the confirmation is open, `confirmed` once subscribed.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -44,7 +44,7 @@ final class Newsletter {
 	/**
 	 * User meta: hash and time of the open confirmation key.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -53,7 +53,7 @@ final class Newsletter {
 	/**
 	 * User meta: time of the consent, as proof.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -62,7 +62,7 @@ final class Newsletter {
 	/**
 	 * User meta: when the last confirmation email went out, kept when unsubscribing.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -71,7 +71,7 @@ final class Newsletter {
 	/**
 	 * Time between two confirmation emails to a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -80,7 +80,7 @@ final class Newsletter {
 	/**
 	 * Option with the state of the current sending.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -89,7 +89,7 @@ final class Newsletter {
 	/**
 	 * Cron hook of a batch.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -98,7 +98,7 @@ final class Newsletter {
 	/**
 	 * Hooks the sending into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( self::CRON_HOOK, array( $this, 'run_batch' ) );
@@ -107,7 +107,7 @@ final class Newsletter {
 	/**
 	 * Runs a batch planned by WP-Cron.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function run_batch(): void {
 		$this->send_batch();
@@ -116,7 +116,7 @@ final class Newsletter {
 	/**
 	 * Returns the subscription state of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return string `confirmed`, `pending` or empty.
@@ -133,7 +133,7 @@ final class Newsletter {
 	 * Callers that save more than the subscription check this first, so that a refusal
 	 * leaves nothing half saved.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_User $user User.
 	 * @return true|WP_Error
@@ -160,7 +160,7 @@ final class Newsletter {
 	/**
 	 * Asks a user to confirm the subscription by email.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_User $user User.
 	 * @return true|WP_Error
@@ -225,7 +225,7 @@ final class Newsletter {
 	 * Checks the key from the confirmation email, as `wp_validate_user_request_key()` does for
 	 * the requests of the privacy tools: only the hash is stored, and the key expires.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $user_id User ID.
 	 * @param string $key     Key from the email.
@@ -250,7 +250,7 @@ final class Newsletter {
 	/**
 	 * Confirms a subscription with the key from the email.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $user_id User ID.
 	 * @param string $key     Key from the email.
@@ -272,7 +272,7 @@ final class Newsletter {
 	/**
 	 * Ends the subscription of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int  $user_id User ID.
 	 * @param bool $forget  Whether to forget the time of the last confirmation email too, as erasing personal data does.
@@ -293,7 +293,7 @@ final class Newsletter {
 	 * The site is part of it: the salts are shared by the sites of a network, and post and user
 	 * IDs repeat or are shared there, so a token of one site must not hold on another.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $user_id User ID.
 	 * @return string
@@ -305,7 +305,7 @@ final class Newsletter {
 	/**
 	 * Checks the token of a link to stop the newsletter.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $user_id User ID.
 	 * @param string $token   Token.
@@ -318,7 +318,7 @@ final class Newsletter {
 	/**
 	 * Returns the state of the current sending.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array{running: bool, done: int, total: int}
 	 */
@@ -335,7 +335,7 @@ final class Newsletter {
 	/**
 	 * Starts sending the newsletter, as `qa_mailing_start()`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return true|WP_Error
 	 */
@@ -367,7 +367,7 @@ final class Newsletter {
 	/**
 	 * Stops sending, as `qa_mailing_stop()`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public static function cancel(): void {
 		wp_clear_scheduled_hook( self::CRON_HOOK );
@@ -377,7 +377,7 @@ final class Newsletter {
 	/**
 	 * Sends the next batch and plans the one after, as `qa_mailing_perform_step()`.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int Number of emails sent.
 	 */
@@ -438,7 +438,7 @@ final class Newsletter {
 	/**
 	 * Takes the lock of the batches, as `WP_Upgrader::create_lock()` does.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return bool Whether this request holds the lock now.
 	 */
@@ -473,7 +473,7 @@ final class Newsletter {
 	/**
 	 * Releases the lock of the batches.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	private static function unlock(): void {
 		delete_option( self::RUN_OPTION . '_lock' );
@@ -483,7 +483,7 @@ final class Newsletter {
 	 * Returns the number of users who will get the newsletter, counted in batches of 500 users
 	 * whose data is loaded at once.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return int
 	 */
@@ -502,7 +502,7 @@ final class Newsletter {
 	/**
 	 * Sends the newsletter to one user, with the links to stop it.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_User $user Recipient.
 	 * @return bool Whether the email was sent.
@@ -555,7 +555,7 @@ final class Newsletter {
 	/**
 	 * Returns the name of the site for plain text, as the option is stored escaped.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return string
 	 */
@@ -568,7 +568,7 @@ final class Newsletter {
 	/**
 	 * Checks that the newsletter can be sent.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return true|WP_Error
 	 */
@@ -589,7 +589,7 @@ final class Newsletter {
 	 * are moderated, users who wait for approval, as `qa_mailing_perform_step()` skips the
 	 * levels below approved; users from before the moderation count as approved, as elsewhere.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $after Last user handled.
 	 * @param int $limit Most users.

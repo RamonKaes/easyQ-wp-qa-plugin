@@ -3,7 +3,7 @@
  * Links to stop the emails about a post.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Mail;
@@ -23,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
  * A token only allows stopping the emails about one post, or confirming the one address it
  * was sent to (confirm_token()), so it needs no expiry and no storage.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Unsubscribe {
 
@@ -33,7 +33,7 @@ final class Unsubscribe {
 	 * The site is part of it: the salts are shared by the sites of a network, and post and user
 	 * IDs repeat or are shared there, so a token of one site must not hold on another.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $post_id Post ID.
 	 * @return string
@@ -45,7 +45,7 @@ final class Unsubscribe {
 	/**
 	 * Checks the token of a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int    $post_id Post ID.
 	 * @param string $token   Token.
@@ -60,7 +60,7 @@ final class Unsubscribe {
 	 *
 	 * Mail programs and scanners open links in emails, so opening the page changes nothing.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $post_id Post ID.
 	 * @return string
@@ -80,7 +80,7 @@ final class Unsubscribe {
 	/**
 	 * Returns the address that mail programs post to for a one-click unsubscribe (RFC 8058).
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $post_id Post ID.
 	 * @return string
@@ -98,7 +98,7 @@ final class Unsubscribe {
 	/**
 	 * Stops the emails about a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post.
 	 */
@@ -109,7 +109,7 @@ final class Unsubscribe {
 	/**
 	 * Meta key of a post whose author without an account confirmed the address for notifications.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -119,7 +119,7 @@ final class Unsubscribe {
 	 * Tells whether emails about a post may go to its address: an account, or an address its
 	 * author confirmed, so nobody gets emails for an address they typed for someone else.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post.
 	 * @return bool
@@ -138,7 +138,7 @@ final class Unsubscribe {
 	/**
 	 * Meta key with the addresses of a post that were asked to confirm.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -148,7 +148,7 @@ final class Unsubscribe {
 	 * Addresses of a post that are asked to confirm at most, so that changing the address does
 	 * not send emails to anyone without end.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -158,7 +158,7 @@ final class Unsubscribe {
 	 * Prefix of the transient that pauses the requests to confirm an address for an hour,
 	 * named after a hash of the address, see ask_for_confirmation().
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -167,7 +167,7 @@ final class Unsubscribe {
 	/**
 	 * Returns the stored form of an address: a keyed hash, so the meta does not hold it again.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $address Address.
 	 * @return string
@@ -180,7 +180,7 @@ final class Unsubscribe {
 	 * Returns the token of the confirmation link: bound to the post and its address, so a link
 	 * sent for one address confirms no other, and apart from the token that stops the emails.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post.
 	 * @return string
@@ -192,7 +192,7 @@ final class Unsubscribe {
 	/**
 	 * Checks the token of a confirmation link against the current address of the post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post|null $post  Post.
 	 * @param string    $token Token.
@@ -205,7 +205,7 @@ final class Unsubscribe {
 	/**
 	 * Confirms the address of a post for notifications.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post.
 	 */
@@ -224,7 +224,7 @@ final class Unsubscribe {
 	 * Returns the other posts of the same guest, by the visitor cookie, that ask for emails to
 	 * the same address.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post of a guest.
 	 * @return Post[]
@@ -244,7 +244,7 @@ final class Unsubscribe {
 	/**
 	 * Returns the page that asks to confirm the address of a post.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post.
 	 * @return string
@@ -266,7 +266,7 @@ final class Unsubscribe {
 	 * Asks an author without an account to confirm the address they gave for notifications,
 	 * as a double opt-in: each address once per post, and at most MAX_ASKED addresses.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param Post $post Post.
 	 * @return bool Whether an email was sent.

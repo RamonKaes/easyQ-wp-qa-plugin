@@ -3,7 +3,7 @@
  * Permission thresholds.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Users;
@@ -17,14 +17,14 @@ defined( 'ABSPATH' ) || exit;
  * points, stored in the setting with the suffix `_points`. Values are those of
  * Question2Answer.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Permits {
 
 	/**
 	 * Everybody, including visitors.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -33,7 +33,7 @@ final class Permits {
 	/**
 	 * Registered users.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -42,7 +42,7 @@ final class Permits {
 	/**
 	 * Registered users with a confirmed email address.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -51,7 +51,7 @@ final class Permits {
 	/**
 	 * Registered users with enough points.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -60,7 +60,7 @@ final class Permits {
 	/**
 	 * Registered users with enough points and a confirmed email address.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -69,7 +69,7 @@ final class Permits {
 	/**
 	 * Approved users.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -78,7 +78,7 @@ final class Permits {
 	/**
 	 * Approved users, or users with enough points.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -87,7 +87,7 @@ final class Permits {
 	/**
 	 * Experts and above.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -96,7 +96,7 @@ final class Permits {
 	/**
 	 * Editors and above.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -105,7 +105,7 @@ final class Permits {
 	/**
 	 * Moderators and above.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -114,7 +114,7 @@ final class Permits {
 	/**
 	 * Administrators and above.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -123,7 +123,7 @@ final class Permits {
 	/**
 	 * Super administrators only.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
@@ -132,7 +132,7 @@ final class Permits {
 	/**
 	 * Returns all thresholds with their names.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<int, string>
 	 */
@@ -156,7 +156,7 @@ final class Permits {
 	/**
 	 * Checks whether a threshold needs a minimum number of points.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $permit Threshold.
 	 * @return bool

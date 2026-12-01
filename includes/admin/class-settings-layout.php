@@ -3,7 +3,7 @@
  * Layout of the settings tabs.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Admin;
@@ -20,14 +20,14 @@ defined( 'ABSPATH' ) || exit;
  * Switches always share a row with a short title, even alone, so that their text
  * stands beside them, as under Settings → Reading.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Settings_Layout {
 
 	/**
 	 * Returns the sections of a tab. Fields the layout does not name go to the last section.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $tab Settings section.
 	 * @return array<int, array{title: string, description: string, rows: array<int, string|array{title: string, keys: string[]}>}>
@@ -78,7 +78,7 @@ final class Settings_Layout {
 	/**
 	 * Returns a row that groups several settings under one title.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string   $title Short title of the row.
 	 * @param string[] $keys  Settings in the row.
@@ -94,7 +94,7 @@ final class Settings_Layout {
 	/**
 	 * Returns a section.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string                                                  $title       Heading; empty for none.
 	 * @param array<int, string|array{title: string, keys: string[]}> $rows        Settings and rows.
@@ -112,7 +112,7 @@ final class Settings_Layout {
 	/**
 	 * Returns the arranged sections of a tab.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $tab Settings section.
 	 * @return array<int, array{title: string, description: string, rows: array<int, string|array{title: string, keys: string[]}>}>

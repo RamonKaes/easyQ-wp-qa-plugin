@@ -3,7 +3,7 @@
  * Rendering of user blocks.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Blocks\Render;
@@ -33,14 +33,14 @@ defined( 'ABSPATH' ) || exit;
  * Every part reads the user from the context `easyq/userId`, or uses the user
  * of the current profile page.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Users_Render {
 
 	/**
 	 * Renders a user with the inner blocks.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks (unused; rendered with the user).
@@ -66,7 +66,7 @@ final class Users_Render {
 	/**
 	 * Renders the user list container.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -82,7 +82,7 @@ final class Users_Render {
 	/**
 	 * Renders each user of the list with the inner blocks.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks (unused; rendered per user).
@@ -132,7 +132,7 @@ final class Users_Render {
 	/**
 	 * Renders the name of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -157,7 +157,7 @@ final class Users_Render {
 	/**
 	 * Renders the avatar of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -191,7 +191,7 @@ final class Users_Render {
 	/**
 	 * Renders the points of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -220,7 +220,7 @@ final class Users_Render {
 	/**
 	 * Renders the title of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -237,7 +237,7 @@ final class Users_Render {
 	/**
 	 * Renders the public profile of a user: biography, website and the profile fields the viewer may see.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -287,7 +287,7 @@ final class Users_Render {
 	/**
 	 * Renders membership, points, posts and votes of a user.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -362,7 +362,7 @@ final class Users_Render {
 	/**
 	 * Renders links to the sections of a profile.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -418,7 +418,7 @@ final class Users_Render {
 	 * Renders the buttons to approve, block or unblock a user, for moderators, as on the
 	 * profile page of Question2Answer; they work without JavaScript, through the REST API.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_User $user   User of the profile.
 	 * @param Actor   $viewer Viewer.
@@ -446,7 +446,7 @@ final class Users_Render {
 	/**
 	 * Returns the sort order of a user list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<mixed> $query Block query.
 	 * @return string One of the User_Query::SORTS keys.
@@ -465,7 +465,7 @@ final class Users_Render {
 	/**
 	 * Returns why the viewer may not see a user list.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $sort Sort order.
 	 * @return string|null Permission error reason, or null if allowed.
@@ -479,7 +479,7 @@ final class Users_Render {
 	/**
 	 * Returns a term and its description.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $term Term, not escaped.
 	 * @param string $html Description, escaped HTML.
@@ -492,7 +492,7 @@ final class Users_Render {
 	/**
 	 * Formats up and down votes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param int $up   Upvotes.
 	 * @param int $down Downvotes.

@@ -3,7 +3,7 @@
  * REST endpoint for the maintenance tools.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\REST;
@@ -23,14 +23,14 @@ defined( 'ABSPATH' ) || exit;
  * Route: `POST /easyq/v1/tools/{tool}` with `step` and `after` from the previous
  * response; without them, the tool starts. Repeat until `complete` is true.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Tools_Controller extends Controller {
 
 	/**
 	 * Registers the routes.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register_routes(): void {
 		register_rest_route(
@@ -84,7 +84,7 @@ final class Tools_Controller extends Controller {
 	/**
 	 * Checks whether the current user may run the tools.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -101,7 +101,7 @@ final class Tools_Controller extends Controller {
 	/**
 	 * Runs one batch of a tool.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -129,7 +129,7 @@ final class Tools_Controller extends Controller {
 	/**
 	 * Builds the schema of a batch of a tool.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @return array<string, mixed>
 	 */

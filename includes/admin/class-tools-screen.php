@@ -3,7 +3,7 @@
  * Tools screen.
  *
  * @package easyQ
- * @since 0.1.0
+ * @since 1.0.0
  */
 
 namespace EasyQ\Admin;
@@ -23,14 +23,14 @@ defined( 'ABSPATH' ) || exit;
  * With JavaScript, a tool runs to the end through the REST API with a progress bar.
  * Without it, each click runs one batch and the screen offers to continue.
  *
- * @since 0.1.0
+ * @since 1.0.0
  */
 final class Tools_Screen {
 
 	/**
 	 * Page slug of the screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -39,7 +39,7 @@ final class Tools_Screen {
 	/**
 	 * Nonce action of the forms.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -48,7 +48,7 @@ final class Tools_Screen {
 	/**
 	 * Tools that need the user to confirm, because they cannot be undone.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
@@ -57,7 +57,7 @@ final class Tools_Screen {
 	/**
 	 * Where the tool run without JavaScript stopped.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var array{tool: string, step: string, step_number: int, steps: int, after: int, done: int, total: int, complete: bool, run: string}|null
 	 */
@@ -66,7 +66,7 @@ final class Tools_Screen {
 	/**
 	 * Whether the last submitted tool needed a confirmation that was missing.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -75,7 +75,7 @@ final class Tools_Screen {
 	/**
 	 * Error of the last batch, e.g. while another run goes on.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @var string
 	 */
@@ -84,7 +84,7 @@ final class Tools_Screen {
 	/**
 	 * Hooks the screen into WordPress.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'add_menu' ), 15 );
@@ -94,7 +94,7 @@ final class Tools_Screen {
 	/**
 	 * Removes the result of a tool from the address once it is shown, as core does.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param mixed $args Query arguments to remove.
 	 * @return mixed
@@ -111,7 +111,7 @@ final class Tools_Screen {
 	/**
 	 * Adds the screen to the easyQ menu.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function add_menu(): void {
 		$hook = add_submenu_page( Dashboard_Screen::PAGE, __( 'Q&A Tools', 'easyq' ), __( 'Tools', 'easyq' ), Capabilities::MANAGE, self::PAGE, array( $this, 'render' ) );
@@ -123,7 +123,7 @@ final class Tools_Screen {
 	/**
 	 * Loads the script and runs a submitted batch before the screen is shown.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function load(): void {
 		// Help as core's screens give it.
@@ -153,7 +153,7 @@ final class Tools_Screen {
 	/**
 	 * Loads the script that runs the tools with a progress bar.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function enqueue(): void {
 		$asset = Assets::get( 'tools' );
@@ -173,7 +173,7 @@ final class Tools_Screen {
 	/**
 	 * Runs one batch of a submitted tool.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param array<mixed> $post Unslashed form data; the nonce has been checked.
 	 * @return string|null Address to go to once the tool is complete, or null to show how far it is.
@@ -223,7 +223,7 @@ final class Tools_Screen {
 	/**
 	 * Renders the screen.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 */
 	public function render(): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only shows which tool finished.
@@ -256,7 +256,7 @@ final class Tools_Screen {
 	/**
 	 * Renders the form of a tool.
 	 *
-	 * @since 0.1.0
+	 * @since 1.0.0
 	 *
 	 * @param string $tool        Tool.
 	 * @param string $name        Name.
