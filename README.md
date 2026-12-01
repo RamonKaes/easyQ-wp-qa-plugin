@@ -10,14 +10,10 @@ picks the best answer. easyQ brings the proven feature set of
 the WordPress way: every page is a block template, every part of it a block, and
 your theme decides how it looks.
 
-> **Status: early development, not ready for live sites yet.** Asking, answering,
-> voting, moderation, profiles, all Q&A pages, the admin screens, points, user titles,
-> user fields, the maintenance tools, emails and notifications, private messages, the
-> user wall, favorites, the updates page, the newsletter, the suggested privacy policy
-> text, the removal of IP addresses, the export and erasure of personal data, the
-> registration settings, the WP-CLI command for the maintenance tools and the Site
-> Health checks work. Translations are still to come, see
-> [what is next](#what-is-next).
+> **Status: release candidate of version 1.0.0**, on its way to the WordPress.org plugin
+> directory. Every feature of the phase plan up to the release works; German translations
+> (informal and formal) come through translate.wordpress.org, see
+> [Translating](#translating).
 
 ## Features
 
@@ -82,8 +78,9 @@ your theme decides how it looks.
 easyQ is built in phases, see the
 [phase plan](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/docs/feature-mapping.md#13-phases):
 
-1. **Release:** translations (German included), screenshots and the wordpress.org
-   release
+1. **Release:** version 1.0.0 in the WordPress.org plugin directory, with the German
+   language packs
+2. **Extensions:** a selection of the plugins Question2Answer bundles
 
 ## Try it
 
@@ -195,6 +192,17 @@ jobs. Before pushing, run the
 commands above for the parts you changed, at least `composer lint`, `composer analyse`
 and the tests.
 
+### Translating
+
+easyQ is translated on
+[translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/easyq/), and
+WordPress installs the language pack of the site language by itself, as for core: easyQ
+bundles no translations (`load_plugin_textdomain()` is not needed for plugins in the
+directory). Please translate there rather than sending `.po` files as pull requests.
+`languages/easyq.pot` is the template for translators outside WordPress.org and is
+regenerated with `npm run i18n:pot`. The German translations, informal (`de_DE`) and formal
+(`de_DE_formal`), are kept in `.wordpress-org/translations/` and imported there.
+
 ### Project structure
 
 | Path | Content |
@@ -203,14 +211,15 @@ and the tests.
 | `uninstall.php` | Data removal when the plugin is deleted |
 | `includes/` | PHP classes; `EasyQ\Database\Schema` lives in `includes/database/class-schema.php` |
 | `blocks/` | Block metadata (`block.json`) of every block; they are rendered by `includes/blocks/` |
-| `src/` | JavaScript sources: block editor (`src/editor`) and frontend interactivity (`src/view`) |
+| `src/` | JavaScript sources: block editor (`src/editor`), settings and tools screens (`src/settings`, `src/tools`) and frontend interactivity (`src/view`) |
 | `build/` | Built JavaScript, created by `npm run build` |
-| `languages/` | Translation template and bundled translations |
+| `languages/` | Translation template (`easyq.pot`); translations come as language packs from translate.wordpress.org |
 | `tests/unit/` | Unit tests without WordPress |
 | `tests/integration/` | Integration tests with the WordPress test suite |
 | `tests/e2e/` | Playwright end-to-end tests |
 | `docs/` | Project documentation |
-| `.github/workflows/` | Continuous integration |
+| `.github/workflows/` | Continuous integration and the release build |
+| `.wordpress-org/` | Screenshots, icon and banner of the plugin directory, and the German translations to import; not in the release archive |
 
 ### Conventions
 

@@ -93,7 +93,7 @@ nothing moves here without the owner.
 | No. | Class | Finding | Why deferred | Comes back when |
 | --- | --- | --- | --- | --- |
 | F-2 | should | The coverage job of the CI only reports, and mutations are done by hand. | The owner decided on 2026-12-01: every test counts (the `@covers` and `@coversNothing` annotations no longer limit what a test claims), and the CI checks the lines a change adds; done after the first release, since it changes the CI and no gate depends on it. Measured on 2026-11-15: 2,748 of 15,801 statements were reported as not covered, most of them code that runs while the suite loads the plugin; a gate on that total would need thousands of exceptions, a gate on added lines does not. Cross-check 2026-11-22: 81 executable lines came without a test since 2026-11-19 (F-297). | The first change after the first release. |
-| F-25 | blocker | `readme.txt` says the plugin is "not ready for live sites yet", and `Contributors` is missing. | The sentence is true until the release, and the owner gives the WordPress.org username in phase 9 (decided on 2026-11-15). | Phase 9, before the plugin is submitted. |
+| F-25 | blocker | `Contributors` of `readme.txt` holds the placeholder `f-25-wordpress-org-username`. The sentence that the plugin is "not ready for live sites" is gone since phase 9d. | `https://profiles.wordpress.org/ratoli/` answered 404 on 2026-12-01; the owner sends the right name. Plugin Check checks only the form of the names, so the release workflow refuses the placeholder (phase 9g). | When the owner names the account, before the plugin is submitted. |
 
 ## Rejected
 

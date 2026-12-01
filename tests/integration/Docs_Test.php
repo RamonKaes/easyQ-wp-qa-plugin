@@ -411,6 +411,36 @@ final class Docs_Test extends Test_Case {
 		$this->assertSame( array(), $missing );
 	}
 
+	public function test_the_version_is_one_in_the_header_the_constant_the_readme_and_package_json(): void {
+		$readme  = $this->read( self::root() . 'readme.txt' );
+		$header  = get_file_data( \EasyQ\PLUGIN_FILE, array( 'version' => 'Version' ) )['version'];
+		$package = json_decode( $this->read( self::root() . 'package.json' ), true );
+		preg_match( '/^Stable tag:\s*(\S+)$/m', $readme, $stable );
+
+		$this->assertSame( \EasyQ\VERSION, $header );
+		$this->assertSame( \EasyQ\VERSION, $stable[1] ?? null, 'The directory offers the version the plugin says it is.' );
+		$this->assertSame( \EasyQ\VERSION, is_array( $package ) ? ( $package['version'] ?? null ) : null );
+		$this->assertMatchesRegularExpression( '/^== Changelog ==\s+= ' . preg_quote( \EasyQ\VERSION, '/' ) . ' =$/m', $readme, 'The changelog starts with the version.' );
+		$this->assertMatchesRegularExpression( '/^== Upgrade Notice ==\s+= ' . preg_quote( \EasyQ\VERSION, '/' ) . ' =\n.{1,300}$/m', $readme, 'The upgrade notice of the version has at most 300 characters.' );
+	}
+
+	public function test_the_readme_has_the_sections_and_headers_of_the_plugin_directory(): void {
+		// The readme standard of WordPress.org (https://wordpress.org/plugins/readme.txt) and its validator.
+		$readme = $this->read( self::root() . 'readme.txt' );
+		foreach ( array( 'Contributors', 'Tags', 'Requires at least', 'Tested up to', 'Requires PHP', 'Stable tag', 'License', 'License URI' ) as $header ) {
+			$this->assertMatchesRegularExpression( '/^' . preg_quote( $header, '/' ) . ': \S/m', $readme, $header );
+		}
+		foreach ( array( 'Description', 'Installation', 'Frequently Asked Questions', 'Screenshots', 'Changelog', 'Upgrade Notice' ) as $section ) {
+			$this->assertStringContainsString( "\n== $section ==\n", $readme, $section );
+		}
+		preg_match( '/^License URI: .+\n\n(.+)$/m', $readme, $short );
+		$this->assertLessThanOrEqual( 150, mb_strlen( $short[1] ?? str_repeat( 'x', 151 ) ), 'The short description has at most 150 characters.' );
+		$this->assertLessThanOrEqual( 5, count( explode( ',', (string) preg_replace( '/^.*^Tags: ([^\n]*).*$/ms', '$1', $readme ) ) ), 'At most five tags.' );
+		$this->assertSame( get_file_data( \EasyQ\PLUGIN_FILE, array( 'php' => 'Requires PHP' ) )['php'], preg_replace( '/^.*^Requires PHP: ([^\n]*).*$/ms', '$1', $readme ) );
+		$this->assertSame( get_file_data( \EasyQ\PLUGIN_FILE, array( 'wp' => 'Requires at least' ) )['wp'], preg_replace( '/^.*^Requires at least: ([^\n]*).*$/ms', '$1', $readme ) );
+		$this->assertStringNotContainsString( 'not ready', $readme, 'Guideline 16: a plugin in the directory is complete.' );
+	}
+
 	public function test_every_parameter_and_setting_of_the_rest_api_is_documented(): void {
 		$document = $this->read( self::root() . 'docs/rest-api.md' );
 		$missing  = array();

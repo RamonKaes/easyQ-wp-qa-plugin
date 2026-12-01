@@ -145,7 +145,7 @@ code, and known vulnerabilities of the dependencies.
 | Rule | Status | Where |
 | --- | --- | --- |
 | Guidelines 1–18 (GPL, readable code, no tracking, no third-party code, no forced credits, no dashboard hijacking, bundled libraries) | F-25 for guideline 16; the others as in the last section | — |
-| `readme.txt` with `Contributors` | Open, phase 9; F-25 | The wordpress.org user name is still missing |
+| `readme.txt` with `Contributors` | Open, phase 9; F-25 (placeholder `f-25-wordpress-org-username` until the owner names the account) | The readme follows the standard of the directory (`Docs_Test`: headers, sections, short description, tags, version, upgrade notice); the parser of WordPress.org, run on 2026-12-01, warns only about the placeholder; Plugin Check finds nothing |
 
 ## REST API
 
@@ -207,7 +207,7 @@ code, and known vulnerabilities of the dependencies.
 | Help tabs as the core screens have them | Met | An overview on each screen with a `load()` handler, and the help sidebar of core's screens (`Admin\Help`). Evidence: `Admin_Capabilities_Test` |
 | No inline styles, no duplicate IDs | Met | The newsletter buttons are one form; delete and move buttons have names of their own. Evidence: `Admin_Capabilities_Test` (no `style` attribute under `includes/admin/`) |
 | Inline documentation: `@since` on classes, methods, properties, constants and hooks | Met | Checked on 2026-11-15 for every constant |
-| Readme: a plugin that is ready, source and build named | Open, phase 9 (F-25) | `readme.txt` |
+| Readme: a plugin that is ready, source and build named | Met (`Docs_Test`) | `readme.txt`: no "not ready", "Source code and build" names the repository and `npm ci && npm run build`, "External services" names Gravatar as core loads it |
 | WP-CLI, Site Health, privacy tools | Read on 2026-11-15, see "Chapters added on 2026-11-15" | `CLI\Command`, `Health\Site_Health`, `Privacy\Privacy` |
 
 ## Evidence of 2026-11-14
@@ -234,7 +234,7 @@ is WordPress 7.1.4; a file without a path prefix of the plugin is a file of core
 | Scripts on the screens | Common Issues, "Use wp_enqueue commands" | Enqueued from the `load-` hook of the settings and tools screens, no inline script | — (read) |
 | Dashboard widget | Common APIs, Dashboard Widgets; guideline 11 | `wp_add_dashboard_widget()` on `wp_dashboard_setup`, capability checked | `Dashboard_Tools_Screens_Test` (mutation red) |
 | Guidelines 1, 5, 7, 8, 11, 12, 13, 15, 17 | Detailed Plugin Guidelines | GPL in header, readme and `LICENSE`; no locked features; no request and no remote script in the five rows; one widget that can be hidden; five tags; `wp-api-fetch` and `wp-i18n` from core; one version in header and readme; "Question2Answer" in descriptions only | Plugin Check for part; the rest read |
-| Guidelines 4 and 16 | Detailed Plugin Guidelines | `src/` ships next to `build/`; the readme names neither the repository nor the build; the readme says the plugin is not ready | F-25 |
+| Guidelines 4 and 16 | Detailed Plugin Guidelines | `src/` ships next to `build/`, and the readme names the repository and the build; the readme no longer says the plugin is not ready | `Docs_Test` |
 
 Not checked against a source in this round: the row on the design system of 7.1, the
 Kept rows on custom tables and on `Reply-To`, and every section the five rows do not
