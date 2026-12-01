@@ -942,8 +942,22 @@ final class Blocks_Test extends Test_Case {
 	}
 
 	public function test_the_style_variations_of_block_themes_are_loaded_for_the_q_and_a_pages(): void {
-		\EasyQ\Frontend\Templates::enqueue_style_variations();
+		// A fresh registry, as in core's tests of styles: the queue of one test must not reach the pages of the next.
+		// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited -- Swapped and restored, as in core's tests.
+		$styles                                = $GLOBALS['wp_styles'] ?? null;
+		$GLOBALS['wp_styles']                  = new \WP_Styles();
+		$GLOBALS['wp_styles']->default_version = get_bloginfo( 'version' );
+		try {
+			// As core registers it when it renders a block with a style variation (block-style-variations.php).
+			wp_register_style( 'block-style-variation-styles', false, array( 'wp-block-library', 'global-styles' ) ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Registered with the arguments of core.
+			$this->assertFalse( wp_style_is( 'block-style-variation-styles', 'enqueued' ) );
 
-		$this->assertTrue( wp_style_is( 'block-style-variation-styles', 'enqueued' ) );
+			Templates::enqueue_style_variations();
+
+			$this->assertTrue( wp_style_is( 'block-style-variation-styles', 'enqueued' ) );
+		} finally {
+			$GLOBALS['wp_styles'] = $styles;
+		}
+		// phpcs:enable WordPress.WP.GlobalVariablesOverride.Prohibited
 	}
 }
