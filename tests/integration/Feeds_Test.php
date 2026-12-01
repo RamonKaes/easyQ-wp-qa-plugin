@@ -457,4 +457,31 @@ final class Feeds_Test extends Test_Case {
 		$this->assertNotNull( $channel );
 		$this->assertStringContainsString( '<category>Gardening</category>', $this->feeds->xml( $channel ) );
 	}
+
+	/**
+	 * Feeds and sitemaps of a site list its own questions only (cell L × Multisite).
+	 *
+	 * @group ms-required
+	 */
+	public function test_each_site_of_a_network_lists_only_its_own_questions_in_feeds_and_sitemaps(): void {
+		$this->activate_network_wide();
+		$this->ask( $this->user(), 'A question of the main site' );
+		$site_id = self::factory()->blog->create();
+
+		switch_to_blog( $site_id );
+		$this->ask( $this->user(), 'A question of the second site' );
+		$channel = $this->feeds->channel( 'questions', null, new Actor() );
+		$sitemap = ( new \EasyQ\Frontend\Sitemap_Provider() )->get_url_list( 1, 'questions' );
+		restore_current_blog();
+
+		$this->assertNotNull( $channel );
+		$this->assertSame( array( 'A question of the second site' ), array_column( $channel['items'], 'title' ) );
+		$this->assertCount( 1, $sitemap );
+		$this->assertStringStartsWith( get_home_url( $site_id ), $sitemap[0]['loc'] );
+
+		$main = $this->feeds->channel( 'questions', null, new Actor() );
+		$this->assertNotNull( $main );
+		$this->assertSame( array( 'A question of the main site' ), array_column( $main['items'], 'title' ) );
+		$this->assertCount( 1, ( new \EasyQ\Frontend\Sitemap_Provider() )->get_url_list( 1, 'questions' ) );
+	}
 }

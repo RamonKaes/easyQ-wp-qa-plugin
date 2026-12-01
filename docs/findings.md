@@ -36,7 +36,8 @@ with a reason.
 
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
-| F-293 | low | An upgrade from schema 1 with duplicate names of user fields never finishes (`ADD UNIQUE KEY name` fails, retried hourly; Site Health does not say why). Only development installs. Cross-check 2026-11-22, commit f935125. | O Error path | — | — |
+
+None since 2026-12-01: F-293 went to the ledger on the owner's word.
 
 ## Open suspicions
 
@@ -57,16 +58,18 @@ suspicions").
 
 ## Open cells
 
-The cells of `docs/review.md` that stay `open` after the round of 2026-11-17 were looked
-at; no test holds them. Each needs this decision, or a test, before the release (gate 3).
+The cells of `docs/review.md` that stayed `open` after the round of 2026-11-17, or that
+the gate listed, with the owner's decision of 2026-12-01 (all proposals taken) and what
+holds them since (gate 3).
 
-| Cell | What was looked at | Decision proposed |
+| Cell | What was looked at | Decision and what holds it |
 | --- | --- | --- |
-| E × Volume | Censoring plain text with 10,000 matches in 50,000 bytes took 0.08 s; it grows with the square of the length (500,000 bytes: 13 s), but posts are limited to 12,000 characters. | No finding; a test of the largest post with block words would hold it. |
-| F × Form | Arrays in every query parameter of eight screens answer 200 without a message of easyQ; the only message (`s[]` on the posts screen) comes from core's `_admin_search_query()`, and core's own `edit.php?s[]=a` ends in a fatal error. | No finding; core does the same. |
-| H × Form | Cookies as arrays, out of range, zero, negative, `%00` and `1e5` against a page and a route: 200, no message in `debug.log`. | No finding; `Cookies::get()` checks the type. |
-| L × Multisite | Measured on a network on 2026-11-22: sitemaps and feeds of each site list only their own content; a site with `blog_public=0` answers 404 for its sitemap, as core. | No finding; a multisite test of two feeds would hold it. |
-| M × Multisite | Measured on a network on 2026-11-22: `wp easyq recalc --all --url=two` repaired site two and left the main site as it was. | No finding; a multisite test of `wp easyq recalc --url` would hold it. |
+| E × Volume | Censoring plain text with 10,000 matches in 50,000 bytes took 0.08 s; it grows with the square of the length (500,000 bytes: 13 s), but posts are limited to 12,000 characters. | No finding. `Content_Renderer_Test::test_the_largest_post_full_of_block_words_is_censored_in_time` censors the largest post, plain and HTML, full of block words, under 2 s (counter-check: a quadratic step in the map of bytes, red). `partly`. |
+| F × Form | Arrays in every query parameter of eight screens answer 200 without a message of easyQ; the only message (`s[]` on the posts screen) comes from core's `_admin_search_query()`, and core's own `edit.php?s[]=a` ends in a fatal error. | No finding; core does the same. Stays `partly`. |
+| H × Form | Cookies as arrays, out of range, zero, negative, `%00` and `1e5` against a page and a route: 200, no message in `debug.log`. | No finding. `Cookies_IP_Test::test_a_cookie_of_another_shape_than_text_reads_as_no_cookie` (counter-check: the type check in `Cookies::get()` removed, red). `partly`. |
+| L × Multisite | Measured on a network on 2026-11-22: sitemaps and feeds of each site list only their own content; a site with `blog_public=0` answers 404 for its sitemap, as core. | No finding. `Feeds_Test::test_each_site_of_a_network_lists_only_its_own_questions_in_feeds_and_sitemaps` (counter-check: tables by the network prefix, red). `partly`. |
+| M × Multisite | Measured on a network on 2026-11-22: `wp easyq recalc --all --url=two` repaired site two and left the main site as it was. | No finding. `Tools_Test::test_a_tool_repairs_the_site_it_runs_on_and_no_other_site_of_the_network` runs the tool the command runs on the second site (same counter-check, red). `partly`. |
+| N × Concurrency | Named by gate 3 of 2026-11-18; the cross-check of 2026-11-22 set it `partly` (`Concurrency_Test`). The race of `Post_Service::select_answer()` stays an open suspicion of class low (see above). | No finding; the suspicion counts in the gate as low. Stays `partly`. |
 
 ## Ledger
 
@@ -76,6 +79,7 @@ nothing moves here without the owner.
 
 | No. | Class | Finding | Why not fixed | Owner's word |
 | --- | --- | --- | --- | --- |
+| F-293 | low | An upgrade from schema 1 with duplicate names of user fields never finishes (`ADD UNIQUE KEY name` fails, retried hourly; Site Health does not say why). Cross-check 2026-11-22, commit f935125. | Schema 1 existed on development installs only; no released version has it, so no site that installs a release can reach the upgrade. | 2026-12-01 |
 | F-196 | low | The branch of the censoring that skips separators in the map of bytes is held by no test. | The branch cannot be reached today: a match never holds a separator added for a block tag; the line says so (`// Not reachable today`). | 2026-11-20 |
 | F-178 | low | Two tabs without the visitor cookie create two cookies, and the first anonymous post loses edit and selection rights. Question2Answer behaves the same. | Rare (two tabs before the first cookie), Question2Answer behaves the same, and the harm is the lost right to edit one anonymous post. | 2026-11-20 |
 | F-205 | low | The store acts only on the submit of a form (F-138), because core removes `<form>` from the HTML of contributors; a plugin that lets `input` or `select` into the post filter brings `<form>` back (`wp_kses_allowed_html()`), and with it a form with directives in HTML of others. | Arises only when another plugin brings `<form>` back into the post filter of core; the regions of easyQ are protected on the server (F-137). | 2026-11-20 |
@@ -88,7 +92,7 @@ nothing moves here without the owner.
 
 | No. | Class | Finding | Why deferred | Comes back when |
 | --- | --- | --- | --- | --- |
-| F-2 | should | The coverage job of the CI only reports, and mutations are done by hand. | Measured on 2026-11-15 with Xdebug: 2,748 of 15,801 statements are reported as not covered, most of them code that runs while the test suite loads the plugin, and classes only the unit tests cover. A gate on that number would need thousands of exceptions. A gate on the lines a change adds works, but counts only tests that claim the lines with `@covers`: six test files, among them the guards that read whole classes (`REST_Roles_Test`, `Docs_Test`, `Admin_Capabilities_Test`), have `@coversNothing`. Which of the two to change is a decision of the owner. | The owner decides how the guards count (give them `@covers`, or drop the annotations and count every test); then the CI checks the added lines and the review command runs the mutation script. Cross-check 2026-11-22: since 2026-11-19, 81 executable lines came without a test and without a comment (F-297), and the cross-check found eleven guards that stay green when their line is removed; the reason still holds, the weight grew. |
+| F-2 | should | The coverage job of the CI only reports, and mutations are done by hand. | The owner decided on 2026-12-01: every test counts (the `@covers` and `@coversNothing` annotations no longer limit what a test claims), and the CI checks the lines a change adds; done after the first release, since it changes the CI and no gate depends on it. Measured on 2026-11-15: 2,748 of 15,801 statements were reported as not covered, most of them code that runs while the suite loads the plugin; a gate on that total would need thousands of exceptions, a gate on added lines does not. Cross-check 2026-11-22: 81 executable lines came without a test since 2026-11-19 (F-297). | The first change after the first release. |
 | F-25 | blocker | `readme.txt` says the plugin is "not ready for live sites yet", and `Contributors` is missing. | The sentence is true until the release, and the owner gives the WordPress.org username in phase 9 (decided on 2026-11-15). | Phase 9, before the plugin is submitted. |
 
 ## Rejected

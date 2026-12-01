@@ -198,6 +198,21 @@ final class Cookies_IP_Test extends REST_Test_Case {
 		unset( $_COOKIE[ $name ] );
 	}
 
+	public function test_a_cookie_of_another_shape_than_text_reads_as_no_cookie(): void {
+		// Cell H × Form: PHP turns `easyq_visitor[]=1` into an array; it is no cookie, no message.
+		$name = Cookies::name( Visitor_Cookie::NAME );
+
+		foreach ( array( array( '12' ), array( 'a' => array( '12' ) ), 12, null ) as $value ) {
+			$_COOKIE[ $name ] = $value;
+			$this->assertSame( '', Cookies::get( Visitor_Cookie::NAME ) );
+			$this->assertNull( Visitor_Cookie::current() );
+		}
+
+		$_COOKIE[ $name ] = "1\x002";
+		$this->assertNull( Visitor_Cookie::current() );
+		unset( $_COOKIE[ $name ] );
+	}
+
 	public function test_only_a_valid_ipv4_address_mapped_into_ipv6_is_taken_as_ipv4(): void {
 		$this->assertSame( '203.0.113.7', IP::normalize( '::ffff:203.0.113.7' ) );
 		$this->assertSame( '::ffff:999.0.113.7', IP::normalize( '::ffff:999.0.113.7' ) );

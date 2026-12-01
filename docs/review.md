@@ -191,17 +191,17 @@ measured on a network (`partly`). No cell carries ✓, so none was refuted.
 | B | partly | F-262 | partly | partly | partly | partly | partly | partly | partly | F-263 | F-266 | partly | F-266 |
 | C | partly | partly | partly | partly | partly | partly | — | partly | partly | partly | partly | partly | F-286 |
 | D | partly | partly | partly | — | F-278 | partly | — | partly | partly | F-263 | partly | partly | F-269 |
-| E | — | F-274 | partly | — | — | open | — | partly | partly | partly | partly | partly | partly |
+| E | — | F-274 | partly | — | — | partly | — | partly | partly | partly | partly | partly | partly |
 | F | partly | partly | F-273 | partly | partly | F-279 | partly | partly | partly | partly | F-295 | partly | F-270 |
 | G | partly | F-289 | partly | partly | F-288 | partly | — | partly | partly | partly | partly | partly | partly |
-| H | open | partly | partly | partly | partly | — | partly | partly | partly | partly | — | partly | partly |
+| H | partly | partly | partly | partly | partly | — | partly | partly | partly | partly | — | partly | partly |
 | I | partly | F-276 | partly | partly | partly | partly | — | partly | partly | partly | partly | F-291 | partly |
 | J | — | F-262 | partly | partly | partly | partly | partly | partly | partly | F-294 | partly | partly | partly |
 | K | — | — | — | partly | partly | F-279 | partly | partly | — | partly | — | partly | partly |
 | L | partly | partly | partly | partly | — | partly | partly | partly | partly | partly | partly | partly | partly |
 | M | partly | — | — | — | F-287 | partly | partly | partly | — | partly | — | partly | partly |
 | N | — | — | partly | — | partly | partly | — | partly | — | partly | — | partly | partly |
-| O | — | — | — | partly | partly | partly | partly | partly | — | F-293 | — | partly | partly |
+| O | — | — | — | partly | partly | partly | partly | partly | — | partly | — | partly | partly |
 | P | partly | F-296 | partly | partly | — | — | — | — | — | partly | — | — | partly |
 | Q | — | — | — | — | — | partly | — | partly | — | partly | partly | partly | partly |
 
@@ -304,6 +304,19 @@ on both suites ran. Not run: E2E in the fresh clone, a screen reader, right to l
 the admin, WP-Cron through a real page view on a network. Blocker in old code: F-251,
 F-252, F-254 (F-253 is a gap of the fix of F-244). Rounds in a row without a finding of
 class should or blocker in old code: 0.
+
+## Phase 9 on 2026-12-01
+
+The owner took the proposals for the open cells (`docs/findings.md`, "Open cells") and
+put F-293 in the ledger. E Volume and H Form are `partly` with a test each, L and M
+Multisite have a test each, O Error path no longer names F-293. Gate on `aae86c2` plus
+these changes:
+
+1. Holds but for F-25 (blocker, deferred to phase 9: the WordPress.org username is
+   still to come); no open suspicion is classed blocker.
+2. Holds: no cell of Identity, Value or Error path is `open` in A, B, F, G or I.
+3. Holds: no cell is `open`; every cell that stays below ✓ has its decision in
+   `docs/findings.md`.
 
 ## Cross-cutting standards
 

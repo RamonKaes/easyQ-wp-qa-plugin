@@ -307,4 +307,29 @@ final class Tools_Test extends Test_Case {
 
 		$this->assertSame( array_map( static fn ( string $tool ): string => str_replace( '_', '-', $tool ), array_keys( Tools::STEPS ) ), $options[1] );
 	}
+
+	/**
+	 * A tool run on one site of a network repairs that site and leaves the others as they
+	 * are, as `wp easyq recalc --all --url=<site>` does (cell M × Multisite).
+	 *
+	 * @group ms-required
+	 */
+	public function test_a_tool_repairs_the_site_it_runs_on_and_no_other_site_of_the_network(): void {
+		global $wpdb;
+
+		$this->activate_network_wide();
+		$main    = $this->ask( $this->user() );
+		$site_id = self::factory()->blog->create();
+		$this->corrupt( $main->id, array( 'answer_count' => 7 ) );
+
+		switch_to_blog( $site_id );
+		$other = $this->ask( $this->user(), 'A question of the second site' );
+		$this->corrupt( $other->id, array( 'answer_count' => 9 ) );
+		$this->run_tool( 'recount_posts' );
+		$repaired = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT answer_count FROM %i WHERE id = %d', Schema::table( 'posts' ), $other->id ) );
+		restore_current_blog();
+
+		$this->assertSame( 0, $repaired, 'The site the tool runs on is repaired.' );
+		$this->assertSame( 7, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT answer_count FROM %i WHERE id = %d', Schema::table( 'posts' ), $main->id ) ), 'Other sites keep their data.' );
+	}
 }

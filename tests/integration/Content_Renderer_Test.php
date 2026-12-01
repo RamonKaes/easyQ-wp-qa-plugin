@@ -67,6 +67,26 @@ final class Content_Renderer_Test extends Test_Case {
 		$this->assertSame( 'İstanbul ****', $renderer->text( 'İstanbul darn' ) );
 	}
 
+	public function test_the_largest_post_full_of_block_words_is_censored_in_time(): void {
+		// Cell E × Volume: the cost grows with the square of the length, posts are limited.
+		Options::update( 'posting', array( 'block_bad_words' => 'darn, heck*' ) );
+		$renderer = new Content_Renderer();
+		$limit    = \EasyQ\Posts\Post_Validator::MAX_CONTENT_LENGTH;
+		$plain    = str_repeat( 'darn ', intdiv( $limit, 5 ) );
+		$html     = str_repeat( '<b>da</b>rn heckle ', intdiv( $limit, 19 ) );
+		$this->assertLessThanOrEqual( $limit, mb_strlen( $plain ) );
+		$this->assertLessThanOrEqual( $limit, mb_strlen( $html ) );
+
+		$start    = microtime( true );
+		$censored = array( $renderer->html( $plain, '' ), $renderer->html( $html, 'html' ) );
+		$seconds  = microtime( true ) - $start;
+
+		$this->assertSame( intdiv( $limit, 5 ), substr_count( $censored[0], '****' ) );
+		$this->assertStringNotContainsString( 'darn', $censored[0] );
+		$this->assertSame( intdiv( $limit, 19 ), substr_count( $censored[1], '<b>**</b>** ******' ) );
+		$this->assertLessThan( 2.0, $seconds, 'Censoring the largest post stays far below a request timeout.' );
+	}
+
 	public function test_a_link_without_an_address_gets_no_link_attributes(): void {
 		$html = ( new Content_Renderer() )->html( '<p><a title="anchor">here</a> and <a href="https://example.com/">there</a></p>', 'html' );
 
