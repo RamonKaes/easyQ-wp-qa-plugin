@@ -1,0 +1,146 @@
+/**
+ * The German translations, informal and formal, installed as the language packs of
+ * translate.wordpress.org would install them: the Q&A pages and admin screens speak German
+ * and stay free of accessibility violations with the longer German texts.
+ */
+const { spawnSync } = require( 'child_process' );
+const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { activatePlugin } = require( './plugin' );
+const AxeBuilder = require( '@axe-core/playwright' ).default;
+
+const route = ( name, arg ) =>
+	`/?easyq_route=${ name }${ arg ? `&easyq_arg=${ arg }` : '' }`;
+
+/**
+ * Runs a shell command in the WP-CLI container of the test site, in the WordPress root.
+ *
+ * @param {string} command Command.
+ * @return {string} Output.
+ */
+function cli( command ) {
+	const result = spawnSync(
+		'npx',
+		[
+			'wp-env',
+			'run',
+			'--config=.wp-env.test.json',
+			'cli',
+			'--',
+			'bash',
+			'-c',
+			command,
+		],
+		{ encoding: 'utf8' }
+	);
+	expect( result.status, result.stderr ).toBe( 0 );
+	return result.stdout;
+}
+
+const PACKS = 'wp-content/languages/plugins';
+const SOURCE = 'wp-content/plugins/easyq/.wordpress-org/translations';
+
+// What WordPress.org's import reads from the release archive: the strings of src/ live in build/.
+const MAP = JSON.stringify( {
+	'src/editor/edit.js': 'build/editor.js',
+	'src/editor/inspector.js': 'build/editor.js',
+	'src/tools/index.js': 'build/tools.js',
+} );
+
+const LOCALES = [
+	{
+		locale: 'de_DE',
+		ask: 'Frage stellen',
+		address: /\b([Dd]u|[Dd]ein\w*)\b/,
+	},
+	{
+		locale: 'de_DE_formal',
+		ask: 'Frage stellen',
+		address: /\b(Sie|Ihre?\w*)\b/,
+	},
+];
+
+test.describe( 'German translations', () => {
+	test.beforeAll( async ( { requestUtils } ) => {
+		await activatePlugin( requestUtils );
+		await requestUtils.activateTheme( 'twentytwentyfive' );
+		// Core accepts a site language only when its files are there (sanitize_option( 'WPLANG' )):
+		// empty core files make both locales available without translating core.
+		cli(
+			`mkdir -p ${ PACKS } && echo '${ MAP }' > /tmp/easyq-map.json && for l in de_DE de_DE_formal; do ` +
+				`[ -e wp-content/languages/$l.mo ] || { printf 'msgid ""\\nmsgstr "Language: %s\\\\n"\\n' $l > /tmp/$l.po && wp i18n make-mo /tmp/$l.po wp-content/languages && touch wp-content/languages/.easyq-$l; } && ` +
+				`wp i18n make-mo ${ SOURCE }/easyq-$l.po ${ PACKS } && ` +
+				`wp i18n make-json ${ SOURCE }/easyq-$l.po ${ PACKS } --no-purge --use-map=/tmp/easyq-map.json; done`
+		);
+	} );
+
+	test.afterAll( () => {
+		cli(
+			`wp option update WPLANG ''; rm -f ${ PACKS }/easyq-de_DE*.mo ${ PACKS }/easyq-de_DE*.json; ` +
+				`for l in de_DE de_DE_formal; do [ -e wp-content/languages/.easyq-$l ] && rm -f wp-content/languages/$l.mo wp-content/languages/.easyq-$l; done; true`
+		);
+	} );
+
+	for ( const { locale, address } of LOCALES ) {
+		test( `pages and screens speak ${ locale } without violations`, async ( {
+			page,
+			requestUtils,
+		} ) => {
+			cli( `wp option update WPLANG ${ locale }` );
+			const question = await requestUtils.rest( {
+				method: 'POST',
+				path: '/easyq/v1/questions',
+				data: {
+					title: `Übersetzte Frage ${ locale } ${ Date.now() }`,
+					content: 'Geprüft mit axe.',
+					tags: [ 'deutsch' ],
+				},
+			} );
+
+			for ( const [ path, text, region ] of [
+				[ route( 'questions' ), 'Neueste Fragen', 'main' ],
+				[ route( 'question', question.id ), 'Antworten', 'main' ],
+				[ route( 'ask' ), 'Frage', 'main' ],
+				[
+					'/wp-admin/admin.php?page=easyq-settings',
+					'Einstellungen',
+					'#wpbody-content',
+				],
+				[
+					'/wp-admin/admin.php?page=easyq-posts',
+					'Beiträge',
+					'#wpbody-content',
+				],
+			] ) {
+				await page.goto( path );
+				await expect( page.locator( region ) ).toContainText( text );
+				const body = await page.locator( 'body' ).innerText();
+				expect( body ).not.toMatch(
+					/(Warning|Notice|Deprecated|Fatal error):/
+				);
+				const results = await new AxeBuilder( { page } )
+					.include( region )
+					.analyze();
+				expect( results.violations, path ).toEqual( [] );
+			}
+
+			// The ask form addresses the visitor in the form of the locale.
+			await page.goto( route( 'ask' ) );
+			const form = await page.locator( 'main' ).innerText();
+			expect( form ).toMatch( address );
+		} );
+	}
+
+	test( 'the block editor shows the translated strings of easyQ', async ( {
+		admin,
+		editor,
+	} ) => {
+		cli( 'wp option update WPLANG de_DE' );
+		await admin.createNewPost();
+		await editor.insertBlock( { name: 'easyq/question-list' } );
+		await editor.openDocumentSettingsSidebar();
+		const translations = await editor.canvas
+			.locator( 'body' )
+			.evaluate( () => window.parent.wp.i18n.__( 'Hot', 'easyq' ) );
+		expect( translations ).toBe( 'Angesagt' );
+	} );
+} );

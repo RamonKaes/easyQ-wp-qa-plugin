@@ -263,12 +263,14 @@ final class Translation_Loading_Test extends Test_Case {
 		$this->language_pack(
 			'de_DE',
 			array(
-				'Answer'       => 'Antwort',
-				"verb\4Answer" => 'Antworten',
-				'Flag'         => 'Melden',
-				"noun\4Flag"   => 'Meldung',
-				'Up'           => 'Hoch',
-				"vote\4Up"     => 'Positiv',
+				'Answer'                => 'Antwort',
+				"verb\4Answer"          => 'Antworten',
+				'Flag'                  => 'Melden',
+				"noun\4Flag"            => 'Meldung',
+				'Up'                    => 'Hoch',
+				"vote\4Up"              => 'Positiv',
+				'Search'                => 'Suche',
+				"submit button\4Search" => 'Suchen',
 			),
 			array()
 		);
@@ -282,6 +284,10 @@ final class Translation_Loading_Test extends Test_Case {
 		// The link that opens the form and the button that sends it.
 		$this->assertSame( 2, substr_count( $html, '>Antworten<' ) );
 		$this->assertStringNotContainsString( '>Antwort<', $html );
+
+		// The button of the search form says "Suchen", as core's search form (`'submit button'`).
+		$search = do_blocks( '<!-- wp:easyq/search /-->' );
+		$this->assertStringContainsString( '>Suchen<', $search );
 
 		$items = array_column( \EasyQ\Privacy\Post_Data::export_votes( $user instanceof \WP_User ? $user->user_email : '' )['data'], 'data', 'item_id' );
 		$this->assertSame( 'Positiv', array_column( $items[ "easyq-vote-{$answer->id}" ], 'value', 'name' )['Vote'] ?? null );

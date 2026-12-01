@@ -137,7 +137,7 @@ code, and known vulnerabilities of the dependencies.
 
 | Rule | Status | Where |
 | --- | --- | --- |
-| Text domain `easyq` as a literal, placeholders, translator comments, plurals, context | Met for what PHPCS checks; F-31; context read on 2026-12-01 (F-309) | PHPCS i18n sniffs; every string with a placeholder has a translator comment (read in `languages/easyq.pot`); a word that is a verb in one place and a noun in another has a context (`Translation_Loading_Test`) |
+| Text domain `easyq` as a literal, placeholders, translator comments, plurals, context | Met for what PHPCS checks; F-31; context read on 2026-12-01 (F-309, F-310) | PHPCS i18n sniffs; every string with a placeholder has a translator comment (read in `languages/easyq.pot`); a word that is a verb in one place and a noun in another has a context (`Translation_Loading_Test`) |
 | `load_plugin_textdomain()` | Not used (decision 86; `Translation_Loading_Test`) | Translations come from translate.wordpress.org as language packs, which core loads when a string of the text domain is first used (`_load_textdomain_just_in_time()` in `wp-includes/l10n.php`, from `WP_LANG_DIR/plugins` first); the plugin bundles none, only `languages/easyq.pot`. `load_plugin_textdomain()` is discouraged since 4.6 (Plugin Check, `DiscouragedFunctions`) |
 
 ## Plugin directory

@@ -5,6 +5,7 @@
 # always adds (package.json, README, LICENSE); Docs_Test checks that both leave out the
 # same paths.
 /.github                     export-ignore
+/.wordpress-org              export-ignore
 /docs                        export-ignore
 /tests                       export-ignore
 /.editorconfig               export-ignore
