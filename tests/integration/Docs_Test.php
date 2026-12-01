@@ -8,6 +8,7 @@
 namespace EasyQ\Tests\Integration;
 
 use EasyQ\Blocks\Block_Context;
+use EasyQ\Database\Schema;
 use EasyQ\Frontend\Templates;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -450,6 +451,62 @@ final class Docs_Test extends Test_Case {
 		natsort( $pictures );
 
 		$this->assertSame( array_map( static fn ( int $n ): string => "screenshot-$n.png", range( 1, $captions ) ), array_values( $pictures ) );
+	}
+
+	public function test_the_block_reference_names_every_block_and_attribute(): void {
+		$text = $this->read( self::root() . 'docs/blocks.md' );
+		preg_match_all( '/^### `(easyq\/[a-z-]+)`\n(.*?)(?=^### |\z)/ms', $text, $sections, PREG_SET_ORDER );
+		$documented = array();
+		foreach ( $sections as [ , $name, $body ] ) {
+			preg_match_all( '/^\| `([A-Za-z]+)` \|/m', $body, $attributes );
+			$documented[ $name ] = $attributes[1];
+		}
+
+		$registered = array();
+		foreach ( WP_Block_Type_Registry::get_instance()->get_all_registered() as $name => $type ) {
+			if ( str_starts_with( $name, 'easyq/' ) ) {
+				$metadata            = wp_json_file_decode( self::root() . 'blocks/' . substr( $name, 6 ) . '/block.json', array( 'associative' => true ) );
+				$registered[ $name ] = array_keys( is_array( $metadata ) ? (array) ( $metadata['attributes'] ?? array() ) : array() );
+			}
+		}
+		ksort( $documented );
+		ksort( $registered );
+
+		$this->assertSame( $registered, $documented, 'docs/blocks.md lists each block with the attributes of its block.json.' );
+	}
+
+	public function test_the_command_document_names_every_tool_and_flag(): void {
+		$doc = (string) ( new \ReflectionMethod( \EasyQ\CLI\Command::class, 'recalc' ) )->getDocComment();
+		preg_match( '/options:\n((?:\s*\*\s+- [a-z-]+\n)+)/', $doc, $options );
+		preg_match_all( '/- ([a-z-]+)/', $options[1] ?? '', $tools );
+		preg_match_all( '/\[--([a-z-]+)\]/', $doc, $flags );
+		$text = $this->read( self::root() . 'docs/cli.md' );
+		preg_match_all( '/^\| `([a-z-]+)` \|/m', $text, $rows );
+
+		$this->assertNotEmpty( $tools[1] );
+		$this->assertSame( array_merge( $tools[1], array_map( static fn ( string $flag ): string => "--$flag", $flags[1] ) ), $rows[1] );
+	}
+
+	public function test_the_theming_document_names_every_template(): void {
+		preg_match_all( '/^\| `(easyq-[a-z-]+)` \|/m', $this->read( self::root() . 'docs/theming.md' ), $rows );
+
+		$this->assertSame( array_keys( ( new Templates( Block_Context::router() ) )->definitions() ), $rows[1] );
+	}
+
+	public function test_the_data_document_names_every_table_option_and_event(): void {
+		global $wpdb;
+		$text  = $this->read( self::root() . 'docs/data.md' );
+		$names = array_map( static fn ( string $table ): string => substr( $table, strlen( $wpdb->prefix ) ), Schema::table_names( $wpdb->prefix ) );
+		preg_match_all( '/^\| `(easyq_[a-z]+)` \|/m', $text, $tables );
+		$listed = array_values( array_intersect( $tables[1], $names ) );
+		sort( $names );
+		sort( $listed );
+		$this->assertSame( $names, $listed, 'docs/data.md names every table.' );
+		$this->assertSame( array(), array_values( array_diff( array_filter( $tables[1], static fn ( string $name ): bool => ! str_starts_with( $name, 'easyq_settings' ) ), $names, array( 'easyq_db_version', 'easyq_counts', 'easyq_removal' ) ) ), 'Only tables and options in the tables of docs/data.md.' );
+
+		foreach ( array( \EasyQ\Mail\Templates::OPTION, \EasyQ\Database\Installer::DB_VERSION_OPTION, \EasyQ\Stats\Counts::OPTION, \EasyQ\Frontend\Router::RULES_OPTION, \EasyQ\Uninstaller::REMOVAL_OPTION, \EasyQ\Settings\Options::OPTION_PREFIX, \EasyQ\Users\Avatars::ATTACHMENT_META, \EasyQ\Newsletter\Newsletter::CRON_HOOK, \EasyQ\Privacy\IP_Retention::CRON_HOOK ) as $name ) {
+			$this->assertStringContainsString( "`$name", $text, "docs/data.md names $name." );
+		}
 	}
 
 	public function test_every_parameter_and_setting_of_the_rest_api_is_documented(): void {

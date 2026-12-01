@@ -1,0 +1,79 @@
+# Data
+
+What easyQ stores, where, and how it goes away. The mapping from the tables of
+Question2Answer is in [feature-mapping.md](feature-mapping.md#1-data-model); the
+personal data and their export and erasure are in section 11 there. `Docs_Test`
+holds that this page names every table and every option the uninstaller removes.
+
+## Tables
+
+Each site has its own tables, with the table prefix of the site and `easyq_`
+(`EasyQ\Database\Schema`). They are created with `dbDelta()` on activation, on a
+new site of a network where easyQ is active for the network, and on the first
+request after an update; the option `easyq_db_version` holds the version of the
+schema. Site Health reports tables that are missing or out of date.
+
+| Table | Content |
+| --- | --- |
+| `easyq_posts` | Questions, answers and comments with their state, counts, votes and hotness; notes with the reason a question was closed |
+| `easyq_postmeta` | Metadata of posts (metadata API, type `easyq_post`) |
+| `easyq_categories` | Categories, up to four levels, with their counts |
+| `easyq_categorymeta` | Metadata of categories (type `easyq_category`) |
+| `easyq_posttags` | The tags of each question |
+| `easyq_tagmeta` | Metadata of tags (type `easyq_tag`) |
+| `easyq_words` | Words of the search index |
+| `easyq_titlewords` | Which words are in the title of which question |
+| `easyq_contentwords` | Which words are in the text of which post |
+| `easyq_tagwords` | Which words are in the tags of which question |
+| `easyq_uservotes` | Votes and flags of users on posts |
+| `easyq_userpoints` | Points and statistics of each user who took part |
+| `easyq_userlevels` | Levels of users in categories |
+| `easyq_userfields` | The fields of the user profiles |
+| `easyq_userfavorites` | Favorite questions, users, tags and categories |
+| `easyq_usernotices` | Notices for single users |
+| `easyq_userevents` | Events of the updates page of each user |
+| `easyq_sharedevents` | Events of questions, tags and categories that the updates pages share |
+| `easyq_messages` | Private messages and wall posts |
+| `easyq_userlimits` | Counters of the rate limits per user |
+| `easyq_iplimits` | Counters of the rate limits per IP address |
+| `easyq_cookies` | Visitor cookies of posts without an account |
+
+## Options
+
+| Option | Content |
+| --- | --- |
+| `easyq_settings_<section>` | The settings of one tab, e.g. `easyq_settings_general`; all registered with the Settings API and in `/wp/v2/settings` |
+| `easyq_db_version` | Version of the schema |
+| `easyq_email_templates` | Email templates changed by the site owner |
+| `easyq_counts` | Cached counts of the dashboard, recalculated after a change |
+| `easyq_rewrite_rules_hash` | Fingerprint of the rewrite rules of the Q&A addresses |
+| `easyq_removal` | Progress of removing the data from a network (network option) |
+
+Transients start with `easyq_`.
+
+## User meta and post meta
+
+Values that belong to a site, such as the values of profile fields, are user meta
+with the table prefix of the site in front, as core keeps capabilities
+(`EasyQ\Users\Site_Meta`): `wp_easyq_field_<name>` on a single site,
+`wp_2_easyq_field_<name>` on site 2 of a network. Values of a user for all sites
+start with `easyq_`. An avatar uploaded to the Media
+Library is an attachment with the post meta `_easyq_avatar_user`.
+
+## Scheduled events
+
+| Hook | Runs |
+| --- | --- |
+| `easyq_delete_old_ips` | Daily: removes stored IP addresses after the retention period |
+| `easyq_newsletter_batch` | Single events: sends the newsletter in batches |
+
+Both are cleared on deactivation.
+
+## Uninstall
+
+Deleting the plugin keeps everything unless the site owner chose "Delete all Q&A
+data when the plugin is deleted" (easyQ → Settings → General). Then `uninstall.php`
+drops the tables and removes the options, transients, user meta, the avatar post
+meta and the scheduled events above (`EasyQ\Uninstaller`). On a network each site
+decides for its own data; a large network removes it first under Network Admin →
+Plugins → Remove Q&A Data, five sites a request.

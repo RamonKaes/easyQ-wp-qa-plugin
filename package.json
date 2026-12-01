@@ -61,7 +61,7 @@
 		"build": "wp-scripts build --experimental-modules",
 		"start": "wp-scripts start --experimental-modules",
 		"lint:js": "wp-scripts lint-js",
-		"lint:md": "wp-scripts lint-md-docs README.md \"docs/**/*.md\"",
+		"lint:md": "wp-scripts lint-md-docs README.md CONTRIBUTING.md SECURITY.md \"docs/**/*.md\"",
 		"lint:pkg-json": "wp-scripts lint-pkg-json",
 		"i18n:pot": "wp-env run cli wp i18n make-pot wp-content/plugins/$(basename \"$PWD\") wp-content/plugins/$(basename \"$PWD\")/languages/easyq.pot --exclude=vendor,node_modules,tests,artifacts,docs,build",
 		"format": "wp-scripts format",

@@ -118,7 +118,13 @@ checks, and the official Plugin Check.
 
 The full mapping of Question2Answer features to WordPress is documented in
 [docs/feature-mapping.md](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/docs/feature-mapping.md), the public hooks in
-[docs/hooks.md](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/docs/hooks.md) and the REST API in [docs/rest-api.md](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/docs/rest-api.md).
+[docs/hooks.md](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/docs/hooks.md), the REST API in [docs/rest-api.md](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/docs/rest-api.md),
+the blocks in [docs/blocks.md](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/docs/blocks.md), templates and
+styles in [docs/theming.md](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/docs/theming.md), the WP-CLI
+command in [docs/cli.md](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/docs/cli.md) and the stored data
+in [docs/data.md](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/docs/data.md). Contributions: see
+[CONTRIBUTING.md](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/CONTRIBUTING.md); security issues:
+[SECURITY.md](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/SECURITY.md).
 
 ## Development
 
