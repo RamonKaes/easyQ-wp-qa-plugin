@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T20:01:11+00:00\n"
+"POT-Creation-Date: 2026-12-02T22:12:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: easyq\n"
@@ -69,7 +69,7 @@ msgstr ""
 #: includes/admin/class-points-screen.php:156
 #: includes/admin/class-posts-list-table.php:296
 #: includes/admin/class-settings-layout.php:286
-#: includes/blocks/class-layouts.php:289
+#: includes/blocks/class-layouts.php:295
 #: includes/blocks/render/class-users-render.php:331
 #: includes/blocks/render/class-widgets.php:76
 #: includes/blocks/render/class-widgets.php:113
@@ -130,7 +130,7 @@ msgstr ""
 #: includes/admin/class-categories-screen.php:99
 #: includes/admin/class-categories-screen.php:310
 #: includes/admin/class-settings-layout.php:188
-#: includes/blocks/class-layouts.php:295
+#: includes/blocks/class-layouts.php:301
 #: includes/blocks/render/class-widgets.php:98
 #: includes/blocks/render/class-widgets.php:260
 #: includes/blocks/render/class-widgets.php:324
@@ -463,7 +463,7 @@ msgstr ""
 #: includes/admin/class-settings-layout.php:132
 #: includes/admin/class-settings-layout.php:146
 #: includes/admin/class-settings-layout.php:268
-#: includes/blocks/class-layouts.php:291
+#: includes/blocks/class-layouts.php:297
 #: includes/frontend/class-navigation.php:77
 #: includes/settings/class-fields.php:98
 #: includes/settings/class-fields.php:1029
@@ -954,7 +954,7 @@ msgid "In response to"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:193
-#: includes/blocks/render/class-forms.php:971
+#: includes/blocks/render/class-forms.php:974
 #: includes/privacy/class-privacy.php:475
 #: src/editor/edit.js:630
 msgid "Category"
@@ -1490,6 +1490,7 @@ msgid "User walls"
 msgstr ""
 
 #: includes/admin/class-settings-layout.php:167
+#: includes/blocks/render/class-users-render.php:413
 #: includes/blocks/render/class-widgets.php:107
 #: includes/frontend/class-navigation.php:80
 msgid "Private messages"
@@ -1529,7 +1530,7 @@ msgid "Question titles"
 msgstr ""
 
 #: includes/admin/class-settings-layout.php:196
-#: includes/blocks/class-layouts.php:293
+#: includes/blocks/class-layouts.php:299
 #: includes/blocks/render/class-forms.php:906
 #: includes/blocks/render/class-forms.php:914
 #: includes/blocks/render/class-widgets.php:97
@@ -2031,16 +2032,16 @@ msgstr ""
 msgid "Questions & Answers"
 msgstr ""
 
-#: includes/blocks/class-layouts.php:218
-#: includes/blocks/class-layouts.php:248
+#: includes/blocks/class-layouts.php:224
+#: includes/blocks/class-layouts.php:254
 msgid "No users found."
 msgstr ""
 
-#: includes/blocks/class-layouts.php:321
+#: includes/blocks/class-layouts.php:327
 msgid "No recent updates"
 msgstr ""
 
-#: includes/blocks/class-layouts.php:324
+#: includes/blocks/class-layouts.php:330
 msgid "For more updates, add items to your favorites."
 msgstr ""
 
@@ -2199,7 +2200,7 @@ msgstr ""
 
 #: includes/blocks/render/class-forms.php:260
 #: includes/blocks/render/class-forms.php:662
-#: includes/blocks/render/class-forms.php:1005
+#: includes/blocks/render/class-forms.php:1008
 msgid "Your name (optional)"
 msgstr ""
 
@@ -2371,61 +2372,61 @@ msgstr ""
 msgid "— Select a category —"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1001
+#: includes/blocks/render/class-forms.php:1004
 #: includes/privacy/class-post-data.php:121
 msgid "Email address for notifications"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1012
+#: includes/blocks/render/class-forms.php:1015
 msgid "Posting without an account stores a cookie in your browser, so you can edit your post later."
 msgstr ""
 
 #. translators: %s: address of the privacy policy.
-#: includes/blocks/render/class-forms.php:1016
+#: includes/blocks/render/class-forms.php:1019
 #, php-format
 msgid "Posting without an account stores a cookie in your browser, so you can edit your post later. See the <a href=\"%s\">privacy policy</a>."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1030
+#: includes/blocks/render/class-forms.php:1033
 msgid "Remember me in this browser, so I can edit my post later."
 msgstr ""
 
 #. translators: 1: address of the login page, 2: address of the registration page.
-#: includes/blocks/render/class-forms.php:1073
+#: includes/blocks/render/class-forms.php:1076
 #, php-format
 msgid "<a href=\"%1$s\">Log in</a> or <a href=\"%2$s\">register</a> to take part."
 msgstr ""
 
 #. translators: %s: address of the login page.
-#: includes/blocks/render/class-forms.php:1075
+#: includes/blocks/render/class-forms.php:1078
 #, php-format
 msgid "<a href=\"%s\">Log in</a> to take part."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1082
+#: includes/blocks/render/class-forms.php:1085
 msgid "Please confirm your email address to take part."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1083
+#: includes/blocks/render/class-forms.php:1086
 msgid "Your account must be approved by a moderator before you can take part."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1084
+#: includes/blocks/render/class-forms.php:1087
 #: includes/rest/class-rest-errors.php:47
 msgid "Your account is blocked."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1085
+#: includes/blocks/render/class-forms.php:1088
 msgid "Posting is not possible from your IP address."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1086
+#: includes/blocks/render/class-forms.php:1089
 #: includes/messages/class-messages.php:542
 #: includes/rest/class-rest-errors.php:49
 msgid "You have reached the limit for this hour. Please try again later."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1087
+#: includes/blocks/render/class-forms.php:1090
 #: includes/messages/class-messages.php:546
 #: includes/rest/class-rest-errors.php:118
 msgid "Sorry, you are not allowed to do that."
@@ -2733,31 +2734,44 @@ msgstr ""
 msgid "Wall"
 msgstr ""
 
-#: includes/blocks/render/class-users-render.php:405
+#: includes/blocks/render/class-users-render.php:409
+#: includes/blocks/render/class-widgets.php:105
+#: includes/frontend/class-navigation.php:82
+msgid "My account"
+msgstr ""
+
+#: includes/blocks/render/class-users-render.php:410
+#: includes/blocks/render/class-widgets.php:106
+#: includes/blocks/render/class-widgets.php:150
+#: includes/frontend/class-navigation.php:78
+msgid "My favorites"
+msgstr ""
+
+#: includes/blocks/render/class-users-render.php:419
 #: includes/blocks/render/class-widgets.php:108
 msgid "Send a private message"
 msgstr ""
 
 #. translators: %s: user name.
-#: includes/blocks/render/class-users-render.php:412
+#: includes/blocks/render/class-users-render.php:426
 #, php-format
 msgid "Profile of %s"
 msgstr ""
 
-#: includes/blocks/render/class-users-render.php:434
+#: includes/blocks/render/class-users-render.php:448
 msgid "Approve user"
 msgstr ""
 
-#: includes/blocks/render/class-users-render.php:439
+#: includes/blocks/render/class-users-render.php:453
 msgid "Unblock user"
 msgstr ""
 
-#: includes/blocks/render/class-users-render.php:440
+#: includes/blocks/render/class-users-render.php:454
 msgid "Block user"
 msgstr ""
 
 #. translators: 1: number of upvotes, 2: number of downvotes.
-#: includes/blocks/render/class-users-render.php:503
+#: includes/blocks/render/class-users-render.php:517
 #, php-format
 msgid "%1$s up, %2$s down"
 msgstr ""
@@ -2803,17 +2817,6 @@ msgstr ""
 #: includes/blocks/render/class-widgets.php:102
 #: includes/feeds/class-feeds.php:496
 msgid "Recent comments"
-msgstr ""
-
-#: includes/blocks/render/class-widgets.php:105
-#: includes/frontend/class-navigation.php:82
-msgid "My account"
-msgstr ""
-
-#: includes/blocks/render/class-widgets.php:106
-#: includes/blocks/render/class-widgets.php:150
-#: includes/frontend/class-navigation.php:78
-msgid "My favorites"
 msgstr ""
 
 #: includes/blocks/render/class-widgets.php:107
@@ -4947,7 +4950,7 @@ msgstr ""
 msgid "Only hidden comments can be deleted."
 msgstr ""
 
-#: includes/posts/class-post-service.php:1019
+#: includes/posts/class-post-service.php:1026
 msgid "The reason for closing could not be saved."
 msgstr ""
 
@@ -5684,11 +5687,11 @@ msgstr ""
 msgid "This is not a visible answer of the question."
 msgstr ""
 
-#: includes/rest/class-post-item-controller.php:534
+#: includes/rest/class-post-item-controller.php:532
 msgid "The original question does not exist."
 msgstr ""
 
-#: includes/rest/class-post-item-controller.php:541
+#: includes/rest/class-post-item-controller.php:539
 msgid "Please give a reason or the original question."
 msgstr ""
 
