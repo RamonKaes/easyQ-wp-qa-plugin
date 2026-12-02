@@ -3,9 +3,9 @@
  * translate.wordpress.org would install them: the Q&A pages and admin screens speak German
  * and stay free of accessibility violations with the longer German texts.
  */
-const { spawnSync } = require( 'child_process' );
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 const { activatePlugin } = require( './plugin' );
+const { wpEnvRun } = require( './wp-env' );
 const AxeBuilder = require( '@axe-core/playwright' ).default;
 
 const route = ( name, arg ) =>
@@ -18,20 +18,7 @@ const route = ( name, arg ) =>
  * @return {string} Output.
  */
 function cli( command ) {
-	const result = spawnSync(
-		'npx',
-		[
-			'wp-env',
-			'run',
-			'--config=.wp-env.test.json',
-			'cli',
-			'--',
-			'bash',
-			'-c',
-			command,
-		],
-		{ encoding: 'utf8' }
-	);
+	const result = wpEnvRun( [ 'cli', '--', 'bash', '-c', command ] );
 	expect( result.status, result.stderr ).toBe( 0 );
 	return result.stdout;
 }

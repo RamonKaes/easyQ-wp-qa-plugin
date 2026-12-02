@@ -4,6 +4,7 @@
  * The plugin is addressed by its file, `easyq/easyq`: the test utilities derive a plugin's
  * slug from its HTML-encoded name instead, which changes with the name.
  */
+const { wpEnvRun } = require( './wp-env' );
 
 /**
  * Name of the plugin on the Plugins screen.
@@ -16,20 +17,7 @@ const PLUGIN_NAME = 'easyQ Questions and Answers';
  * @param {string} code PHP code.
  * @return {string} Output.
  */
-const evalPhp = ( code ) =>
-	require( 'child_process' ).spawnSync(
-		'npx',
-		[
-			'wp-env',
-			'run',
-			'--config=.wp-env.test.json',
-			'cli',
-			'wp',
-			'eval',
-			code,
-		],
-		{ encoding: 'utf8' }
-	).stdout;
+const evalPhp = ( code ) => wpEnvRun( [ 'cli', 'wp', 'eval', code ] ).stdout;
 
 /**
  * Sets the status of the plugin.

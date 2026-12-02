@@ -177,7 +177,10 @@ To test against another WordPress or PHP version, create `.wp-env.test.override.
 ```
 
 If the override also changes the `port` of the test site, give the end-to-end tests the
-address: `WP_BASE_URL=http://localhost:8890 npm run test:e2e`.
+address: `WP_BASE_URL=http://localhost:8890 npm run test:e2e`. To keep the usual test site
+and run the end-to-end tests against a second one with a config file of its own, name that
+file in `WP_ENV_CONFIG` as well, so the tests run WP-CLI there:
+`WP_ENV_CONFIG=/path/to/.wp-env.json WP_BASE_URL=http://localhost:8890 npm run test:e2e`.
 
 ### Continuous integration
 
@@ -190,7 +193,8 @@ GitHub Actions checks every push to `main` and every pull request
 - unit tests on PHP 8.2, 8.3, 8.4 and 8.5;
 - integration tests on single site and multisite with the latest WordPress on PHP 8.2 to
   8.5, and WordPress 6.7 on PHP 8.2;
-- end-to-end tests with Playwright and axe; the artifacts of a failed run are attached to it;
+- end-to-end tests with Playwright and axe with the latest WordPress on PHP 8.4 and
+  WordPress 6.7 on PHP 8.2; the artifacts of a failed run are attached to it;
 - [Plugin Check](https://github.com/WordPress/plugin-check-action) on the release archive,
   including experimental checks, with warnings failing the run.
 

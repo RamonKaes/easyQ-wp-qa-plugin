@@ -1,9 +1,9 @@
 /**
  * The WP-CLI command `wp easyq recalc`, run with the real WP-CLI of the test environment.
  */
-const { spawnSync } = require( 'child_process' );
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 const { activatePlugin } = require( './plugin' );
+const { wpEnvRun } = require( './wp-env' );
 
 /**
  * Runs WP-CLI in the test environment.
@@ -13,11 +13,7 @@ const { activatePlugin } = require( './plugin' );
  * @return {{status: number, stdout: string, stderr: string}} Exit code and output.
  */
 function wp( args, input = '' ) {
-	const result = spawnSync(
-		'npx',
-		[ 'wp-env', 'run', '--config=.wp-env.test.json', 'cli', 'wp', ...args ],
-		{ encoding: 'utf8', input }
-	);
+	const result = wpEnvRun( [ 'cli', 'wp', ...args ], { input } );
 
 	return {
 		status: result.status,

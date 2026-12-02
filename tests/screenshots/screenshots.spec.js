@@ -5,8 +5,8 @@
  * `.wordpress-org/screenshot-N.png`; `--update-snapshots` writes them anew. The order and the
  * captions are those of readme.txt.
  */
-const { spawnSync } = require( 'child_process' );
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { wpEnvRun } = require( '../e2e/wp-env' );
 
 const route = ( name, arg ) =>
 	`/?easyq_route=${ name }${ arg ? `&easyq_arg=${ arg }` : '' }`;
@@ -18,11 +18,7 @@ const route = ( name, arg ) =>
  * @return {string} Output.
  */
 function wp( args ) {
-	const result = spawnSync(
-		'npx',
-		[ 'wp-env', 'run', '--config=.wp-env.test.json', 'cli', 'wp', ...args ],
-		{ encoding: 'utf8' }
-	);
+	const result = wpEnvRun( [ 'cli', 'wp', ...args ] );
 	expect( result.status, result.stderr ).toBe( 0 );
 	return result.stdout;
 }
