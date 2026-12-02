@@ -407,19 +407,47 @@ final class Post_Repository {
 	}
 
 	/**
-	 * Sets the selected answer of a question.
+	 * Changes the selected answer of a question only if it is still the answer the question
+	 * was read with.
 	 *
-	 * The previous answer loses its "selected" change metadata; the new answer records who selected it.
+	 * Two selections at once must not both go through: the one written last would win, but
+	 * the points of the answer the first one selected would stay with its author. As core's
+	 * WP_Upgrader::create_lock() lets one statement of the database decide who goes on and
+	 * the others bail, the selection changes in one conditional UPDATE, and the number of
+	 * rows it changed tells whether it went through. The previous answer then loses its
+	 * "selected" change metadata; the new answer records who selected it.
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param Post       $question    Question.
+	 * @param Post       $question    Question as it was read.
 	 * @param int|null   $selected_id Answer ID, or null to clear the selection.
 	 * @param Actor|null $actor       Who selected the answer.
+	 * @return bool Whether the selection changed; false if another request changed it, or
+	 *              deleted the question, since the question was read.
 	 */
-	public function set_selected_answer( Post $question, ?int $selected_id, ?Actor $actor ): void {
+	public function change_selected_answer( Post $question, ?int $selected_id, ?Actor $actor ): bool {
 		$wpdb  = DB::wpdb();
 		$table = Schema::table( 'posts' );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table; the cache is cleared below.
+		$changed = $wpdb->update(
+			$table,
+			array( 'selected_child_id' => $selected_id ),
+			// A null in the condition is `IS NULL` (`wpdb::update()`).
+			array(
+				'id'                => $question->id,
+				'selected_child_id' => $question->selected_child_id,
+			)
+		);
+		$this->forget( $question->id );
+
+		if ( ! ( is_int( $changed ) && $changed > 0 ) ) {
+			// Selecting the answer that is selected changes no row: it went through if the row still has it.
+			$current = $selected_id === $question->selected_child_id ? $this->find( $question->id ) : null;
+			if ( null === $current || $current->selected_child_id !== $selected_id ) {
+				return false;
+			}
+		}
 
 		if ( null !== $question->selected_child_id ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
@@ -434,11 +462,11 @@ final class Post_Repository {
 			$this->forget( $question->selected_child_id );
 		}
 
-		$this->update( $question->id, array( 'selected_child_id' => $selected_id ) );
-
 		if ( null !== $selected_id && null !== $actor ) {
 			$this->update( $selected_id, array(), $actor, Post::UPDATE_SELECTED );
 		}
+
+		return true;
 	}
 
 	/**

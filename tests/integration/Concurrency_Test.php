@@ -9,6 +9,7 @@ namespace EasyQ\Tests\Integration;
 
 use EasyQ\Actor;
 use EasyQ\Database\Schema;
+use EasyQ\Points\Points;
 use EasyQ\Posts\Post;
 use EasyQ\Privacy\Post_Data;
 use EasyQ\Services;
@@ -292,5 +293,67 @@ final class Concurrency_Test extends REST_Test_Case {
 		$this->assertIsArray( $result );
 		Services::posts()->forget( $question->id );
 		$this->assertNull( Services::posts()->find( $question->id ) );
+	}
+
+	/**
+	 * Two selections of the best answer at once go through once, so that the points of
+	 * selected answers stay with the author of the answer that is selected and need no
+	 * `wp easyq recalc` (F-312).
+	 */
+	public function test_two_selections_at_once_leave_the_points_with_the_answer_that_stays(): void {
+		$service  = Services::post_service();
+		$asker    = $this->user();
+		$question = $this->ask( $asker );
+		$first    = $this->answer( $this->user(), $question );
+		$second   = $this->answer( $this->user(), $question );
+		$authors  = array( (int) $first->user_id, (int) $second->user_id );
+		$stored   = static fn ( int $user_id ): int => Services::points()->stats( $user_id )[ Points::ANSWERS_SELECTED ];
+
+		// Both read the question without a selection; the second writes after the first.
+		$unselected = $this->post( $question->id );
+		$this->assertTrue( $service->select_answer( $asker, $unselected, $first->id ) );
+		$late = $service->select_answer( $asker, $unselected, $second->id );
+		$this->assertWPError( $late );
+		$this->assertSame( 'easyq_changed', $late->get_error_code() );
+		$this->assertSame( $first->id, $this->post( $question->id )->selected_child_id );
+		$this->assertSame( array( 1, 0 ), array_map( $stored, $authors ) );
+
+		// Both read the first answer selected: one clears it, the other selects it again or the second.
+		$selected = $this->post( $question->id );
+		$this->assertTrue( $service->select_answer( $asker, $selected, null ) );
+		$this->assertWPError( $service->select_answer( $asker, $selected, $first->id ) );
+		$this->assertWPError( $service->select_answer( $asker, $selected, $second->id ) );
+		$this->assertNull( $this->post( $question->id )->selected_child_id );
+		$this->assertSame( array( 0, 0 ), array_map( $stored, $authors ) );
+
+		// Selecting the answer that is selected, from a copy that is still right, goes through.
+		$this->assertTrue( $service->select_answer( $asker, $this->post( $question->id ), $second->id ) );
+		$this->assertTrue( $service->select_answer( $asker, $this->post( $question->id ), $second->id ) );
+		$this->assertSame( array( 0, 1 ), array_map( $stored, $authors ) );
+
+		// Through the REST API: another request selects the first answer right before this one writes.
+		global $wpdb;
+		$table = Schema::table( 'posts' );
+		$done  = false;
+		$other = static function ( string $query ) use ( $wpdb, $table, $question, $first, &$done ): string {
+			if ( ! $done && str_starts_with( $query, 'UPDATE `' . $table . '` SET `selected_child_id`' ) ) {
+				$done = true;
+				$wpdb->update( $table, array( 'selected_child_id' => $first->id ), array( 'id' => $question->id ) );
+			}
+
+			return $query;
+		};
+		wp_set_current_user( (int) $asker->user_id );
+		add_filter( 'query', $other );
+		try {
+			$response = $this->request( 'PATCH', '/questions/' . $question->id, array( 'selected_answer' => null ) );
+		} finally {
+			remove_filter( 'query', $other );
+		}
+		$this->assertTrue( $done, 'The other request selected an answer.' );
+		$this->assertSame( 409, $response->get_status() );
+		$this->assertSame( 'easyq_changed', $response->as_error()?->get_error_code() );
+		Services::posts()->forget( $question->id );
+		$this->assertSame( $first->id, $this->post( $question->id )->selected_child_id );
 	}
 }

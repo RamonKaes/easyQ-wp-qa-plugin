@@ -21,7 +21,7 @@ for good. The rules of the reviews and the matrix the findings refer to are in
   measurement or a reading that shows the opposite, never because an attempt to
   reproduce it failed.
 
-The next free number is F-312.
+The next free number is F-313.
 
 ## Open
 
@@ -46,7 +46,9 @@ finding of its class.
 
 | Class | Suspicion | Worst plausible outcome | Reproducing needs |
 | --- | --- | --- | --- |
-| low | `Post_Service::select_answer()` reads the previous selection and writes without a lock: two selections at once could leave the points of `answers_selected` with the answerer of the overwritten answer until `wp easyq recalc`. Not reproduced in 120 rounds of 2 and 6 parallel requests. Cross-check 2026-11-22. | Wrong points until recalc. | The read of one request inside the write window of the other. |
+
+None since 2026-12-02: the race of `Post_Service::select_answer()` became F-312 and
+was fixed.
 
 The other suspicions of 2026-11-21 were measured by the cross-check of 2026-11-22: the
 cross-site visitor post became F-257, the network sign-up F-254, `aria-busy` F-264, the
@@ -69,7 +71,7 @@ holds them since (gate 3).
 | H × Form | Cookies as arrays, out of range, zero, negative, `%00` and `1e5` against a page and a route: 200, no message in `debug.log`. | No finding. `Cookies_IP_Test::test_a_cookie_of_another_shape_than_text_reads_as_no_cookie` (counter-check: the type check in `Cookies::get()` removed, red). `partly`. |
 | L × Multisite | Measured on a network on 2026-11-22: sitemaps and feeds of each site list only their own content; a site with `blog_public=0` answers 404 for its sitemap, as core. | No finding. `Feeds_Test::test_each_site_of_a_network_lists_only_its_own_questions_in_feeds_and_sitemaps` (counter-check: tables by the network prefix, red). `partly`. |
 | M × Multisite | Measured on a network on 2026-11-22: `wp easyq recalc --all --url=two` repaired site two and left the main site as it was. | No finding. `Tools_Test::test_a_tool_repairs_the_site_it_runs_on_and_no_other_site_of_the_network` runs the tool the command runs on the second site (same counter-check, red). `partly`. |
-| N × Concurrency | Named by gate 3 of 2026-11-18; the cross-check of 2026-11-22 set it `partly` (`Concurrency_Test`). The race of `Post_Service::select_answer()` stays an open suspicion of class low (see above). | No finding; the suspicion counts in the gate as low. Stays `partly`. |
+| N × Concurrency | Named by gate 3 of 2026-11-18; the cross-check of 2026-11-22 set it `partly` (`Concurrency_Test`). The race of `Post_Service::select_answer()`, an open suspicion of class low until 2026-12-02, became F-312 and was fixed. | No finding left. `Concurrency_Test::test_two_selections_at_once_leave_the_points_with_the_answer_that_stays` (counter-check: the condition of the UPDATE removed, red). Stays `partly`. |
 
 ## Ledger
 

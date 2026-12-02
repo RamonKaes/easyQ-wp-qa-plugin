@@ -508,9 +508,7 @@ abstract class Post_Item_Controller extends Controller {
 			}
 		}
 
-		Services::post_service()->select_answer( $actor, $question, $answer_id );
-
-		return true;
+		return Services::post_service()->select_answer( $actor, $question, $answer_id );
 	}
 
 	/**

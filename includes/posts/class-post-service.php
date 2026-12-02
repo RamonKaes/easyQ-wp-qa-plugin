@@ -893,13 +893,18 @@ final class Post_Service {
 	 * @param Actor    $actor     Who selects the answer.
 	 * @param Post     $question  Question.
 	 * @param int|null $answer_id Answer ID, or null to clear the selection.
+	 * @return true|WP_Error The error of conflict() if another request changed the selection,
+	 *                       or deleted the question, since the question was read.
 	 */
-	public function select_answer( Actor $actor, Post $question, ?int $answer_id ): void {
+	public function select_answer( Actor $actor, Post $question, ?int $answer_id ): bool|WP_Error {
 		$answers     = $this->posts->answers_of( $question->id );
 		$previous_id = $question->selected_child_id;
 		$was_closed  = self::is_closed( $question );
 
-		$this->posts->set_selected_answer( $question, $answer_id, $actor );
+		// Only if nobody changed the selection since: the points must follow the answer that stays.
+		if ( ! $this->posts->change_selected_answer( $question, $answer_id, $actor ) ) {
+			return self::conflict();
+		}
 		$this->points->update( $question->user_id, array( Points::SELECTIONS ) );
 		Counts::invalidate( Counts::UNSELECTED );
 
@@ -956,6 +961,8 @@ final class Post_Service {
 				);
 			}
 		}
+
+		return true;
 	}
 
 	/**
