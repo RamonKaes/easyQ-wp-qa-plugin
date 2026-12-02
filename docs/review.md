@@ -318,6 +318,44 @@ these changes:
 3. Holds: no cell is `open`; every cell that stays below ✓ has its decision in
    `docs/findings.md`.
 
+## Closing run of phase 9 on 2026-12-02
+
+On `d33e614` (version 1.0.0, release workflow, icon and banner). The rows phase 9
+touched were read again: delivery and guidelines (readme to the standard of the
+directory, External services, source and build named, language packs instead of
+bundled translations, the release archive and its contents, the assets of the
+directory), I18n (text domain loaded just in time, script translations without a
+folder of the plugin, contexts: F-309, F-310) and D Presentation (editor previews
+without avatars: F-311). The three findings of phase 9 are fixed with a guard and
+a counter-check each; no new finding came up in the closing run.
+
+- **Machines**: build, PHPCS, PHPStan (max), ESLint, Markdown and `package.json`
+  lint, unit (102), PHP single site 1,176 (6 skipped) and multisite 1,208
+  (1 skipped) on WordPress 7.1.5 with PHP 8.4, end-to-end 177 with axe (the
+  German language packs included), Plugin Check on the development site ("No
+  errors found"), the screenshots compared with `.wordpress-org` (8 of 8 the
+  same); all green. `npm run i18n:pot` changed only the date.
+- **WordPress 6.7 with PHP 8.2**: PHP single site 1,176 (6 skipped) and multisite
+  1,208 (1 skipped), green, in a wp-env of its own outside the repository (the
+  temporary `.wp-env.test.override.json` of the project was not used). The
+  end-to-end tests did not run on 6.7: their helpers address the test site of
+  `.wp-env.test.json`.
+- **Release archive** (2026-12-01, on `81d3bc4`): reproducible file by file; installed
+  on WordPress 6.7 with PHP 8.2 and on 7.1.5 with PHP 8.5, Plugin Check on it
+  without errors, uninstall with and without removing the data, network
+  activation (commit `282d669`).
+
+State of the release gate:
+
+1. Does not hold: F-25 (blocker) is open until the owner names the WordPress.org
+   username for `Contributors`; the release workflow refuses the placeholder. No
+   open suspicion is classed blocker.
+2. Holds.
+3. Holds: no cell is `open`.
+
+Open below blocker: F-2 (should, deferred with the owner's decision until after
+the first release) and one open suspicion of class low (`select_answer()`).
+
 ## Cross-cutting standards
 
 | Standard | Held by | Not covered |
