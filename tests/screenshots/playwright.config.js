@@ -1,7 +1,7 @@
 /**
  * Playwright configuration of the screenshots of the plugin directory.
  *
- * Not part of `npm run test:e2e`. `npm run screenshots -- --update-snapshots` writes
+ * Not part of `npm run test:e2e`. `npm run screenshots -- --update-snapshots=all` writes
  * `.wordpress-org/screenshot-*.png`; `npm run screenshots` compares a new run with them, so
  * the screenshots are reproducible.
  */

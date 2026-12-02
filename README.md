@@ -167,7 +167,7 @@ test site with `npm run env:test -- <command>`, e.g. `npm run env:test -- run cl
 | `npm run plugin-check` | Official Plugin Check on the development site, which `.wp-env.json` sets up with it |
 | `npm run i18n:pot` | Regenerate `languages/easyq.pot` |
 | `npm run plugin-zip` | Build the release archive |
-| `npm run screenshots` | Compare the screenshots of the plugin directory with `.wordpress-org/`; `-- --update-snapshots` makes them anew (tests/screenshots) |
+| `npm run screenshots` | Compare the screenshots of the plugin directory with `.wordpress-org/`; `-- --update-snapshots=all` makes them anew (tests/screenshots; without `=all`, only those beyond the tolerance) |
 
 To test against another WordPress or PHP version, create `.wp-env.test.override.json`
 (`.wp-env.override.json` for the development site) and start the environment again:

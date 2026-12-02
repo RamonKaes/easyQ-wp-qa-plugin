@@ -2,7 +2,7 @@
  * The screenshots of the plugin directory (readme.txt, "Screenshots"), in Twenty Twenty-Five.
  *
  * Every run fills the test site with the same content (seed.php) and compares the pages with
- * `.wordpress-org/screenshot-N.png`; `--update-snapshots` writes them anew. The order and the
+ * `.wordpress-org/screenshot-N.png`; `--update-snapshots=all` writes them anew. The order and the
  * captions are those of readme.txt.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
