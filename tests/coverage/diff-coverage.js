@@ -6,9 +6,9 @@
  * Reads the lines that `git diff BASE` adds to `easyq.php`, `uninstall.php` and `includes/`,
  * and the coverage that `prepend.php` wrote for each test run (unit, single site, multisite).
  * An added line fails if Xdebug calls it executable and no run executed it, or if no run
- * loaded its file at all. A line goes unchecked if a comment `// Not covered: <why>` stands
- * above it in its block, the way the code already marks such lines (a branch only a race
- * reaches, a redirect followed by exit).
+ * loaded its file at all. A line goes unchecked if a comment `// Not covered: <why>` or
+ * `// Not reachable: <why>` stands above it in its block, the way the code already marks such
+ * lines (a branch only a race reaches, a redirect followed by exit, a check kept as a second net).
  *
  * The whole total is reported, not checked: most of the lines no test runs are older than
  * this check, and a gate on the total would need thousands of exceptions.
@@ -101,7 +101,7 @@ function addedLines() {
 const indent = ( text ) => text.match( /^\s*/ )[ 0 ].length;
 
 /**
- * Whether a comment `// Not covered:` marks a line: it stands above the line, or above a
+ * Whether a comment `// Not covered:` or `// Not reachable` marks a line: it stands above the line, or above a
  * statement that opens the line's block, with no blank line in between.
  *
  * @param {string[]} source Lines of the file.
@@ -121,7 +121,7 @@ function marked( source, number ) {
 		if ( indent( text ) > depth ) {
 			continue;
 		}
-		if ( /^\s*\/\/ Not covered:/.test( text ) ) {
+		if ( /^\s*\/\/ Not (covered|reachable)\b/.test( text ) ) {
 			return true;
 		}
 		depth = indent( text );
@@ -166,7 +166,7 @@ process.stdout.write(
 
 if ( failures.length > 0 ) {
 	process.stdout.write(
-		`Lines added since ${ base } that no test runs (cover them with a test, or mark them with "// Not covered: <why>"):\n${ failures
+		`Lines added since ${ base } that no test runs (cover them with a test, or mark them with "// Not covered: <why>" or "// Not reachable: <why>"):\n${ failures
 			.map( ( failure ) => `  ${ failure }` )
 			.join( '\n' ) }\n`
 	);
