@@ -93,6 +93,14 @@ function addedLines() {
 }
 
 /**
+ * Indentation of a line, in characters.
+ *
+ * @param {string} text Line.
+ * @return {number} Number of leading whitespace characters.
+ */
+const indent = ( text ) => text.match( /^\s*/ )[ 0 ].length;
+
+/**
  * Whether a comment `// Not covered:` marks a line: it stands above the line, or above a
  * statement that opens the line's block, with no blank line in between.
  *
@@ -101,9 +109,11 @@ function addedLines() {
  * @return {boolean} Whether the line is marked.
  */
 function marked( source, number ) {
-	const indent = ( text ) => text.match( /^\s*/ )[ 0 ].length;
-	let depth = indent( source[ number - 1 ] );
-	for ( let n = number - 2; n >= 0; n-- ) {
+	for (
+		let n = number - 2, depth = indent( source[ number - 1 ] );
+		n >= 0;
+		n--
+	) {
 		const text = source[ n ];
 		if ( text.trim() === '' ) {
 			return false;
