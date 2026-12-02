@@ -69,7 +69,10 @@ test.describe( 'German translations', () => {
 			`mkdir -p ${ PACKS } && echo '${ MAP }' > /tmp/easyq-map.json && for l in de_DE de_DE_formal; do ` +
 				`[ -e wp-content/languages/$l.mo ] || { printf 'msgid ""\\nmsgstr "Language: %s\\\\n"\\n' $l > /tmp/$l.po && wp i18n make-mo /tmp/$l.po wp-content/languages && touch wp-content/languages/.easyq-$l; } && ` +
 				`wp i18n make-mo ${ SOURCE }/easyq-$l.po ${ PACKS } && ` +
-				`wp i18n make-json ${ SOURCE }/easyq-$l.po ${ PACKS } --no-purge --use-map=/tmp/easyq-map.json; done`
+				// From a copy: WP-CLI 2 removes the JavaScript strings from the PO file it reads
+				// unless told `--no-purge`, a flag WP-CLI 3 (i18n-command 3.0) no longer knows.
+				`mkdir -p /tmp/easyq-po && cp ${ SOURCE }/easyq-$l.po /tmp/easyq-po/ && ` +
+				`wp i18n make-json /tmp/easyq-po/easyq-$l.po ${ PACKS } --use-map=/tmp/easyq-map.json; done`
 		);
 	} );
 
