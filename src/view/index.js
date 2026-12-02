@@ -38,6 +38,22 @@ function submittedForm( event ) {
 }
 
 /**
+ * Lets an action wait for a promise that may fail: the promise yielded resolves to null
+ * instead of rejecting.
+ *
+ * WordPress 6.7 goes on with the wrong value after a rejected promise that the action
+ * catches: its `withScope()` drops what the generator's `throw()` returns, so the next
+ * `yield` gets the result of the one before (later versions take it). An action
+ * therefore never yields a promise that may reject.
+ *
+ * @since 1.0.0
+ *
+ * @param {Promise} promise Promise.
+ * @return {Promise} Its value, or null if it failed.
+ */
+const orNull = ( promise ) => promise.catch( () => null );
+
+/**
  * Sends the request of a button in the background and returns its JSON, or null when
  * there is no usable answer: refused, not JSON, or no connection. The caller then
  * submits the form normally, as `submit` does, so the server says why, as without
@@ -50,15 +66,13 @@ function submittedForm( event ) {
  * @return {Object|null} Data of the response, or null.
  */
 function* requestJson( url, options ) {
-	try {
-		const response = yield fetch( url, {
+	const response = yield orNull(
+		fetch( url, {
 			credentials: 'same-origin',
 			...options,
-		} );
-		return response.ok ? yield response.json() : null;
-	} catch {
-		return null;
-	}
+		} )
+	);
+	return response?.ok ? yield orNull( response.json() ) : null;
 }
 
 /**
@@ -84,16 +98,13 @@ function* navigateTo(
 	html = null,
 	{ fallback = null, force = false } = {}
 ) {
-	let router;
-	try {
-		( { actions: router } =
-			yield import( '@wordpress/interactivity-router' ) );
-	} catch {
+	const router = yield orNull( import( '@wordpress/interactivity-router' ) );
+	if ( ! router ) {
 		( fallback ?? ( () => window.location.assign( url ) ) )();
 		return;
 	}
 	// The router would announce "Page loaded"; the message, focused field or focused list says more.
-	yield router.navigate(
+	yield router.actions.navigate(
 		url,
 		html
 			? {
@@ -140,10 +151,8 @@ function* navigateTo(
  * @param {string} politeness `polite` or `assertive`.
  */
 function* announce( message, politeness ) {
-	try {
-		const { speak } = yield import( '@wordpress/a11y' );
-		speak( message, politeness );
-	} catch {}
+	const a11y = yield orNull( import( '@wordpress/a11y' ) );
+	a11y?.speak( message, politeness );
 }
 
 /**
@@ -162,6 +171,10 @@ function formatCount( count ) {
 	return count < 0 ? `-${ digits }` : digits;
 }
 
+// The derived state below runs without an element, so without a context, too: the server
+// sends its closures of the same names as `{}` (`wp_interactivity_state()`), and the router
+// of WordPress 6.7 reads the getters when it merges the state of the next page into the
+// store (`deepMerge()` in `populateServerData()`); later versions read them only in an element.
 const { state } = store( 'easyq', {
 	state: {
 		/**
@@ -173,7 +186,7 @@ const { state } = store( 'easyq', {
 		 */
 		get isPressed() {
 			const context = getContext();
-			return context.vote === context.direction;
+			return !! context && context.vote === context.direction;
 		},
 
 		/**
@@ -212,7 +225,7 @@ const { state } = store( 'easyq', {
 		 * @return {string} Error, or ''.
 		 */
 		get formError() {
-			return state.formErrors[ getContext().formKey ] ?? '';
+			return state.formErrors[ getContext()?.formKey ] ?? '';
 		},
 	},
 	callbacks: {
@@ -361,8 +374,10 @@ const { state } = store( 'easyq', {
 				);
 				// A public route of the same site: without the nonce, so a cached page with a
 				// stale one still gets suggestions.
-				const response = yield fetch( url );
-				tags = response.ok ? yield response.json() : [];
+				const response = yield orNull( fetch( url ) );
+				tags =
+					( response?.ok && ( yield orNull( response.json() ) ) ) ||
+					[];
 			} catch {
 				tags = [];
 			}
@@ -415,8 +430,8 @@ const { state } = store( 'easyq', {
 				let html = null;
 				let message = null;
 				let status = 0;
-				try {
-					const response = yield fetch(
+				const response = yield orNull(
+					fetch(
 						form.getAttribute( 'action' ) || window.location.href,
 						{
 							method: 'POST',
@@ -424,11 +439,13 @@ const { state } = store( 'easyq', {
 							credentials: 'same-origin',
 							headers: { 'X-EasyQ-In-Place': '1' },
 						}
-					);
+					)
+				);
+				if ( response ) {
 					status = response.status;
 					const type = response.headers.get( 'Content-Type' ) || '';
 					if ( type.includes( 'application/json' ) ) {
-						const data = yield response.json();
+						const data = yield orNull( response.json() );
 						const text = response.ok ? data?.url : data?.message;
 						url =
 							response.ok && typeof text === 'string'
@@ -439,11 +456,8 @@ const { state } = store( 'easyq', {
 								? text
 								: null;
 					} else if ( response.ok && type.includes( 'text/html' ) ) {
-						html = yield response.text();
+						html = yield orNull( response.text() );
 					}
-				} catch {
-					url = null;
-					html = null;
 				}
 
 				if ( ! status ) {
@@ -540,8 +554,7 @@ const { state } = store( 'easyq', {
 
 			// The count changes in place; screen readers hear the new one (WCAG 4.1.3).
 			if ( context.announce ) {
-				const { speak } = yield import( '@wordpress/a11y' );
-				speak(
+				yield* announce(
 					context.announce
 						.replace( '%1$s', context.upText )
 						.replace( '%2$s', context.downText )
