@@ -93,7 +93,9 @@ nothing moves here without the owner.
 
 | No. | Class | Finding | Why deferred | Comes back when |
 | --- | --- | --- | --- | --- |
-| F-2 | should | The coverage job of the CI only reports, and mutations are done by hand. | The owner decided on 2026-12-01: every test counts (the `@covers` and `@coversNothing` annotations no longer limit what a test claims), and the CI checks the lines a change adds; done after the first release, since it changes the CI and no gate depends on it. Measured on 2026-11-15: 2,748 of 15,801 statements were reported as not covered, most of them code that runs while the suite loads the plugin; a gate on that total would need thousands of exceptions, a gate on added lines does not. Cross-check 2026-11-22: 81 executable lines came without a test since 2026-11-19 (F-297). | The first change after the first release. |
+
+None since 2026-12-02: F-2 was done as the owner decided on 2026-12-01. The mutations stay a
+tool of the reviews (`mutate.py`), outside the CI.
 
 ## Rejected
 

@@ -146,7 +146,7 @@ jobs:
       - run: npm run test:php -- --filter Docs_Test
 
   coverage:
-    name: Test coverage (report only)
+    name: Test coverage of the added lines
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
@@ -154,6 +154,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           path: easyq
+          fetch-depth: 0
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
@@ -169,15 +170,30 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run build
       - run: npx wp-env start --config=.wp-env.test.json --xdebug=coverage
-      # A lower bound: @covers limits what a test counts for. Failing tests fail the integration jobs.
-      - name: Measure and report
+      # Xdebug measures the whole PHP process (tests/coverage/prepend.php): every test counts for
+      # every line it runs, whatever its @covers says, and so does the code that loads the plugin.
+      # The unit tests run in the same container; failing tests fail this job as well.
+      - name: Measure the unit, single site and multisite tests
         run: |
-          npx wp-env run --config=.wp-env.test.json cli --env-cwd=wp-content/plugins/easyq env XDEBUG_MODE=coverage vendor/bin/phpunit --coverage-filter includes --coverage-text --colors=never > coverage.txt || true
-          {
-            echo '```'
-            grep -A4 'Code Coverage Report' coverage.txt
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p artifacts
+          for suite in unit:phpunit-unit.xml.dist single:phpunit.xml.dist multisite:phpunit-multisite.xml.dist; do
+            npx wp-env run --config=.wp-env.test.json cli --env-cwd=wp-content/plugins/easyq \
+              env XDEBUG_MODE=coverage EASYQ_COVERAGE_ROOT=/var/www/html/wp-content/plugins/easyq/ EASYQ_COVERAGE_OUT="artifacts/coverage-${suite%%:*}.json" \
+              php -d auto_prepend_file=tests/coverage/prepend.php vendor/bin/phpunit --colors=never -c "${suite#*:}"
+          done
+      # Fails on a line the change adds that no test runs (F-2); the total is only reported.
+      - name: Check the added lines
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if ! git cat-file -e "$BASE^{commit}" 2> /dev/null; then
+            echo "No base commit to compare with (a new branch or a force push); nothing to check."
+            exit 0
+          fi
+          node tests/coverage/diff-coverage.js "$BASE" artifacts/coverage-*.json | tee coverage.txt
+          status=${PIPESTATUS[0]}
+          { echo '```'; cat coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
 
   unit:
     name: Unit tests (PHP ${{ matrix.php }})

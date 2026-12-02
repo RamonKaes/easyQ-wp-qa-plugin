@@ -191,6 +191,10 @@ GitHub Actions checks every push to `main` and every pull request
 - coding standards (WPCS, PHPCompatibilityWP) and PHPStan, JavaScript and `package.json`
   linting;
 - unit tests on PHP 8.2, 8.3, 8.4 and 8.5;
+- test coverage, measured by Xdebug over the whole PHP process of the unit, single site and
+  multisite tests, so every test counts whatever its `@covers` says: a line of PHP that a
+  change adds and no test runs fails the run, unless a comment `// Not covered: <why>` above it
+  says why (`tests/coverage/`);
 - integration tests on single site and multisite with the latest WordPress on PHP 8.2 to
   8.5, and WordPress 6.7 on PHP 8.2;
 - end-to-end tests with Playwright and axe with the latest WordPress on PHP 8.4 and
