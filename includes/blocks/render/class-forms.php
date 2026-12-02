@@ -965,11 +965,14 @@ final class Forms {
 		$error = Flash::error( 'ask', 'category' );
 		$id    = Render::unique_id( 'easyq-ask-category' );
 
+		$required = ! Options::get_bool( 'posting', 'allow_no_category' );
+
 		// Core does not style selects, unlike text fields, so the select keeps its own line here.
+		// A required select carries the marker of the core comment form, as the text fields do.
 		return sprintf(
 			'<p><label for="%6$s">%1$s</label><br /><select id="%6$s" name="category"%2$s%3$s>%4$s</select>%5$s</p>',
-			esc_html__( 'Category', 'easyq' ),
-			Options::get_bool( 'posting', 'allow_no_category' ) ? '' : ' required',
+			esc_html__( 'Category', 'easyq' ) . ( $required ? ' ' . wp_required_field_indicator() : '' ),
+			$required ? ' required="required"' : '',
 			'' === $error ? '' : ' aria-invalid="true" aria-describedby="' . esc_attr( $id ) . '-error"',
 			$options,
 			'' === $error ? '' : sprintf( '<br /><strong id="%s-error" role="alert">%s</strong>', esc_attr( $id ), esc_html( $error ) ),

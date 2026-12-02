@@ -472,11 +472,53 @@ final class Blocks_Test extends Test_Case {
 
 	public function test_required_fields_carry_the_marker_of_the_core_comment_form(): void {
 		wp_set_current_user( (int) $this->user()->user_id );
+		Services::categories()->create( null, 'Software' );
 		$html = $this->render( '<!-- wp:easyq/ask-form /-->', new Route( 'ask' ) );
 
 		$this->assertStringContainsString( 'Your question in one sentence ' . wp_required_field_indicator() . '</label>', $html );
 		$this->assertStringContainsString( '<p class="comment-notes">' . wp_required_field_message() . '</p>', $html );
 		$this->assertStringNotContainsString( 'More information for the question ' . wp_required_field_indicator(), $html );
+
+		// Every required field says so in its label, the select of the category too (F-317), in
+		// every form with fields: ask, comment, answer, account, edit and close.
+		$question = $this->ask( $this->user() );
+		Options::update( 'posting', array( 'comment_on_qs' => true ) );
+		wp_set_current_user( (int) $this->user( 'editor' )->user_id );
+		$html .= $this->render( '<!-- wp:easyq/question --><!-- wp:easyq/post-actions /--><!-- wp:easyq/comment-form /--><!-- wp:easyq/answer-form /--><!-- /wp:easyq/question -->', new Route( 'question', $question ) )
+			. do_blocks( '<!-- wp:easyq/account /-->' );
+		foreach ( array( 'easyq_edit', 'easyq_close' ) as $arg ) {
+			$_GET[ $arg ] = (string) $question->id;
+			$html        .= $this->render( '<!-- wp:easyq/question --><!-- wp:easyq/post-content /--><!-- /wp:easyq/question -->', new Route( 'question', $question ) );
+			unset( $_GET[ $arg ] );
+		}
+		$this->assertCount( 6, $this->field_forms( $html ) );
+		$this->assertSame( array(), self::required_without_marker( $html ) );
+		$this->assertSame( array( 'x' ), self::required_without_marker( '<p><label for="x">X</label><select id="x" required></select></p>' ) );
+	}
+
+	/**
+	 * Returns the IDs of required fields whose label lacks the marker of the core comment form.
+	 *
+	 * @param string $html Rendered HTML.
+	 * @return list<string>
+	 */
+	private static function required_without_marker( string $html ): array {
+		$document = new \DOMDocument();
+		$document->loadHTML( '<!DOCTYPE html><meta charset="utf-8">' . $html, LIBXML_NOERROR );
+		$xpath   = new \DOMXPath( $document );
+		$missing = array();
+		$fields  = $xpath->query( '//*[@required]' );
+		self::assertInstanceOf( \DOMNodeList::class, $fields );
+		foreach ( $fields as $field ) {
+			self::assertInstanceOf( \DOMElement::class, $field );
+			$id     = $field->getAttribute( 'id' );
+			$labels = $xpath->query( '//label[@for="' . $id . '"]//span[@class="required"]' );
+			if ( false === $labels || 0 === $labels->length ) {
+				$missing[] = $id;
+			}
+		}
+
+		return $missing;
 	}
 
 	public function test_the_ask_form_takes_the_title_of_the_ask_box_as_typed(): void {
@@ -579,7 +621,7 @@ final class Blocks_Test extends Test_Case {
 		wp_set_current_user( (int) $this->user()->user_id );
 
 		$html = $this->render( '<!-- wp:easyq/ask-form /-->', new Route( 'ask' ) );
-		$this->assertStringContainsString( '<select id="easyq-ask-category" name="category" required>', $html );
+		$this->assertStringContainsString( '<select id="easyq-ask-category" name="category" required="required">', $html );
 		$this->assertMatchesRegularExpression( '/<option value="' . $parent . '"\s+disabled=\'disabled\'>Software<\/option>/', $html );
 		$this->assertStringContainsString( '<option value="' . $child . '">— Themes</option>', $html );
 
@@ -705,7 +747,7 @@ final class Blocks_Test extends Test_Case {
 
 		$html = $this->render( '<!-- wp:easyq/ask-form /-->', new Route( 'ask' ) );
 
-		$this->assertStringContainsString( '<select id="easyq-ask-category" name="category" required aria-invalid="true" aria-describedby="easyq-ask-category-error">', $html );
+		$this->assertStringContainsString( '<select id="easyq-ask-category" name="category" required="required" aria-invalid="true" aria-describedby="easyq-ask-category-error">', $html );
 		$this->assertStringContainsString( '<strong id="easyq-ask-category-error" role="alert">Please select a category.</strong>', $html );
 		// The errors of the other fields are announced the same way (F-283).
 		$this->assertMatchesRegularExpression( '~<input type="text" id="easyq-ask-title" name="title"[^>]* aria-invalid="true" aria-describedby="easyq-ask-title-error"~', $html );
