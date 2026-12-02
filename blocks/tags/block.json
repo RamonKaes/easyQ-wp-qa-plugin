@@ -75,7 +75,7 @@
 		"layout": {
 			"default": {
 				"type": "flex",
-				"flexWrap": "wrap"
+				"orientation": "vertical"
 			},
 			"allowSwitching": false,
 			"allowInheriting": false,

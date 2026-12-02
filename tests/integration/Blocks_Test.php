@@ -863,6 +863,10 @@ final class Blocks_Test extends Test_Case {
 		$this->assertStringContainsString( 'aria-current="page">Recent questions', $sorts );
 		$this->assertStringContainsString( 'href="' . esc_url( add_query_arg( 'sort', 'votes', Routes::url( 'questions' ) ) ) . '"', $sorts );
 		$this->assertStringContainsString( 'rel="tag">php</a>', $this->render( '<!-- wp:easyq/tags /-->' ) );
+		// A list of items with bullets, one below the other as core's Categories block lists them:
+		// in a row, each bullet would stand right after the tag before it (F-323).
+		$this->assertSame( 1, preg_match( '/<ul class="[^"]*wp-block-easyq-tags[^"]*(wp-container-easyq-tags-is-layout-[0-9a-f]+)/', $this->render( '<!-- wp:easyq/tags /-->' ), $container ) );
+		$this->assertMatchesRegularExpression( '/\.' . $container[1] . '\s*\{[^}]*flex-direction:\s*column/', wp_style_engine_get_stylesheet_from_context( 'block-supports' ) );
 		$this->assertStringContainsString( 'Software', $this->render( '<!-- wp:easyq/categories /-->' ) );
 		$this->assertStringContainsString( '1 question', $this->render( '<!-- wp:easyq/activity-count /-->' ) );
 		$this->assertStringContainsString( 'name="q"', $this->render( '<!-- wp:easyq/search /-->' ) );
