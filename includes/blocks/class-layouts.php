@@ -152,7 +152,10 @@ final class Layouts {
 	 * @return string
 	 */
 	private static function post_body( bool $is_question ): string {
-		$extra  = $is_question ? '<!-- wp:easyq/post-extra {"fontSize":"small"} /-->' . "\n" : '';
+		$extra = $is_question ? '<!-- wp:easyq/post-extra {"fontSize":"small"} /-->' . "\n" : '';
+		// The question shows its status in the line under its title; an answer above its text:
+		// best answer, hidden or waiting for approval, as Question2Answer marks the selected answer.
+		$status = $is_question ? '' : '<!-- wp:easyq/post-status {"fontSize":"small"} /-->' . "\n";
 		$author = array( 'fontSize' => 'small' );
 		if ( ! $is_question ) {
 			$author = array( 'avatarSize' => 40 ) + $author;
@@ -164,7 +167,7 @@ final class Layouts {
 <div class="wp-block-column" style="flex-basis:6rem"><!-- wp:easyq/post-votes {"layout":{"type":"flex","orientation":"vertical"},"fontSize":"small"} /--></div>
 <!-- /wp:column -->
 <!-- wp:column -->
-<div class="wp-block-column"><!-- wp:easyq/post-content /-->
+<div class="wp-block-column">' . $status . '<!-- wp:easyq/post-content /-->
 ' . $extra . '<!-- wp:group {"layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between"}} -->
 <div class="wp-block-group"><!-- wp:easyq/post-actions {"fontSize":"small"} /-->
 <!-- wp:easyq/post-author ' . $author . ' /--></div>

@@ -165,17 +165,24 @@ final class Blocks_Test extends Test_Case {
 	}
 
 	public function test_renders_the_question_page(): void {
-		$question = $this->ask( $this->user(), 'A question for the page', 'The <b>details</b>.' );
-		$this->answer( $this->user(), $question, 'An answer for the page.' );
+		$asker    = $this->user();
+		$question = $this->ask( $asker, 'A question for the page', 'The <b>details</b>.' );
+		$answer   = $this->answer( $this->user(), $question, 'An answer for the page.' );
+		$this->answer( $this->user(), $question, 'Another answer for the page.' );
+		$this->assertTrue( Services::post_service()->select_answer( $asker, $this->post( $question->id ), $answer->id ) );
 		$definitions = ( new Templates( Block_Context::router() ) )->definitions();
 
-		$html = $this->render( $definitions['easyq-question']['content'], new Route( 'question', $question ) );
+		$html = $this->render( $definitions['easyq-question']['content'], new Route( 'question', $this->post( $question->id ) ) );
+
+		// Readers see which answer the asker selected, and only that one (F-318).
+		$this->assertSame( 1, substr_count( $html, '<span>Best answer</span>' ) );
+		$this->assertMatchesRegularExpression( '/id="easyq-post-' . $answer->id . '"(?:(?!id="easyq-post-).)*<span>Best answer<\/span>/s', $html );
 
 		$this->assertStringContainsString( '<h1', $html );
 		$this->assertStringContainsString( 'A question for the page', $html );
 		$this->assertStringContainsString( 'The &lt;b&gt;details&lt;/b&gt;.', $html );
 		$this->assertStringContainsString( 'An answer for the page.', $html );
-		$this->assertStringContainsString( '1 answer', $html );
+		$this->assertStringContainsString( '2 answers', $html );
 		$this->assertStringContainsString( 'id="easyq-post-' . $question->id . '"', $html );
 		$this->assertStringContainsString( 'wp-block-post-template', $html );
 	}
