@@ -62,7 +62,7 @@ final class Layouts {
 <!-- wp:columns -->
 <div class="wp-block-columns"><!-- wp:column {"width":"8rem"} -->
 <div class="wp-block-column" style="flex-basis:8rem"><!-- wp:group {"layout":{"type":"flex","flexWrap":"wrap","verticalAlignment":"top"},"fontSize":"small"} -->
-<div class="wp-block-group has-small-font-size"><!-- wp:easyq/post-votes {"layout":{"type":"flex","orientation":"vertical"},"fontSize":"small"} /-->
+<div class="wp-block-group has-small-font-size"><!-- wp:easyq/post-votes {"layout":{"type":"flex","orientation":"vertical","justifyContent":"center"},"fontSize":"small"} /-->
 <!-- wp:easyq/post-answer-count /--></div>
 <!-- /wp:group --></div>
 <!-- /wp:column -->
@@ -164,7 +164,7 @@ final class Layouts {
 
 		return '<!-- wp:columns -->
 <div class="wp-block-columns"><!-- wp:column {"width":"6rem"} -->
-<div class="wp-block-column" style="flex-basis:6rem"><!-- wp:easyq/post-votes {"layout":{"type":"flex","orientation":"vertical"},"fontSize":"small"} /--></div>
+<div class="wp-block-column" style="flex-basis:6rem"><!-- wp:easyq/post-votes {"layout":{"type":"flex","orientation":"vertical","justifyContent":"center"},"fontSize":"small"} /--></div>
 <!-- /wp:column -->
 <!-- wp:column -->
 <div class="wp-block-column">' . $status . '<!-- wp:easyq/post-content /-->

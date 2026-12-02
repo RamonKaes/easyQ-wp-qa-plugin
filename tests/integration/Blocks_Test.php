@@ -174,6 +174,9 @@ final class Blocks_Test extends Test_Case {
 
 		$html = $this->render( $definitions['easyq-question']['content'], new Route( 'question', $this->post( $question->id ) ) );
 
+		// The count of votes stands in the middle under the button above it, not at the edge (F-320).
+		$this->assertMatchesRegularExpression( '/class="(?=[^"]*wp-block-easyq-post-votes)(?=[^"]*is-content-justification-center)/', $html );
+
 		// The question and each answer say when they were written, as their comments do (F-319).
 		foreach ( array( $question->id, $answer->id ) as $id ) {
 			$this->assertMatchesRegularExpression( '/id="easyq-post-' . $id . '"(?:(?!id="easyq-post-).)*<div class="wp-block-easyq-post-date[^"]*"><time datetime=/s', $html );
@@ -217,6 +220,8 @@ final class Blocks_Test extends Test_Case {
 		$this->assertStringContainsString( 'wp-block-query-pagination', $html );
 		$this->assertStringContainsString( 'easyq_page=2', $html );
 		$this->assertStringContainsString( 'Recent questions', $html );
+		// The count of votes stands in the middle under the button above it (F-320).
+		$this->assertMatchesRegularExpression( '/class="(?=[^"]*wp-block-easyq-post-votes)(?=[^"]*is-content-justification-center)/', $html );
 	}
 
 	public function test_start_page_lists_recent_questions_and_answers_as_in_q2a(): void {
