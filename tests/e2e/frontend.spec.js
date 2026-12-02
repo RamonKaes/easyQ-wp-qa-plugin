@@ -79,6 +79,8 @@ test.describe( 'Q&A frontend', () => {
 		const up = votes.getByRole( 'button', { name: 'Vote up' } );
 
 		await expect( up ).toHaveAttribute( 'aria-pressed', 'false' );
+		// The vote shows to the eye as well: outlined, filled once pressed (F-321).
+		await expect( up ).toHaveText( '△' );
 		await expect(
 			votes.locator( '[data-wp-text="context.netText"]' )
 		).toHaveText( '1,233' );
@@ -87,6 +89,10 @@ test.describe( 'Q&A frontend', () => {
 			votes.locator( '[data-wp-text="context.netText"]' )
 		).toHaveText( '1,234' );
 		await expect( up ).toHaveAttribute( 'aria-pressed', 'true' );
+		await expect( up ).toHaveText( '▲' );
+		await expect(
+			votes.getByRole( 'button', { name: 'Vote down' } )
+		).toHaveText( '▽' );
 		// Screen readers hear the new count, through the live region of core (WCAG 4.1.3).
 		await expect( page.locator( '#a11y-speak-polite' ) ).toHaveText(
 			/Votes: 1,234\./
@@ -99,6 +105,10 @@ test.describe( 'Q&A frontend', () => {
 				.first()
 				.locator( '[data-wp-text="context.netText"]' )
 		).toHaveText( '1,234' );
+		// The server renders the symbol of the vote, too, before the script runs.
+		expect( await ( await page.request.get( page.url() ) ).text() ).toMatch(
+			/aria-pressed="true" data-wp-bind--aria-pressed="state.isPressed" data-wp-text="state.voteSymbol">▲</
+		);
 
 		await context.close();
 	} );

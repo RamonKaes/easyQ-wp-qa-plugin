@@ -164,8 +164,8 @@ final class Post_Fields {
 			'vote'     => $user,
 		);
 
-		$up   = $can_vote ? self::vote_button( $post->id, 1, 1 === $user, __( 'Vote up', 'easyq' ), '▲' ) : '';
-		$down = $can_vote && $can_down ? self::vote_button( $post->id, -1, -1 === $user, __( 'Vote down', 'easyq' ), '▼' ) : '';
+		$up   = $can_vote ? self::vote_button( $post->id, 1, 1 === $user, __( 'Vote up', 'easyq' ) ) : '';
+		$down = $can_vote && $can_down ? self::vote_button( $post->id, -1, -1 === $user, __( 'Vote down', 'easyq' ) ) : '';
 
 		// Up and down votes separately (Q2A `votes_separated`) or their difference; the block can override the site setting.
 		$display   = is_string( $attributes['display'] ?? null ) ? $attributes['display'] : '';
@@ -669,6 +669,20 @@ final class Post_Fields {
 	}
 
 	/**
+	 * Symbols of the vote buttons, by direction: filled while the viewer's vote is in that
+	 * direction, outlined otherwise, so that the vote shows without a stylesheet of its own.
+	 * The same in src/view (`state.voteSymbol`).
+	 *
+	 * @since 1.0.0
+	 *
+	 * @var array<int, array{0: string, 1: string}> Direction => array( not pressed, pressed ).
+	 */
+	private const VOTE_SYMBOLS = array(
+		1  => array( '△', '▲' ),
+		-1 => array( '▽', '▼' ),
+	);
+
+	/**
 	 * Returns a vote button form.
 	 *
 	 * @since 1.0.0
@@ -676,20 +690,26 @@ final class Post_Fields {
 	 * @param int    $post_id   Post ID.
 	 * @param int    $direction Direction of the button: 1 for up, -1 for down.
 	 * @param bool   $pressed   Whether the viewer's current vote is in this direction.
-	 * @param string $label   Accessible label.
-	 * @param string $symbol  Visible symbol.
+	 * @param string $label     Accessible label.
 	 * @return string
 	 */
-	private static function vote_button( int $post_id, int $direction, bool $pressed, string $label, string $symbol ): string {
-		// The server evaluates `state.isPressed` too, as a derived state (since WordPress 6.6), so the
-		// button keeps `aria-pressed` before the page is hydrated and without JavaScript.
+	private static function vote_button( int $post_id, int $direction, bool $pressed, string $label ): string {
+		// The server evaluates `state.isPressed` and `state.voteSymbol` too, as derived state (since
+		// WordPress 6.6), so the button keeps `aria-pressed` and its symbol before the page is
+		// hydrated and without JavaScript.
+		$pressed_in = static function (): ?bool {
+			$context = wp_interactivity_get_context();
+
+			return isset( $context['vote'], $context['direction'] ) ? $context['vote'] === $context['direction'] : null;
+		};
 		wp_interactivity_state(
 			'easyq',
 			array(
-				'isPressed' => static function (): bool {
+				'isPressed'  => static fn (): bool => true === $pressed_in(),
+				'voteSymbol' => static function () use ( $pressed_in ): string {
 					$context = wp_interactivity_get_context();
 
-					return isset( $context['vote'], $context['direction'] ) && $context['vote'] === $context['direction'];
+					return self::VOTE_SYMBOLS[ -1 === ( $context['direction'] ?? 1 ) ? -1 : 1 ][ true === $pressed_in() ? 1 : 0 ];
 				},
 			)
 		);
@@ -697,12 +717,13 @@ final class Post_Fields {
 		return Render::action_button(
 			'vote',
 			$post_id,
-			$symbol,
+			self::VOTE_SYMBOLS[ $direction ][ $pressed ? 1 : 0 ],
 			array( 'vote' => $pressed ? 0 : $direction ),
 			array(
 				'aria-label'                 => $label,
 				'aria-pressed'               => $pressed ? 'true' : 'false',
 				'data-wp-bind--aria-pressed' => 'state.isPressed',
+				'data-wp-text'               => 'state.voteSymbol',
 			),
 			'data-wp-on--submit="actions.vote" ' . wp_interactivity_data_wp_context( array( 'direction' => $direction ) )
 		);

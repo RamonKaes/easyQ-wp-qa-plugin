@@ -190,6 +190,23 @@ const { state } = store( 'easyq', {
 		},
 
 		/**
+		 * The symbol of the vote button of the current context: filled while it is pressed,
+		 * outlined otherwise, as the server renders it (Post_Fields::VOTE_SYMBOLS).
+		 *
+		 * @since 1.0.0
+		 *
+		 * @return {string} Symbol.
+		 */
+		get voteSymbol() {
+			const context = getContext();
+			const pressed = !! context && context.vote === context.direction;
+			if ( context?.direction === -1 ) {
+				return pressed ? '▼' : '▽';
+			}
+			return pressed ? '▲' : '△';
+		},
+
+		/**
 		 * Which comment forms are open, by the key `c{post ID}`; the server fills it, see Forms::comment_form().
 		 *
 		 * @since 1.0.0
