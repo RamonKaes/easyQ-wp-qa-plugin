@@ -53,7 +53,7 @@ easyQ is developed with the help of Claude, an AI assistant by Anthropic. Claude
 
 = Privacy =
 
-easyQ itself makes no requests to external services and does not track visitors. While the site shows avatars (Settings → Discussion, on by default), the profile pictures come from Gravatar, as core shows them for comments; the suggested privacy text then says so. It suggests text for your privacy policy that follows your settings, under Settings → Privacy. IP addresses are stored only to prevent abuse, optionally shortened, and removed after 30 days by default. Posting without an account stores a cookie, so the author can edit the post later; the forms point to your privacy policy. A form visitors can send, such as the feedback form, sets a session cookie that binds it to the browser, so that other sites cannot send it in the visitor's name; leave pages with such a form out of a shared page cache. Tools → Export Personal Data and Erase Personal Data include the posts, votes, flags, profiles, favorites, updates, notices, private messages and wall posts, and the newsletter subscriptions of easyQ; erased posts stay without their author, or are deleted if nobody else replied, as you choose. If new users accept your terms on registration, the time and the text are stored as proof.
+easyQ itself makes no requests to external services and does not track visitors. Profile pictures may come from Gravatar, as for comments in core (see External services). easyQ suggests text for your privacy policy that follows your settings, under Settings → Privacy. IP addresses are stored only to prevent abuse, optionally shortened, and removed after 30 days by default. Posting without an account stores a cookie, so the author can edit the post later; the forms point to your privacy policy. A form visitors can send, such as the feedback form, sets a session cookie that binds it to the browser, so that other sites cannot send it in the visitor's name; leave pages with such a form out of a shared page cache. Tools → Export Personal Data and Erase Personal Data include the posts, votes, flags, profiles, favorites, updates, notices, private messages and wall posts, and the newsletter subscriptions of easyQ; erased posts stay without their author, or are deleted if nobody else replied, as you choose. If new users accept your terms on registration, the time and the text are stored as proof.
 
 = Source code and build =
 
@@ -78,7 +78,7 @@ easyQ is made for block themes, such as Twenty Twenty-Five. Classic themes show 
 
 = Where do I change the settings? =
 
-In the admin menu under easyQ → Settings. The tabs are General, Permissions, Email (notifications, feedback form and email templates), Users, Posting, Viewing, Lists, Feeds, Spam and Newsletter. Options of features that are still to come appear together with them.
+In the admin menu under easyQ → Settings. The tabs are General, Permissions, Email (notifications, feedback form and email templates), Users, Posting, Viewing, Lists, Feeds, Spam and Newsletter.
 
 = What do the tools do? =
 
@@ -106,7 +106,7 @@ easyQ is translated on [translate.wordpress.org](https://translate.wordpress.org
 
 = Does easyQ help with the GDPR? =
 
-easyQ stores only what the Q&A features need, removes IP addresses after 30 days by default, adds its data to Tools → Export Personal Data and Erase Personal Data, suggests a text for your privacy policy that follows your settings, and makes no requests to external services of its own. Whether your site complies with the law depends on how you run it; easyQ gives you the tools.
+easyQ stores only what the Q&A features need and gives you the tools described under Privacy above. Whether your site complies with the law depends on how you run it.
 
 = What do I need to run easyQ? =
 
@@ -126,17 +126,7 @@ WordPress 6.7 or later, PHP 8.2 or later, pretty permalinks (Settings → Permal
 == Changelog ==
 
 = 1.0.0 =
-* Questions, answers, comments, votes, best answers, categories, tags and search.
-* Points, user levels, user titles, moderation, flags, rate limits and user profiles with custom fields.
-* Emails and notifications, private messages, user walls, favorites, the updates page, a newsletter and a feedback form.
-* Block templates, over 50 blocks, block patterns, feeds, sitemaps and Navigation block links.
-* Admin screens for settings, posts, categories, points, user titles, user fields, email templates and tools, and a dashboard.
-* Export and erasure of the personal data of posts, votes, flags, profiles, messages, favorites, updates, notices and the newsletter, with the choice to keep posts without their author or delete them.
-* Suggested privacy policy text and the removal of stored IP addresses after a set number of days.
-* Registration text, terms with stored consent, newsletter opt-in and blocked usernames on the registration form; limits of registrations and failed logins per IP address.
-* WP-CLI command `wp easyq recalc` that runs the maintenance tools.
-* Site Health tests of the database tables, the permalinks and the read-only mode, and an easyQ section on the Info tab.
-* Support for single sites and multisite networks.
+* The first release, with the features listed in the description.
 
 == Upgrade Notice ==
 

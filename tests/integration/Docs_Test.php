@@ -440,6 +440,8 @@ final class Docs_Test extends Test_Case {
 		$this->assertSame( get_file_data( \EasyQ\PLUGIN_FILE, array( 'php' => 'Requires PHP' ) )['php'], preg_replace( '/^.*^Requires PHP: ([^\n]*).*$/ms', '$1', $readme ) );
 		$this->assertSame( get_file_data( \EasyQ\PLUGIN_FILE, array( 'wp' => 'Requires at least' ) )['wp'], preg_replace( '/^.*^Requires at least: ([^\n]*).*$/ms', '$1', $readme ) );
 		$this->assertStringNotContainsString( 'not ready', $readme, 'Guideline 16: a plugin in the directory is complete.' );
+		// The page How your readme.txt works of the handbook: larger than 10k may result in errors (F-316).
+		$this->assertLessThanOrEqual( 10000, strlen( $readme ), 'The readme has at most 10k.' );
 
 		// The WordPress.org usernames (F-25), the same in the German readmes that are entered on translate.wordpress.org.
 		preg_match( '/^Contributors: (.+)$/m', $readme, $contributors );

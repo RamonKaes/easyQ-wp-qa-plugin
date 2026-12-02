@@ -57,7 +57,7 @@ easyQ wird mit Hilfe von Claude entwickelt, einem KI-Assistenten von Anthropic. 
 
 = Datenschutz =
 
-easyQ selbst stellt keine Anfragen an externe Dienste und verfolgt keine Besucher. Solange die Website Avatare anzeigt (Einstellungen → Diskussion, standardmäßig an), kommen die Profilbilder von Gravatar, so wie Core sie für Kommentare anzeigt; der vorgeschlagene Datenschutztext sagt das dann auch. easyQ schlägt unter Einstellungen → Datenschutz einen Text für deine Datenschutzerklärung vor, der deinen Einstellungen folgt. IP-Adressen werden nur zur Abwehr von Missbrauch gespeichert, auf Wunsch gekürzt, und standardmäßig nach 30 Tagen entfernt. Beiträge ohne Benutzerkonto speichern ein Cookie, damit der Autor den Beitrag später bearbeiten kann; die Formulare verweisen auf deine Datenschutzerklärung. Ein Formular, das Besucher absenden können, etwa das Feedback-Formular, setzt ein Sitzungs-Cookie, das es an den Browser bindet, damit andere Websites es nicht im Namen des Besuchers absenden können; nimm Seiten mit einem solchen Formular aus einem gemeinsamen Seiten-Cache aus. Werkzeuge → Personenbezogene Daten exportieren und Personenbezogene Daten löschen umfassen die Beiträge, Stimmen, Meldungen, Profile, Favoriten, Neuigkeiten, Hinweise, privaten Nachrichten und Pinnwandeinträge sowie die Newsletter-Abonnements von easyQ; gelöschte Beiträge bleiben ohne ihren Autor erhalten oder werden gelöscht, falls niemand sonst geantwortet hat, ganz wie du wählst. Wenn neue Benutzer bei der Registrierung deine Nutzungsbedingungen akzeptieren, werden Zeitpunkt und Text als Nachweis gespeichert.
+easyQ selbst stellt keine Anfragen an externe Dienste und verfolgt keine Besucher. Profilbilder können von Gravatar kommen, wie bei Kommentaren in Core (siehe Externe Dienste). easyQ schlägt unter Einstellungen → Datenschutz einen Text für deine Datenschutzerklärung vor, der deinen Einstellungen folgt. IP-Adressen werden nur zur Abwehr von Missbrauch gespeichert, auf Wunsch gekürzt, und standardmäßig nach 30 Tagen entfernt. Beiträge ohne Benutzerkonto speichern ein Cookie, damit der Autor den Beitrag später bearbeiten kann; die Formulare verweisen auf deine Datenschutzerklärung. Ein Formular, das Besucher absenden können, etwa das Feedback-Formular, setzt ein Sitzungs-Cookie, das es an den Browser bindet, damit andere Websites es nicht im Namen des Besuchers absenden können; nimm Seiten mit einem solchen Formular aus einem gemeinsamen Seiten-Cache aus. Werkzeuge → Personenbezogene Daten exportieren und Personenbezogene Daten löschen umfassen die Beiträge, Stimmen, Meldungen, Profile, Favoriten, Neuigkeiten, Hinweise, privaten Nachrichten und Pinnwandeinträge sowie die Newsletter-Abonnements von easyQ; gelöschte Beiträge bleiben ohne ihren Autor erhalten oder werden gelöscht, falls niemand sonst geantwortet hat, ganz wie du wählst. Wenn neue Benutzer bei der Registrierung deine Nutzungsbedingungen akzeptieren, werden Zeitpunkt und Text als Nachweis gespeichert.
 
 = Quellcode und Build =
 
@@ -82,7 +82,7 @@ easyQ ist für Block-Themes gemacht, etwa Twenty Twenty-Five. Klassische Themes 
 
 = Wo ändere ich die Einstellungen? =
 
-Im Admin-Menü unter easyQ → Einstellungen. Die Tabs heißen Allgemein, Berechtigungen, E-Mail (Benachrichtigungen, Feedback-Formular und E-Mail-Vorlagen), Benutzer, Verfassen, Anzeige, Listen, Feeds, Spam und Newsletter. Optionen von Funktionen, die noch kommen, erscheinen zusammen mit ihnen.
+Im Admin-Menü unter easyQ → Einstellungen. Die Tabs heißen Allgemein, Berechtigungen, E-Mail (Benachrichtigungen, Feedback-Formular und E-Mail-Vorlagen), Benutzer, Verfassen, Anzeige, Listen, Feeds, Spam und Newsletter.
 
 = Was machen die Werkzeuge? =
 
@@ -110,7 +110,7 @@ easyQ wird auf [translate.wordpress.org](https://translate.wordpress.org/project
 
 = Hilft easyQ bei der DSGVO? =
 
-easyQ speichert nur, was die Q&A-Funktionen brauchen, entfernt IP-Adressen standardmäßig nach 30 Tagen, nimmt seine Daten in Werkzeuge → Personenbezogene Daten exportieren und Personenbezogene Daten löschen auf, schlägt einen Text für deine Datenschutzerklärung vor, der deinen Einstellungen folgt, und stellt von sich aus keine Anfragen an externe Dienste. Ob deine Website dem Gesetz entspricht, hängt davon ab, wie du sie betreibst; easyQ gibt dir die Werkzeuge dafür.
+easyQ speichert nur, was die Q&A-Funktionen brauchen, und gibt dir die Werkzeuge, die oben unter Datenschutz beschrieben sind. Ob deine Website dem Gesetz entspricht, hängt davon ab, wie du sie betreibst.
 
 = Was brauche ich, um easyQ zu betreiben? =
 
@@ -130,17 +130,7 @@ WordPress 6.7 oder neuer, PHP 8.2 oder neuer, sprechende Permalinks (Einstellung
 == Änderungsprotokoll ==
 
 = 1.0.0 =
-* Fragen, Antworten, Kommentare, Stimmen, beste Antworten, Kategorien, Schlagwörter und Suche.
-* Punkte, Benutzerstufen, Benutzertitel, Moderation, Meldungen, Limits und Benutzerprofile mit eigenen Feldern.
-* E-Mails und Benachrichtigungen, private Nachrichten, Pinnwände, Favoriten, die Neuigkeiten-Seite, ein Newsletter und ein Feedback-Formular.
-* Templates, über 50 Blöcke, Block-Vorlagen, Feeds, Sitemaps und Links für den Navigation-Block.
-* Verwaltungsseiten für Einstellungen, Beiträge, Kategorien, Punkte, Benutzertitel, Profilfelder, E-Mail-Vorlagen und Werkzeuge sowie ein Dashboard.
-* Export und Löschung der personenbezogenen Daten von Beiträgen, Stimmen, Meldungen, Profilen, Nachrichten, Favoriten, Neuigkeiten, Hinweisen und dem Newsletter, mit der Wahl, Beiträge ohne ihren Autor zu behalten oder sie zu löschen.
-* Vorgeschlagener Text für die Datenschutzerklärung und Entfernen gespeicherter IP-Adressen nach einer festgelegten Anzahl von Tagen.
-* Registrierungstext, Nutzungsbedingungen mit gespeicherter Zustimmung, Newsletter-Anmeldung und gesperrte Benutzernamen im Registrierungsformular; Limits für Registrierungen und fehlgeschlagene Anmeldungen je IP-Adresse.
-* WP-CLI-Befehl `wp easyq recalc`, der die Wartungswerkzeuge ausführt.
-* Tests im Website-Zustand für die Datenbanktabellen, die Permalinks und den Nur-Lesen-Modus sowie ein easyQ-Abschnitt im Tab Bericht.
-* Unterstützung für einzelne Websites und Multisite-Netzwerke.
+* Die erste Version, mit den Funktionen aus der Beschreibung.
 
 == Upgrade-Hinweis ==
 
