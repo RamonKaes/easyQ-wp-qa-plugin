@@ -174,6 +174,11 @@ final class Blocks_Test extends Test_Case {
 
 		$html = $this->render( $definitions['easyq-question']['content'], new Route( 'question', $this->post( $question->id ) ) );
 
+		// The question and each answer say when they were written, as their comments do (F-319).
+		foreach ( array( $question->id, $answer->id ) as $id ) {
+			$this->assertMatchesRegularExpression( '/id="easyq-post-' . $id . '"(?:(?!id="easyq-post-).)*<div class="wp-block-easyq-post-date[^"]*"><time datetime=/s', $html );
+		}
+
 		// Readers see which answer the asker selected, and only that one (F-318).
 		$this->assertSame( 1, substr_count( $html, '<span>Best answer</span>' ) );
 		$this->assertMatchesRegularExpression( '/id="easyq-post-' . $answer->id . '"(?:(?!id="easyq-post-).)*<span>Best answer<\/span>/s', $html );

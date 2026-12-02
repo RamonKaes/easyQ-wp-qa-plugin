@@ -141,7 +141,7 @@ final class Layouts {
 
 	/**
 	 * Returns the markup of a question or answer on the question page: votes, content, actions,
-	 * author and comments.
+	 * author with the date, and comments.
 	 *
 	 * The extra field belongs to the question. Answers show their author as core's comment
 	 * template does, with a 40 pixel avatar; the question as core's Post Author block, with 48.
@@ -170,7 +170,10 @@ final class Layouts {
 <div class="wp-block-column">' . $status . '<!-- wp:easyq/post-content /-->
 ' . $extra . '<!-- wp:group {"layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between"}} -->
 <div class="wp-block-group"><!-- wp:easyq/post-actions {"fontSize":"small"} /-->
-<!-- wp:easyq/post-author ' . $author . ' /--></div>
+<!-- wp:group {"layout":{"type":"flex","flexWrap":"wrap"},"fontSize":"small"} -->
+<div class="wp-block-group has-small-font-size"><!-- wp:easyq/post-author ' . $author . ' /-->
+<!-- wp:easyq/post-date /--></div>
+<!-- /wp:group --></div>
 <!-- /wp:group -->
 <!-- wp:easyq/comment-list -->
 <!-- wp:easyq/comment-template -->
