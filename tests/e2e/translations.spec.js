@@ -126,7 +126,7 @@ test.describe( 'German translations', () => {
 	} ) => {
 		cli( 'wp option update WPLANG de_DE' );
 		await admin.createNewPost();
-		await editor.insertBlock( { name: 'easyq/question-list' } );
+		await editor.insertBlock( { name: 'easyq/question-query' } );
 		await editor.openDocumentSettingsSidebar();
 		const translations = await editor.canvas
 			.locator( 'body' )
