@@ -360,6 +360,67 @@ Update on 2026-12-02: the owner named the WordPress.org username `ramon-kaes`
 (profiles.wordpress.org/ramon-kaes); `Contributors` holds it, F-25 is fixed. Gate 1
 holds now; all three points of the release gate hold.
 
+## Pre-submission polish on 2026-12-02
+
+On the owner's word ("first it must be perfect"), five points before the submission to
+WordPress.org, on `1497f0c` (tag 1.0.0, not moved). Findings F-312 to F-323; F-2 done.
+
+1. **End-to-end tests on WordPress 6.7 with PHP 8.2.** The job `e2e` of the CI has the
+   matrix of `integration`; the helpers of the tests run WP-CLI through
+   `tests/e2e/wp-env.js`, which takes the config of the test site (with its override
+   file) or the one named by `WP_ENV_CONFIG`. The first run on 6.7 found F-313 (forms
+   sent in place did nothing: derived state read without a context by the router of
+   6.7, and a rejected promise that `withScope()` of 6.7 mishandles) and F-314 (a test
+   inserted a block easyQ never had). Open: F-315 (outline buttons of a post added in
+   place lose their style until reload on 6.7, as core's own blocks do there; waits on
+   the owner).
+2. **F-2.** Every test counts: Xdebug measures the whole PHP process
+   (`tests/coverage/prepend.php`), and the CI fails on an executable line a change
+   adds that no test runs (`tests/coverage/diff-coverage.js`).
+3. **The open suspicion of `select_answer()`** became F-312: the selection changes in
+   one conditional UPDATE, as core's `WP_Upgrader::create_lock()` lets one statement
+   decide; a second selection from the same copy answers 409.
+4. **Pre-review as the Plugin Review Team.** Read on 2026-12-02: the Detailed Plugin
+   Guidelines (modified 2026-03-11), Common issues (2026-03-20), Plugin Assets
+   (2025-01-31) and "How your readme.txt works". Measured: the slug `easyq` is free
+   (plugin API 404, no plugin of that or a similar name in the search); the name starts
+   with no trademark ("Question2Answer" only in descriptions, guideline 17); the
+   `Contributors` profile exists; no request to another server of easyQ's own, Gravatar
+   through `get_avatar()` named under External services; no tracking; notices only as
+   answers to an action on easyQ's own screens; `uninstall.php` guarded by
+   `WP_UNINSTALL_PLUGIN`; every PHP file guarded by `ABSPATH` but the four
+   `build/*.asset.php` that `wp-scripts` generates (they only return an array, as core's
+   own); no HEREDOC; icon and banner from the owner's own Q (`/var/www/html/easyq`),
+   in the colors of the admin; screenshots from the plugin's own seed. The release
+   archive, built as `release.yml` builds it (627,500 bytes): `easyq.php`,
+   `uninstall.php`, `includes/`, `blocks/`, `build/`, `src/`, `languages/easyq.pot`,
+   `readme.txt`, `LICENSE`, and `package.json` and `README.md`, which npm-packlist
+   always adds; no tests, no configuration of the tools. One deviation: F-316, the
+   readme was larger than the 10k the handbook names.
+5. **Hands-on walkthrough** in Twenty Twenty-Five, -Four and -Three and in German
+   (report in the shared notes of the session, outside the repository): F-317 to F-323.
+
+Closing run on 2026-12-02 on the code of 7f3791d (later commits change only
+`tests/coverage/`, screenshots and documents):
+
+- **Machines** (WordPress 7.1.5, PHP 8.4): build, PHPCS, PHPStan (max), ESLint
+  (after 7f3791d), Markdown lint, unit 102, PHP single site 1,178 (6 skipped) and
+  multisite 1,210 (1 skipped), end-to-end 177 with axe, Plugin Check on the development
+  site ("No errors found"), the screenshots made anew (`--update-snapshots=all`, de25570)
+  and compared, `npm run i18n:pot` (line references only); all green.
+- **WordPress 6.7 with PHP 8.2** (a wp-env of its own on port 8890,
+  `WP_ENV_CONFIG`): end-to-end 175 passed, 1 skipped, 1 red: F-315.
+- **Coverage** (Xdebug over the whole process, before the last fixes): 15,311 of
+  15,650 executable lines under `includes/` run; every line added since 1.0.0 runs.
+
+State of the release gate:
+
+1. Holds: no blocker is open, no open suspicion is classed blocker.
+2. Holds.
+3. Holds: no cell is `open`.
+
+Open below blocker: F-315 (low, waits on the owner).
+
 ## Cross-cutting standards
 
 | Standard | Held by | Not covered |

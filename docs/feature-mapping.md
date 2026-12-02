@@ -298,7 +298,7 @@ arranged and styled in the Site Editor without plugin CSS.
 | `easyq/post-activity` | What happened last to a question in activity lists ("answered 5 minutes ago by …") | Who did it, points |
 | `easyq/favorite-button` | Favorite buttons of questions, users, tags and categories | – |
 | `easyq/user-wall` | Wall | Heading with `showTitle` and `level` |
-| `easyq/user-navigation` | Profile sections | – |
+| `easyq/user-navigation` | Profile sections; on the viewer's own profile also My account, My favorites and Private messages (`qa_user_sub_navigation()` with `$ismyuser`) | – |
 | `easyq/account` | `account` | – |
 | `easyq/messages` | `messages`, `message` | Heading of the conversation with `showTitle` and `level` |
 | `easyq/feedback-form` | `feedback` | – |

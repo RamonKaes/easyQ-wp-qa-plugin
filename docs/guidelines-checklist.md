@@ -208,6 +208,8 @@ code, and known vulnerabilities of the dependencies.
 | No inline styles, no duplicate IDs | Met | The newsletter buttons are one form; delete and move buttons have names of their own. Evidence: `Admin_Capabilities_Test` (no `style` attribute under `includes/admin/`) |
 | Inline documentation: `@since` on classes, methods, properties, constants and hooks | Met | Checked on 2026-11-15 for every constant |
 | Readme: a plugin that is ready, source and build named | Met (`Docs_Test`) | `readme.txt`: no "not ready", "Source code and build" names the repository and `npm ci && npm run build`, "External services" names Gravatar as core loads it |
+| Readme at most 10k | Met (F-316 fixed on 2026-12-02; `Docs_Test`) | "How your readme.txt works": a file larger than 10k may result in errors; `readme.txt` has 9,917 bytes, `Docs_Test` allows 10,000 |
+| Pre-review as the Plugin Review Team (2026-12-02) | Met (F-316; read, see review.md) | Detailed Plugin Guidelines and Common issues read on 2026-12-02 against the plugin and the release archive: slug `easyq` free, no trademark at the start of the name, no own external request, no tracking, notices only on easyQ's screens after an action, `uninstall.php` guarded, `ABSPATH` in every PHP file but the generated `build/*.asset.php`, no HEREDOC, assets of the owner, archive without tests or tool configuration |
 | WP-CLI, Site Health, privacy tools | Read on 2026-11-15, see "Chapters added on 2026-11-15" | `CLI\Command`, `Health\Site_Health`, `Privacy\Privacy` |
 
 ## Evidence of 2026-11-14
