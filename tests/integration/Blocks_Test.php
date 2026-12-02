@@ -195,6 +195,39 @@ final class Blocks_Test extends Test_Case {
 		$this->assertStringContainsString( 'wp-block-post-template', $html );
 	}
 
+	public function test_the_own_profile_links_to_the_pages_of_the_user_as_in_q2a(): void {
+		// As `qa_user_sub_navigation()` with `$ismyuser`: account, favorites and the inbox (F-322).
+		$user    = $this->user();
+		$profile = get_userdata( (int) $user->user_id );
+		$this->assertInstanceOf( \WP_User::class, $profile );
+		Block_Context::router()->set_current( new Route( 'user', $profile ) );
+		$links = static fn (): string => do_blocks( '<!-- wp:easyq/user-navigation /-->' );
+		$own   = array(
+			'account'   => 'My account',
+			'favorites' => 'My favorites',
+			'messages'  => 'Private messages',
+		);
+
+		wp_set_current_user( (int) $user->user_id );
+		foreach ( $own as $route => $label ) {
+			$this->assertStringContainsString( '<a href="' . esc_url( Routes::url( $route ) ) . '">' . $label . '</a>', $links() );
+		}
+		$this->assertStringNotContainsString( 'Send a private message', $links() );
+
+		// Without the inbox, no link to it.
+		Options::update( 'users', array( 'show_message_history' => false ) );
+		$this->assertStringNotContainsString( 'Private messages', $links() );
+		$this->assertStringContainsString( 'My account', $links() );
+
+		// Others see none of them, but may write to the user.
+		Options::update( 'users', array( 'show_message_history' => true ) );
+		wp_set_current_user( (int) $this->user()->user_id );
+		foreach ( $own as $label ) {
+			$this->assertStringNotContainsString( $label, $links() );
+		}
+		$this->assertStringContainsString( 'Send a private message', $links() );
+	}
+
 	public function test_hidden_questions_render_nothing_for_visitors(): void {
 		$question = $this->ask( $this->user() );
 		Services::post_service()->set_question_status( Actor::system(), $question, Post::STATUS_HIDDEN );

@@ -401,7 +401,21 @@ final class Users_Render {
 		}
 
 		$viewer = Block_Context::viewer();
-		if ( null !== $viewer->user_id && null === Services::messages()->message_error( $viewer, $user ) ) {
+
+		// The pages of the user's own, on their own profile, as in Question2Answer
+		// (`qa_user_sub_navigation()` with `$ismyuser`).
+		if ( $viewer->user_id === $user->ID ) {
+			$own = array(
+				'account'   => __( 'My account', 'easyq' ),
+				'favorites' => __( 'My favorites', 'easyq' ),
+			);
+			if ( Options::get_bool( 'users', 'allow_private_messages' ) && Options::get_bool( 'users', 'show_message_history' ) ) {
+				$own['messages'] = __( 'Private messages', 'easyq' );
+			}
+			foreach ( $own as $name => $label ) {
+				$items .= sprintf( '<a href="%s">%s</a>', esc_url( Routes::url( $name ) ), esc_html( $label ) );
+			}
+		} elseif ( null !== $viewer->user_id && null === Services::messages()->message_error( $viewer, $user ) ) {
 			$items .= sprintf( '<a href="%s">%s</a>', esc_url( Routes::url( 'message', $user->user_nicename ) ), esc_html__( 'Send a private message', 'easyq' ) );
 		}
 
