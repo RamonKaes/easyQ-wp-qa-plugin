@@ -251,10 +251,18 @@ jobs:
         if: ${{ matrix.multisite }}
 
   e2e:
-    name: End-to-end tests
+    name: End-to-end tests (WP ${{ matrix.wp }}, PHP ${{ matrix.php }})
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The latest WordPress with the PHP of `.wp-env.test.json`, and the oldest supported
+        # combination, as the integration tests: the script modules of core differ.
+        include:
+          - { wp: latest, php: '8.4' }
+          - { wp: '6.7', php: '8.2' }
     steps:
       - uses: actions/checkout@v7
         with:
@@ -267,12 +275,17 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run build
       - run: npx playwright install chromium --with-deps
-      - run: npx wp-env start --config=.wp-env.test.json
+      # The override file is merged by every `wp-env` call, also those of the tests (tests/e2e/wp-env.js).
+      - name: Start the test environment
+        run: |
+          if [ "${{ matrix.wp }}" = latest ]; then core=null; else core='"WordPress/WordPress#${{ matrix.wp }}"'; fi
+          echo "{ \"core\": $core, \"phpVersion\": \"${{ matrix.php }}\" }" > .wp-env.test.override.json
+          npx wp-env start --config=.wp-env.test.json
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: e2e-artifacts
+          name: e2e-artifacts-wp${{ matrix.wp }}
           path: easyq/artifacts
           retention-days: 7
 

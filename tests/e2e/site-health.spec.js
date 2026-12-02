@@ -74,12 +74,16 @@ test.describe( 'Site Health', () => {
 			.getByRole( 'button', { name: 'easyQ Questions and Answers' } )
 			.click();
 		const section = page.locator( '#health-check-accordion-block-easyq' );
+		// The row of a label: WordPress 6.7 marks the table as a layout table (`role="presentation"`)
+		// and puts the label in a `td`, later versions in the `th` of the row.
+		const row = ( label ) =>
+			section
+				.locator( 'tr' )
+				.filter( { hasText: new RegExp( `^${ label }` ) } );
 		await expect(
-			section.getByRole( 'row', { name: /Read-only mode\s+Yes/ } )
-		).toBeVisible();
-		await expect(
-			section.getByRole( 'row', { name: /Database version/ } )
-		).toBeVisible();
+			row( 'Read-only mode' ).locator( 'td' ).last()
+		).toHaveText( 'Yes' );
+		await expect( row( 'Database version' ) ).toBeVisible();
 
 		const results = await new AxeBuilder( { page } )
 			.include( '#health-check-accordion-block-easyq' )

@@ -107,8 +107,10 @@ test.describe( 'German translations', () => {
 				expect( body ).not.toMatch(
 					/(Warning|Notice|Deprecated|Fatal error):/
 				);
+				// Not the notice of core that a newer WordPress is out (WordPress 6.7 in the CI).
 				const results = await new AxeBuilder( { page } )
 					.include( region )
+					.exclude( '.update-nag' )
 					.analyze();
 				expect( results.violations, path ).toEqual( [] );
 			}

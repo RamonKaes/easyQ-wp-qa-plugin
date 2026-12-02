@@ -21,7 +21,7 @@ for good. The rules of the reviews and the matrix the findings refer to are in
   measurement or a reading that shows the opposite, never because an attempt to
   reproduce it failed.
 
-The next free number is F-313.
+The next free number is F-316.
 
 ## Open
 
@@ -36,8 +36,7 @@ with a reason.
 
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
-
-None since 2026-12-01: F-293 went to the ledger on the owner's word.
+| F-315 | low | On WordPress 6.7 (measured; versions up to the one whose router loads styles likely too), the buttons of a post that a form sent in place adds (Edit, Hide, Comment …) show the fill of the theme instead of its outline style until the page is loaded again. Core gives every outline button a style of its own (`is-style-outline--N`, `wp_render_block_style_variation_support_styles()`, numbered by `wp_unique_id()`), and the router of 6.7 replaces the regions of the page but loads no styles of the next page; the router of WordPress 7.1 does. Core's own blocks in a region of the router behave the same on 6.7. `in-place.spec.js` ("publishes an answer without reloading the page") is red on 6.7 for it. Waits on the owner: fix, or ledger as the behavior of core's router on 6.7. | G × Version | WordPress 6.7; since the buttons go through core (69d4ebb) | The end-to-end tests ran only with the latest WordPress until 2026-12-02. |
 
 ## Open suspicions
 
