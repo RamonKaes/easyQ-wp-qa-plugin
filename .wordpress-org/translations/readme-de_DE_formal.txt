@@ -3,7 +3,7 @@
 # Diese Datei muss readme.txt folgen: Ändert sich readme.txt, wird sie gleich mit angepasst.
 
 === easyQ Fragen und Antworten ===
-Contributors: f-25-wordpress-org-username
+Contributors: ramon-kaes
 Tags: questions, answers, q&a, community, forum
 Requires at least: 6.7
 Tested up to: 7.1

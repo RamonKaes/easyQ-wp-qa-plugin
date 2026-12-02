@@ -440,6 +440,13 @@ final class Docs_Test extends Test_Case {
 		$this->assertSame( get_file_data( \EasyQ\PLUGIN_FILE, array( 'php' => 'Requires PHP' ) )['php'], preg_replace( '/^.*^Requires PHP: ([^\n]*).*$/ms', '$1', $readme ) );
 		$this->assertSame( get_file_data( \EasyQ\PLUGIN_FILE, array( 'wp' => 'Requires at least' ) )['wp'], preg_replace( '/^.*^Requires at least: ([^\n]*).*$/ms', '$1', $readme ) );
 		$this->assertStringNotContainsString( 'not ready', $readme, 'Guideline 16: a plugin in the directory is complete.' );
+
+		// The WordPress.org usernames (F-25), the same in the German readmes that are entered on translate.wordpress.org.
+		preg_match( '/^Contributors: (.+)$/m', $readme, $contributors );
+		$this->assertSame( 'ramon-kaes', $contributors[1] ?? null );
+		foreach ( array( 'de_DE', 'de_DE_formal' ) as $locale ) {
+			$this->assertStringContainsString( "\nContributors: ramon-kaes\n", $this->read( self::root() . ".wordpress-org/translations/readme-$locale.txt" ), $locale );
+		}
 	}
 
 	public function test_every_screenshot_of_the_readme_has_its_picture(): void {

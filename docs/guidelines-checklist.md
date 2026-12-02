@@ -145,7 +145,7 @@ code, and known vulnerabilities of the dependencies.
 | Rule | Status | Where |
 | --- | --- | --- |
 | Guidelines 1–18 (GPL, readable code, no tracking, no third-party code, no forced credits, no dashboard hijacking, bundled libraries) | F-25 for guideline 16; the others as in the last section | — |
-| `readme.txt` with `Contributors` | Open, phase 9; F-25 (placeholder `f-25-wordpress-org-username` until the owner names the account) | The readme follows the standard of the directory (`Docs_Test`: headers, sections, short description, tags, version, upgrade notice); the parser of WordPress.org, run on 2026-12-01, warns only about the placeholder; Plugin Check finds nothing |
+| `readme.txt` with `Contributors` | Met (F-25 fixed on 2026-12-02; `Docs_Test`) | `Contributors: ramon-kaes`, the WordPress.org username of the owner (profiles.wordpress.org/ramon-kaes, display name Ramon Kaes); the readme follows the standard of the directory (`Docs_Test`: headers, sections, short description, tags, version, upgrade notice); the readme parser of WordPress.org warns about nothing, Plugin Check finds nothing |
 
 ## REST API
 

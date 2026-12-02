@@ -1,5 +1,5 @@
 === easyQ Questions and Answers ===
-Contributors: f-25-wordpress-org-username
+Contributors: ramon-kaes
 Tags: questions, answers, q&a, community, forum
 Requires at least: 6.7
 Tested up to: 7.1

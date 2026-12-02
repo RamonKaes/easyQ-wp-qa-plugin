@@ -356,6 +356,10 @@ State of the release gate:
 Open below blocker: F-2 (should, deferred with the owner's decision until after
 the first release) and one open suspicion of class low (`select_answer()`).
 
+Update on 2026-12-02: the owner named the WordPress.org username `ramon-kaes`
+(profiles.wordpress.org/ramon-kaes); `Contributors` holds it, F-25 is fixed. Gate 1
+holds now; all three points of the release gate hold.
+
 ## Cross-cutting standards
 
 | Standard | Held by | Not covered |
