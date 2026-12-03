@@ -371,9 +371,9 @@ WordPress.org, on `1497f0c` (tag 1.0.0, not moved). Findings F-312 to F-323; F-2
    file) or the one named by `WP_ENV_CONFIG`. The first run on 6.7 found F-313 (forms
    sent in place did nothing: derived state read without a context by the router of
    6.7, and a rejected promise that `withScope()` of 6.7 mishandles) and F-314 (a test
-   inserted a block easyQ never had). Open: F-315 (outline buttons of a post added in
-   place lose their style until reload on 6.7, as core's own blocks do there; waits on
-   the owner).
+   inserted a block easyQ never had). F-315 (outline buttons of a post added in place lose
+   their style until reload on 6.7, as core's own blocks do there) went to the ledger on
+   the owner's word of 2026-12-03; `in-place.spec.js` expects each version's behavior.
 2. **F-2.** Every test counts: Xdebug measures the whole PHP process
    (`tests/coverage/prepend.php`), and the CI fails on an executable line a change
    adds that no test runs (`tests/coverage/diff-coverage.js`).
@@ -409,7 +409,10 @@ Closing run on 2026-12-02 on the code of 7f3791d (later commits change only
   site ("No errors found"), the screenshots made anew (`--update-snapshots=all`, de25570)
   and compared, `npm run i18n:pot` (line references only); all green.
 - **WordPress 6.7 with PHP 8.2** (a wp-env of its own on port 8890,
-  `WP_ENV_CONFIG`): end-to-end 175 passed, 1 skipped, 1 red: F-315.
+  `WP_ENV_CONFIG`): end-to-end 175 passed, 1 skipped, 1 red: F-315. After the
+  owner's word (ledger, 2026-12-03) the spec expects each version's behavior:
+  `in-place.spec.js` green on 6.7 (19, 1 skipped) and on 7.1.5 (20); each branch turns
+  red when the other behavior is forced (mutate.py).
 - **Coverage** (Xdebug over the whole process, before the last fixes): 15,311 of
   15,650 executable lines under `includes/` run; every line added since 1.0.0 runs.
 
@@ -419,7 +422,7 @@ State of the release gate:
 2. Holds.
 3. Holds: no cell is `open`.
 
-Open below blocker: F-315 (low, waits on the owner).
+Open below blocker: none. F-315 is in the ledger (owner, 2026-12-03).
 
 ## Cross-cutting standards
 

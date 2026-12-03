@@ -3,6 +3,7 @@
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 const { activatePlugin, deleteQuestion, deleteUsers } = require( './plugin' );
+const { wpEnvRun } = require( './wp-env' );
 
 const questionUrl = ( id ) => `/?easyq_route=question&easyq_arg=${ id }`;
 
@@ -83,7 +84,14 @@ test.describe( 'Question page in place', () => {
 			true
 		);
 
-		// The buttons of the new answer have the style of the theme, too.
+		// The buttons of the new answer have the outline style of the theme, too. Core gives each
+		// outline button a style of its own (`is-style-outline--N`) in the head of the page; the
+		// router of WordPress 7.1 loads the styles of the next page, the router of 6.7 does not,
+		// so there the new buttons show the fill of the theme until the page is loaded again, as
+		// core's own blocks in a region of the router do (F-315, in the ledger). Measured on 6.7
+		// and 7.1.5; the router learned it in Gutenberg's PR #70353 (June 2025, after
+		// WordPress 6.8), the first core version with it is not pinned, so the line stands at the
+		// measured 7.1: on 6.9 or 7.0 a router that loads styles turns the older check red.
 		const background = ( locator ) =>
 			locator.evaluate(
 				( element ) =>
@@ -92,9 +100,24 @@ test.describe( 'Question page in place', () => {
 		const actions = page.locator(
 			'.wp-block-easyq-post-actions .wp-block-button__link'
 		);
-		expect( await background( actions.last() ) ).toBe(
-			await background( actions.first() )
-		);
+		const [ major, minor ] = wpEnvRun( [ 'cli', 'wp', 'core', 'version' ] )
+			.stdout.trim()
+			.split( '.' )
+			.map( Number );
+		if ( major > 7 || ( major === 7 && minor >= 1 ) ) {
+			expect( await background( actions.last() ) ).toBe(
+				await background( actions.first() )
+			);
+		} else {
+			expect( await background( actions.last() ) ).not.toBe(
+				await background( actions.first() )
+			);
+			// Loaded again, the page has the style of every button.
+			await page.reload();
+			expect( await background( actions.last() ) ).toBe(
+				await background( actions.first() )
+			);
+		}
 	} );
 
 	test( 'the store actions raise no warning of core about synchronous events', async ( {

@@ -36,7 +36,8 @@ with a reason.
 
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
-| F-315 | low | On WordPress 6.7 (measured; versions up to the one whose router loads styles likely too), the buttons of a post that a form sent in place adds (Edit, Hide, Comment …) show the fill of the theme instead of its outline style until the page is loaded again. Core gives every outline button a style of its own (`is-style-outline--N`, `wp_render_block_style_variation_support_styles()`, numbered by `wp_unique_id()`), and the router of 6.7 replaces the regions of the page but loads no styles of the next page; the router of WordPress 7.1 does. Core's own blocks in a region of the router behave the same on 6.7. `in-place.spec.js` ("publishes an answer without reloading the page") is red on 6.7 for it. Waits on the owner: fix, or ledger as the behavior of core's router on 6.7. | G × Version | WordPress 6.7; since the buttons go through core (69d4ebb) | The end-to-end tests ran only with the latest WordPress until 2026-12-02. |
+
+None since 2026-12-03: F-315 went to the ledger on the owner's word.
 
 ## Open suspicions
 
@@ -80,6 +81,7 @@ nothing moves here without the owner.
 
 | No. | Class | Finding | Why not fixed | Owner's word |
 | --- | --- | --- | --- | --- |
+| F-315 | low | On WordPress 6.7, the buttons of a post that a form sent in place adds show the fill of the theme instead of its outline style until the page is loaded again: core gives every outline button a style of its own (`is-style-outline--N`, numbered by `wp_unique_id()`), and the router of 6.7 loads no styles of the next page. Measured on 6.7 and 7.1.5; the router loads them since Gutenberg's PR #70353 (June 2025, after WordPress 6.8). | The behavior of core's router on WordPress 6.7, which core's own blocks in a region of the router share; the router of 7.1 loads the styles, and the page loaded again has them. `in-place.spec.js` holds both: the outline on 7.1 and later, on older versions the fill until the reload and the outline after it. | 2026-12-03 |
 | F-293 | low | An upgrade from schema 1 with duplicate names of user fields never finishes (`ADD UNIQUE KEY name` fails, retried hourly; Site Health does not say why). Cross-check 2026-11-22, commit f935125. | Schema 1 existed on development installs only; no released version has it, so no site that installs a release can reach the upgrade. | 2026-12-01 |
 | F-196 | low | The branch of the censoring that skips separators in the map of bytes is held by no test. | The branch cannot be reached today: a match never holds a separator added for a block tag; the line says so (`// Not reachable today`). | 2026-11-20 |
 | F-178 | low | Two tabs without the visitor cookie create two cookies, and the first anonymous post loses edit and selection rights. Question2Answer behaves the same. | Rare (two tabs before the first cookie), Question2Answer behaves the same, and the harm is the lost right to edit one anonymous post. | 2026-11-20 |
