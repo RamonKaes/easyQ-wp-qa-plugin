@@ -424,6 +424,73 @@ State of the release gate:
 
 Open below blocker: none. F-315 is in the ledger (owner, 2026-12-03).
 
+## Blocks and their defaults on 2026-12-05
+
+On the owner's word: the blocks are the interface of future site owners; their
+settings must be complete enough to fit any design, and the templates must look right
+without configuration. On `9cb7884` (tag 1.0.0, not moved). Findings F-324 to F-329.
+
+- **Supports against core** (row D × Guidelines). Every block with a core counterpart
+  was compared with it in the registry of WordPress 7.1: 26 blocks lacked tools core
+  offers there (F-326). `Block_Supports_Test` now reads both from the registry of the
+  running WordPress and names the five supports left out, each with its reason.
+  Blocks without a counterpart (counts, points, status, navigation of sort orders
+  and profiles) keep the set of the field blocks (core's Date).
+- **Settings a site owner expects.** The count of votes could not be shown without
+  the buttons (F-324, Q2A `voting_on_q_page_only`); the blocks that render buttons
+  offered no button colors (F-328, core's Group). Headings with `showTitle` and
+  `level`, `isLink` and `linkTarget`, `showAvatar`, date formats, prefix, suffix and
+  separator of terms, the options of core's Search and Pagination were there.
+- **Defaults** (row D × Presentation), compared with question2answer.org, the Polaris
+  demo, easyq.info and Stack Exchange as the owner named them (Stack Exchange refuses
+  automated browsers; its layout is well known), in Twenty Twenty-Five, -Four and
+  -Three. A row of a question list was about 240 pixels high, two outline buttons of
+  the theme stacked beside the title (F-325); the statistics of a profile were set in
+  the body size (F-327). `Layout_Typography_Test` holds the hierarchy of the font
+  sizes and the gaps of a list row over every template and pattern; titles of pages
+  and of the question on its page keep the size of their heading, as core's single
+  and archive templates leave them.
+- **Setup.** Activate, visit `/questions/`: two steps in a block theme. The templates
+  are named "Q&A: …" in the Site Editor, the Navigation block offers the Q&A pages as
+  link variations, every block has a description, keywords and an icon of its own.
+- **Not changed.** The vote buttons of the question page keep the size of the theme's
+  buttons (Twenty Twenty-Five: about 82 by 52 pixels); Question2Answer and the other
+  references use small arrows. Making them smaller takes a stylesheet or values in
+  pixels, which the project does not ship; the site owner sets the size per block
+  (font size) or for all buttons under Styles → Blocks → Button.
+- **Right to left** (row D × Presentation; the owner's word of 2026-12-05: "rtl and ltr
+  as in core"). Measured in Hebrew on the test site: the Q&A pages, the ask form, four
+  admin screens and the editor take `dir="rtl"` and core's RTL stylesheets and mirror
+  as core's blocks beside them; easyQ ships no stylesheet of its own to mirror. The
+  arrows of the pagination turn around as core's (`rtl.spec.js`, with a switch of the
+  end-to-end mu-plugin that sets the direction as a language pack does). Arrows in
+  admin links stay in the translatable strings, as in core. One deviation: the
+  options of the pagination arrows were glyphs instead of core's words (F-329).
+
+Strings changed for the translations: "Show vote buttons", "Without buttons only the
+count is shown, e.g. in question lists.", "%s vote" / "%s votes", the description of
+the Votes block ("Vote count with buttons to vote up and down, or the count alone."),
+"A decorative arrow for the next and previous link.", and "None", "Arrow", "Chevron"
+with the context "Arrow option for Next/Previous link". `languages/easyq.pot` is made
+anew; both German files have them.
+
+Closing run on 2026-12-05 on d2cd656 (WordPress 7.1.5, PHP 8.4): build, ESLint,
+Markdown lint, PHPCS, PHPStan (max), unit 102, PHP single site 1,185 (6 skipped) and
+multisite 1,217 (1 skipped), end-to-end 179 with axe, Plugin Check ("No errors
+found"); all green. After it, on 7295d90 (F-329 and the right-to-left guard): build,
+ESLint, PHPCS, end-to-end 181 and Plugin Check ("No errors found") again, all green. Not run: the end-to-end suite on
+WordPress 6.7 with PHP 8.2 (the CI runs it); the new supports are keys that 6.7
+ignores where it lacks them, and the guard of F-326 reads the counterparts of the
+running version.
+
+State of the release gate:
+
+1. Holds: no blocker is open, no open suspicion is classed blocker.
+2. Holds.
+3. Holds: no cell is `open`.
+
+Open below blocker: none. F-324 to F-329 are fixed.
+
 ## Cross-cutting standards
 
 | Standard | Held by | Not covered |
