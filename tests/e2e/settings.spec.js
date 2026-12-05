@@ -96,20 +96,28 @@ test.describe( 'Settings screen', () => {
 		admin,
 		page,
 	} ) => {
-		for ( const tab of [
-			'general',
-			'permissions',
-			'users',
-			'posting',
-			'viewing',
-			'lists',
-			'feeds',
-			'spam',
-			'emails',
-		] ) {
+		// Every tab the screen offers, read from its navigation.
+		await admin.visitAdminPage( 'admin.php', 'page=easyq-settings' );
+		const tabs = await page
+			.getByRole( 'navigation', { name: 'Settings sections' } )
+			.getByRole( 'link' )
+			.evaluateAll( ( links ) =>
+				links.map( ( link ) =>
+					new URL( link.href ).searchParams.get( 'tab' )
+				)
+			);
+		expect( tabs.length ).toBeGreaterThanOrEqual( 10 );
+		expect( tabs ).toEqual(
+			expect.arrayContaining( [ 'general', 'newsletter' ] )
+		);
+		for ( const tab of tabs ) {
 			await admin.visitAdminPage(
 				'admin.php',
 				`page=easyq-settings&tab=${ tab }`
+			);
+			await expect( page.locator( '.nav-tab-active' ) ).toHaveAttribute(
+				'href',
+				new RegExp( `tab=${ tab }$` )
 			);
 			const results = await new AxeBuilder( { page } )
 				.include( '#wpbody-content .wrap' )
