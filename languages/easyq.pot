@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-05T08:50:49+00:00\n"
+"POT-Creation-Date: 2026-12-05T15:02:13+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: easyq\n"
@@ -41,32 +41,32 @@ msgstr ""
 msgid "https://github.com/RamonKaes"
 msgstr ""
 
-#: includes/admin/class-categories-list-table.php:76
-#: includes/admin/class-categories-screen.php:337
-#: includes/admin/class-categories-screen.php:400
-#: includes/admin/class-user-fields-list-table.php:81
-#: includes/admin/class-user-fields-screen.php:280
-#: includes/admin/class-user-fields-screen.php:328
+#: includes/admin/class-categories-list-table.php:114
+#: includes/admin/class-categories-screen.php:415
+#: includes/admin/class-categories-screen.php:534
+#: includes/admin/class-user-fields-list-table.php:92
+#: includes/admin/class-user-fields-screen.php:344
+#: includes/admin/class-user-fields-screen.php:425
 #: includes/privacy/class-post-data.php:108
 msgid "Name"
 msgstr ""
 
-#: includes/admin/class-categories-list-table.php:77
-#: includes/admin/class-categories-screen.php:347
-#: includes/admin/class-categories-screen.php:426
+#: includes/admin/class-categories-list-table.php:115
+#: includes/admin/class-categories-screen.php:425
+#: includes/admin/class-categories-screen.php:560
 msgid "Description"
 msgstr ""
 
-#: includes/admin/class-categories-list-table.php:78
-#: includes/admin/class-categories-screen.php:338
-#: includes/admin/class-categories-screen.php:403
+#: includes/admin/class-categories-list-table.php:116
+#: includes/admin/class-categories-screen.php:416
+#: includes/admin/class-categories-screen.php:537
 msgid "Slug"
 msgstr ""
 
-#: includes/admin/class-categories-list-table.php:79
-#: includes/admin/class-categories-screen.php:437
-#: includes/admin/class-dashboard-screen.php:115
-#: includes/admin/class-points-screen.php:156
+#: includes/admin/class-categories-list-table.php:117
+#: includes/admin/class-categories-screen.php:571
+#: includes/admin/class-dashboard-screen.php:117
+#: includes/admin/class-points-screen.php:158
 #: includes/admin/class-posts-list-table.php:296
 #: includes/admin/class-settings-layout.php:286
 #: includes/blocks/class-layouts.php:304
@@ -86,49 +86,65 @@ msgstr ""
 msgid "Questions"
 msgstr ""
 
-#: includes/admin/class-categories-list-table.php:89
-msgid "No categories yet. To get started, add the first category."
+#: includes/admin/class-categories-list-table.php:127
+msgid "No categories found."
+msgstr ""
+
+#: includes/admin/class-categories-list-table.php:138
+#: includes/admin/class-user-fields-list-table.php:116
+#: includes/blocks/render/class-messages-render.php:90
+#: includes/blocks/render/class-messages-render.php:205
+#: includes/blocks/render/class-post-fields.php:646
+msgid "Delete"
+msgstr ""
+
+#. translators: Hidden accessibility text. %s: name of the item, e.g. a category or a field.
+#: includes/admin/class-categories-list-table.php:160
+#: includes/admin/class-user-fields-list-table.php:132
+#, php-format
+msgid "Select %s"
 msgstr ""
 
 #. translators: %s: name of the item, e.g. a category, an email or a field.
-#: includes/admin/class-categories-list-table.php:199
+#: includes/admin/class-categories-list-table.php:262
 #: includes/admin/class-email-templates-list-table.php:114
-#: includes/admin/class-user-fields-list-table.php:137
+#: includes/admin/class-user-fields-list-table.php:166
 #, php-format
 msgid "Edit “%s”"
 msgstr ""
 
-#: includes/admin/class-categories-list-table.php:200
+#: includes/admin/class-categories-list-table.php:263
 #: includes/admin/class-email-templates-list-table.php:115
-#: includes/admin/class-user-fields-list-table.php:138
+#: includes/admin/class-user-fields-list-table.php:167
 #: includes/blocks/render/class-post-fields.php:613
 msgid "Edit"
 msgstr ""
 
 #. translators: %s: category name.
-#: includes/admin/class-categories-list-table.php:209
+#: includes/admin/class-categories-list-table.php:272
 #, php-format
 msgid "Add a subcategory to “%s”"
 msgstr ""
 
-#: includes/admin/class-categories-list-table.php:210
-#: includes/admin/class-categories-screen.php:455
+#: includes/admin/class-categories-list-table.php:273
+#: includes/admin/class-categories-screen.php:589
 msgid "Add subcategory"
 msgstr ""
 
 #. translators: %s: category name.
-#: includes/admin/class-categories-list-table.php:218
+#: includes/admin/class-categories-list-table.php:281
 #, php-format
 msgid "View “%s”"
 msgstr ""
 
-#: includes/admin/class-categories-list-table.php:219
+#: includes/admin/class-categories-list-table.php:282
 #: includes/admin/class-posts-list-table.php:565
 msgid "View"
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:99
-#: includes/admin/class-categories-screen.php:310
+#: includes/admin/class-categories-screen.php:110
+#: includes/admin/class-categories-screen.php:378
+#: includes/admin/class-q2a-guide.php:921
 #: includes/admin/class-settings-layout.php:188
 #: includes/blocks/class-layouts.php:310
 #: includes/blocks/render/class-widgets.php:98
@@ -139,183 +155,237 @@ msgstr ""
 msgid "Categories"
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:144
-#: includes/admin/class-dashboard-screen.php:75
+#: includes/admin/class-categories-screen.php:155
+#: includes/admin/class-dashboard-screen.php:76
 #: includes/admin/class-email-templates-screen.php:109
 #: includes/admin/class-network-removal-screen.php:149
 #: includes/admin/class-points-screen.php:122
-#: includes/admin/class-points-screen.php:138
+#: includes/admin/class-points-screen.php:139
 #: includes/admin/class-posts-screen.php:213
 #: includes/admin/class-settings-screen.php:83
 #: includes/admin/class-tools-screen.php:133
-#: includes/admin/class-user-fields-screen.php:136
+#: includes/admin/class-user-fields-screen.php:145
 #: includes/admin/class-user-levels-screen.php:161
 msgid "Overview"
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:145
+#: includes/admin/class-categories-screen.php:156
 msgid "Categories sort the questions. Each has a slug for its address and may have subcategories; deleting a category moves its questions to the category you choose."
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:152
+#: includes/admin/class-categories-screen.php:164
 msgid "Filter categories list"
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:153
+#: includes/admin/class-categories-screen.php:165
 msgid "Categories list navigation"
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:154
+#: includes/admin/class-categories-screen.php:166
 msgid "Categories list"
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:181
+#: includes/admin/class-categories-screen.php:201
+#: includes/admin/class-categories-screen.php:217
 msgid "Sorry, you are not allowed to manage categories."
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:237
-#: includes/admin/class-tools-screen.php:296
-#: includes/admin/class-user-fields-screen.php:221
+#: includes/admin/class-categories-screen.php:273
+#: includes/admin/class-categories-screen.php:287
+#: includes/admin/class-tools-screen.php:297
+#: includes/admin/class-user-fields-screen.php:255
+#: includes/admin/class-user-fields-screen.php:268
 msgid "Please confirm first."
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:263
-#: includes/admin/class-user-fields-screen.php:225
+#: includes/admin/class-categories-screen.php:292
+#: includes/categories/class-categories.php:485
+#: includes/categories/class-categories.php:522
+msgid "The posts cannot be moved to this category."
+msgstr ""
+
+#: includes/admin/class-categories-screen.php:324
+#: includes/admin/class-user-fields-screen.php:272
 msgid "Unknown action."
 msgstr ""
 
+#. translators: %s: Search query.
+#. translators: %s: search terms.
+#: includes/admin/class-categories-screen.php:381
+#: includes/admin/class-posts-screen.php:375
+#: includes/admin/class-user-fields-screen.php:323
+#, php-format
+msgid "Search results for: %s"
+msgstr ""
+
+#: includes/admin/class-categories-screen.php:388
+msgid "Search Categories"
+msgstr ""
+
 #. translators: %s: number of questions.
-#: includes/admin/class-categories-screen.php:317
-#: includes/admin/class-categories-screen.php:503
+#: includes/admin/class-categories-screen.php:395
+#: includes/admin/class-categories-screen.php:637
 #, php-format
 msgid "%s question has no category."
 msgid_plural "%s questions have no category."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-categories-screen.php:324
+#: includes/admin/class-categories-screen.php:402
 msgid "Move them to a category"
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:332
-#: includes/admin/class-categories-screen.php:348
+#: includes/admin/class-categories-screen.php:410
+#: includes/admin/class-categories-screen.php:426
 msgid "Add Category"
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:338
-#: includes/admin/class-categories-screen.php:404
+#: includes/admin/class-categories-screen.php:416
+#: includes/admin/class-categories-screen.php:538
 msgid "The address part of the category page. Derived from the name if left empty."
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:341
-#: includes/admin/class-categories-screen.php:408
+#: includes/admin/class-categories-screen.php:419
+#: includes/admin/class-categories-screen.php:542
 msgid "Parent Category"
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:342
-#: includes/admin/class-categories-screen.php:410
+#: includes/admin/class-categories-screen.php:420
+#: includes/admin/class-categories-screen.php:544
 msgid "None (top level)"
 msgstr ""
 
 #. translators: %d: maximum depth.
-#: includes/admin/class-categories-screen.php:344
+#: includes/admin/class-categories-screen.php:422
 #, php-format
 msgid "Categories can be nested up to %d levels deep."
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:372
+#: includes/admin/class-categories-screen.php:448
+msgid "Delete Categories"
+msgstr ""
+
+#: includes/admin/class-categories-screen.php:450
+msgid "You have chosen this category for deletion:"
+msgid_plural "You have chosen these categories for deletion:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/admin/class-categories-screen.php:459
+#: includes/admin/class-categories-screen.php:599
+msgid "This category cannot be deleted because it has subcategories."
+msgstr ""
+
+#: includes/admin/class-categories-screen.php:473
+#: includes/admin/class-categories-screen.php:609
+msgid "Move its questions to"
+msgid_plural "Move their questions to"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/admin/class-categories-screen.php:476
+#: includes/admin/class-categories-screen.php:612
+#: includes/admin/class-posts-list-table.php:502
+msgid "No category"
+msgstr ""
+
+#: includes/admin/class-categories-screen.php:479
+#: includes/admin/class-categories-screen.php:615
+msgid "I understand that the category is deleted for good."
+msgid_plural "I understand that the categories are deleted for good."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/admin/class-categories-screen.php:485
+#: includes/admin/class-user-fields-screen.php:393
+msgid "Confirm Deletion"
+msgstr ""
+
+#: includes/admin/class-categories-screen.php:488
+#: includes/admin/class-categories-screen.php:669
+#: includes/admin/class-points-screen.php:239
+#: includes/admin/class-user-fields-screen.php:394
+#: includes/blocks/render/class-forms.php:706
+#: includes/blocks/render/class-forms.php:742
+msgid "Cancel"
+msgstr ""
+
+#: includes/admin/class-categories-screen.php:506
 msgid "Edit Category"
 msgstr ""
 
 #. translators: %s: number of questions.
-#: includes/admin/class-categories-screen.php:380
+#: includes/admin/class-categories-screen.php:514
 #, php-format
 msgid "%s question in this category has no subcategory."
 msgid_plural "%s questions in this category have no subcategory."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-categories-screen.php:387
+#: includes/admin/class-categories-screen.php:521
 msgid "Move them to a subcategory"
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:392
+#: includes/admin/class-categories-screen.php:526
 msgid "← Back to Categories"
 msgstr ""
 
 #. translators: %d: maximum depth.
-#: includes/admin/class-categories-screen.php:413
+#: includes/admin/class-categories-screen.php:547
 #, php-format
 msgid "Categories can be nested up to %d level deep, so some categories are not offered. A moved category goes to the end of its new siblings."
 msgid_plural "Categories can be nested up to %d levels deep, so some categories are not offered. A moved category goes to the end of its new siblings."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-categories-screen.php:419
-#: includes/admin/class-user-fields-screen.php:339
+#: includes/admin/class-categories-screen.php:553
+#: includes/admin/class-user-fields-screen.php:436
 msgid "Position"
 msgstr ""
 
 #. translators: %s: number of questions.
-#: includes/admin/class-categories-screen.php:442
+#: includes/admin/class-categories-screen.php:576
 #, php-format
 msgid "%s question, including subcategories"
 msgid_plural "%s questions, including subcategories"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-categories-screen.php:446
+#: includes/admin/class-categories-screen.php:580
 msgid "Subcategories"
 msgstr ""
 
 #. translators: %d: maximum depth.
-#: includes/admin/class-categories-screen.php:448
+#: includes/admin/class-categories-screen.php:582
 #, php-format
 msgid "This category cannot have subcategories because it is already %d levels down."
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:454
+#: includes/admin/class-categories-screen.php:588
 msgid "None"
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:460
-#: includes/admin/class-user-fields-screen.php:345
+#: includes/admin/class-categories-screen.php:594
+#: includes/admin/class-user-fields-screen.php:442
 msgid "Update"
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:463
-#: includes/admin/class-categories-screen.php:483
+#: includes/admin/class-categories-screen.php:597
+#: includes/admin/class-categories-screen.php:617
 msgid "Delete Category"
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:465
-msgid "This category cannot be deleted because it has subcategories."
-msgstr ""
-
-#: includes/admin/class-categories-screen.php:475
-msgid "Move its questions to"
-msgstr ""
-
-#: includes/admin/class-categories-screen.php:478
-#: includes/admin/class-posts-list-table.php:502
-msgid "No category"
-msgstr ""
-
-#: includes/admin/class-categories-screen.php:481
-msgid "I understand that the category is deleted for good."
-msgstr ""
-
-#: includes/admin/class-categories-screen.php:497
-#: includes/admin/class-categories-screen.php:534
+#: includes/admin/class-categories-screen.php:631
+#: includes/admin/class-categories-screen.php:668
 msgid "Move Questions"
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:504
+#: includes/admin/class-categories-screen.php:638
 msgid "Move questions without a category to"
 msgstr ""
 
 #. translators: 1: number of questions, 2: category name.
-#: includes/admin/class-categories-screen.php:509
+#: includes/admin/class-categories-screen.php:643
 #, php-format
 msgid "%1$s question in “%2$s” has no subcategory."
 msgid_plural "%1$s questions in “%2$s” have no subcategory."
@@ -323,35 +393,32 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: category name.
-#: includes/admin/class-categories-screen.php:511
+#: includes/admin/class-categories-screen.php:645
 #, php-format
 msgid "Move questions in “%s” without a subcategory to"
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:535
-#: includes/admin/class-points-screen.php:237
-#: includes/blocks/render/class-forms.php:673
-#: includes/blocks/render/class-forms.php:709
-msgid "Cancel"
-msgstr ""
-
-#: includes/admin/class-categories-screen.php:548
+#: includes/admin/class-categories-screen.php:682
 msgid "Category added."
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:549
+#: includes/admin/class-categories-screen.php:683
 msgid "Category saved."
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:550
+#: includes/admin/class-categories-screen.php:684
 msgid "Category deleted."
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:551
+#: includes/admin/class-categories-screen.php:686
+msgid "Categories deleted."
+msgstr ""
+
+#: includes/admin/class-categories-screen.php:687
 msgid "Questions moved."
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:552
+#: includes/admin/class-categories-screen.php:688
 #: includes/categories/class-categories.php:354
 #: includes/categories/class-categories.php:372
 #: includes/categories/class-categories.php:399
@@ -361,60 +428,62 @@ msgstr ""
 msgid "The category does not exist."
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:566
+#: includes/admin/class-categories-screen.php:702
 msgid "The category could not be saved. Please correct the marked fields."
 msgstr ""
 
-#: includes/admin/class-categories-screen.php:726
-#: includes/admin/class-user-fields-screen.php:377
+#: includes/admin/class-categories-screen.php:862
+#: includes/admin/class-user-fields-screen.php:485
 msgid "First"
 msgstr ""
 
 #. translators: %s: name of the item it comes after, e.g. a category or a field.
-#: includes/admin/class-categories-screen.php:733
-#: includes/admin/class-user-fields-screen.php:381
+#: includes/admin/class-categories-screen.php:869
+#: includes/admin/class-user-fields-screen.php:489
 #, php-format
 msgid "After “%s”"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:61
 #: includes/admin/class-dashboard-screen.php:62
+#: includes/admin/class-dashboard-screen.php:63
 msgid "Q&A Dashboard"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:62
+#: includes/admin/class-dashboard-screen.php:63
+#: includes/admin/class-q2a-guide.php:918
 msgid "Dashboard"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:76
+#: includes/admin/class-dashboard-screen.php:77
 msgid "The dashboard counts the questions, answers and comments, and lists what waits for approval or was flagged, with links to the posts screen where you handle them."
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:89
+#: includes/admin/class-dashboard-screen.php:91
 msgid "Questions and Answers"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:111
+#: includes/admin/class-dashboard-screen.php:113
 #: includes/admin/class-posts-screen.php:120
+#: includes/admin/class-q2a-guide.php:919
 #: includes/admin/class-settings-layout.php:144
 #: includes/admin/class-settings-layout.php:230
 msgid "Posts"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:116
+#: includes/admin/class-dashboard-screen.php:118
 msgid "Unanswered questions"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:117
+#: includes/admin/class-dashboard-screen.php:119
 msgid "Questions by users"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:118
+#: includes/admin/class-dashboard-screen.php:120
 msgid "Questions by visitors without account"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:119
-#: includes/admin/class-points-screen.php:163
+#: includes/admin/class-dashboard-screen.php:121
+#: includes/admin/class-points-screen.php:165
 #: includes/admin/class-posts-list-table.php:297
 #: includes/admin/class-settings-layout.php:185
 #: includes/admin/class-settings-layout.php:243
@@ -428,16 +497,16 @@ msgstr ""
 msgid "Answers"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:120
+#: includes/admin/class-dashboard-screen.php:122
 msgid "Answers by users"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:121
+#: includes/admin/class-dashboard-screen.php:123
 msgid "Answers by visitors without account"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:122
-#: includes/admin/class-points-screen.php:170
+#: includes/admin/class-dashboard-screen.php:124
+#: includes/admin/class-points-screen.php:172
 #: includes/admin/class-posts-list-table.php:298
 #: includes/admin/class-settings-layout.php:186
 #: includes/admin/class-settings-layout.php:244
@@ -450,15 +519,15 @@ msgstr ""
 msgid "Comments"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:123
+#: includes/admin/class-dashboard-screen.php:125
 msgid "Comments by users"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:124
+#: includes/admin/class-dashboard-screen.php:126
 msgid "Comments by visitors without account"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:133
+#: includes/admin/class-dashboard-screen.php:135
 #: includes/admin/class-settings-layout.php:132
 #: includes/admin/class-settings-layout.php:146
 #: includes/admin/class-settings-layout.php:268
@@ -472,64 +541,86 @@ msgstr ""
 msgid "Users"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:138
+#: includes/admin/class-dashboard-screen.php:140
 #: includes/users/class-permits.php:142
 msgid "Registered users"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:143
+#: includes/admin/class-dashboard-screen.php:145
 #: includes/health/class-site-health.php:281
 msgid "Users with points"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:144
+#: includes/admin/class-dashboard-screen.php:146
 msgid "Users who posted"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:145
+#: includes/admin/class-dashboard-screen.php:147
 msgid "Users who voted"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:149
+#: includes/admin/class-dashboard-screen.php:151
 msgid "System"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:151
+#: includes/admin/class-dashboard-screen.php:153
 msgid "easyQ version"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:152
+#: includes/admin/class-dashboard-screen.php:154
 #: includes/health/class-site-health.php:258
 msgid "Database version"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:153
+#: includes/admin/class-dashboard-screen.php:155
 #: includes/health/class-site-health.php:264
 msgid "Size of the Q&A tables"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:157
+#: includes/admin/class-dashboard-screen.php:159
 msgid "The PHP and database versions are in Site Health."
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:159
+#: includes/admin/class-dashboard-screen.php:161
 msgid "Open Site Health"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:165
+#: includes/admin/class-dashboard-screen.php:167
 #: includes/admin/class-settings-screen.php:67
 #: includes/privacy/class-profile-data.php:119
 #: src/editor/inspector.js:680
 msgid "Settings"
 msgstr ""
 
-#: includes/admin/class-dashboard-screen.php:167
+#: includes/admin/class-dashboard-screen.php:169
+#: includes/admin/class-q2a-guide.php:926
 #: includes/admin/class-tools-screen.php:117
 msgid "Tools"
 msgstr ""
 
+#: includes/admin/class-dashboard-screen.php:173
+#: includes/admin/class-q2a-guide.php:1072
+msgid "Coming from Question2Answer"
+msgstr ""
+
+#: includes/admin/class-dashboard-screen.php:176
+msgid "The Q&A pages are part of your theme: a block theme shows them with its header, footer and styles, and Appearance → Editor changes their templates like any other."
+msgstr ""
+
+#: includes/admin/class-dashboard-screen.php:178
+msgid "View the Q&A pages"
+msgstr ""
+
+#: includes/admin/class-dashboard-screen.php:180
+msgid "The options of the Question2Answer admin are under easyQ → Settings and on the screens beside it; some moved into WordPress itself. The help tab “Coming from Question2Answer” at the top of each screen lists where each option went."
+msgstr ""
+
+#: includes/admin/class-dashboard-screen.php:181
+msgid "Importing the questions, answers and users of a Question2Answer site is planned as a separate add-on plugin."
+msgstr ""
+
 #. translators: %s: number of questions.
-#: includes/admin/class-dashboard-screen.php:184
+#: includes/admin/class-dashboard-screen.php:197
 #: includes/blocks/render/class-widgets.php:486
 #, php-format
 msgid "%s question"
@@ -538,7 +629,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of answers.
-#: includes/admin/class-dashboard-screen.php:186
+#: includes/admin/class-dashboard-screen.php:199
 #: includes/blocks/render/class-lists-render.php:247
 #: includes/blocks/render/class-post-fields.php:253
 #: includes/blocks/render/class-widgets.php:488
@@ -550,7 +641,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of comments.
-#: includes/admin/class-dashboard-screen.php:188
+#: includes/admin/class-dashboard-screen.php:201
 #: includes/blocks/render/class-widgets.php:490
 #, php-format
 msgid "%s comment"
@@ -558,12 +649,12 @@ msgid_plural "%s comments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-dashboard-screen.php:207
+#: includes/admin/class-dashboard-screen.php:220
 msgid "No posts are waiting for moderators."
 msgstr ""
 
 #. translators: %s: number of posts.
-#: includes/admin/class-dashboard-screen.php:218
+#: includes/admin/class-dashboard-screen.php:231
 #: includes/admin/class-posts-screen.php:127
 #, php-format
 msgid "%s post awaiting approval"
@@ -572,7 +663,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of posts.
-#: includes/admin/class-dashboard-screen.php:226
+#: includes/admin/class-dashboard-screen.php:239
 #, php-format
 msgid "%s flagged post"
 msgid_plural "%s flagged posts"
@@ -589,15 +680,15 @@ msgid "Goes to"
 msgstr ""
 
 #: includes/admin/class-email-templates-list-table.php:69
-#: includes/admin/class-email-templates-screen.php:240
-#: includes/admin/class-email-templates-screen.php:268
+#: includes/admin/class-email-templates-screen.php:241
+#: includes/admin/class-email-templates-screen.php:269
 #: includes/settings/class-fields.php:837
 msgid "Subject"
 msgstr ""
 
 #: includes/admin/class-email-templates-list-table.php:70
-#: includes/admin/class-email-templates-screen.php:246
-#: includes/admin/class-email-templates-screen.php:273
+#: includes/admin/class-email-templates-screen.php:247
+#: includes/admin/class-email-templates-screen.php:274
 #: includes/admin/class-settings-layout.php:195
 #: includes/privacy/class-post-data.php:99
 #: includes/privacy/class-privacy.php:251
@@ -615,7 +706,8 @@ msgid "Default"
 msgstr ""
 
 #: includes/admin/class-email-templates-screen.php:69
-#: includes/admin/class-email-templates-screen.php:206
+#: includes/admin/class-email-templates-screen.php:207
+#: includes/admin/class-q2a-guide.php:925
 msgid "Email Templates"
 msgstr ""
 
@@ -623,66 +715,66 @@ msgstr ""
 msgid "The texts of the emails easyQ sends. Placeholders such as ###TITLE### take the details of each email; a test sends the text to you."
 msgstr ""
 
-#: includes/admin/class-email-templates-screen.php:117
+#: includes/admin/class-email-templates-screen.php:118
 msgid "Filter email templates list"
 msgstr ""
 
-#: includes/admin/class-email-templates-screen.php:118
+#: includes/admin/class-email-templates-screen.php:119
 msgid "Email templates list navigation"
 msgstr ""
 
-#: includes/admin/class-email-templates-screen.php:119
+#: includes/admin/class-email-templates-screen.php:120
 msgid "Email templates list"
 msgstr ""
 
-#: includes/admin/class-email-templates-screen.php:143
+#: includes/admin/class-email-templates-screen.php:144
 msgid "Sorry, you are not allowed to manage the email templates."
 msgstr ""
 
-#: includes/admin/class-email-templates-screen.php:207
+#: includes/admin/class-email-templates-screen.php:208
 msgid "The texts of the emails easyQ sends. Edited texts are used in every language, unless a translation plugin provides others."
 msgstr ""
 
-#: includes/admin/class-email-templates-screen.php:233
+#: includes/admin/class-email-templates-screen.php:234
 msgid "Back to all email templates"
 msgstr ""
 
-#: includes/admin/class-email-templates-screen.php:250
+#: includes/admin/class-email-templates-screen.php:251
 msgid "Placeholders"
 msgstr ""
 
-#: includes/admin/class-email-templates-screen.php:263
+#: includes/admin/class-email-templates-screen.php:264
 msgid "Preview"
 msgstr ""
 
-#: includes/admin/class-email-templates-screen.php:264
+#: includes/admin/class-email-templates-screen.php:265
 msgid "The saved text with sample values. Emails about a post also get links to stop them, which cannot be edited."
 msgstr ""
 
 #. translators: %s: email address.
-#: includes/admin/class-email-templates-screen.php:279
+#: includes/admin/class-email-templates-screen.php:280
 #, php-format
 msgid "A test email goes to your address, %s."
 msgstr ""
 
 #. translators: %s: email address.
-#: includes/admin/class-email-templates-screen.php:280
-msgid "Send a test email"
+#: includes/admin/class-email-templates-screen.php:281
+msgid "Send a Test Email"
 msgstr ""
 
-#: includes/admin/class-email-templates-screen.php:282
-msgid "Reset to the default text"
-msgstr ""
-
-#: includes/admin/class-email-templates-screen.php:334
-msgid "The default text is back."
+#: includes/admin/class-email-templates-screen.php:283
+msgid "Reset to the Default Text"
 msgstr ""
 
 #: includes/admin/class-email-templates-screen.php:335
-msgid "The test email has been sent."
+msgid "The default text is back."
 msgstr ""
 
 #: includes/admin/class-email-templates-screen.php:336
+msgid "The test email has been sent."
+msgstr ""
+
+#: includes/admin/class-email-templates-screen.php:337
 #: includes/rest/class-newsletter-controller.php:197
 msgid "The test email could not be sent."
 msgstr ""
@@ -775,6 +867,7 @@ msgstr ""
 
 #: includes/admin/class-points-screen.php:103
 #: includes/admin/class-profile-screen.php:152
+#: includes/admin/class-q2a-guide.php:922
 #: includes/admin/class-users-screen.php:106
 #: includes/blocks/render/class-users-render.php:328
 #: includes/privacy/class-profile-data.php:76
@@ -785,6 +878,7 @@ msgid "Points"
 msgstr ""
 
 #: includes/admin/class-points-screen.php:104
+#: includes/admin/class-q2a-guide.php:923
 msgid "User Titles"
 msgstr ""
 
@@ -792,87 +886,87 @@ msgstr ""
 msgid "Users earn points for posting, for votes on their posts and for selected answers. Saving changed values recalculates the points of all users."
 msgstr ""
 
-#: includes/admin/class-points-screen.php:139
+#: includes/admin/class-points-screen.php:140
 msgid "A user title is shown with the name of a user who reached its number of points, up to the next title. Users with a level of Expert or higher show their level instead."
 msgstr ""
 
-#: includes/admin/class-points-screen.php:158
-#: includes/admin/class-points-screen.php:165
+#: includes/admin/class-points-screen.php:160
+#: includes/admin/class-points-screen.php:167
 #: includes/settings/class-fields.php:99
 msgid "Posting"
 msgstr ""
 
-#: includes/admin/class-points-screen.php:159
-#: includes/admin/class-points-screen.php:166
-#: includes/admin/class-points-screen.php:171
+#: includes/admin/class-points-screen.php:161
+#: includes/admin/class-points-screen.php:168
+#: includes/admin/class-points-screen.php:173
 #: includes/blocks/render/class-users-render.php:355
 #: src/editor/inspector.js:235
 msgid "Votes received"
 msgstr ""
 
-#: includes/admin/class-points-screen.php:174
+#: includes/admin/class-points-screen.php:176
 #: includes/admin/class-settings-layout.php:239
 msgid "Voting"
 msgstr ""
 
-#: includes/admin/class-points-screen.php:175
+#: includes/admin/class-points-screen.php:177
 #: includes/blocks/render/class-users-render.php:352
 #: src/editor/inspector.js:234
 msgid "Votes given"
 msgstr ""
 
-#: includes/admin/class-points-screen.php:178
+#: includes/admin/class-points-screen.php:180
 msgid "All users"
 msgstr ""
 
-#: includes/admin/class-points-screen.php:179
+#: includes/admin/class-points-screen.php:181
 msgid "Calculation"
 msgstr ""
 
-#: includes/admin/class-points-screen.php:227
+#: includes/admin/class-points-screen.php:229
 msgid "The default values are shown. Save the changes to use them."
 msgstr ""
 
-#: includes/admin/class-points-screen.php:229
+#: includes/admin/class-points-screen.php:231
 msgid "Users get these points for their activity. Saving recalculates the points of all users."
 msgstr ""
 
-#: includes/admin/class-points-screen.php:235
+#: includes/admin/class-points-screen.php:237
 msgid "Save and Recalculate"
 msgstr ""
 
-#: includes/admin/class-points-screen.php:239
+#: includes/admin/class-points-screen.php:241
 msgid "Show Default Values"
 msgstr ""
 
-#: includes/admin/class-points-screen.php:264
+#: includes/admin/class-points-screen.php:266
 msgid "Users earn a title once they have the points needed. Users with a special level, such as Expert or Moderator, show their level instead. To remove a title, clear it."
 msgstr ""
 
-#: includes/admin/class-points-screen.php:271
-#: includes/admin/class-settings-screen.php:547
+#: includes/admin/class-points-screen.php:273
+#: includes/admin/class-settings-screen.php:555
 msgid "Points needed"
 msgstr ""
 
-#: includes/admin/class-points-screen.php:272
-#: includes/blocks/render/class-forms.php:646
+#: includes/admin/class-points-screen.php:274
+#: includes/blocks/render/class-forms.php:679
 #: includes/privacy/class-post-data.php:91
 msgid "Title"
 msgstr ""
 
 #. translators: %d: row number.
-#: includes/admin/class-points-screen.php:281
+#: includes/admin/class-points-screen.php:283
 #, php-format
 msgid "Points needed for title %d"
 msgstr ""
 
 #. translators: %d: row number.
-#: includes/admin/class-points-screen.php:285
+#: includes/admin/class-points-screen.php:287
 #, php-format
 msgid "Title %d"
 msgstr ""
 
-#: includes/admin/class-points-screen.php:291
+#: includes/admin/class-points-screen.php:293
 msgid "Save Titles"
 msgstr ""
 
@@ -953,7 +1047,7 @@ msgid "In response to"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:193
-#: includes/blocks/render/class-forms.php:974
+#: includes/blocks/render/class-forms.php:1007
 #: includes/privacy/class-privacy.php:475
 #: src/editor/edit.js:654
 msgid "Category"
@@ -1076,7 +1170,9 @@ msgid "Comment"
 msgstr ""
 
 #. translators: 1: type of post, 2: start of its text.
+#. translators: 1: screen of easyQ, 2: name of the setting there.
 #: includes/admin/class-posts-list-table.php:373
+#: includes/admin/class-q2a-guide.php:1171
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
@@ -1154,7 +1250,7 @@ msgid "View post %d"
 msgstr ""
 
 #: includes/admin/class-posts-screen.php:131
-#: includes/admin/class-posts-screen.php:371
+#: includes/admin/class-posts-screen.php:372
 msgid "Q&A Posts"
 msgstr ""
 
@@ -1176,30 +1272,24 @@ msgstr[1] ""
 msgid "Moderate the questions, answers and comments of the Q&A area: approve or reject what waits, look at flagged posts, hide, show again or delete. The views filter by status, the search finds words in titles and texts."
 msgstr ""
 
-#: includes/admin/class-posts-screen.php:221
+#: includes/admin/class-posts-screen.php:222
 msgid "Filter posts list"
 msgstr ""
 
-#: includes/admin/class-posts-screen.php:222
+#: includes/admin/class-posts-screen.php:223
 msgid "Posts list navigation"
 msgstr ""
 
-#: includes/admin/class-posts-screen.php:223
+#: includes/admin/class-posts-screen.php:224
 msgid "Posts list"
 msgstr ""
 
-#. translators: %s: search terms.
-#: includes/admin/class-posts-screen.php:374
-#, php-format
-msgid "Search results for: %s"
-msgstr ""
-
-#: includes/admin/class-posts-screen.php:391
+#: includes/admin/class-posts-screen.php:392
 msgid "Search Posts"
 msgstr ""
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:410
+#: includes/admin/class-posts-screen.php:411
 #, php-format
 msgid "%s post approved."
 msgid_plural "%s posts approved."
@@ -1207,7 +1297,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:412
+#: includes/admin/class-posts-screen.php:413
 #, php-format
 msgid "%s post rejected."
 msgid_plural "%s posts rejected."
@@ -1215,7 +1305,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:414
+#: includes/admin/class-posts-screen.php:415
 #, php-format
 msgid "Flags cleared from %s post."
 msgid_plural "Flags cleared from %s posts."
@@ -1223,7 +1313,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:416
+#: includes/admin/class-posts-screen.php:417
 #, php-format
 msgid "%s post hidden."
 msgid_plural "%s posts hidden."
@@ -1231,7 +1321,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:418
+#: includes/admin/class-posts-screen.php:419
 #, php-format
 msgid "%s post shown again."
 msgid_plural "%s posts shown again."
@@ -1239,7 +1329,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of questions.
-#: includes/admin/class-posts-screen.php:420
+#: includes/admin/class-posts-screen.php:421
 #, php-format
 msgid "%s question reopened."
 msgid_plural "%s questions reopened."
@@ -1247,35 +1337,35 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:422
+#: includes/admin/class-posts-screen.php:423
 #, php-format
 msgid "%s post deleted permanently."
 msgid_plural "%s posts deleted permanently."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-posts-screen.php:423
+#: includes/admin/class-posts-screen.php:424
 msgid "The IP address is blocked."
 msgstr ""
 
-#: includes/admin/class-posts-screen.php:424
+#: includes/admin/class-posts-screen.php:425
 msgid "The IP address is no longer blocked."
 msgstr ""
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:426
+#: includes/admin/class-posts-screen.php:427
 #, php-format
 msgid "%s post from this IP address hidden."
 msgid_plural "%s posts from this IP address hidden."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-posts-screen.php:427
+#: includes/admin/class-posts-screen.php:428
 msgid "The action could not be carried out."
 msgstr ""
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:447
+#: includes/admin/class-posts-screen.php:448
 #, php-format
 msgid "%s post could not be changed, for example because it changed in the meantime or you may not do this there."
 msgid_plural "%s posts could not be changed, for example because they changed in the meantime or you may not do this there."
@@ -1283,30 +1373,30 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: IP address.
-#: includes/admin/class-posts-screen.php:478
+#: includes/admin/class-posts-screen.php:479
 #, php-format
 msgid "IP address %s"
 msgstr ""
 
-#: includes/admin/class-posts-screen.php:482
+#: includes/admin/class-posts-screen.php:483
 msgid "This address is not blocked."
 msgstr ""
 
 #. translators: %s: blocking rules.
-#: includes/admin/class-posts-screen.php:484
+#: includes/admin/class-posts-screen.php:485
 #, php-format
 msgid "This address is blocked by: %s"
 msgstr ""
 
-#: includes/admin/class-posts-screen.php:494
+#: includes/admin/class-posts-screen.php:495
 msgid "Block this IP address"
 msgstr ""
 
-#: includes/admin/class-posts-screen.php:496
+#: includes/admin/class-posts-screen.php:497
 msgid "Unblock this IP address"
 msgstr ""
 
-#: includes/admin/class-posts-screen.php:498
+#: includes/admin/class-posts-screen.php:499
 msgid "Hide all posts from this IP address"
 msgstr ""
 
@@ -1382,6 +1472,1803 @@ msgstr ""
 msgid "A level in a category also applies to its subcategories."
 msgstr ""
 
+#: includes/admin/class-q2a-guide.php:570
+msgctxt "Question2Answer admin"
+msgid "Admin → Stats"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:571
+msgctxt "Question2Answer admin"
+msgid "Admin → Stats: database tools"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:572
+msgctxt "Question2Answer admin"
+msgid "Admin → General"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:573
+msgctxt "Question2Answer admin"
+msgid "Admin → Emails"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:574
+msgctxt "Question2Answer admin"
+msgid "Admin → Users"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:575
+msgctxt "Question2Answer admin"
+msgid "Admin → Users: user titles"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:576
+msgctxt "Question2Answer admin"
+msgid "Admin → Users: user fields"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:577
+msgctxt "Question2Answer admin"
+msgid "Admin → Layout"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:578
+msgctxt "Question2Answer admin"
+msgid "Admin → Layout: widgets"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:579
+msgctxt "Question2Answer admin"
+msgid "Admin → Posting"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:580
+msgctxt "Question2Answer admin"
+msgid "Admin → Viewing"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:581
+msgctxt "Question2Answer admin"
+msgid "Admin → Lists"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:582
+msgctxt "Question2Answer admin"
+msgid "Admin → Categories"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:583
+msgctxt "Question2Answer admin"
+msgid "Admin → Permissions"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:584
+msgctxt "Question2Answer admin"
+msgid "Admin → Pages"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:585
+msgctxt "Question2Answer admin"
+msgid "Admin → RSS feeds"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:586
+msgctxt "Question2Answer admin"
+msgid "Admin → Points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:587
+msgctxt "Question2Answer admin"
+msgid "Admin → Spam"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:588
+msgctxt "Question2Answer admin"
+msgid "Admin → Caching"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:589
+msgctxt "Question2Answer admin"
+msgid "Admin → Mailing"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:590
+msgctxt "Question2Answer admin"
+msgid "Admin → Plugins"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:591
+msgctxt "Question2Answer admin"
+msgid "Admin → Moderate"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:592
+msgctxt "Question2Answer admin"
+msgid "Admin → Flagged"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:593
+msgctxt "Question2Answer admin"
+msgid "Admin → Hidden"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:594
+msgctxt "Question2Answer admin"
+msgid "Admin → Approve users"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:595
+msgctxt "Question2Answer admin"
+msgid "Page of an IP address (ip/…)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:596
+msgctxt "Question2Answer admin"
+msgid "Language file of the emails (qa-lang-emails.php)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:597
+msgctxt "Question2Answer admin"
+msgid "User page: level and blocking"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:598
+msgctxt "Question2Answer admin"
+msgid "Account page: changing the username"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:612
+msgctxt "Question2Answer admin"
+msgid "Q&A site name"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:613
+msgctxt "Question2Answer admin"
+msgid "Preferred site URL"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:614
+msgctxt "Question2Answer admin"
+msgid "URL structure"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:615
+msgctxt "Question2Answer admin"
+msgid "Site language"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:616
+msgctxt "Question2Answer admin"
+msgid "Site theme"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:617
+msgctxt "Question2Answer admin"
+msgid "Theme for mobiles"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:618
+msgctxt "Question2Answer admin"
+msgid "Site text direction"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:619
+msgctxt "Question2Answer admin"
+msgid "Question classification"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:620
+msgctxt "Question2Answer admin"
+msgid "Take site down for temporary maintenance"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:621
+msgctxt "Question2Answer admin"
+msgid "Sender address for messages from site"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:622
+msgctxt "Question2Answer admin"
+msgid "Email address for admin messages - not shown to users"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:623
+msgctxt "Question2Answer admin"
+msgid "Email this address when a question is posted"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:624
+msgctxt "Question2Answer admin"
+msgid "Provide a page for users to send feedback"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:625
+msgctxt "Question2Answer admin"
+msgid "Privacy note for email addresses - HTML allowed"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:626
+msgctxt "Question2Answer admin"
+msgid "Send email via SMTP instead of local mail"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:627
+msgctxt "Question2Answer admin"
+msgid "SMTP server address"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:628
+msgctxt "Question2Answer admin"
+msgid "SMTP server port"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:629
+msgctxt "Question2Answer admin"
+msgid "SMTP secure connection"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:630
+msgctxt "Question2Answer admin"
+msgid "Send SMTP username and password"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:631
+msgctxt "Question2Answer admin"
+msgid "SMTP username"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:632
+msgctxt "Question2Answer admin"
+msgid "SMTP password"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:633
+msgctxt "Question2Answer admin"
+msgid "Notice at top for first time visitors - HTML allowed"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:634
+msgctxt "Question2Answer admin"
+msgid "Notice at top for first time visitors - HTML allowed (text box)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:635
+msgctxt "Question2Answer admin"
+msgid "Custom message on registration form - HTML allowed"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:636
+msgctxt "Question2Answer admin"
+msgid "Custom message on registration form - HTML allowed (text box)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:637
+msgctxt "Question2Answer admin"
+msgid "Terms & Conditions checkbox on registration form - HTML allowed"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:638
+msgctxt "Question2Answer admin"
+msgid "Terms & Conditions checkbox on registration form - HTML allowed (text box)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:639
+msgctxt "Question2Answer admin"
+msgid "Notice at top for new registered users - HTML allowed"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:640
+msgctxt "Question2Answer admin"
+msgid "Notice at top for new registered users - HTML allowed (text box)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:641
+msgctxt "Question2Answer admin"
+msgid "Custom message in email sent to new registered users"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:642
+msgctxt "Question2Answer admin"
+msgid "Custom message in email sent to new registered users (text box)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:643
+msgctxt "Question2Answer admin"
+msgid "Only log in by email address (not username)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:644
+msgctxt "Question2Answer admin"
+msgid "Allow users with posts to change their username"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:645
+msgctxt "Question2Answer admin"
+msgid "Email me when a new user registers"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:646
+msgctxt "Question2Answer admin"
+msgid "Temporarily suspend new user registrations"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:647
+msgctxt "Question2Answer admin"
+msgid "Disallowed usernames - separate by spaces or commas"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:648
+msgctxt "Question2Answer admin"
+msgid "Enable private messaging between users"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:649
+msgctxt "Question2Answer admin"
+msgid "Store and display private message history"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:650
+msgctxt "Question2Answer admin"
+msgid "Private messages per page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:651
+msgctxt "Question2Answer admin"
+msgid "Enable wall posts on user profiles"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:652
+msgctxt "Question2Answer admin"
+msgid "Wall posts per page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:653
+msgctxt "Question2Answer admin"
+msgid "Allow Gravatar avatars"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:654
+msgctxt "Question2Answer admin"
+msgid "Allow users to upload avatars"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:655
+msgctxt "Question2Answer admin"
+msgid "Maximum size for storing avatars"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:656
+msgctxt "Question2Answer admin"
+msgid "Default avatar"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:657
+msgctxt "Question2Answer admin"
+msgid "Avatar size on user profile page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:658
+msgctxt "Question2Answer admin"
+msgid "Avatar size on top users page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:659
+msgctxt "Question2Answer admin"
+msgid "Avatar size on questions"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:660
+msgctxt "Question2Answer admin"
+msgid "Avatar size on answers"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:661
+msgctxt "Question2Answer admin"
+msgid "Avatar size on comments"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:662
+msgctxt "Question2Answer admin"
+msgid "Avatar size on question lists"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:663
+msgctxt "Question2Answer admin"
+msgid "Avatar size on message lists"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:664
+msgctxt "Question2Answer admin"
+msgid "Show a logo image in the page header"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:665
+msgctxt "Question2Answer admin"
+msgid "URL of logo - absolute or relative to Q2A root"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:666
+msgctxt "Question2Answer admin"
+msgid "Logo width"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:667
+msgctxt "Question2Answer admin"
+msgid "Logo height"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:668
+msgctxt "Question2Answer admin"
+msgid "Custom HTML in sidebar box on every page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:669
+msgctxt "Question2Answer admin"
+msgid "Custom HTML in sidebar box on every page (text box)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:670
+msgctxt "Question2Answer admin"
+msgid "Custom HTML in side panel on every page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:671
+msgctxt "Question2Answer admin"
+msgid "Custom HTML in side panel on every page (text box)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:672
+msgctxt "Question2Answer admin"
+msgid "Custom HTML at top of every page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:673
+msgctxt "Question2Answer admin"
+msgid "Custom HTML at top of every page (text box)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:674
+msgctxt "Question2Answer admin"
+msgid "Custom HTML at bottom of every page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:675
+msgctxt "Question2Answer admin"
+msgid "Custom HTML at bottom of every page (text box)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:676
+msgctxt "Question2Answer admin"
+msgid "Custom HTML in <head> section of every page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:677
+msgctxt "Question2Answer admin"
+msgid "Custom HTML in <head> section of every page (text box)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:678
+msgctxt "Question2Answer admin"
+msgid "Custom content in home page instead of Q&A"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:679
+msgctxt "Question2Answer admin"
+msgid "Home page heading"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:680
+msgctxt "Question2Answer admin"
+msgid "Home page content - HTML allowed"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:682
+msgctxt "Question2Answer admin"
+msgid "Include &lt;meta&gt; description for home page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:683
+msgctxt "Question2Answer admin"
+msgid "Include &lt;meta&gt; description for home page (text box)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:684
+msgctxt "Question2Answer admin"
+msgid "Question title length in URLs"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:685
+msgctxt "Question2Answer admin"
+msgid "Remove accents from question URLs"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:686
+msgctxt "Question2Answer admin"
+msgid "Count the number of question views"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:687
+msgctxt "Question2Answer admin"
+msgid "Show view count in question lists"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:688
+msgctxt "Question2Answer admin"
+msgid "Show view count on question pages"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:689
+msgctxt "Question2Answer admin"
+msgid "Recalculate hotness on every question page view"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:690
+msgctxt "Question2Answer admin"
+msgid "Allow voting on questions"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:691
+msgctxt "Question2Answer admin"
+msgid "Allow voting on question page only"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:692
+msgctxt "Question2Answer admin"
+msgid "Allow voting on answers"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:693
+msgctxt "Question2Answer admin"
+msgid "Allow voting on comments"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:694
+msgctxt "Question2Answer admin"
+msgid "Show separate up and down votes"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:695
+msgctxt "Question2Answer admin"
+msgid "Detect and link URLs in posts"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:696
+msgctxt "Question2Answer admin"
+msgid "Open linked URLs in a new window"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:697
+msgctxt "Question2Answer admin"
+msgid "Show age of user posts"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:698
+msgctxt "Question2Answer admin"
+msgid "Show full date after"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:699
+msgctxt "Question2Answer admin"
+msgid "Show titles next to usernames"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:700
+msgctxt "Question2Answer admin"
+msgid "Show points next to usernames"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:701
+msgctxt "Question2Answer admin"
+msgid "Show edits/updates in post meta"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:702
+msgctxt "Question2Answer admin"
+msgid "Show compact numbers (e.g. 1.3k)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:703
+msgctxt "Question2Answer admin"
+msgid "Use schema.org microdata"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:704
+msgctxt "Question2Answer admin"
+msgid "Minify HTML"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:705
+msgctxt "Question2Answer admin"
+msgid "Sort answers by"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:706
+msgctxt "Question2Answer admin"
+msgid "Move selected answer to the top"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:707
+msgctxt "Question2Answer admin"
+msgid "Maximum answers per page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:708
+msgctxt "Question2Answer admin"
+msgid "Show answer form immediately"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:709
+msgctxt "Question2Answer admin"
+msgid "Partially hide comments if more than"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:710
+msgctxt "Question2Answer admin"
+msgid "If partially hidden, show most recent"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:711
+msgctxt "Question2Answer admin"
+msgid "Show reply button on comments"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:712
+msgctxt "Question2Answer admin"
+msgid "Related questions matching"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:713
+msgctxt "Question2Answer admin"
+msgid "Maximum related questions"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:714
+msgctxt "Question2Answer admin"
+msgid "Links to previous/next pages"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:715
+msgctxt "Question2Answer admin"
+msgid "Length of Q&A page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:716
+msgctxt "Question2Answer admin"
+msgid "Length of All Activity page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:717
+msgctxt "Question2Answer admin"
+msgid "Length of Questions page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:718
+msgctxt "Question2Answer admin"
+msgid "Length of Hot! page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:719
+msgctxt "Question2Answer admin"
+msgid "Length of Unanswered page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:720
+msgctxt "Question2Answer admin"
+msgid "Questions on each tag page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:721
+msgctxt "Question2Answer admin"
+msgid "Length of Tags page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:722
+msgctxt "Question2Answer admin"
+msgid "Columns on Tags page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:723
+msgctxt "Question2Answer admin"
+msgid "Length of Users page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:724
+msgctxt "Question2Answer admin"
+msgid "Columns on Users page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:725
+msgctxt "Question2Answer admin"
+msgid "Use search module"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:726
+msgctxt "Question2Answer admin"
+msgid "Search results per page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:727
+msgctxt "Question2Answer admin"
+msgid "Question is new"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:728
+msgctxt "Question2Answer admin"
+msgid "Question has a new answer"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:729
+msgctxt "Question2Answer admin"
+msgid "Question has many answers"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:730
+msgctxt "Question2Answer admin"
+msgid "Question has many up votes"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:731
+msgctxt "Question2Answer admin"
+msgid "Question has many views"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:732
+msgctxt "Question2Answer admin"
+msgid "Close questions with a selected answer"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:733
+msgctxt "Question2Answer admin"
+msgid "Allow questions to be manually closed"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:734
+msgctxt "Question2Answer admin"
+msgid "Allow users to close their own questions"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:735
+msgctxt "Question2Answer admin"
+msgid "Allow users to answer their own question"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:736
+msgctxt "Question2Answer admin"
+msgid "Allow multiple answers per user"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:737
+msgctxt "Question2Answer admin"
+msgid "Allow questions to be related to answers"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:738
+msgctxt "Question2Answer admin"
+msgid "Allow comments on questions"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:739
+msgctxt "Question2Answer admin"
+msgid "Allow comments on answers"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:740
+msgctxt "Question2Answer admin"
+msgid "Allow anonymous posters to specify their name"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:741
+msgctxt "Question2Answer admin"
+msgid "Default editor for questions"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:742
+msgctxt "Question2Answer admin"
+msgid "Default editor for answers"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:743
+msgctxt "Question2Answer admin"
+msgid "Default editor for comments"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:744
+msgctxt "Question2Answer admin"
+msgid "Custom message on ask form - HTML allowed"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:745
+msgctxt "Question2Answer admin"
+msgid "Custom message on ask form - HTML allowed (text box)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:746
+msgctxt "Question2Answer admin"
+msgid "Custom field for extra information on ask form"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:747
+msgctxt "Question2Answer admin"
+msgid "Custom field for extra information on ask form (text box)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:748
+msgctxt "Question2Answer admin"
+msgid "Show the extra information on question pages"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:749
+msgctxt "Question2Answer admin"
+msgid "Show the extra information on question pages (text box)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:750
+msgctxt "Question2Answer admin"
+msgid "Custom message on answer form - HTML allowed"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:751
+msgctxt "Question2Answer admin"
+msgid "Custom message on answer form - HTML allowed (text box)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:752
+msgctxt "Question2Answer admin"
+msgid "Custom message on comment form - HTML allowed"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:753
+msgctxt "Question2Answer admin"
+msgid "Custom message on comment form - HTML allowed (text box)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:754
+msgctxt "Question2Answer admin"
+msgid "Minimum length of question title"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:755
+msgctxt "Question2Answer admin"
+msgid "Maximum length of question title"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:756
+msgctxt "Question2Answer admin"
+msgid "Minimum length of question body"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:757
+msgctxt "Question2Answer admin"
+msgid "Minimum number of tags"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:758
+msgctxt "Question2Answer admin"
+msgid "Maximum number of tags"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:759
+msgctxt "Question2Answer admin"
+msgid "Use comma as the only tag separator"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:760
+msgctxt "Question2Answer admin"
+msgid "Minimum length of answer"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:761
+msgctxt "Question2Answer admin"
+msgid "Minimum length of comment"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:762
+msgctxt "Question2Answer admin"
+msgid "Check email notification box by default"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:763
+msgctxt "Question2Answer admin"
+msgid "Censored words - separate by spaces or commas"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:764
+msgctxt "Question2Answer admin"
+msgid "Check for similar questions when asking"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:765
+msgctxt "Question2Answer admin"
+msgid "Similar questions matching"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:766
+msgctxt "Question2Answer admin"
+msgid "Maximum similar questions to show"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:767
+msgctxt "Question2Answer admin"
+msgid "Show example tags based on question"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:768
+msgctxt "Question2Answer admin"
+msgid "Example tags matching"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:769
+msgctxt "Question2Answer admin"
+msgid "Show matching tags while typing"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:770
+msgctxt "Question2Answer admin"
+msgid "Maximum tag hints to show"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:771
+msgctxt "Question2Answer admin"
+msgid "Viewing question pages"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:772
+msgctxt "Question2Answer admin"
+msgid "Allow search engines to view question pages"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:773
+msgctxt "Question2Answer admin"
+msgid "Asking questions"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:774
+msgctxt "Question2Answer admin"
+msgid "Asking questions – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:775
+msgctxt "Question2Answer admin"
+msgid "Answering questions"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:776
+msgctxt "Question2Answer admin"
+msgid "Answering questions – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:777
+msgctxt "Question2Answer admin"
+msgid "Adding comments"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:778
+msgctxt "Question2Answer admin"
+msgid "Adding comments – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:779
+msgctxt "Question2Answer admin"
+msgid "Voting on questions"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:780
+msgctxt "Question2Answer admin"
+msgid "Voting on questions – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:781
+msgctxt "Question2Answer admin"
+msgid "Voting on answers"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:782
+msgctxt "Question2Answer admin"
+msgid "Voting on answers – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:783
+msgctxt "Question2Answer admin"
+msgid "Voting on comments"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:784
+msgctxt "Question2Answer admin"
+msgid "Voting on comments – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:785
+msgctxt "Question2Answer admin"
+msgid "Voting posts down"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:786
+msgctxt "Question2Answer admin"
+msgid "Voting posts down – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:787
+msgctxt "Question2Answer admin"
+msgid "Recategorizing any question / Retagging any question"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:788
+msgctxt "Question2Answer admin"
+msgid "Recategorizing any question / Retagging any question – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:789
+msgctxt "Question2Answer admin"
+msgid "Editing any question"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:790
+msgctxt "Question2Answer admin"
+msgid "Editing any question – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:791
+msgctxt "Question2Answer admin"
+msgid "Editing any answer"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:792
+msgctxt "Question2Answer admin"
+msgid "Editing any answer – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:793
+msgctxt "Question2Answer admin"
+msgid "Editing any comment"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:794
+msgctxt "Question2Answer admin"
+msgid "Editing any comment – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:795
+msgctxt "Question2Answer admin"
+msgid "Editing posts silently"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:796
+msgctxt "Question2Answer admin"
+msgid "Editing posts silently – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:797
+msgctxt "Question2Answer admin"
+msgid "Closing any question"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:798
+msgctxt "Question2Answer admin"
+msgid "Closing any question – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:799
+msgctxt "Question2Answer admin"
+msgid "Selecting answer for any question"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:800
+msgctxt "Question2Answer admin"
+msgid "Selecting answer for any question – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:801
+msgctxt "Question2Answer admin"
+msgid "Viewing IPs of anonymous posts"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:802
+msgctxt "Question2Answer admin"
+msgid "Viewing IPs of anonymous posts – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:803
+msgctxt "Question2Answer admin"
+msgid "Viewing who voted or flagged posts"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:804
+msgctxt "Question2Answer admin"
+msgid "Viewing who voted or flagged posts – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:805
+msgctxt "Question2Answer admin"
+msgid "Flagging posts"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:806
+msgctxt "Question2Answer admin"
+msgid "Flagging posts – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:807
+msgctxt "Question2Answer admin"
+msgid "Approving or rejecting posts"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:808
+msgctxt "Question2Answer admin"
+msgid "Approving or rejecting posts – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:809
+msgctxt "Question2Answer admin"
+msgid "Hiding or showing any post"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:810
+msgctxt "Question2Answer admin"
+msgid "Hiding or showing any post – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:811
+msgctxt "Question2Answer admin"
+msgid "Deleting hidden posts"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:812
+msgctxt "Question2Answer admin"
+msgid "Deleting hidden posts – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:813
+msgctxt "Question2Answer admin"
+msgid "Posting on user walls"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:814
+msgctxt "Question2Answer admin"
+msgid "Posting on user walls – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:815
+msgctxt "Question2Answer admin"
+msgid "Viewing the newest users page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:816
+msgctxt "Question2Answer admin"
+msgid "Viewing the newest users page – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:817
+msgctxt "Question2Answer admin"
+msgid "Viewing the special users page"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:818
+msgctxt "Question2Answer admin"
+msgid "Viewing the special users page – points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:819
+msgctxt "Question2Answer admin"
+msgid "Feed for recent questions"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:820
+msgctxt "Question2Answer admin"
+msgid "Feed for recent questions and answers"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:821
+msgctxt "Question2Answer admin"
+msgid "Feed for recent activity"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:822
+msgctxt "Question2Answer admin"
+msgid "Feed for hot questions"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:823
+msgctxt "Question2Answer admin"
+msgid "Feed for unanswered questions"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:824
+msgctxt "Question2Answer admin"
+msgid "Feed for each tag's questions"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:825
+msgctxt "Question2Answer admin"
+msgid "Individual feeds per category"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:826
+msgctxt "Question2Answer admin"
+msgid "Feeds for search results"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:827
+msgctxt "Question2Answer admin"
+msgid "Maximum length of feeds"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:828
+msgctxt "Question2Answer admin"
+msgid "Include full text in feeds"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:829
+msgctxt "Question2Answer admin"
+msgid "Request confirmation of user emails"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:830
+msgctxt "Question2Answer admin"
+msgid "All new users must confirm their email"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:831
+msgctxt "Question2Answer admin"
+msgid "Enable moderation (approval) of users"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:832
+msgctxt "Question2Answer admin"
+msgid "Use captcha for user registration"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:833
+msgctxt "Question2Answer admin"
+msgid "Use captcha on reset password form"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:834
+msgctxt "Question2Answer admin"
+msgid "Use captcha for anonymous posts"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:835
+msgctxt "Question2Answer admin"
+msgid "Use captcha if user not yet approved"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:836
+msgctxt "Question2Answer admin"
+msgid "Use captcha if email not confirmed"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:837
+msgctxt "Question2Answer admin"
+msgid "Use captcha on feedback form"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:838
+msgctxt "Question2Answer admin"
+msgid "Use captcha module"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:839
+msgctxt "Question2Answer admin"
+msgid "Use moderation for anonymous posts"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:840
+msgctxt "Question2Answer admin"
+msgid "Use moderation if user not yet approved"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:841
+msgctxt "Question2Answer admin"
+msgid "Use moderation if email not confirmed"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:842
+msgctxt "Question2Answer admin"
+msgid "Use moderation for users with few points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:843
+msgctxt "Question2Answer admin"
+msgid "Use moderation for users with less than"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:844
+msgctxt "Question2Answer admin"
+msgid "Re-moderate posts after editing"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:845
+msgctxt "Question2Answer admin"
+msgid "Email me when a post needs moderation"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:846
+msgctxt "Question2Answer admin"
+msgid "Time to show on moderated posts"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:847
+msgctxt "Question2Answer admin"
+msgid "Allow posts to be flagged"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:848
+msgctxt "Question2Answer admin"
+msgid "Email me if a post receives"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:849
+msgctxt "Question2Answer admin"
+msgid "Email me again after every additional"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:850
+msgctxt "Question2Answer admin"
+msgid "Automatically hide posts which reach"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:851
+msgctxt "Question2Answer admin"
+msgid "Blocked IP addresses - separate by spaces or commas"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:852
+msgctxt "Question2Answer admin"
+msgid "Rate limit for user registrations"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:853
+msgctxt "Question2Answer admin"
+msgid "Rate limit for logging in"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:854
+msgctxt "Question2Answer admin"
+msgid "Rate limit for asking questions"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:855
+msgctxt "Question2Answer admin"
+msgid "Maximum questions per user per hour"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:856
+msgctxt "Question2Answer admin"
+msgid "Rate limit for adding answers"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:857
+msgctxt "Question2Answer admin"
+msgid "Maximum answers per user per hour"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:858
+msgctxt "Question2Answer admin"
+msgid "Rate limit for posting comments"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:859
+msgctxt "Question2Answer admin"
+msgid "Maximum comments per user per hour"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:860
+msgctxt "Question2Answer admin"
+msgid "Rate limit for voting"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:861
+msgctxt "Question2Answer admin"
+msgid "Maximum votes per user per hour"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:862
+msgctxt "Question2Answer admin"
+msgid "Rate limit for flagging posts"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:863
+msgctxt "Question2Answer admin"
+msgid "Maximum flags per user per hour"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:864
+msgctxt "Question2Answer admin"
+msgid "Rate limit for uploading files"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:865
+msgctxt "Question2Answer admin"
+msgid "Maximum uploads per user per hour"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:866
+msgctxt "Question2Answer admin"
+msgid "Rate limit for private and wall messages"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:867
+msgctxt "Question2Answer admin"
+msgid "Maximum private messages per user per hour"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:868
+msgctxt "Question2Answer admin"
+msgid "Enable caching"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:869
+msgctxt "Question2Answer admin"
+msgid "Caching driver"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:870
+msgctxt "Question2Answer admin"
+msgid "Start caching questions after"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:871
+msgctxt "Question2Answer admin"
+msgid "Cache question pages for"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:872
+msgctxt "Question2Answer admin"
+msgid "Cache category widget for"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:873
+msgctxt "Question2Answer admin"
+msgid "Enable mass mailings to all users"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:874
+msgctxt "Question2Answer admin"
+msgid "From name"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:875
+msgctxt "Question2Answer admin"
+msgid "From email address"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:876
+msgctxt "Question2Answer admin"
+msgid "Subject line"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:877
+msgctxt "Question2Answer admin"
+msgid "Body text"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:878
+msgctxt "Question2Answer admin"
+msgid "Maximum mailing rate"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:879
+msgctxt "Question2Answer admin"
+msgid "Posting a question"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:880
+msgctxt "Question2Answer admin"
+msgid "Selecting an answer for your question"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:881
+msgctxt "Question2Answer admin"
+msgid "Per up vote on your question"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:882
+msgctxt "Question2Answer admin"
+msgid "Per down vote on your question"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:883
+msgctxt "Question2Answer admin"
+msgid "Limit from up votes on each question"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:884
+msgctxt "Question2Answer admin"
+msgid "Limit from down votes on each question"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:885
+msgctxt "Question2Answer admin"
+msgid "Posting an answer"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:886
+msgctxt "Question2Answer admin"
+msgid "Having your answer selected as the best"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:887
+msgctxt "Question2Answer admin"
+msgid "Per up vote on your answer"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:888
+msgctxt "Question2Answer admin"
+msgid "Per down vote on your answer"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:889
+msgctxt "Question2Answer admin"
+msgid "Limit from up votes on each answer"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:890
+msgctxt "Question2Answer admin"
+msgid "Limit from down votes on each answer"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:891
+msgctxt "Question2Answer admin"
+msgid "Per up vote on your comment"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:892
+msgctxt "Question2Answer admin"
+msgid "Per down vote on your comment"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:893
+msgctxt "Question2Answer admin"
+msgid "Limit from up votes on each comment"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:894
+msgctxt "Question2Answer admin"
+msgid "Limit from down votes on each comment"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:895
+msgctxt "Question2Answer admin"
+msgid "Voting up a question"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:896
+msgctxt "Question2Answer admin"
+msgid "Voting down a question"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:897
+msgctxt "Question2Answer admin"
+msgid "Voting up an answer"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:898
+msgctxt "Question2Answer admin"
+msgid "Voting down an answer"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:899
+msgctxt "Question2Answer admin"
+msgid "Multiply all points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:900
+msgctxt "Question2Answer admin"
+msgid "Add for all users"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:901
+msgctxt "Question2Answer admin"
+msgid "Allow questions with no category"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:902
+msgctxt "Question2Answer admin"
+msgid "Allow questions with a category but no sub-category"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:903
+msgctxt "Question2Answer admin"
+msgid "User titles"
+msgstr ""
+
+#. translators: %s: name of a screen in the easyQ menu.
+#: includes/admin/class-q2a-guide.php:916
+#, php-format
+msgid "easyQ → %s"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:920
+msgid "easyQ → Posts, opened from an IP address"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:924
+#: includes/admin/class-user-fields-screen.php:100
+#: includes/admin/class-user-fields-screen.php:320
+msgid "User Fields"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:927
+msgid "Users → All Users, row action “Q&A Level”, and the section “Questions and answers” of each profile"
+msgstr ""
+
+#. translators: %s: name of a tab of the easyQ settings.
+#: includes/admin/class-q2a-guide.php:931
+#, php-format
+msgid "easyQ → Settings → %s"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:946
+msgid "In WordPress: Settings → General, Site Title"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:947
+msgid "In WordPress: Settings → General, Site Address (URL)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:948
+msgid "In WordPress: Settings → Permalinks"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:949
+msgid "In WordPress: Settings → General, Site Language, and the language in each user’s profile"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:950
+msgid "In WordPress: Appearance → Themes; a block theme fits every screen size"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:951
+msgid "In WordPress: follows the language of the site"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:952
+msgid "In WordPress: WordPress sends the emails; for SMTP, use a plugin that sends email"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:953
+msgid "In WordPress: users log in with their username or their email address"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:954
+msgid "In WordPress: usernames cannot be changed; the public name is the “Display name” in each user’s profile"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:955
+msgid "In WordPress: Settings → General, Membership, “Anyone can register”"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:956
+msgid "In WordPress: Settings → Discussion, Avatars"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:957
+msgid "In WordPress: Appearance → Editor, in the templates and template parts of the theme"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:958
+msgid "In WordPress: the Site Logo block in Appearance → Editor"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:959
+msgid "In WordPress: descriptions for search engines come from the theme or a plugin for search engines"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:960
+msgid "In WordPress: addresses never contain accents"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:961
+msgid "In WordPress: blocks in Appearance → Editor"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:962
+msgid "In WordPress: Pages, and the Navigation block in Appearance → Editor"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:963
+msgid "In WordPress: Plugins"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:964
+msgid "In WordPress: Users → All Users, view “Awaiting approval”"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:965
+#: includes/admin/class-q2a-guide.php:978
+msgid "Nothing to set: easyQ uses the object cache of WordPress"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:979
+msgid "Dropped: a job for caching or optimization plugins"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:980
+msgid "Dropped: code in the head of every page belongs to the theme or a plugin"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:981
+msgid "Dropped: search engines see what visitors see; the sitemaps and the search engine setting of WordPress decide what is indexed"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:982
+msgid "Always on: question pages carry structured data (JSON-LD)"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:983
+msgid "Planned as a separate add-on plugin: 1.0.0 uses the plain text field of the comment form of WordPress"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:984
+msgid "Left to a captcha plugin: easyQ has none of its own; such a plugin adds its field to the forms to ask, answer, comment and send feedback, and to the login and registration forms of WordPress, and decides when to ask"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:985
+msgid "Dropped: Question2Answer never shows it, as these lists need a level, not points"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:986
+msgid "Dropped: messages and wall posts are listed without avatars"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:999
+#: src/editor/inspector.js:42
+msgid "Avatar size"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:1000
+#: src/editor/inspector.js:55
+msgid "Number of questions"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:1001
+#: src/editor/inspector.js:75
+msgid "Number of links"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:1002
+#: src/editor/inspector.js:81
+msgid "Show vote buttons"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:1003
+msgid "Layout"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:1004
+msgid "placed in a template or not"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:1094
+msgid "Where the admin pages of Question2Answer are in WordPress:"
+msgstr ""
+
+#. translators: %s: list of admin pages of Question2Answer.
+#: includes/admin/class-q2a-guide.php:1105
+#, php-format
+msgid "The admin of Question2Answer had this here: %s."
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:1128
+msgid "Question2Answer had no admin page for this."
+msgstr ""
+
+#. translators: 1: name in Question2Answer, 2: where it is now.
+#: includes/admin/class-q2a-guide.php:1146
+#, php-format
+msgid "%1$s → %2$s"
+msgstr ""
+
+#: includes/admin/class-q2a-guide.php:1167
+msgid "Search with, once a plugin adds another search provider"
+msgstr ""
+
+#. translators: 1: name of a block, 2: name of its setting.
+#: includes/admin/class-q2a-guide.php:1178
+#, php-format
+msgid "Block “%1$s” in Appearance → Editor: %2$s"
+msgstr ""
+
 #: includes/admin/class-refusal.php:29
 msgid "You need a higher level of permission."
 msgstr ""
@@ -1431,7 +3318,7 @@ msgid "Newsletter"
 msgstr ""
 
 #: includes/admin/class-settings-layout.php:136
-#: includes/blocks/render/class-forms.php:649
+#: includes/blocks/render/class-forms.php:682
 msgid "Content"
 msgstr ""
 
@@ -1530,8 +3417,8 @@ msgstr ""
 
 #: includes/admin/class-settings-layout.php:196
 #: includes/blocks/class-layouts.php:308
-#: includes/blocks/render/class-forms.php:906
-#: includes/blocks/render/class-forms.php:914
+#: includes/blocks/render/class-forms.php:939
+#: includes/blocks/render/class-forms.php:947
 #: includes/blocks/render/class-widgets.php:97
 #: includes/frontend/class-navigation.php:75
 #: includes/settings/class-fields.php:577
@@ -1694,48 +3581,48 @@ msgstr ""
 msgid "The settings of the Q&A area, grouped in tabs. Permissions say who may ask, answer, vote and moderate; the other tabs set how the pages look and how easyQ treats spam and data."
 msgstr ""
 
-#: includes/admin/class-settings-screen.php:212
+#: includes/admin/class-settings-screen.php:213
 msgid "Settings sections"
 msgstr ""
 
-#: includes/admin/class-settings-screen.php:257
+#: includes/admin/class-settings-screen.php:258
 msgid "The newsletter is being sent."
 msgstr ""
 
-#: includes/admin/class-settings-screen.php:258
+#: includes/admin/class-settings-screen.php:259
 msgid "Sending was cancelled."
 msgstr ""
 
-#: includes/admin/class-settings-screen.php:259
+#: includes/admin/class-settings-screen.php:260
 msgid "The test email was sent to you."
 msgstr ""
 
-#: includes/admin/class-settings-screen.php:265
+#: includes/admin/class-settings-screen.php:266
 msgid "Send the newsletter"
 msgstr ""
 
 #. translators: 1: users handled, 2: all users who get it.
-#: includes/admin/class-settings-screen.php:272
+#: includes/admin/class-settings-screen.php:279
 #, php-format
 msgid "Sending: %1$s of %2$s user."
 msgid_plural "Sending: %1$s of %2$s users."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-settings-screen.php:273
+#: includes/admin/class-settings-screen.php:280
 msgid "The newsletter goes to the users who subscribed on their account page and confirmed it by email."
 msgstr ""
 
-#: includes/admin/class-settings-screen.php:284
-msgid "Send a test to me"
+#: includes/admin/class-settings-screen.php:292
+msgid "Send a Test to Me"
 msgstr ""
 
-#: includes/admin/class-settings-screen.php:286
-msgid "Cancel sending"
+#: includes/admin/class-settings-screen.php:294
+msgid "Cancel Sending"
 msgstr ""
 
-#: includes/admin/class-settings-screen.php:288
-msgid "Start sending"
+#: includes/admin/class-settings-screen.php:296
+msgid "Start Sending"
 msgstr ""
 
 #: includes/admin/class-tools-screen.php:117
@@ -1746,178 +3633,198 @@ msgstr ""
 msgid "Recalculate counts, points and the search index after an import or a change of settings. Each tool runs in batches until it is done."
 msgstr ""
 
-#: includes/admin/class-tools-screen.php:183
+#: includes/admin/class-tools-screen.php:184
 msgid "Sorry, you are not allowed to run the tools."
 msgstr ""
 
 #. translators: %s: name of a tool.
-#: includes/admin/class-tools-screen.php:237
+#: includes/admin/class-tools-screen.php:238
 #, php-format
 msgid "Finished: %s."
 msgstr ""
 
-#: includes/admin/class-tools-screen.php:247
+#: includes/admin/class-tools-screen.php:248
 msgid "These tools recalculate stored values and clean up the database. They can take a while on large sites; keep this page open until they are done."
 msgstr ""
 
-#: includes/admin/class-tools-screen.php:292
+#: includes/admin/class-tools-screen.php:293
 msgid "I understand that the posts are deleted for good."
 msgstr ""
 
-#: includes/admin/class-tools-screen.php:303
+#: includes/admin/class-tools-screen.php:304
 msgid "Run"
 msgstr ""
 
-#: includes/admin/class-tools-screen.php:303
+#: includes/admin/class-tools-screen.php:304
 msgid "Continue"
 msgstr ""
 
 #. translators: 1: number of the step, 2: number of steps, 3: items done, 4: items in the step.
-#: includes/admin/class-tools-screen.php:320
+#: includes/admin/class-tools-screen.php:321
 #: src/tools/index.js:35
 #, php-format,js-format
 msgid "Step %1$d of %2$d: %3$s of %4$s done."
 msgstr ""
 
-#: includes/admin/class-user-fields-list-table.php:56
+#: includes/admin/class-user-fields-list-table.php:58
 msgid "One line of text"
 msgstr ""
 
-#: includes/admin/class-user-fields-list-table.php:57
+#: includes/admin/class-user-fields-list-table.php:59
 msgid "Several lines of text"
 msgstr ""
 
-#: includes/admin/class-user-fields-list-table.php:58
+#: includes/admin/class-user-fields-list-table.php:60
 msgid "Web address"
 msgstr ""
 
-#: includes/admin/class-user-fields-list-table.php:80
-#: includes/admin/class-user-fields-screen.php:277
-#: includes/admin/class-user-fields-screen.php:323
+#: includes/admin/class-user-fields-list-table.php:91
+#: includes/admin/class-user-fields-screen.php:341
+#: includes/admin/class-user-fields-screen.php:420
 #: src/editor/inspector.js:72
 msgid "Label"
 msgstr ""
 
-#: includes/admin/class-user-fields-list-table.php:82
-#: includes/admin/class-user-fields-screen.php:283
-#: includes/admin/class-user-fields-screen.php:331
+#: includes/admin/class-user-fields-list-table.php:93
+#: includes/admin/class-user-fields-screen.php:347
+#: includes/admin/class-user-fields-screen.php:428
 msgid "Type"
 msgstr ""
 
-#: includes/admin/class-user-fields-list-table.php:83
-#: includes/admin/class-user-fields-screen.php:286
-#: includes/admin/class-user-fields-screen.php:335
+#: includes/admin/class-user-fields-list-table.php:94
+#: includes/admin/class-user-fields-screen.php:350
+#: includes/admin/class-user-fields-screen.php:432
 msgid "Visible to"
 msgstr ""
 
-#: includes/admin/class-user-fields-list-table.php:84
-#: includes/admin/class-user-fields-screen.php:342
+#: includes/admin/class-user-fields-list-table.php:95
+#: includes/admin/class-user-fields-screen.php:439
 msgid "Registration form"
 msgstr ""
 
-#: includes/admin/class-user-fields-list-table.php:94
-msgid "No profile fields yet."
+#: includes/admin/class-user-fields-list-table.php:105
+msgid "No user fields found."
 msgstr ""
 
-#: includes/admin/class-user-fields-list-table.php:189
+#: includes/admin/class-user-fields-list-table.php:218
 #: includes/health/class-site-health.php:352
 #: src/editor/inspector.js:260
 msgid "Yes"
 msgstr ""
 
-#: includes/admin/class-user-fields-list-table.php:189
+#: includes/admin/class-user-fields-list-table.php:218
 #: includes/health/class-site-health.php:352
 #: src/editor/inspector.js:261
 msgid "No"
 msgstr ""
 
-#: includes/admin/class-user-fields-screen.php:91
-#: includes/admin/class-user-fields-screen.php:266
-msgid "User Fields"
-msgstr ""
-
-#: includes/admin/class-user-fields-screen.php:137
+#: includes/admin/class-user-fields-screen.php:146
 msgid "Fields that users fill in on their profile, and optionally when they register. Who sees a field is set for each field."
 msgstr ""
 
-#: includes/admin/class-user-fields-screen.php:144
+#: includes/admin/class-user-fields-screen.php:154
 msgid "Filter user fields list"
 msgstr ""
 
-#: includes/admin/class-user-fields-screen.php:145
+#: includes/admin/class-user-fields-screen.php:155
 msgid "User fields list navigation"
 msgstr ""
 
-#: includes/admin/class-user-fields-screen.php:146
+#: includes/admin/class-user-fields-screen.php:156
 msgid "User fields list"
 msgstr ""
 
-#: includes/admin/class-user-fields-screen.php:173
+#: includes/admin/class-user-fields-screen.php:191
+#: includes/admin/class-user-fields-screen.php:207
 msgid "Sorry, you are not allowed to manage the user fields."
 msgstr ""
 
-#: includes/admin/class-user-fields-screen.php:268
+#: includes/admin/class-user-fields-screen.php:327
 msgid "Users fill in these fields in their profile. Name, email address, website and biography come from the WordPress profile."
 msgstr ""
 
-#: includes/admin/class-user-fields-screen.php:271
-#: includes/admin/class-user-fields-screen.php:291
+#: includes/admin/class-user-fields-screen.php:331
+msgid "Search User Fields"
+msgstr ""
+
+#: includes/admin/class-user-fields-screen.php:335
+#: includes/admin/class-user-fields-screen.php:355
 msgid "Add User Field"
 msgstr ""
 
-#: includes/admin/class-user-fields-screen.php:281
+#: includes/admin/class-user-fields-screen.php:345
 msgid "Lowercase letters, digits, hyphens and underscores; derived from the label if left empty. It cannot change later."
 msgstr ""
 
-#: includes/admin/class-user-fields-screen.php:312
+#: includes/admin/class-user-fields-screen.php:377
+msgid "Delete User Fields"
+msgstr ""
+
+#: includes/admin/class-user-fields-screen.php:379
+msgid "You have chosen this field for deletion:"
+msgid_plural "You have chosen these fields for deletion:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/admin/class-user-fields-screen.php:389
+#: includes/admin/class-user-fields-screen.php:446
+msgid "Deleting the field also deletes what users entered in it."
+msgid_plural "Deleting the fields also deletes what users entered in them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/admin/class-user-fields-screen.php:390
+#: includes/admin/class-user-fields-screen.php:451
+msgid "I understand that the field and its values are deleted for good."
+msgid_plural "I understand that the fields and their values are deleted for good."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/admin/class-user-fields-screen.php:409
 msgid "Edit User Field"
 msgstr ""
 
-#: includes/admin/class-user-fields-screen.php:314
+#: includes/admin/class-user-fields-screen.php:411
 msgid "← Back to User Fields"
 msgstr ""
 
-#: includes/admin/class-user-fields-screen.php:348
-#: includes/admin/class-user-fields-screen.php:364
+#: includes/admin/class-user-fields-screen.php:445
+#: includes/admin/class-user-fields-screen.php:453
 msgid "Delete User Field"
 msgstr ""
 
-#: includes/admin/class-user-fields-screen.php:349
-msgid "Deleting the field also deletes what users entered in it."
-msgstr ""
-
-#: includes/admin/class-user-fields-screen.php:358
-msgid "I understand that the field and its values are deleted for good."
-msgstr ""
-
-#: includes/admin/class-user-fields-screen.php:396
+#: includes/admin/class-user-fields-screen.php:504
 msgid "User field added."
 msgstr ""
 
-#: includes/admin/class-user-fields-screen.php:397
+#: includes/admin/class-user-fields-screen.php:505
 msgid "User field saved."
 msgstr ""
 
-#: includes/admin/class-user-fields-screen.php:398
+#: includes/admin/class-user-fields-screen.php:506
 msgid "User field deleted."
 msgstr ""
 
-#: includes/admin/class-user-fields-screen.php:399
+#: includes/admin/class-user-fields-screen.php:508
+msgid "User fields deleted."
+msgstr ""
+
+#: includes/admin/class-user-fields-screen.php:509
 #: includes/users/class-user-fields.php:159
 msgid "The field does not exist."
 msgstr ""
 
-#: includes/admin/class-user-fields-screen.php:413
+#: includes/admin/class-user-fields-screen.php:523
 msgid "The field could not be saved. Please correct the marked fields."
 msgstr ""
 
-#: includes/admin/class-user-fields-screen.php:499
+#: includes/admin/class-user-fields-screen.php:609
 msgid "Show on the registration form"
 msgstr ""
 
 #: includes/admin/class-user-levels-screen.php:68
 #: includes/admin/class-user-levels-screen.php:133
-#: includes/admin/class-user-levels-screen.php:177
+#: includes/admin/class-user-levels-screen.php:178
 msgid "Q&A Level"
 msgstr ""
 
@@ -1931,7 +3838,7 @@ msgstr ""
 msgid "The level of a user in the Q&A area, their levels in categories and their bonus points. A level in a category also applies to its subcategories. You can give levels up to your own, not to yourself, as you change roles on the users list."
 msgstr ""
 
-#: includes/admin/class-user-levels-screen.php:169
+#: includes/admin/class-user-levels-screen.php:170
 #: includes/rest/class-rest-errors.php:91
 #: includes/rest/class-rest-errors.php:92
 #: includes/rest/class-users-controller.php:355
@@ -1939,20 +3846,20 @@ msgid "Sorry, you are not allowed to edit this user."
 msgstr ""
 
 #. translators: %s: user name.
-#: includes/admin/class-user-levels-screen.php:232
+#: includes/admin/class-user-levels-screen.php:233
 #, php-format
 msgid "Q&A Level of %s"
 msgstr ""
 
-#: includes/admin/class-user-levels-screen.php:238
+#: includes/admin/class-user-levels-screen.php:239
 msgid "User updated."
 msgstr ""
 
-#: includes/admin/class-user-levels-screen.php:246
+#: includes/admin/class-user-levels-screen.php:247
 msgid "← Go to Users"
 msgstr ""
 
-#: includes/admin/class-user-levels-screen.php:252
+#: includes/admin/class-user-levels-screen.php:253
 msgid "Update User"
 msgstr ""
 
@@ -2155,277 +4062,277 @@ msgstr ""
 msgid "Email me if my question is answered or commented on"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:150
+#: includes/blocks/render/class-forms.php:151
 msgid "Ask the question"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:184
+#: includes/blocks/render/class-forms.php:185
 msgid "You can upload a profile picture once you have confirmed your email address."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:191
+#: includes/blocks/render/class-forms.php:192
 msgid "Send me the emails I asked for about my posts"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:199
+#: includes/blocks/render/class-forms.php:200
 msgid "Send me the newsletter"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:200
+#: includes/blocks/render/class-forms.php:201
 msgid "(waiting for your confirmation by email)"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:207
+#: includes/blocks/render/class-forms.php:208
 msgid "Allow other users to send me private messages"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:214
+#: includes/blocks/render/class-forms.php:215
 msgid "Allow other users to post on my wall"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:221
+#: includes/blocks/render/class-forms.php:222
 msgid "Change your name, email address or password"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:224
+#: includes/blocks/render/class-forms.php:225
 msgid "Save profile"
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/blocks/render/class-forms.php:252
+#: includes/blocks/render/class-forms.php:253
 #, php-format
 msgid "Your feedback or suggestion for %s"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:260
-#: includes/blocks/render/class-forms.php:662
-#: includes/blocks/render/class-forms.php:1008
+#: includes/blocks/render/class-forms.php:261
+#: includes/blocks/render/class-forms.php:695
+#: includes/blocks/render/class-forms.php:1041
 msgid "Your name (optional)"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:261
+#: includes/blocks/render/class-forms.php:262
 msgid "Your email address (optional)"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:263
+#: includes/blocks/render/class-forms.php:265
 #: includes/blocks/render/class-widgets.php:109
 msgid "Send feedback"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:287
+#: includes/blocks/render/class-forms.php:289
 msgid "Do you want to get the newsletter?"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:288
+#: includes/blocks/render/class-forms.php:290
 msgid "Confirm the newsletter"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:297
-#: includes/blocks/render/class-forms.php:320
+#: includes/blocks/render/class-forms.php:299
+#: includes/blocks/render/class-forms.php:322
 #: includes/newsletter/class-newsletter.php:244
 #: includes/rest/class-unsubscribe-controller.php:116
 #: includes/rest/class-unsubscribe-controller.php:145
 msgid "This link is not valid."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:303
+#: includes/blocks/render/class-forms.php:305
 msgid "Do you want to stop the newsletter?"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:304
+#: includes/blocks/render/class-forms.php:306
 msgid "Stop the newsletter"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:327
+#: includes/blocks/render/class-forms.php:329
 msgid "Do you want emails about the answers and comments to this post?"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:328
+#: includes/blocks/render/class-forms.php:330
 msgid "Confirm the emails"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:340
+#: includes/blocks/render/class-forms.php:342
 msgid "Do you want to stop the emails about this post?"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:341
+#: includes/blocks/render/class-forms.php:343
 msgid "Stop the emails"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:358
+#: includes/blocks/render/class-forms.php:360
 msgid "Your current avatar"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:361
+#: includes/blocks/render/class-forms.php:363
 msgid "Remove the uploaded image and use the default avatar"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:368
+#: includes/blocks/render/class-forms.php:370
 msgid "Upload a new avatar"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:372
+#: includes/blocks/render/class-forms.php:374
 msgid "JPEG, PNG, GIF or WebP. The image is cropped to a square."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:428
-#: includes/blocks/render/class-forms.php:435
+#: includes/blocks/render/class-forms.php:430
+#: includes/blocks/render/class-forms.php:438
 msgid "Your answer"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:429
+#: includes/blocks/render/class-forms.php:431
 msgid "Email me if my answer is selected or commented on"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:430
-#: includes/blocks/render/class-forms.php:446
+#: includes/blocks/render/class-forms.php:433
+#: includes/blocks/render/class-forms.php:449
 msgctxt "verb"
 msgid "Answer"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:528
+#: includes/blocks/render/class-forms.php:531
 msgid "Your comment"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:529
+#: includes/blocks/render/class-forms.php:532
 msgid "Email me if a comment is added after mine"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:530
+#: includes/blocks/render/class-forms.php:534
 msgid "Add comment"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:553
+#: includes/blocks/render/class-forms.php:557
 msgid "Add a comment"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:588
+#: includes/blocks/render/class-forms.php:621
 msgctxt "verb"
 msgid "Reply"
 msgstr ""
 
 #. translators: %s: comment author name.
-#: includes/blocks/render/class-forms.php:597
+#: includes/blocks/render/class-forms.php:630
 #, php-format
 msgid "Reply to %s"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:611
+#: includes/blocks/render/class-forms.php:644
 msgid "What is your question?"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:613
+#: includes/blocks/render/class-forms.php:646
 #: includes/blocks/render/class-widgets.php:96
 #: includes/frontend/class-navigation.php:71
 msgid "Ask a question"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:613
+#: includes/blocks/render/class-forms.php:646
 msgid "Ask"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:629
+#: includes/blocks/render/class-forms.php:662
 msgid "Search questions"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:629
+#: includes/blocks/render/class-forms.php:662
 msgctxt "submit button"
 msgid "Search"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:668
+#: includes/blocks/render/class-forms.php:701
 msgid "Do not show that the post was edited"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:675
+#: includes/blocks/render/class-forms.php:708
 msgid "Save changes"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:691
+#: includes/blocks/render/class-forms.php:724
 #: includes/privacy/class-post-data.php:115
 msgid "Extra information"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:707
+#: includes/blocks/render/class-forms.php:740
 #: includes/privacy/class-post-data.php:540
 msgid "Reason for closing"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:708
+#: includes/blocks/render/class-forms.php:741
 msgid "Or: number of the question this one duplicates"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:714
+#: includes/blocks/render/class-forms.php:747
 msgid "Close this question"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:715
+#: includes/blocks/render/class-forms.php:748
 msgid "Close question"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:806
+#: includes/blocks/render/class-forms.php:839
 msgid "The server did not answer as expected. What you wrote is still in the form; please check the page and try again."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:950
+#: includes/blocks/render/class-forms.php:983
 msgid "— Select a category —"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1004
+#: includes/blocks/render/class-forms.php:1037
 #: includes/privacy/class-post-data.php:121
 msgid "Email address for notifications"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1015
+#: includes/blocks/render/class-forms.php:1048
 msgid "Posting without an account stores a cookie in your browser, so you can edit your post later."
 msgstr ""
 
 #. translators: %s: address of the privacy policy.
-#: includes/blocks/render/class-forms.php:1019
+#: includes/blocks/render/class-forms.php:1052
 #, php-format
 msgid "Posting without an account stores a cookie in your browser, so you can edit your post later. See the <a href=\"%s\">privacy policy</a>."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1033
+#: includes/blocks/render/class-forms.php:1066
 msgid "Remember me in this browser, so I can edit my post later."
 msgstr ""
 
 #. translators: 1: address of the login page, 2: address of the registration page.
-#: includes/blocks/render/class-forms.php:1076
+#: includes/blocks/render/class-forms.php:1109
 #, php-format
 msgid "<a href=\"%1$s\">Log in</a> or <a href=\"%2$s\">register</a> to take part."
 msgstr ""
 
 #. translators: %s: address of the login page.
-#: includes/blocks/render/class-forms.php:1078
+#: includes/blocks/render/class-forms.php:1111
 #, php-format
 msgid "<a href=\"%s\">Log in</a> to take part."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1085
+#: includes/blocks/render/class-forms.php:1118
 msgid "Please confirm your email address to take part."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1086
+#: includes/blocks/render/class-forms.php:1119
 msgid "Your account must be approved by a moderator before you can take part."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1087
+#: includes/blocks/render/class-forms.php:1120
 #: includes/rest/class-rest-errors.php:47
 msgid "Your account is blocked."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1088
+#: includes/blocks/render/class-forms.php:1121
 msgid "Posting is not possible from your IP address."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1089
+#: includes/blocks/render/class-forms.php:1122
 #: includes/messages/class-messages.php:542
 #: includes/rest/class-rest-errors.php:49
 msgid "You have reached the limit for this hour. Please try again later."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1090
+#: includes/blocks/render/class-forms.php:1123
 #: includes/messages/class-messages.php:546
 #: includes/rest/class-rest-errors.php:118
 msgid "Sorry, you are not allowed to do that."
@@ -2462,12 +4369,6 @@ msgstr ""
 #: includes/blocks/render/class-messages-render.php:80
 #: includes/mail/class-templates.php:313
 msgid "Post on the wall"
-msgstr ""
-
-#: includes/blocks/render/class-messages-render.php:90
-#: includes/blocks/render/class-messages-render.php:205
-#: includes/blocks/render/class-post-fields.php:646
-msgid "Delete"
 msgstr ""
 
 #. translators: %s: user name.
@@ -3002,11 +4903,6 @@ msgstr ""
 msgid "Delete or move the subcategories first."
 msgstr ""
 
-#: includes/categories/class-categories.php:485
-#: includes/categories/class-categories.php:522
-msgid "The posts cannot be moved to this category."
-msgstr ""
-
 #: includes/categories/class-categories.php:600
 msgid "Please choose a category."
 msgstr ""
@@ -3115,23 +5011,23 @@ msgstr ""
 msgid "Sorry, you cannot send feedback at the moment."
 msgstr ""
 
-#: includes/feedback/class-feedback.php:107
+#: includes/feedback/class-feedback.php:100
 msgid "Please write your feedback."
 msgstr ""
 
 #. translators: %d: number of characters.
-#: includes/feedback/class-feedback.php:110
+#: includes/feedback/class-feedback.php:103
 #: includes/messages/class-messages.php:592
 #, php-format
 msgid "Please shorten the message to %d characters."
 msgstr ""
 
-#: includes/feedback/class-feedback.php:113
+#: includes/feedback/class-feedback.php:106
 #: includes/posts/class-post-validator.php:195
 msgid "Please enter a valid email address."
 msgstr ""
 
-#: includes/feedback/class-feedback.php:152
+#: includes/feedback/class-feedback.php:171
 msgid "The feedback could not be sent. Please try again later."
 msgstr ""
 
@@ -3228,25 +5124,25 @@ msgid "Thank you! Your post will be published once a moderator approved it."
 msgstr ""
 
 #. translators: %s: largest size of a file, e.g. 2 MB.
-#: includes/frontend/class-form-handler.php:173
+#: includes/frontend/class-form-handler.php:192
 #, php-format
 msgid "The form was too large to be sent. Files can be at most %s."
 msgstr ""
 
-#: includes/frontend/class-form-handler.php:226
+#: includes/frontend/class-form-handler.php:245
 msgid "The form could not be sent"
 msgstr ""
 
-#: includes/frontend/class-form-handler.php:266
+#: includes/frontend/class-form-handler.php:285
 msgid "The form has expired. Please try again."
 msgstr ""
 
-#: includes/frontend/class-form-handler.php:346
+#: includes/frontend/class-form-handler.php:368
 #: includes/posts/class-post-validator.php:226
 msgid "Please fill in this field."
 msgstr ""
 
-#: includes/frontend/class-form-handler.php:352
+#: includes/frontend/class-form-handler.php:374
 msgid "Please check the form."
 msgstr ""
 
@@ -5464,15 +7360,15 @@ msgstr ""
 msgid "This question cannot be answered."
 msgstr ""
 
-#: includes/rest/class-answers-controller.php:259
+#: includes/rest/class-answers-controller.php:272
 msgid "The answer could not be saved."
 msgstr ""
 
-#: includes/rest/class-answers-controller.php:286
+#: includes/rest/class-answers-controller.php:299
 msgid "Whether to hide that the answer was edited."
 msgstr ""
 
-#: includes/rest/class-answers-controller.php:395
+#: includes/rest/class-answers-controller.php:408
 msgid "The comment must belong to the question or another of its answers that may get comments."
 msgstr ""
 
@@ -5528,11 +7424,11 @@ msgstr ""
 msgid "Comments are not possible on this post."
 msgstr ""
 
-#: includes/rest/class-comments-controller.php:227
+#: includes/rest/class-comments-controller.php:241
 msgid "The comment could not be saved."
 msgstr ""
 
-#: includes/rest/class-comments-controller.php:254
+#: includes/rest/class-comments-controller.php:268
 msgid "Whether to hide that the comment was edited."
 msgstr ""
 
@@ -5762,7 +7658,7 @@ msgid "Actions the current user can perform on the post."
 msgstr ""
 
 #: includes/rest/class-post-schema.php:152
-#: includes/rest/class-questions-controller.php:510
+#: includes/rest/class-questions-controller.php:525
 msgid "Title of the question."
 msgstr ""
 
@@ -5850,47 +7746,47 @@ msgstr ""
 msgid "Questions can only follow on from visible answers."
 msgstr ""
 
-#: includes/rest/class-questions-controller.php:300
+#: includes/rest/class-questions-controller.php:315
 msgid "Whether to hide that the question was edited."
 msgstr ""
 
-#: includes/rest/class-questions-controller.php:453
+#: includes/rest/class-questions-controller.php:468
 msgid "Which questions to list and how to sort them; `favorites` lists the favorites of the current user."
 msgstr ""
 
-#: includes/rest/class-questions-controller.php:459
+#: includes/rest/class-questions-controller.php:474
 msgid "Only questions in this category and its subcategories."
 msgstr ""
 
-#: includes/rest/class-questions-controller.php:463
+#: includes/rest/class-questions-controller.php:478
 msgid "Only questions with this tag."
 msgstr ""
 
-#: includes/rest/class-questions-controller.php:467
+#: includes/rest/class-questions-controller.php:482
 msgid "Only questions by this user."
 msgstr ""
 
-#: includes/rest/class-questions-controller.php:471
+#: includes/rest/class-questions-controller.php:486
 msgid "Only questions that match these words, best match first, as the search page finds them."
 msgstr ""
 
-#: includes/rest/class-questions-controller.php:516
+#: includes/rest/class-questions-controller.php:531
 msgid "Tags, as an array or as text entered by a user."
 msgstr ""
 
-#: includes/rest/class-questions-controller.php:521
+#: includes/rest/class-questions-controller.php:536
 msgid "Category ID."
 msgstr ""
 
-#: includes/rest/class-questions-controller.php:525
+#: includes/rest/class-questions-controller.php:540
 msgid "Value of the extra question field."
 msgstr ""
 
-#: includes/rest/class-questions-controller.php:532
+#: includes/rest/class-questions-controller.php:547
 msgid "Answer the new question follows on from."
 msgstr ""
 
-#: includes/rest/class-questions-controller.php:556
+#: includes/rest/class-questions-controller.php:571
 msgid "The question could not be saved."
 msgstr ""
 
@@ -8101,10 +9997,6 @@ msgstr ""
 msgid "Show avatar"
 msgstr ""
 
-#: src/editor/inspector.js:42
-msgid "Avatar size"
-msgstr ""
-
 #: src/editor/inspector.js:43
 msgid "Show title"
 msgstr ""
@@ -8139,10 +10031,6 @@ msgstr ""
 
 #: src/editor/inspector.js:51
 msgid "Only subcategories of the current category"
-msgstr ""
-
-#: src/editor/inspector.js:55
-msgid "Number of questions"
 msgstr ""
 
 #: src/editor/inspector.js:56
@@ -8209,10 +10097,6 @@ msgstr ""
 msgid "Button position"
 msgstr ""
 
-#: src/editor/inspector.js:75
-msgid "Number of links"
-msgstr ""
-
 #: src/editor/inspector.js:76
 msgid "Show hierarchy"
 msgstr ""
@@ -8231,10 +10115,6 @@ msgstr ""
 
 #: src/editor/inspector.js:80
 msgid "Shown rows"
-msgstr ""
-
-#: src/editor/inspector.js:81
-msgid "Show vote buttons"
 msgstr ""
 
 #: src/editor/inspector.js:92

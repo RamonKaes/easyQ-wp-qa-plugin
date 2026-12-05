@@ -43,32 +43,32 @@ msgstr "Ramon Kaes"
 msgid "https://github.com/RamonKaes"
 msgstr "https://github.com/RamonKaes"
 
-#: includes/admin/class-categories-list-table.php:76
-#: includes/admin/class-categories-screen.php:337
-#: includes/admin/class-categories-screen.php:400
-#: includes/admin/class-user-fields-list-table.php:81
-#: includes/admin/class-user-fields-screen.php:280
-#: includes/admin/class-user-fields-screen.php:328
+#: includes/admin/class-categories-list-table.php:114
+#: includes/admin/class-categories-screen.php:415
+#: includes/admin/class-categories-screen.php:534
+#: includes/admin/class-user-fields-list-table.php:92
+#: includes/admin/class-user-fields-screen.php:344
+#: includes/admin/class-user-fields-screen.php:425
 #: includes/privacy/class-post-data.php:108
 msgid "Name"
 msgstr "Nome"
 
-#: includes/admin/class-categories-list-table.php:77
-#: includes/admin/class-categories-screen.php:347
-#: includes/admin/class-categories-screen.php:426
+#: includes/admin/class-categories-list-table.php:115
+#: includes/admin/class-categories-screen.php:425
+#: includes/admin/class-categories-screen.php:560
 msgid "Description"
 msgstr "Descrição"
 
-#: includes/admin/class-categories-list-table.php:78
-#: includes/admin/class-categories-screen.php:338
-#: includes/admin/class-categories-screen.php:403
+#: includes/admin/class-categories-list-table.php:116
+#: includes/admin/class-categories-screen.php:416
+#: includes/admin/class-categories-screen.php:537
 msgid "Slug"
 msgstr "Slug"
 
-#: includes/admin/class-categories-list-table.php:79
-#: includes/admin/class-categories-screen.php:437
-#: includes/admin/class-dashboard-screen.php:115
-#: includes/admin/class-points-screen.php:156
+#: includes/admin/class-categories-list-table.php:117
+#: includes/admin/class-categories-screen.php:571
+#: includes/admin/class-dashboard-screen.php:117
+#: includes/admin/class-points-screen.php:158
 #: includes/admin/class-posts-list-table.php:296
 #: includes/admin/class-settings-layout.php:286
 #: includes/blocks/class-layouts.php:304
@@ -88,49 +88,65 @@ msgstr "Slug"
 msgid "Questions"
 msgstr "Perguntas"
 
-#: includes/admin/class-categories-list-table.php:89
-msgid "No categories yet. To get started, add the first category."
-msgstr "Ainda não há categorias. Para começar, adicione a primeira categoria."
+#: includes/admin/class-categories-list-table.php:127
+msgid "No categories found."
+msgstr "Nenhuma categoria foi encontrada."
+
+#: includes/admin/class-categories-list-table.php:138
+#: includes/admin/class-user-fields-list-table.php:116
+#: includes/blocks/render/class-messages-render.php:90
+#: includes/blocks/render/class-messages-render.php:205
+#: includes/blocks/render/class-post-fields.php:646
+msgid "Delete"
+msgstr "Excluir"
+
+#. translators: Hidden accessibility text. %s: name of the item, e.g. a category or a field.
+#: includes/admin/class-categories-list-table.php:160
+#: includes/admin/class-user-fields-list-table.php:132
+#, php-format
+msgid "Select %s"
+msgstr "Selecionar %s"
 
 #. translators: %s: name of the item, e.g. a category, an email or a field.
-#: includes/admin/class-categories-list-table.php:199
+#: includes/admin/class-categories-list-table.php:262
 #: includes/admin/class-email-templates-list-table.php:114
-#: includes/admin/class-user-fields-list-table.php:137
+#: includes/admin/class-user-fields-list-table.php:166
 #, php-format
 msgid "Edit “%s”"
 msgstr "Editar “%s”"
 
-#: includes/admin/class-categories-list-table.php:200
+#: includes/admin/class-categories-list-table.php:263
 #: includes/admin/class-email-templates-list-table.php:115
-#: includes/admin/class-user-fields-list-table.php:138
+#: includes/admin/class-user-fields-list-table.php:167
 #: includes/blocks/render/class-post-fields.php:613
 msgid "Edit"
 msgstr "Editar"
 
 #. translators: %s: category name.
-#: includes/admin/class-categories-list-table.php:209
+#: includes/admin/class-categories-list-table.php:272
 #, php-format
 msgid "Add a subcategory to “%s”"
 msgstr "Adicionar uma subcategoria a “%s”"
 
-#: includes/admin/class-categories-list-table.php:210
-#: includes/admin/class-categories-screen.php:455
+#: includes/admin/class-categories-list-table.php:273
+#: includes/admin/class-categories-screen.php:589
 msgid "Add subcategory"
 msgstr "Adicionar subcategoria"
 
 #. translators: %s: category name.
-#: includes/admin/class-categories-list-table.php:218
+#: includes/admin/class-categories-list-table.php:281
 #, php-format
 msgid "View “%s”"
 msgstr "Ver “%s”"
 
-#: includes/admin/class-categories-list-table.php:219
+#: includes/admin/class-categories-list-table.php:282
 #: includes/admin/class-posts-list-table.php:565
 msgid "View"
 msgstr "Ver"
 
-#: includes/admin/class-categories-screen.php:99
-#: includes/admin/class-categories-screen.php:310
+#: includes/admin/class-categories-screen.php:110
+#: includes/admin/class-categories-screen.php:378
+#: includes/admin/class-q2a-guide.php:921
 #: includes/admin/class-settings-layout.php:188
 #: includes/blocks/class-layouts.php:310
 #: includes/blocks/render/class-widgets.php:98
@@ -141,116 +157,187 @@ msgstr "Ver"
 msgid "Categories"
 msgstr "Categorias"
 
-#: includes/admin/class-categories-screen.php:144
-#: includes/admin/class-dashboard-screen.php:75
+#: includes/admin/class-categories-screen.php:155
+#: includes/admin/class-dashboard-screen.php:76
 #: includes/admin/class-email-templates-screen.php:109
 #: includes/admin/class-network-removal-screen.php:149
 #: includes/admin/class-points-screen.php:122
-#: includes/admin/class-points-screen.php:138
+#: includes/admin/class-points-screen.php:139
 #: includes/admin/class-posts-screen.php:213
 #: includes/admin/class-settings-screen.php:83
 #: includes/admin/class-tools-screen.php:133
-#: includes/admin/class-user-fields-screen.php:136
+#: includes/admin/class-user-fields-screen.php:145
 #: includes/admin/class-user-levels-screen.php:161
 msgid "Overview"
 msgstr "Visão geral"
 
-#: includes/admin/class-categories-screen.php:145
+#: includes/admin/class-categories-screen.php:156
 msgid ""
 "Categories sort the questions. Each has a slug for its address and may have subcategories; deleting a category moves its questions to the category you choose."
 msgstr ""
 "As categorias organizam as perguntas. Cada uma tem um slug para o seu endereço e pode ter subcategorias; ao excluir uma categoria, as perguntas dela são movidas para a categoria que você escolher."
 
-#: includes/admin/class-categories-screen.php:152
+#: includes/admin/class-categories-screen.php:164
 msgid "Filter categories list"
 msgstr "Filtrar lista de categorias"
 
-#: includes/admin/class-categories-screen.php:153
+#: includes/admin/class-categories-screen.php:165
 msgid "Categories list navigation"
 msgstr "Navegação da listas de categorias"
 
-#: includes/admin/class-categories-screen.php:154
+#: includes/admin/class-categories-screen.php:166
 msgid "Categories list"
 msgstr "Lista de categorias"
 
-#: includes/admin/class-categories-screen.php:181
+#: includes/admin/class-categories-screen.php:201
+#: includes/admin/class-categories-screen.php:217
 msgid "Sorry, you are not allowed to manage categories."
 msgstr "Sem permissão para gerenciar categorias."
 
-#: includes/admin/class-categories-screen.php:237
-#: includes/admin/class-tools-screen.php:296
-#: includes/admin/class-user-fields-screen.php:221
+#: includes/admin/class-categories-screen.php:273
+#: includes/admin/class-categories-screen.php:287
+#: includes/admin/class-tools-screen.php:297
+#: includes/admin/class-user-fields-screen.php:255
+#: includes/admin/class-user-fields-screen.php:268
 msgid "Please confirm first."
 msgstr "Confirme primeiro."
 
-#: includes/admin/class-categories-screen.php:263
-#: includes/admin/class-user-fields-screen.php:225
+#: includes/admin/class-categories-screen.php:292
+#: includes/categories/class-categories.php:485
+#: includes/categories/class-categories.php:522
+msgid "The posts cannot be moved to this category."
+msgstr "Os posts não podem ser movidos para esta categoria."
+
+#: includes/admin/class-categories-screen.php:324
+#: includes/admin/class-user-fields-screen.php:272
 msgid "Unknown action."
 msgstr "Ação desconhecida."
 
+#. translators: %s: Search query.
+#. translators: %s: search terms.
+#: includes/admin/class-categories-screen.php:381
+#: includes/admin/class-posts-screen.php:375
+#: includes/admin/class-user-fields-screen.php:323
+#, php-format
+msgid "Search results for: %s"
+msgstr "Resultados da pesquisa por: %s"
+
+#: includes/admin/class-categories-screen.php:388
+msgid "Search Categories"
+msgstr "Pesquisar categorias"
+
 #. translators: %s: number of questions.
-#: includes/admin/class-categories-screen.php:317
-#: includes/admin/class-categories-screen.php:503
+#: includes/admin/class-categories-screen.php:395
+#: includes/admin/class-categories-screen.php:637
 #, php-format
 msgid "%s question has no category."
 msgid_plural "%s questions have no category."
 msgstr[0] "%s pergunta não tem categoria."
 msgstr[1] "%s perguntas não têm categoria."
 
-#: includes/admin/class-categories-screen.php:324
+#: includes/admin/class-categories-screen.php:402
 msgid "Move them to a category"
 msgstr "Mover para uma categoria"
 
-#: includes/admin/class-categories-screen.php:332
-#: includes/admin/class-categories-screen.php:348
+#: includes/admin/class-categories-screen.php:410
+#: includes/admin/class-categories-screen.php:426
 msgid "Add Category"
 msgstr "Adicionar categoria"
 
-#: includes/admin/class-categories-screen.php:338
-#: includes/admin/class-categories-screen.php:404
+#: includes/admin/class-categories-screen.php:416
+#: includes/admin/class-categories-screen.php:538
 msgid ""
 "The address part of the category page. Derived from the name if left empty."
 msgstr ""
 "A parte do endereço da página da categoria. Se ficar vazio, é derivado do nome."
 
-#: includes/admin/class-categories-screen.php:341
-#: includes/admin/class-categories-screen.php:408
+#: includes/admin/class-categories-screen.php:419
+#: includes/admin/class-categories-screen.php:542
 msgid "Parent Category"
 msgstr "Categoria ascendente"
 
-#: includes/admin/class-categories-screen.php:342
-#: includes/admin/class-categories-screen.php:410
+#: includes/admin/class-categories-screen.php:420
+#: includes/admin/class-categories-screen.php:544
 msgid "None (top level)"
 msgstr "Nenhuma (nível superior)"
 
 #. translators: %d: maximum depth.
-#: includes/admin/class-categories-screen.php:344
+#: includes/admin/class-categories-screen.php:422
 #, php-format
 msgid "Categories can be nested up to %d levels deep."
 msgstr "As categorias podem ser aninhadas em até %d níveis."
 
-#: includes/admin/class-categories-screen.php:372
+#: includes/admin/class-categories-screen.php:448
+msgid "Delete Categories"
+msgstr "Excluir categorias"
+
+#: includes/admin/class-categories-screen.php:450
+msgid "You have chosen this category for deletion:"
+msgid_plural "You have chosen these categories for deletion:"
+msgstr[0] "Você escolheu esta categoria para exclusão:"
+msgstr[1] "Você escolheu estas categorias para exclusão:"
+
+#: includes/admin/class-categories-screen.php:459
+#: includes/admin/class-categories-screen.php:599
+msgid "This category cannot be deleted because it has subcategories."
+msgstr "Esta categoria não pode ser excluída porque tem subcategorias."
+
+#: includes/admin/class-categories-screen.php:473
+#: includes/admin/class-categories-screen.php:609
+msgid "Move its questions to"
+msgid_plural "Move their questions to"
+msgstr[0] "Mover as perguntas dela para"
+msgstr[1] "Mover as perguntas delas para"
+
+#: includes/admin/class-categories-screen.php:476
+#: includes/admin/class-categories-screen.php:612
+#: includes/admin/class-posts-list-table.php:502
+msgid "No category"
+msgstr "Sem categoria"
+
+#: includes/admin/class-categories-screen.php:479
+#: includes/admin/class-categories-screen.php:615
+msgid "I understand that the category is deleted for good."
+msgid_plural "I understand that the categories are deleted for good."
+msgstr[0] "Entendo que a categoria será excluída definitivamente."
+msgstr[1] "Entendo que as categorias serão excluídas definitivamente."
+
+#: includes/admin/class-categories-screen.php:485
+#: includes/admin/class-user-fields-screen.php:393
+msgid "Confirm Deletion"
+msgstr "Confirmar exclusão"
+
+#: includes/admin/class-categories-screen.php:488
+#: includes/admin/class-categories-screen.php:669
+#: includes/admin/class-points-screen.php:239
+#: includes/admin/class-user-fields-screen.php:394
+#: includes/blocks/render/class-forms.php:706
+#: includes/blocks/render/class-forms.php:742
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: includes/admin/class-categories-screen.php:506
 msgid "Edit Category"
 msgstr "Editar categoria"
 
 #. translators: %s: number of questions.
-#: includes/admin/class-categories-screen.php:380
+#: includes/admin/class-categories-screen.php:514
 #, php-format
 msgid "%s question in this category has no subcategory."
 msgid_plural "%s questions in this category have no subcategory."
 msgstr[0] "%s pergunta desta categoria não tem subcategoria."
 msgstr[1] "%s perguntas desta categoria não têm subcategoria."
 
-#: includes/admin/class-categories-screen.php:387
+#: includes/admin/class-categories-screen.php:521
 msgid "Move them to a subcategory"
 msgstr "Mover para uma subcategoria"
 
-#: includes/admin/class-categories-screen.php:392
+#: includes/admin/class-categories-screen.php:526
 msgid "← Back to Categories"
 msgstr "← Voltar para categorias"
 
 #. translators: %d: maximum depth.
-#: includes/admin/class-categories-screen.php:413
+#: includes/admin/class-categories-screen.php:547
 #, php-format
 msgid ""
 "Categories can be nested up to %d level deep, so some categories are not offered. A moved category goes to the end of its new siblings."
@@ -261,73 +348,56 @@ msgstr[0] ""
 msgstr[1] ""
 "As categorias podem ser aninhadas em até %d níveis, por isso algumas categorias não são oferecidas. Uma categoria movida vai para o final das categorias do mesmo nível no novo local."
 
-#: includes/admin/class-categories-screen.php:419
-#: includes/admin/class-user-fields-screen.php:339
+#: includes/admin/class-categories-screen.php:553
+#: includes/admin/class-user-fields-screen.php:436
 msgid "Position"
 msgstr "Posição"
 
 #. translators: %s: number of questions.
-#: includes/admin/class-categories-screen.php:442
+#: includes/admin/class-categories-screen.php:576
 #, php-format
 msgid "%s question, including subcategories"
 msgid_plural "%s questions, including subcategories"
 msgstr[0] "%s pergunta, incluindo subcategorias"
 msgstr[1] "%s perguntas, incluindo subcategorias"
 
-#: includes/admin/class-categories-screen.php:446
+#: includes/admin/class-categories-screen.php:580
 msgid "Subcategories"
 msgstr "Subcategorias"
 
 #. translators: %d: maximum depth.
-#: includes/admin/class-categories-screen.php:448
+#: includes/admin/class-categories-screen.php:582
 #, php-format
 msgid ""
 "This category cannot have subcategories because it is already %d levels down."
 msgstr ""
 "Esta categoria não pode ter subcategorias porque já está %d níveis abaixo."
 
-#: includes/admin/class-categories-screen.php:454
+#: includes/admin/class-categories-screen.php:588
 msgid "None"
 msgstr "Nenhum"
 
-#: includes/admin/class-categories-screen.php:460
-#: includes/admin/class-user-fields-screen.php:345
+#: includes/admin/class-categories-screen.php:594
+#: includes/admin/class-user-fields-screen.php:442
 msgid "Update"
 msgstr "Atualizar"
 
-#: includes/admin/class-categories-screen.php:463
-#: includes/admin/class-categories-screen.php:483
+#: includes/admin/class-categories-screen.php:597
+#: includes/admin/class-categories-screen.php:617
 msgid "Delete Category"
 msgstr "Excluir categoria"
 
-#: includes/admin/class-categories-screen.php:465
-msgid "This category cannot be deleted because it has subcategories."
-msgstr "Esta categoria não pode ser excluída porque tem subcategorias."
-
-#: includes/admin/class-categories-screen.php:475
-msgid "Move its questions to"
-msgstr "Mover as perguntas dela para"
-
-#: includes/admin/class-categories-screen.php:478
-#: includes/admin/class-posts-list-table.php:502
-msgid "No category"
-msgstr "Sem categoria"
-
-#: includes/admin/class-categories-screen.php:481
-msgid "I understand that the category is deleted for good."
-msgstr "Entendo que a categoria será excluída definitivamente."
-
-#: includes/admin/class-categories-screen.php:497
-#: includes/admin/class-categories-screen.php:534
+#: includes/admin/class-categories-screen.php:631
+#: includes/admin/class-categories-screen.php:668
 msgid "Move Questions"
 msgstr "Mover perguntas"
 
-#: includes/admin/class-categories-screen.php:504
+#: includes/admin/class-categories-screen.php:638
 msgid "Move questions without a category to"
 msgstr "Mover perguntas sem categoria para"
 
 #. translators: 1: number of questions, 2: category name.
-#: includes/admin/class-categories-screen.php:509
+#: includes/admin/class-categories-screen.php:643
 #, php-format
 msgid "%1$s question in “%2$s” has no subcategory."
 msgid_plural "%1$s questions in “%2$s” have no subcategory."
@@ -335,35 +405,32 @@ msgstr[0] "%1$s pergunta em “%2$s” não tem subcategoria."
 msgstr[1] "%1$s perguntas em “%2$s” não têm subcategoria."
 
 #. translators: %s: category name.
-#: includes/admin/class-categories-screen.php:511
+#: includes/admin/class-categories-screen.php:645
 #, php-format
 msgid "Move questions in “%s” without a subcategory to"
 msgstr "Mover perguntas de “%s” sem subcategoria para"
 
-#: includes/admin/class-categories-screen.php:535
-#: includes/admin/class-points-screen.php:237
-#: includes/blocks/render/class-forms.php:673
-#: includes/blocks/render/class-forms.php:709
-msgid "Cancel"
-msgstr "Cancelar"
-
-#: includes/admin/class-categories-screen.php:548
+#: includes/admin/class-categories-screen.php:682
 msgid "Category added."
 msgstr "Categoria adicionada."
 
-#: includes/admin/class-categories-screen.php:549
+#: includes/admin/class-categories-screen.php:683
 msgid "Category saved."
 msgstr "Categoria salva."
 
-#: includes/admin/class-categories-screen.php:550
+#: includes/admin/class-categories-screen.php:684
 msgid "Category deleted."
 msgstr "Categoria excluída."
 
-#: includes/admin/class-categories-screen.php:551
+#: includes/admin/class-categories-screen.php:686
+msgid "Categories deleted."
+msgstr "Categorias excluídas."
+
+#: includes/admin/class-categories-screen.php:687
 msgid "Questions moved."
 msgstr "Perguntas movidas."
 
-#: includes/admin/class-categories-screen.php:552
+#: includes/admin/class-categories-screen.php:688
 #: includes/categories/class-categories.php:354
 #: includes/categories/class-categories.php:372
 #: includes/categories/class-categories.php:399
@@ -373,62 +440,64 @@ msgstr "Perguntas movidas."
 msgid "The category does not exist."
 msgstr "A categoria não existe."
 
-#: includes/admin/class-categories-screen.php:566
+#: includes/admin/class-categories-screen.php:702
 msgid "The category could not be saved. Please correct the marked fields."
 msgstr "Não foi possível salvar a categoria. Corrija os campos marcados."
 
-#: includes/admin/class-categories-screen.php:726
-#: includes/admin/class-user-fields-screen.php:377
+#: includes/admin/class-categories-screen.php:862
+#: includes/admin/class-user-fields-screen.php:485
 msgid "First"
 msgstr "Primeiro"
 
 #. translators: %s: name of the item it comes after, e.g. a category or a field.
-#: includes/admin/class-categories-screen.php:733
-#: includes/admin/class-user-fields-screen.php:381
+#: includes/admin/class-categories-screen.php:869
+#: includes/admin/class-user-fields-screen.php:489
 #, php-format
 msgid "After “%s”"
 msgstr "Depois de “%s”"
 
-#: includes/admin/class-dashboard-screen.php:61
 #: includes/admin/class-dashboard-screen.php:62
+#: includes/admin/class-dashboard-screen.php:63
 msgid "Q&A Dashboard"
 msgstr "Painel de perguntas e respostas"
 
-#: includes/admin/class-dashboard-screen.php:62
+#: includes/admin/class-dashboard-screen.php:63
+#: includes/admin/class-q2a-guide.php:918
 msgid "Dashboard"
 msgstr "Painel"
 
-#: includes/admin/class-dashboard-screen.php:76
+#: includes/admin/class-dashboard-screen.php:77
 msgid ""
 "The dashboard counts the questions, answers and comments, and lists what waits for approval or was flagged, with links to the posts screen where you handle them."
 msgstr ""
 "O painel conta as perguntas, respostas e comentários e lista o que aguarda aprovação ou foi denunciado, com links para a tela de posts onde você os trata."
 
-#: includes/admin/class-dashboard-screen.php:89
+#: includes/admin/class-dashboard-screen.php:91
 msgid "Questions and Answers"
 msgstr "Perguntas e respostas"
 
-#: includes/admin/class-dashboard-screen.php:111
+#: includes/admin/class-dashboard-screen.php:113
 #: includes/admin/class-posts-screen.php:120
+#: includes/admin/class-q2a-guide.php:919
 #: includes/admin/class-settings-layout.php:144
 #: includes/admin/class-settings-layout.php:230
 msgid "Posts"
 msgstr "Posts"
 
-#: includes/admin/class-dashboard-screen.php:116
+#: includes/admin/class-dashboard-screen.php:118
 msgid "Unanswered questions"
 msgstr "Perguntas sem resposta"
 
-#: includes/admin/class-dashboard-screen.php:117
+#: includes/admin/class-dashboard-screen.php:119
 msgid "Questions by users"
 msgstr "Perguntas de usuários"
 
-#: includes/admin/class-dashboard-screen.php:118
+#: includes/admin/class-dashboard-screen.php:120
 msgid "Questions by visitors without account"
 msgstr "Perguntas de visitantes sem conta"
 
-#: includes/admin/class-dashboard-screen.php:119
-#: includes/admin/class-points-screen.php:163
+#: includes/admin/class-dashboard-screen.php:121
+#: includes/admin/class-points-screen.php:165
 #: includes/admin/class-posts-list-table.php:297
 #: includes/admin/class-settings-layout.php:185
 #: includes/admin/class-settings-layout.php:243
@@ -442,16 +511,16 @@ msgstr "Perguntas de visitantes sem conta"
 msgid "Answers"
 msgstr "Respostas"
 
-#: includes/admin/class-dashboard-screen.php:120
+#: includes/admin/class-dashboard-screen.php:122
 msgid "Answers by users"
 msgstr "Respostas de usuários"
 
-#: includes/admin/class-dashboard-screen.php:121
+#: includes/admin/class-dashboard-screen.php:123
 msgid "Answers by visitors without account"
 msgstr "Respostas de visitantes sem conta"
 
-#: includes/admin/class-dashboard-screen.php:122
-#: includes/admin/class-points-screen.php:170
+#: includes/admin/class-dashboard-screen.php:124
+#: includes/admin/class-points-screen.php:172
 #: includes/admin/class-posts-list-table.php:298
 #: includes/admin/class-settings-layout.php:186
 #: includes/admin/class-settings-layout.php:244
@@ -464,15 +533,15 @@ msgstr "Respostas de visitantes sem conta"
 msgid "Comments"
 msgstr "Comentários"
 
-#: includes/admin/class-dashboard-screen.php:123
+#: includes/admin/class-dashboard-screen.php:125
 msgid "Comments by users"
 msgstr "Comentários de usuários"
 
-#: includes/admin/class-dashboard-screen.php:124
+#: includes/admin/class-dashboard-screen.php:126
 msgid "Comments by visitors without account"
 msgstr "Comentários de visitantes sem conta"
 
-#: includes/admin/class-dashboard-screen.php:133
+#: includes/admin/class-dashboard-screen.php:135
 #: includes/admin/class-settings-layout.php:132
 #: includes/admin/class-settings-layout.php:146
 #: includes/admin/class-settings-layout.php:268
@@ -486,64 +555,92 @@ msgstr "Comentários de visitantes sem conta"
 msgid "Users"
 msgstr "Usuários"
 
-#: includes/admin/class-dashboard-screen.php:138
+#: includes/admin/class-dashboard-screen.php:140
 #: includes/users/class-permits.php:142
 msgid "Registered users"
 msgstr "Usuários cadastrados"
 
-#: includes/admin/class-dashboard-screen.php:143
+#: includes/admin/class-dashboard-screen.php:145
 #: includes/health/class-site-health.php:281
 msgid "Users with points"
 msgstr "Usuários com pontos"
 
-#: includes/admin/class-dashboard-screen.php:144
+#: includes/admin/class-dashboard-screen.php:146
 msgid "Users who posted"
 msgstr "Usuários que publicaram"
 
-#: includes/admin/class-dashboard-screen.php:145
+#: includes/admin/class-dashboard-screen.php:147
 msgid "Users who voted"
 msgstr "Usuários que votaram"
 
-#: includes/admin/class-dashboard-screen.php:149
+#: includes/admin/class-dashboard-screen.php:151
 msgid "System"
 msgstr "Sistema"
 
-#: includes/admin/class-dashboard-screen.php:151
+#: includes/admin/class-dashboard-screen.php:153
 msgid "easyQ version"
 msgstr "Versão do easyQ"
 
-#: includes/admin/class-dashboard-screen.php:152
+#: includes/admin/class-dashboard-screen.php:154
 #: includes/health/class-site-health.php:258
 msgid "Database version"
 msgstr "Versão do banco de dados"
 
-#: includes/admin/class-dashboard-screen.php:153
+#: includes/admin/class-dashboard-screen.php:155
 #: includes/health/class-site-health.php:264
 msgid "Size of the Q&A tables"
 msgstr "Tamanho das tabelas de perguntas e respostas"
 
-#: includes/admin/class-dashboard-screen.php:157
+#: includes/admin/class-dashboard-screen.php:159
 msgid "The PHP and database versions are in Site Health."
 msgstr "As versões do PHP e do banco de dados estão no Diagnóstico."
 
-#: includes/admin/class-dashboard-screen.php:159
+#: includes/admin/class-dashboard-screen.php:161
 msgid "Open Site Health"
 msgstr "Abrir o Diagnóstico"
 
-#: includes/admin/class-dashboard-screen.php:165
+#: includes/admin/class-dashboard-screen.php:167
 #: includes/admin/class-settings-screen.php:67
 #: includes/privacy/class-profile-data.php:119
 #: src/editor/inspector.js:680
 msgid "Settings"
 msgstr "Configurações"
 
-#: includes/admin/class-dashboard-screen.php:167
+#: includes/admin/class-dashboard-screen.php:169
+#: includes/admin/class-q2a-guide.php:926
 #: includes/admin/class-tools-screen.php:117
 msgid "Tools"
 msgstr "Ferramentas"
 
+#: includes/admin/class-dashboard-screen.php:173
+#: includes/admin/class-q2a-guide.php:1072
+msgid "Coming from Question2Answer"
+msgstr "Vindo do Question2Answer"
+
+#: includes/admin/class-dashboard-screen.php:176
+msgid ""
+"The Q&A pages are part of your theme: a block theme shows them with its header, footer and styles, and Appearance → Editor changes their templates like any other."
+msgstr ""
+"As páginas de perguntas e respostas fazem parte do seu tema: um tema de bloco as exibe com seu cabeçalho, rodapé e estilos, e Aparência → Editor altera seus modelos como qualquer outro."
+
+#: includes/admin/class-dashboard-screen.php:178
+msgid "View the Q&A pages"
+msgstr "Ver as páginas de perguntas e respostas"
+
+#: includes/admin/class-dashboard-screen.php:180
+msgid ""
+"The options of the Question2Answer admin are under easyQ → Settings and on the screens beside it; some moved into WordPress itself. The help tab “Coming from Question2Answer” at the top of each screen lists where each option went."
+msgstr ""
+"As opções da administração do Question2Answer estão em easyQ → Configurações e nas telas ao lado; algumas passaram para o próprio WordPress. A aba de ajuda “Vindo do Question2Answer” no topo de cada tela lista para onde foi cada opção."
+
+#: includes/admin/class-dashboard-screen.php:181
+msgid ""
+"Importing the questions, answers and users of a Question2Answer site is planned as a separate add-on plugin."
+msgstr ""
+"A importação das perguntas, respostas e usuários de um site Question2Answer está prevista como um plugin complementar separado."
+
 #. translators: %s: number of questions.
-#: includes/admin/class-dashboard-screen.php:184
+#: includes/admin/class-dashboard-screen.php:197
 #: includes/blocks/render/class-widgets.php:486
 #, php-format
 msgid "%s question"
@@ -552,7 +649,7 @@ msgstr[0] "%s pergunta"
 msgstr[1] "%s perguntas"
 
 #. translators: %s: number of answers.
-#: includes/admin/class-dashboard-screen.php:186
+#: includes/admin/class-dashboard-screen.php:199
 #: includes/blocks/render/class-lists-render.php:247
 #: includes/blocks/render/class-post-fields.php:253
 #: includes/blocks/render/class-widgets.php:488
@@ -564,7 +661,7 @@ msgstr[0] "%s resposta"
 msgstr[1] "%s respostas"
 
 #. translators: %s: number of comments.
-#: includes/admin/class-dashboard-screen.php:188
+#: includes/admin/class-dashboard-screen.php:201
 #: includes/blocks/render/class-widgets.php:490
 #, php-format
 msgid "%s comment"
@@ -572,12 +669,12 @@ msgid_plural "%s comments"
 msgstr[0] "%s comentário"
 msgstr[1] "%s comentários"
 
-#: includes/admin/class-dashboard-screen.php:207
+#: includes/admin/class-dashboard-screen.php:220
 msgid "No posts are waiting for moderators."
 msgstr "Nenhum post aguarda os moderadores."
 
 #. translators: %s: number of posts.
-#: includes/admin/class-dashboard-screen.php:218
+#: includes/admin/class-dashboard-screen.php:231
 #: includes/admin/class-posts-screen.php:127
 #, php-format
 msgid "%s post awaiting approval"
@@ -586,7 +683,7 @@ msgstr[0] "%s post aguardando aprovação"
 msgstr[1] "%s posts aguardando aprovação"
 
 #. translators: %s: number of posts.
-#: includes/admin/class-dashboard-screen.php:226
+#: includes/admin/class-dashboard-screen.php:239
 #, php-format
 msgid "%s flagged post"
 msgid_plural "%s flagged posts"
@@ -603,15 +700,15 @@ msgid "Goes to"
 msgstr "Destinatário"
 
 #: includes/admin/class-email-templates-list-table.php:69
-#: includes/admin/class-email-templates-screen.php:240
-#: includes/admin/class-email-templates-screen.php:268
+#: includes/admin/class-email-templates-screen.php:241
+#: includes/admin/class-email-templates-screen.php:269
 #: includes/settings/class-fields.php:837
 msgid "Subject"
 msgstr "Assunto"
 
 #: includes/admin/class-email-templates-list-table.php:70
-#: includes/admin/class-email-templates-screen.php:246
-#: includes/admin/class-email-templates-screen.php:273
+#: includes/admin/class-email-templates-screen.php:247
+#: includes/admin/class-email-templates-screen.php:274
 #: includes/admin/class-settings-layout.php:195
 #: includes/privacy/class-post-data.php:99
 #: includes/privacy/class-privacy.php:251
@@ -629,7 +726,8 @@ msgid "Default"
 msgstr "Padrão"
 
 #: includes/admin/class-email-templates-screen.php:69
-#: includes/admin/class-email-templates-screen.php:206
+#: includes/admin/class-email-templates-screen.php:207
+#: includes/admin/class-q2a-guide.php:925
 msgid "Email Templates"
 msgstr "Modelos de e-mail"
 
@@ -639,70 +737,70 @@ msgid ""
 msgstr ""
 "Os textos dos e-mails que o easyQ envia. Marcadores como ###TITLE### recebem os detalhes de cada e-mail; um teste envia o texto para você."
 
-#: includes/admin/class-email-templates-screen.php:117
+#: includes/admin/class-email-templates-screen.php:118
 msgid "Filter email templates list"
 msgstr "Filtrar lista de modelos de e-mail"
 
-#: includes/admin/class-email-templates-screen.php:118
+#: includes/admin/class-email-templates-screen.php:119
 msgid "Email templates list navigation"
 msgstr "Navegação da lista de modelos de e-mail"
 
-#: includes/admin/class-email-templates-screen.php:119
+#: includes/admin/class-email-templates-screen.php:120
 msgid "Email templates list"
 msgstr "Lista de modelos de e-mail"
 
-#: includes/admin/class-email-templates-screen.php:143
+#: includes/admin/class-email-templates-screen.php:144
 msgid "Sorry, you are not allowed to manage the email templates."
 msgstr "Sem permissão para gerenciar os modelos de e-mail."
 
-#: includes/admin/class-email-templates-screen.php:207
+#: includes/admin/class-email-templates-screen.php:208
 msgid ""
 "The texts of the emails easyQ sends. Edited texts are used in every language, unless a translation plugin provides others."
 msgstr ""
 "Os textos dos e-mails que o easyQ envia. Os textos editados são usados em todos os idiomas, a menos que um plugin de tradução forneça outros."
 
-#: includes/admin/class-email-templates-screen.php:233
+#: includes/admin/class-email-templates-screen.php:234
 msgid "Back to all email templates"
 msgstr "Voltar para todos os modelos de e-mail"
 
-#: includes/admin/class-email-templates-screen.php:250
+#: includes/admin/class-email-templates-screen.php:251
 msgid "Placeholders"
 msgstr "Marcadores"
 
-#: includes/admin/class-email-templates-screen.php:263
+#: includes/admin/class-email-templates-screen.php:264
 msgid "Preview"
 msgstr "Visualizar"
 
-#: includes/admin/class-email-templates-screen.php:264
+#: includes/admin/class-email-templates-screen.php:265
 msgid ""
 "The saved text with sample values. Emails about a post also get links to stop them, which cannot be edited."
 msgstr ""
 "O texto salvo com valores de exemplo. Os e-mails sobre um post também recebem links para interrompê-los, que não podem ser editados."
 
 #. translators: %s: email address.
-#: includes/admin/class-email-templates-screen.php:279
+#: includes/admin/class-email-templates-screen.php:280
 #, php-format
 msgid "A test email goes to your address, %s."
 msgstr "Um e-mail de teste vai para o seu endereço, %s."
 
 #. translators: %s: email address.
-#: includes/admin/class-email-templates-screen.php:280
-msgid "Send a test email"
+#: includes/admin/class-email-templates-screen.php:281
+msgid "Send a Test Email"
 msgstr "Enviar um e-mail de teste"
 
-#: includes/admin/class-email-templates-screen.php:282
-msgid "Reset to the default text"
+#: includes/admin/class-email-templates-screen.php:283
+msgid "Reset to the Default Text"
 msgstr "Restaurar o texto padrão"
 
-#: includes/admin/class-email-templates-screen.php:334
+#: includes/admin/class-email-templates-screen.php:335
 msgid "The default text is back."
 msgstr "O texto padrão foi restaurado."
 
-#: includes/admin/class-email-templates-screen.php:335
+#: includes/admin/class-email-templates-screen.php:336
 msgid "The test email has been sent."
 msgstr "O e-mail de teste foi enviado."
 
-#: includes/admin/class-email-templates-screen.php:336
+#: includes/admin/class-email-templates-screen.php:337
 #: includes/rest/class-newsletter-controller.php:197
 msgid "The test email could not be sent."
 msgstr "Não foi possível enviar o e-mail de teste."
@@ -808,6 +906,7 @@ msgstr ""
 
 #: includes/admin/class-points-screen.php:103
 #: includes/admin/class-profile-screen.php:152
+#: includes/admin/class-q2a-guide.php:922
 #: includes/admin/class-users-screen.php:106
 #: includes/blocks/render/class-users-render.php:328
 #: includes/privacy/class-profile-data.php:76
@@ -818,6 +917,7 @@ msgid "Points"
 msgstr "Pontos"
 
 #: includes/admin/class-points-screen.php:104
+#: includes/admin/class-q2a-guide.php:923
 msgid "User Titles"
 msgstr "Títulos de usuário"
 
@@ -827,93 +927,93 @@ msgid ""
 msgstr ""
 "Os usuários ganham pontos por publicar, pelos votos em seus posts e por respostas escolhidas. Salvar valores alterados recalcula os pontos de todos os usuários."
 
-#: includes/admin/class-points-screen.php:139
+#: includes/admin/class-points-screen.php:140
 msgid ""
 "A user title is shown with the name of a user who reached its number of points, up to the next title. Users with a level of Expert or higher show their level instead."
 msgstr ""
 "Um título de usuário é exibido com o nome de um usuário que atingiu o número de pontos dele, até o próximo título. Usuários com nível Especialista ou superior mostram o nível no lugar."
 
-#: includes/admin/class-points-screen.php:158
-#: includes/admin/class-points-screen.php:165
+#: includes/admin/class-points-screen.php:160
+#: includes/admin/class-points-screen.php:167
 #: includes/settings/class-fields.php:99
 msgid "Posting"
 msgstr "Publicação"
 
-#: includes/admin/class-points-screen.php:159
-#: includes/admin/class-points-screen.php:166
-#: includes/admin/class-points-screen.php:171
+#: includes/admin/class-points-screen.php:161
+#: includes/admin/class-points-screen.php:168
+#: includes/admin/class-points-screen.php:173
 #: includes/blocks/render/class-users-render.php:355
 #: src/editor/inspector.js:235
 msgid "Votes received"
 msgstr "Votos recebidos"
 
-#: includes/admin/class-points-screen.php:174
+#: includes/admin/class-points-screen.php:176
 #: includes/admin/class-settings-layout.php:239
 msgid "Voting"
 msgstr "Votação"
 
-#: includes/admin/class-points-screen.php:175
+#: includes/admin/class-points-screen.php:177
 #: includes/blocks/render/class-users-render.php:352
 #: src/editor/inspector.js:234
 msgid "Votes given"
 msgstr "Votos dados"
 
-#: includes/admin/class-points-screen.php:178
+#: includes/admin/class-points-screen.php:180
 msgid "All users"
 msgstr "Todos os usuários"
 
-#: includes/admin/class-points-screen.php:179
+#: includes/admin/class-points-screen.php:181
 msgid "Calculation"
 msgstr "Cálculo"
 
-#: includes/admin/class-points-screen.php:227
+#: includes/admin/class-points-screen.php:229
 msgid "The default values are shown. Save the changes to use them."
 msgstr "Os valores padrão são exibidos. Salve as alterações para usá-los."
 
-#: includes/admin/class-points-screen.php:229
+#: includes/admin/class-points-screen.php:231
 msgid ""
 "Users get these points for their activity. Saving recalculates the points of all users."
 msgstr ""
 "Os usuários recebem estes pontos pela atividade. Salvar recalcula os pontos de todos os usuários."
 
-#: includes/admin/class-points-screen.php:235
+#: includes/admin/class-points-screen.php:237
 msgid "Save and Recalculate"
 msgstr "Salvar e recalcular"
 
-#: includes/admin/class-points-screen.php:239
+#: includes/admin/class-points-screen.php:241
 msgid "Show Default Values"
 msgstr "Mostrar valores padrão"
 
-#: includes/admin/class-points-screen.php:264
+#: includes/admin/class-points-screen.php:266
 msgid ""
 "Users earn a title once they have the points needed. Users with a special level, such as Expert or Moderator, show their level instead. To remove a title, clear it."
 msgstr ""
 "Os usuários ganham um título quando têm os pontos necessários. Usuários com um nível especial, como Especialista ou Moderador, mostram o nível no lugar. Para remover um título, apague-o."
 
-#: includes/admin/class-points-screen.php:271
-#: includes/admin/class-settings-screen.php:547
+#: includes/admin/class-points-screen.php:273
+#: includes/admin/class-settings-screen.php:555
 msgid "Points needed"
 msgstr "Pontos necessários"
 
-#: includes/admin/class-points-screen.php:272
-#: includes/blocks/render/class-forms.php:646
+#: includes/admin/class-points-screen.php:274
+#: includes/blocks/render/class-forms.php:679
 #: includes/privacy/class-post-data.php:91
 msgid "Title"
 msgstr "Título"
 
 #. translators: %d: row number.
-#: includes/admin/class-points-screen.php:281
+#: includes/admin/class-points-screen.php:283
 #, php-format
 msgid "Points needed for title %d"
 msgstr "Pontos necessários para o título %d"
 
 #. translators: %d: row number.
-#: includes/admin/class-points-screen.php:285
+#: includes/admin/class-points-screen.php:287
 #, php-format
 msgid "Title %d"
 msgstr "Título %d"
 
-#: includes/admin/class-points-screen.php:291
+#: includes/admin/class-points-screen.php:293
 msgid "Save Titles"
 msgstr "Salvar títulos"
 
@@ -994,7 +1094,7 @@ msgid "In response to"
 msgstr "Em resposta para"
 
 #: includes/admin/class-posts-list-table.php:193
-#: includes/blocks/render/class-forms.php:974
+#: includes/blocks/render/class-forms.php:1007
 #: includes/privacy/class-privacy.php:475
 #: src/editor/edit.js:654
 msgid "Category"
@@ -1117,7 +1217,9 @@ msgid "Comment"
 msgstr "Comentário"
 
 #. translators: 1: type of post, 2: start of its text.
+#. translators: 1: screen of easyQ, 2: name of the setting there.
 #: includes/admin/class-posts-list-table.php:373
+#: includes/admin/class-q2a-guide.php:1171
 #, php-format
 msgid "%1$s: %2$s"
 msgstr "%1$s: %2$s"
@@ -1195,7 +1297,7 @@ msgid "View post %d"
 msgstr "Ver post %d"
 
 #: includes/admin/class-posts-screen.php:131
-#: includes/admin/class-posts-screen.php:371
+#: includes/admin/class-posts-screen.php:372
 msgid "Q&A Posts"
 msgstr "Posts de perguntas e respostas"
 
@@ -1219,30 +1321,24 @@ msgid ""
 msgstr ""
 "Modere as perguntas, respostas e comentários da área de perguntas e respostas: aprove ou rejeite o que aguarda, examine os posts denunciados, oculte, mostre novamente ou exclua. As visualizações filtram por status; a pesquisa encontra palavras em títulos e textos."
 
-#: includes/admin/class-posts-screen.php:221
+#: includes/admin/class-posts-screen.php:222
 msgid "Filter posts list"
 msgstr "Filtrar lista de posts"
 
-#: includes/admin/class-posts-screen.php:222
+#: includes/admin/class-posts-screen.php:223
 msgid "Posts list navigation"
 msgstr "Navegação da lista de posts"
 
-#: includes/admin/class-posts-screen.php:223
+#: includes/admin/class-posts-screen.php:224
 msgid "Posts list"
 msgstr "Lista de posts"
 
-#. translators: %s: search terms.
-#: includes/admin/class-posts-screen.php:374
-#, php-format
-msgid "Search results for: %s"
-msgstr "Resultados da pesquisa por: %s"
-
-#: includes/admin/class-posts-screen.php:391
+#: includes/admin/class-posts-screen.php:392
 msgid "Search Posts"
 msgstr "Pesquisar posts"
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:410
+#: includes/admin/class-posts-screen.php:411
 #, php-format
 msgid "%s post approved."
 msgid_plural "%s posts approved."
@@ -1250,7 +1346,7 @@ msgstr[0] "%s post aprovado."
 msgstr[1] "%s posts aprovados."
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:412
+#: includes/admin/class-posts-screen.php:413
 #, php-format
 msgid "%s post rejected."
 msgid_plural "%s posts rejected."
@@ -1258,7 +1354,7 @@ msgstr[0] "%s post rejeitado."
 msgstr[1] "%s posts rejeitados."
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:414
+#: includes/admin/class-posts-screen.php:415
 #, php-format
 msgid "Flags cleared from %s post."
 msgid_plural "Flags cleared from %s posts."
@@ -1266,7 +1362,7 @@ msgstr[0] "Denúncias removidas de %s post."
 msgstr[1] "Denúncias removidas de %s posts."
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:416
+#: includes/admin/class-posts-screen.php:417
 #, php-format
 msgid "%s post hidden."
 msgid_plural "%s posts hidden."
@@ -1274,7 +1370,7 @@ msgstr[0] "%s post ocultado."
 msgstr[1] "%s posts ocultados."
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:418
+#: includes/admin/class-posts-screen.php:419
 #, php-format
 msgid "%s post shown again."
 msgid_plural "%s posts shown again."
@@ -1282,7 +1378,7 @@ msgstr[0] "%s post mostrado novamente."
 msgstr[1] "%s posts mostrados novamente."
 
 #. translators: %s: number of questions.
-#: includes/admin/class-posts-screen.php:420
+#: includes/admin/class-posts-screen.php:421
 #, php-format
 msgid "%s question reopened."
 msgid_plural "%s questions reopened."
@@ -1290,35 +1386,35 @@ msgstr[0] "%s pergunta reaberta."
 msgstr[1] "%s perguntas reabertas."
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:422
+#: includes/admin/class-posts-screen.php:423
 #, php-format
 msgid "%s post deleted permanently."
 msgid_plural "%s posts deleted permanently."
 msgstr[0] "%s post excluído permanentemente."
 msgstr[1] "%s posts excluídos permanentemente."
 
-#: includes/admin/class-posts-screen.php:423
+#: includes/admin/class-posts-screen.php:424
 msgid "The IP address is blocked."
 msgstr "O endereço IP está bloqueado."
 
-#: includes/admin/class-posts-screen.php:424
+#: includes/admin/class-posts-screen.php:425
 msgid "The IP address is no longer blocked."
 msgstr "O endereço IP não está mais bloqueado."
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:426
+#: includes/admin/class-posts-screen.php:427
 #, php-format
 msgid "%s post from this IP address hidden."
 msgid_plural "%s posts from this IP address hidden."
 msgstr[0] "%s post deste endereço IP ocultado."
 msgstr[1] "%s posts deste endereço IP ocultados."
 
-#: includes/admin/class-posts-screen.php:427
+#: includes/admin/class-posts-screen.php:428
 msgid "The action could not be carried out."
 msgstr "Não foi possível realizar a ação."
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:447
+#: includes/admin/class-posts-screen.php:448
 #, php-format
 msgid ""
 "%s post could not be changed, for example because it changed in the meantime or you may not do this there."
@@ -1330,30 +1426,30 @@ msgstr[1] ""
 "Não foi possível alterar %s posts, por exemplo porque eles foram alterados nesse meio-tempo ou porque você não pode fazer isso ali."
 
 #. translators: %s: IP address.
-#: includes/admin/class-posts-screen.php:478
+#: includes/admin/class-posts-screen.php:479
 #, php-format
 msgid "IP address %s"
 msgstr "Endereço IP %s"
 
-#: includes/admin/class-posts-screen.php:482
+#: includes/admin/class-posts-screen.php:483
 msgid "This address is not blocked."
 msgstr "Este endereço não está bloqueado."
 
 #. translators: %s: blocking rules.
-#: includes/admin/class-posts-screen.php:484
+#: includes/admin/class-posts-screen.php:485
 #, php-format
 msgid "This address is blocked by: %s"
 msgstr "Este endereço está bloqueado por: %s"
 
-#: includes/admin/class-posts-screen.php:494
+#: includes/admin/class-posts-screen.php:495
 msgid "Block this IP address"
 msgstr "Bloquear este endereço IP"
 
-#: includes/admin/class-posts-screen.php:496
+#: includes/admin/class-posts-screen.php:497
 msgid "Unblock this IP address"
 msgstr "Desbloquear este endereço IP"
 
-#: includes/admin/class-posts-screen.php:498
+#: includes/admin/class-posts-screen.php:499
 msgid "Hide all posts from this IP address"
 msgstr "Ocultar todos os posts deste endereço IP"
 
@@ -1432,6 +1528,1851 @@ msgstr "— Nenhum nível especial —"
 msgid "A level in a category also applies to its subcategories."
 msgstr "Um nível em uma categoria também vale para as subcategorias dela."
 
+#: includes/admin/class-q2a-guide.php:570
+msgctxt "Question2Answer admin"
+msgid "Admin → Stats"
+msgstr "Administração → Estatísticas"
+
+#: includes/admin/class-q2a-guide.php:571
+msgctxt "Question2Answer admin"
+msgid "Admin → Stats: database tools"
+msgstr "Administração → Estatísticas: ferramentas do banco de dados"
+
+#: includes/admin/class-q2a-guide.php:572
+msgctxt "Question2Answer admin"
+msgid "Admin → General"
+msgstr "Administração → Geral"
+
+#: includes/admin/class-q2a-guide.php:573
+msgctxt "Question2Answer admin"
+msgid "Admin → Emails"
+msgstr "Administração → E-mails"
+
+#: includes/admin/class-q2a-guide.php:574
+msgctxt "Question2Answer admin"
+msgid "Admin → Users"
+msgstr "Administração → Usuários"
+
+#: includes/admin/class-q2a-guide.php:575
+msgctxt "Question2Answer admin"
+msgid "Admin → Users: user titles"
+msgstr "Administração → Usuários: títulos de usuário"
+
+#: includes/admin/class-q2a-guide.php:576
+msgctxt "Question2Answer admin"
+msgid "Admin → Users: user fields"
+msgstr "Administração → Usuários: campos de usuário"
+
+#: includes/admin/class-q2a-guide.php:577
+msgctxt "Question2Answer admin"
+msgid "Admin → Layout"
+msgstr "Administração → Layout"
+
+#: includes/admin/class-q2a-guide.php:578
+msgctxt "Question2Answer admin"
+msgid "Admin → Layout: widgets"
+msgstr "Administração → Layout: widgets"
+
+#: includes/admin/class-q2a-guide.php:579
+msgctxt "Question2Answer admin"
+msgid "Admin → Posting"
+msgstr "Administração → Publicação"
+
+#: includes/admin/class-q2a-guide.php:580
+msgctxt "Question2Answer admin"
+msgid "Admin → Viewing"
+msgstr "Administração → Visualização"
+
+#: includes/admin/class-q2a-guide.php:581
+msgctxt "Question2Answer admin"
+msgid "Admin → Lists"
+msgstr "Administração → Listas"
+
+#: includes/admin/class-q2a-guide.php:582
+msgctxt "Question2Answer admin"
+msgid "Admin → Categories"
+msgstr "Administração → Categorias"
+
+#: includes/admin/class-q2a-guide.php:583
+msgctxt "Question2Answer admin"
+msgid "Admin → Permissions"
+msgstr "Administração → Permissões"
+
+#: includes/admin/class-q2a-guide.php:584
+msgctxt "Question2Answer admin"
+msgid "Admin → Pages"
+msgstr "Administração → Páginas"
+
+#: includes/admin/class-q2a-guide.php:585
+msgctxt "Question2Answer admin"
+msgid "Admin → RSS feeds"
+msgstr "Administração → Feeds RSS"
+
+#: includes/admin/class-q2a-guide.php:586
+msgctxt "Question2Answer admin"
+msgid "Admin → Points"
+msgstr "Administração → Pontos"
+
+#: includes/admin/class-q2a-guide.php:587
+msgctxt "Question2Answer admin"
+msgid "Admin → Spam"
+msgstr "Administração → Spam"
+
+#: includes/admin/class-q2a-guide.php:588
+msgctxt "Question2Answer admin"
+msgid "Admin → Caching"
+msgstr "Administração → Cache"
+
+#: includes/admin/class-q2a-guide.php:589
+msgctxt "Question2Answer admin"
+msgid "Admin → Mailing"
+msgstr "Administração → Mala direta"
+
+#: includes/admin/class-q2a-guide.php:590
+msgctxt "Question2Answer admin"
+msgid "Admin → Plugins"
+msgstr "Administração → Plugins"
+
+#: includes/admin/class-q2a-guide.php:591
+msgctxt "Question2Answer admin"
+msgid "Admin → Moderate"
+msgstr "Administração → Moderar"
+
+#: includes/admin/class-q2a-guide.php:592
+msgctxt "Question2Answer admin"
+msgid "Admin → Flagged"
+msgstr "Administração → Denunciados"
+
+#: includes/admin/class-q2a-guide.php:593
+msgctxt "Question2Answer admin"
+msgid "Admin → Hidden"
+msgstr "Administração → Ocultos"
+
+#: includes/admin/class-q2a-guide.php:594
+msgctxt "Question2Answer admin"
+msgid "Admin → Approve users"
+msgstr "Administração → Aprovar usuários"
+
+#: includes/admin/class-q2a-guide.php:595
+msgctxt "Question2Answer admin"
+msgid "Page of an IP address (ip/…)"
+msgstr "Página de um endereço IP (ip/…)"
+
+#: includes/admin/class-q2a-guide.php:596
+msgctxt "Question2Answer admin"
+msgid "Language file of the emails (qa-lang-emails.php)"
+msgstr "Arquivo de idioma dos e-mails (qa-lang-emails.php)"
+
+#: includes/admin/class-q2a-guide.php:597
+msgctxt "Question2Answer admin"
+msgid "User page: level and blocking"
+msgstr "Página do usuário: nível e bloqueio"
+
+#: includes/admin/class-q2a-guide.php:598
+msgctxt "Question2Answer admin"
+msgid "Account page: changing the username"
+msgstr "Página da conta: alterar o nome de usuário"
+
+#: includes/admin/class-q2a-guide.php:612
+msgctxt "Question2Answer admin"
+msgid "Q&A site name"
+msgstr "Nome do site de perguntas e respostas"
+
+#: includes/admin/class-q2a-guide.php:613
+msgctxt "Question2Answer admin"
+msgid "Preferred site URL"
+msgstr "URL preferida do site"
+
+#: includes/admin/class-q2a-guide.php:614
+msgctxt "Question2Answer admin"
+msgid "URL structure"
+msgstr "Estrutura das URLs"
+
+#: includes/admin/class-q2a-guide.php:615
+msgctxt "Question2Answer admin"
+msgid "Site language"
+msgstr "Idioma do site"
+
+#: includes/admin/class-q2a-guide.php:616
+msgctxt "Question2Answer admin"
+msgid "Site theme"
+msgstr "Tema do site"
+
+#: includes/admin/class-q2a-guide.php:617
+msgctxt "Question2Answer admin"
+msgid "Theme for mobiles"
+msgstr "Tema para celulares"
+
+#: includes/admin/class-q2a-guide.php:618
+msgctxt "Question2Answer admin"
+msgid "Site text direction"
+msgstr "Direção do texto do site"
+
+#: includes/admin/class-q2a-guide.php:619
+msgctxt "Question2Answer admin"
+msgid "Question classification"
+msgstr "Classificação das perguntas"
+
+#: includes/admin/class-q2a-guide.php:620
+msgctxt "Question2Answer admin"
+msgid "Take site down for temporary maintenance"
+msgstr "Tirar o site do ar para manutenção temporária"
+
+#: includes/admin/class-q2a-guide.php:621
+msgctxt "Question2Answer admin"
+msgid "Sender address for messages from site"
+msgstr "Endereço do remetente das mensagens do site"
+
+#: includes/admin/class-q2a-guide.php:622
+msgctxt "Question2Answer admin"
+msgid "Email address for admin messages - not shown to users"
+msgstr ""
+"Endereço de e-mail para mensagens administrativas - não exibido aos usuários"
+
+#: includes/admin/class-q2a-guide.php:623
+msgctxt "Question2Answer admin"
+msgid "Email this address when a question is posted"
+msgstr "Enviar e-mail para este endereço quando uma pergunta for publicada"
+
+#: includes/admin/class-q2a-guide.php:624
+msgctxt "Question2Answer admin"
+msgid "Provide a page for users to send feedback"
+msgstr "Oferecer uma página para os usuários enviarem opiniões"
+
+#: includes/admin/class-q2a-guide.php:625
+msgctxt "Question2Answer admin"
+msgid "Privacy note for email addresses - HTML allowed"
+msgstr "Nota de privacidade para endereços de e-mail - HTML permitido"
+
+#: includes/admin/class-q2a-guide.php:626
+msgctxt "Question2Answer admin"
+msgid "Send email via SMTP instead of local mail"
+msgstr "Enviar e-mail via SMTP em vez do e-mail local"
+
+#: includes/admin/class-q2a-guide.php:627
+msgctxt "Question2Answer admin"
+msgid "SMTP server address"
+msgstr "Endereço do servidor SMTP"
+
+#: includes/admin/class-q2a-guide.php:628
+msgctxt "Question2Answer admin"
+msgid "SMTP server port"
+msgstr "Porta do servidor SMTP"
+
+#: includes/admin/class-q2a-guide.php:629
+msgctxt "Question2Answer admin"
+msgid "SMTP secure connection"
+msgstr "Conexão segura SMTP"
+
+#: includes/admin/class-q2a-guide.php:630
+msgctxt "Question2Answer admin"
+msgid "Send SMTP username and password"
+msgstr "Enviar nome de usuário e senha SMTP"
+
+#: includes/admin/class-q2a-guide.php:631
+msgctxt "Question2Answer admin"
+msgid "SMTP username"
+msgstr "Nome de usuário SMTP"
+
+#: includes/admin/class-q2a-guide.php:632
+msgctxt "Question2Answer admin"
+msgid "SMTP password"
+msgstr "Senha SMTP"
+
+#: includes/admin/class-q2a-guide.php:633
+msgctxt "Question2Answer admin"
+msgid "Notice at top for first time visitors - HTML allowed"
+msgstr "Aviso no topo para visitantes de primeira vez - HTML permitido"
+
+#: includes/admin/class-q2a-guide.php:634
+msgctxt "Question2Answer admin"
+msgid "Notice at top for first time visitors - HTML allowed (text box)"
+msgstr ""
+"Aviso no topo para visitantes de primeira vez - HTML permitido (caixa de texto)"
+
+#: includes/admin/class-q2a-guide.php:635
+msgctxt "Question2Answer admin"
+msgid "Custom message on registration form - HTML allowed"
+msgstr "Mensagem personalizada no formulário de cadastro - HTML permitido"
+
+#: includes/admin/class-q2a-guide.php:636
+msgctxt "Question2Answer admin"
+msgid "Custom message on registration form - HTML allowed (text box)"
+msgstr ""
+"Mensagem personalizada no formulário de cadastro - HTML permitido (caixa de texto)"
+
+#: includes/admin/class-q2a-guide.php:637
+msgctxt "Question2Answer admin"
+msgid "Terms & Conditions checkbox on registration form - HTML allowed"
+msgstr ""
+"Caixa de seleção de Termos e Condições no formulário de cadastro - HTML permitido"
+
+#: includes/admin/class-q2a-guide.php:638
+msgctxt "Question2Answer admin"
+msgid ""
+"Terms & Conditions checkbox on registration form - HTML allowed (text box)"
+msgstr ""
+"Caixa de seleção de Termos e Condições no formulário de cadastro - HTML permitido (caixa de texto)"
+
+#: includes/admin/class-q2a-guide.php:639
+msgctxt "Question2Answer admin"
+msgid "Notice at top for new registered users - HTML allowed"
+msgstr "Aviso no topo para usuários recém-cadastrados - HTML permitido"
+
+#: includes/admin/class-q2a-guide.php:640
+msgctxt "Question2Answer admin"
+msgid "Notice at top for new registered users - HTML allowed (text box)"
+msgstr ""
+"Aviso no topo para usuários recém-cadastrados - HTML permitido (caixa de texto)"
+
+#: includes/admin/class-q2a-guide.php:641
+msgctxt "Question2Answer admin"
+msgid "Custom message in email sent to new registered users"
+msgstr ""
+"Mensagem personalizada no e-mail enviado aos usuários recém-cadastrados"
+
+#: includes/admin/class-q2a-guide.php:642
+msgctxt "Question2Answer admin"
+msgid "Custom message in email sent to new registered users (text box)"
+msgstr ""
+"Mensagem personalizada no e-mail enviado aos usuários recém-cadastrados (caixa de texto)"
+
+#: includes/admin/class-q2a-guide.php:643
+msgctxt "Question2Answer admin"
+msgid "Only log in by email address (not username)"
+msgstr "Acessar somente pelo endereço de e-mail (não pelo nome de usuário)"
+
+#: includes/admin/class-q2a-guide.php:644
+msgctxt "Question2Answer admin"
+msgid "Allow users with posts to change their username"
+msgstr "Permitir que usuários com posts alterem seu nome de usuário"
+
+#: includes/admin/class-q2a-guide.php:645
+msgctxt "Question2Answer admin"
+msgid "Email me when a new user registers"
+msgstr "Enviar e-mail para mim quando um novo usuário se cadastrar"
+
+#: includes/admin/class-q2a-guide.php:646
+msgctxt "Question2Answer admin"
+msgid "Temporarily suspend new user registrations"
+msgstr "Suspender temporariamente novos cadastros de usuários"
+
+#: includes/admin/class-q2a-guide.php:647
+msgctxt "Question2Answer admin"
+msgid "Disallowed usernames - separate by spaces or commas"
+msgstr "Nomes de usuário não permitidos - separe com espaços ou vírgulas"
+
+#: includes/admin/class-q2a-guide.php:648
+msgctxt "Question2Answer admin"
+msgid "Enable private messaging between users"
+msgstr "Ativar mensagens privadas entre usuários"
+
+#: includes/admin/class-q2a-guide.php:649
+msgctxt "Question2Answer admin"
+msgid "Store and display private message history"
+msgstr "Armazenar e exibir o histórico de mensagens privadas"
+
+#: includes/admin/class-q2a-guide.php:650
+msgctxt "Question2Answer admin"
+msgid "Private messages per page"
+msgstr "Mensagens privadas por página"
+
+#: includes/admin/class-q2a-guide.php:651
+msgctxt "Question2Answer admin"
+msgid "Enable wall posts on user profiles"
+msgstr "Ativar posts no mural dos perfis de usuário"
+
+#: includes/admin/class-q2a-guide.php:652
+msgctxt "Question2Answer admin"
+msgid "Wall posts per page"
+msgstr "Posts do mural por página"
+
+#: includes/admin/class-q2a-guide.php:653
+msgctxt "Question2Answer admin"
+msgid "Allow Gravatar avatars"
+msgstr "Permitir avatares do Gravatar"
+
+#: includes/admin/class-q2a-guide.php:654
+msgctxt "Question2Answer admin"
+msgid "Allow users to upload avatars"
+msgstr "Permitir que os usuários enviem avatares"
+
+#: includes/admin/class-q2a-guide.php:655
+msgctxt "Question2Answer admin"
+msgid "Maximum size for storing avatars"
+msgstr "Tamanho máximo para armazenar avatares"
+
+#: includes/admin/class-q2a-guide.php:656
+msgctxt "Question2Answer admin"
+msgid "Default avatar"
+msgstr "Avatar padrão"
+
+#: includes/admin/class-q2a-guide.php:657
+msgctxt "Question2Answer admin"
+msgid "Avatar size on user profile page"
+msgstr "Tamanho do avatar na página de perfil do usuário"
+
+#: includes/admin/class-q2a-guide.php:658
+msgctxt "Question2Answer admin"
+msgid "Avatar size on top users page"
+msgstr "Tamanho do avatar na página de principais usuários"
+
+#: includes/admin/class-q2a-guide.php:659
+msgctxt "Question2Answer admin"
+msgid "Avatar size on questions"
+msgstr "Tamanho do avatar nas perguntas"
+
+#: includes/admin/class-q2a-guide.php:660
+msgctxt "Question2Answer admin"
+msgid "Avatar size on answers"
+msgstr "Tamanho do avatar nas respostas"
+
+#: includes/admin/class-q2a-guide.php:661
+msgctxt "Question2Answer admin"
+msgid "Avatar size on comments"
+msgstr "Tamanho do avatar nos comentários"
+
+#: includes/admin/class-q2a-guide.php:662
+msgctxt "Question2Answer admin"
+msgid "Avatar size on question lists"
+msgstr "Tamanho do avatar nas listas de perguntas"
+
+#: includes/admin/class-q2a-guide.php:663
+msgctxt "Question2Answer admin"
+msgid "Avatar size on message lists"
+msgstr "Tamanho do avatar nas listas de mensagens"
+
+#: includes/admin/class-q2a-guide.php:664
+msgctxt "Question2Answer admin"
+msgid "Show a logo image in the page header"
+msgstr "Mostrar uma imagem de logo no cabeçalho da página"
+
+#: includes/admin/class-q2a-guide.php:665
+msgctxt "Question2Answer admin"
+msgid "URL of logo - absolute or relative to Q2A root"
+msgstr "URL do logo - absoluta ou relativa à raiz do Q2A"
+
+#: includes/admin/class-q2a-guide.php:666
+msgctxt "Question2Answer admin"
+msgid "Logo width"
+msgstr "Largura do logo"
+
+#: includes/admin/class-q2a-guide.php:667
+msgctxt "Question2Answer admin"
+msgid "Logo height"
+msgstr "Altura do logo"
+
+#: includes/admin/class-q2a-guide.php:668
+msgctxt "Question2Answer admin"
+msgid "Custom HTML in sidebar box on every page"
+msgstr "HTML personalizado na caixa da barra lateral em todas as páginas"
+
+#: includes/admin/class-q2a-guide.php:669
+msgctxt "Question2Answer admin"
+msgid "Custom HTML in sidebar box on every page (text box)"
+msgstr ""
+"HTML personalizado na caixa da barra lateral em todas as páginas (caixa de texto)"
+
+#: includes/admin/class-q2a-guide.php:670
+msgctxt "Question2Answer admin"
+msgid "Custom HTML in side panel on every page"
+msgstr "HTML personalizado no painel lateral em todas as páginas"
+
+#: includes/admin/class-q2a-guide.php:671
+msgctxt "Question2Answer admin"
+msgid "Custom HTML in side panel on every page (text box)"
+msgstr ""
+"HTML personalizado no painel lateral em todas as páginas (caixa de texto)"
+
+#: includes/admin/class-q2a-guide.php:672
+msgctxt "Question2Answer admin"
+msgid "Custom HTML at top of every page"
+msgstr "HTML personalizado no topo de todas as páginas"
+
+#: includes/admin/class-q2a-guide.php:673
+msgctxt "Question2Answer admin"
+msgid "Custom HTML at top of every page (text box)"
+msgstr "HTML personalizado no topo de todas as páginas (caixa de texto)"
+
+#: includes/admin/class-q2a-guide.php:674
+msgctxt "Question2Answer admin"
+msgid "Custom HTML at bottom of every page"
+msgstr "HTML personalizado no rodapé de todas as páginas"
+
+#: includes/admin/class-q2a-guide.php:675
+msgctxt "Question2Answer admin"
+msgid "Custom HTML at bottom of every page (text box)"
+msgstr "HTML personalizado no rodapé de todas as páginas (caixa de texto)"
+
+#: includes/admin/class-q2a-guide.php:676
+msgctxt "Question2Answer admin"
+msgid "Custom HTML in <head> section of every page"
+msgstr "HTML personalizado na seção <head> de todas as páginas"
+
+#: includes/admin/class-q2a-guide.php:677
+msgctxt "Question2Answer admin"
+msgid "Custom HTML in <head> section of every page (text box)"
+msgstr ""
+"HTML personalizado na seção <head> de todas as páginas (caixa de texto)"
+
+#: includes/admin/class-q2a-guide.php:678
+msgctxt "Question2Answer admin"
+msgid "Custom content in home page instead of Q&A"
+msgstr ""
+"Conteúdo personalizado na página inicial em vez das perguntas e respostas"
+
+#: includes/admin/class-q2a-guide.php:679
+msgctxt "Question2Answer admin"
+msgid "Home page heading"
+msgstr "Título da página inicial"
+
+#: includes/admin/class-q2a-guide.php:680
+msgctxt "Question2Answer admin"
+msgid "Home page content - HTML allowed"
+msgstr "Conteúdo da página inicial - HTML permitido"
+
+#: includes/admin/class-q2a-guide.php:682
+msgctxt "Question2Answer admin"
+msgid "Include &lt;meta&gt; description for home page"
+msgstr "Incluir descrição &lt;meta&gt; para a página inicial"
+
+#: includes/admin/class-q2a-guide.php:683
+msgctxt "Question2Answer admin"
+msgid "Include &lt;meta&gt; description for home page (text box)"
+msgstr "Incluir descrição &lt;meta&gt; para a página inicial (caixa de texto)"
+
+#: includes/admin/class-q2a-guide.php:684
+msgctxt "Question2Answer admin"
+msgid "Question title length in URLs"
+msgstr "Tamanho do título da pergunta nas URLs"
+
+#: includes/admin/class-q2a-guide.php:685
+msgctxt "Question2Answer admin"
+msgid "Remove accents from question URLs"
+msgstr "Remover acentos das URLs das perguntas"
+
+#: includes/admin/class-q2a-guide.php:686
+msgctxt "Question2Answer admin"
+msgid "Count the number of question views"
+msgstr "Contar o número de visualizações das perguntas"
+
+#: includes/admin/class-q2a-guide.php:687
+msgctxt "Question2Answer admin"
+msgid "Show view count in question lists"
+msgstr "Mostrar o número de visualizações nas listas de perguntas"
+
+#: includes/admin/class-q2a-guide.php:688
+msgctxt "Question2Answer admin"
+msgid "Show view count on question pages"
+msgstr "Mostrar o número de visualizações nas páginas de pergunta"
+
+#: includes/admin/class-q2a-guide.php:689
+msgctxt "Question2Answer admin"
+msgid "Recalculate hotness on every question page view"
+msgstr "Recalcular o destaque a cada visualização da página de pergunta"
+
+#: includes/admin/class-q2a-guide.php:690
+msgctxt "Question2Answer admin"
+msgid "Allow voting on questions"
+msgstr "Permitir votos em perguntas"
+
+#: includes/admin/class-q2a-guide.php:691
+msgctxt "Question2Answer admin"
+msgid "Allow voting on question page only"
+msgstr "Permitir votos somente na página da pergunta"
+
+#: includes/admin/class-q2a-guide.php:692
+msgctxt "Question2Answer admin"
+msgid "Allow voting on answers"
+msgstr "Permitir votos em respostas"
+
+#: includes/admin/class-q2a-guide.php:693
+msgctxt "Question2Answer admin"
+msgid "Allow voting on comments"
+msgstr "Permitir votos em comentários"
+
+#: includes/admin/class-q2a-guide.php:694
+msgctxt "Question2Answer admin"
+msgid "Show separate up and down votes"
+msgstr "Mostrar votos positivos e negativos separadamente"
+
+#: includes/admin/class-q2a-guide.php:695
+msgctxt "Question2Answer admin"
+msgid "Detect and link URLs in posts"
+msgstr "Detectar e transformar em links as URLs nos posts"
+
+#: includes/admin/class-q2a-guide.php:696
+msgctxt "Question2Answer admin"
+msgid "Open linked URLs in a new window"
+msgstr "Abrir URLs com link em uma nova janela"
+
+#: includes/admin/class-q2a-guide.php:697
+msgctxt "Question2Answer admin"
+msgid "Show age of user posts"
+msgstr "Mostrar a idade dos posts dos usuários"
+
+#: includes/admin/class-q2a-guide.php:698
+msgctxt "Question2Answer admin"
+msgid "Show full date after"
+msgstr "Mostrar a data completa após"
+
+#: includes/admin/class-q2a-guide.php:699
+msgctxt "Question2Answer admin"
+msgid "Show titles next to usernames"
+msgstr "Mostrar títulos ao lado dos nomes de usuário"
+
+#: includes/admin/class-q2a-guide.php:700
+msgctxt "Question2Answer admin"
+msgid "Show points next to usernames"
+msgstr "Mostrar pontos ao lado dos nomes de usuário"
+
+#: includes/admin/class-q2a-guide.php:701
+msgctxt "Question2Answer admin"
+msgid "Show edits/updates in post meta"
+msgstr "Mostrar edições/atualizações nos metadados do post"
+
+#: includes/admin/class-q2a-guide.php:702
+msgctxt "Question2Answer admin"
+msgid "Show compact numbers (e.g. 1.3k)"
+msgstr "Mostrar números compactos (por exemplo 1,3 mil)"
+
+#: includes/admin/class-q2a-guide.php:703
+msgctxt "Question2Answer admin"
+msgid "Use schema.org microdata"
+msgstr "Usar microdados do schema.org"
+
+#: includes/admin/class-q2a-guide.php:704
+msgctxt "Question2Answer admin"
+msgid "Minify HTML"
+msgstr "Minificar HTML"
+
+#: includes/admin/class-q2a-guide.php:705
+msgctxt "Question2Answer admin"
+msgid "Sort answers by"
+msgstr "Ordenar respostas por"
+
+#: includes/admin/class-q2a-guide.php:706
+msgctxt "Question2Answer admin"
+msgid "Move selected answer to the top"
+msgstr "Mover a resposta escolhida para o topo"
+
+#: includes/admin/class-q2a-guide.php:707
+msgctxt "Question2Answer admin"
+msgid "Maximum answers per page"
+msgstr "Máximo de respostas por página"
+
+#: includes/admin/class-q2a-guide.php:708
+msgctxt "Question2Answer admin"
+msgid "Show answer form immediately"
+msgstr "Mostrar o formulário de resposta imediatamente"
+
+#: includes/admin/class-q2a-guide.php:709
+msgctxt "Question2Answer admin"
+msgid "Partially hide comments if more than"
+msgstr "Ocultar parcialmente os comentários se forem mais de"
+
+#: includes/admin/class-q2a-guide.php:710
+msgctxt "Question2Answer admin"
+msgid "If partially hidden, show most recent"
+msgstr "Se ocultados parcialmente, mostrar os mais recentes"
+
+#: includes/admin/class-q2a-guide.php:711
+msgctxt "Question2Answer admin"
+msgid "Show reply button on comments"
+msgstr "Mostrar o botão Responder nos comentários"
+
+#: includes/admin/class-q2a-guide.php:712
+msgctxt "Question2Answer admin"
+msgid "Related questions matching"
+msgstr "Correspondência das perguntas relacionadas"
+
+#: includes/admin/class-q2a-guide.php:713
+msgctxt "Question2Answer admin"
+msgid "Maximum related questions"
+msgstr "Máximo de perguntas relacionadas"
+
+#: includes/admin/class-q2a-guide.php:714
+msgctxt "Question2Answer admin"
+msgid "Links to previous/next pages"
+msgstr "Links para as páginas anterior/seguinte"
+
+#: includes/admin/class-q2a-guide.php:715
+msgctxt "Question2Answer admin"
+msgid "Length of Q&A page"
+msgstr "Tamanho da página de perguntas e respostas"
+
+#: includes/admin/class-q2a-guide.php:716
+msgctxt "Question2Answer admin"
+msgid "Length of All Activity page"
+msgstr "Tamanho da página Toda a atividade"
+
+#: includes/admin/class-q2a-guide.php:717
+msgctxt "Question2Answer admin"
+msgid "Length of Questions page"
+msgstr "Tamanho da página Perguntas"
+
+#: includes/admin/class-q2a-guide.php:718
+msgctxt "Question2Answer admin"
+msgid "Length of Hot! page"
+msgstr "Tamanho da página Em alta!"
+
+#: includes/admin/class-q2a-guide.php:719
+msgctxt "Question2Answer admin"
+msgid "Length of Unanswered page"
+msgstr "Tamanho da página Sem resposta"
+
+#: includes/admin/class-q2a-guide.php:720
+msgctxt "Question2Answer admin"
+msgid "Questions on each tag page"
+msgstr "Perguntas em cada página de tag"
+
+#: includes/admin/class-q2a-guide.php:721
+msgctxt "Question2Answer admin"
+msgid "Length of Tags page"
+msgstr "Tamanho da página Tags"
+
+#: includes/admin/class-q2a-guide.php:722
+msgctxt "Question2Answer admin"
+msgid "Columns on Tags page"
+msgstr "Colunas na página Tags"
+
+#: includes/admin/class-q2a-guide.php:723
+msgctxt "Question2Answer admin"
+msgid "Length of Users page"
+msgstr "Tamanho da página Usuários"
+
+#: includes/admin/class-q2a-guide.php:724
+msgctxt "Question2Answer admin"
+msgid "Columns on Users page"
+msgstr "Colunas na página Usuários"
+
+#: includes/admin/class-q2a-guide.php:725
+msgctxt "Question2Answer admin"
+msgid "Use search module"
+msgstr "Usar o módulo de pesquisa"
+
+#: includes/admin/class-q2a-guide.php:726
+msgctxt "Question2Answer admin"
+msgid "Search results per page"
+msgstr "Resultados da pesquisa por página"
+
+#: includes/admin/class-q2a-guide.php:727
+msgctxt "Question2Answer admin"
+msgid "Question is new"
+msgstr "A pergunta é nova"
+
+#: includes/admin/class-q2a-guide.php:728
+msgctxt "Question2Answer admin"
+msgid "Question has a new answer"
+msgstr "A pergunta tem uma nova resposta"
+
+#: includes/admin/class-q2a-guide.php:729
+msgctxt "Question2Answer admin"
+msgid "Question has many answers"
+msgstr "A pergunta tem muitas respostas"
+
+#: includes/admin/class-q2a-guide.php:730
+msgctxt "Question2Answer admin"
+msgid "Question has many up votes"
+msgstr "A pergunta tem muitos votos positivos"
+
+#: includes/admin/class-q2a-guide.php:731
+msgctxt "Question2Answer admin"
+msgid "Question has many views"
+msgstr "A pergunta tem muitas visualizações"
+
+#: includes/admin/class-q2a-guide.php:732
+msgctxt "Question2Answer admin"
+msgid "Close questions with a selected answer"
+msgstr "Fechar perguntas com uma resposta escolhida"
+
+#: includes/admin/class-q2a-guide.php:733
+msgctxt "Question2Answer admin"
+msgid "Allow questions to be manually closed"
+msgstr "Permitir que perguntas sejam fechadas manualmente"
+
+#: includes/admin/class-q2a-guide.php:734
+msgctxt "Question2Answer admin"
+msgid "Allow users to close their own questions"
+msgstr "Permitir que os usuários fechem suas próprias perguntas"
+
+#: includes/admin/class-q2a-guide.php:735
+msgctxt "Question2Answer admin"
+msgid "Allow users to answer their own question"
+msgstr "Permitir que os usuários respondam à sua própria pergunta"
+
+#: includes/admin/class-q2a-guide.php:736
+msgctxt "Question2Answer admin"
+msgid "Allow multiple answers per user"
+msgstr "Permitir várias respostas por usuário"
+
+#: includes/admin/class-q2a-guide.php:737
+msgctxt "Question2Answer admin"
+msgid "Allow questions to be related to answers"
+msgstr "Permitir que perguntas sejam relacionadas a respostas"
+
+#: includes/admin/class-q2a-guide.php:738
+msgctxt "Question2Answer admin"
+msgid "Allow comments on questions"
+msgstr "Permitir comentários em perguntas"
+
+#: includes/admin/class-q2a-guide.php:739
+msgctxt "Question2Answer admin"
+msgid "Allow comments on answers"
+msgstr "Permitir comentários em respostas"
+
+#: includes/admin/class-q2a-guide.php:740
+msgctxt "Question2Answer admin"
+msgid "Allow anonymous posters to specify their name"
+msgstr "Permitir que autores anônimos informem seu nome"
+
+#: includes/admin/class-q2a-guide.php:741
+msgctxt "Question2Answer admin"
+msgid "Default editor for questions"
+msgstr "Editor padrão para perguntas"
+
+#: includes/admin/class-q2a-guide.php:742
+msgctxt "Question2Answer admin"
+msgid "Default editor for answers"
+msgstr "Editor padrão para respostas"
+
+#: includes/admin/class-q2a-guide.php:743
+msgctxt "Question2Answer admin"
+msgid "Default editor for comments"
+msgstr "Editor padrão para comentários"
+
+#: includes/admin/class-q2a-guide.php:744
+msgctxt "Question2Answer admin"
+msgid "Custom message on ask form - HTML allowed"
+msgstr "Mensagem personalizada no formulário de pergunta - HTML permitido"
+
+#: includes/admin/class-q2a-guide.php:745
+msgctxt "Question2Answer admin"
+msgid "Custom message on ask form - HTML allowed (text box)"
+msgstr ""
+"Mensagem personalizada no formulário de pergunta - HTML permitido (caixa de texto)"
+
+#: includes/admin/class-q2a-guide.php:746
+msgctxt "Question2Answer admin"
+msgid "Custom field for extra information on ask form"
+msgstr "Campo personalizado para informações extras no formulário de pergunta"
+
+#: includes/admin/class-q2a-guide.php:747
+msgctxt "Question2Answer admin"
+msgid "Custom field for extra information on ask form (text box)"
+msgstr ""
+"Campo personalizado para informações extras no formulário de pergunta (caixa de texto)"
+
+#: includes/admin/class-q2a-guide.php:748
+msgctxt "Question2Answer admin"
+msgid "Show the extra information on question pages"
+msgstr "Mostrar as informações extras nas páginas de pergunta"
+
+#: includes/admin/class-q2a-guide.php:749
+msgctxt "Question2Answer admin"
+msgid "Show the extra information on question pages (text box)"
+msgstr "Mostrar as informações extras nas páginas de pergunta (caixa de texto)"
+
+#: includes/admin/class-q2a-guide.php:750
+msgctxt "Question2Answer admin"
+msgid "Custom message on answer form - HTML allowed"
+msgstr "Mensagem personalizada no formulário de resposta - HTML permitido"
+
+#: includes/admin/class-q2a-guide.php:751
+msgctxt "Question2Answer admin"
+msgid "Custom message on answer form - HTML allowed (text box)"
+msgstr ""
+"Mensagem personalizada no formulário de resposta - HTML permitido (caixa de texto)"
+
+#: includes/admin/class-q2a-guide.php:752
+msgctxt "Question2Answer admin"
+msgid "Custom message on comment form - HTML allowed"
+msgstr "Mensagem personalizada no formulário de comentário - HTML permitido"
+
+#: includes/admin/class-q2a-guide.php:753
+msgctxt "Question2Answer admin"
+msgid "Custom message on comment form - HTML allowed (text box)"
+msgstr ""
+"Mensagem personalizada no formulário de comentário - HTML permitido (caixa de texto)"
+
+#: includes/admin/class-q2a-guide.php:754
+msgctxt "Question2Answer admin"
+msgid "Minimum length of question title"
+msgstr "Tamanho mínimo do título da pergunta"
+
+#: includes/admin/class-q2a-guide.php:755
+msgctxt "Question2Answer admin"
+msgid "Maximum length of question title"
+msgstr "Tamanho máximo do título da pergunta"
+
+#: includes/admin/class-q2a-guide.php:756
+msgctxt "Question2Answer admin"
+msgid "Minimum length of question body"
+msgstr "Tamanho mínimo do corpo da pergunta"
+
+#: includes/admin/class-q2a-guide.php:757
+msgctxt "Question2Answer admin"
+msgid "Minimum number of tags"
+msgstr "Número mínimo de tags"
+
+#: includes/admin/class-q2a-guide.php:758
+msgctxt "Question2Answer admin"
+msgid "Maximum number of tags"
+msgstr "Número máximo de tags"
+
+#: includes/admin/class-q2a-guide.php:759
+msgctxt "Question2Answer admin"
+msgid "Use comma as the only tag separator"
+msgstr "Usar a vírgula como único separador de tags"
+
+#: includes/admin/class-q2a-guide.php:760
+msgctxt "Question2Answer admin"
+msgid "Minimum length of answer"
+msgstr "Tamanho mínimo da resposta"
+
+#: includes/admin/class-q2a-guide.php:761
+msgctxt "Question2Answer admin"
+msgid "Minimum length of comment"
+msgstr "Tamanho mínimo do comentário"
+
+#: includes/admin/class-q2a-guide.php:762
+msgctxt "Question2Answer admin"
+msgid "Check email notification box by default"
+msgstr "Marcar a caixa de notificação por e-mail por padrão"
+
+#: includes/admin/class-q2a-guide.php:763
+msgctxt "Question2Answer admin"
+msgid "Censored words - separate by spaces or commas"
+msgstr "Palavras censuradas - separe com espaços ou vírgulas"
+
+#: includes/admin/class-q2a-guide.php:764
+msgctxt "Question2Answer admin"
+msgid "Check for similar questions when asking"
+msgstr "Procurar perguntas semelhantes ao perguntar"
+
+#: includes/admin/class-q2a-guide.php:765
+msgctxt "Question2Answer admin"
+msgid "Similar questions matching"
+msgstr "Correspondência das perguntas semelhantes"
+
+#: includes/admin/class-q2a-guide.php:766
+msgctxt "Question2Answer admin"
+msgid "Maximum similar questions to show"
+msgstr "Máximo de perguntas semelhantes a mostrar"
+
+#: includes/admin/class-q2a-guide.php:767
+msgctxt "Question2Answer admin"
+msgid "Show example tags based on question"
+msgstr "Mostrar tags de exemplo com base na pergunta"
+
+#: includes/admin/class-q2a-guide.php:768
+msgctxt "Question2Answer admin"
+msgid "Example tags matching"
+msgstr "Correspondência para tags de exemplo"
+
+#: includes/admin/class-q2a-guide.php:769
+msgctxt "Question2Answer admin"
+msgid "Show matching tags while typing"
+msgstr "Mostrar tags correspondentes ao digitar"
+
+#: includes/admin/class-q2a-guide.php:770
+msgctxt "Question2Answer admin"
+msgid "Maximum tag hints to show"
+msgstr "Máximo de sugestões de tags a mostrar"
+
+#: includes/admin/class-q2a-guide.php:771
+msgctxt "Question2Answer admin"
+msgid "Viewing question pages"
+msgstr "Ver páginas de pergunta"
+
+#: includes/admin/class-q2a-guide.php:772
+msgctxt "Question2Answer admin"
+msgid "Allow search engines to view question pages"
+msgstr "Permitir que mecanismos de busca vejam as páginas de pergunta"
+
+#: includes/admin/class-q2a-guide.php:773
+msgctxt "Question2Answer admin"
+msgid "Asking questions"
+msgstr "Fazer perguntas"
+
+#: includes/admin/class-q2a-guide.php:774
+msgctxt "Question2Answer admin"
+msgid "Asking questions – points"
+msgstr "Fazer perguntas – pontos"
+
+#: includes/admin/class-q2a-guide.php:775
+msgctxt "Question2Answer admin"
+msgid "Answering questions"
+msgstr "Responder a perguntas"
+
+#: includes/admin/class-q2a-guide.php:776
+msgctxt "Question2Answer admin"
+msgid "Answering questions – points"
+msgstr "Responder a perguntas – pontos"
+
+#: includes/admin/class-q2a-guide.php:777
+msgctxt "Question2Answer admin"
+msgid "Adding comments"
+msgstr "Adicionar comentários"
+
+#: includes/admin/class-q2a-guide.php:778
+msgctxt "Question2Answer admin"
+msgid "Adding comments – points"
+msgstr "Adicionar comentários – pontos"
+
+#: includes/admin/class-q2a-guide.php:779
+msgctxt "Question2Answer admin"
+msgid "Voting on questions"
+msgstr "Votar em perguntas"
+
+#: includes/admin/class-q2a-guide.php:780
+msgctxt "Question2Answer admin"
+msgid "Voting on questions – points"
+msgstr "Votar em perguntas – pontos"
+
+#: includes/admin/class-q2a-guide.php:781
+msgctxt "Question2Answer admin"
+msgid "Voting on answers"
+msgstr "Votar em respostas"
+
+#: includes/admin/class-q2a-guide.php:782
+msgctxt "Question2Answer admin"
+msgid "Voting on answers – points"
+msgstr "Votar em respostas – pontos"
+
+#: includes/admin/class-q2a-guide.php:783
+msgctxt "Question2Answer admin"
+msgid "Voting on comments"
+msgstr "Votar em comentários"
+
+#: includes/admin/class-q2a-guide.php:784
+msgctxt "Question2Answer admin"
+msgid "Voting on comments – points"
+msgstr "Votar em comentários – pontos"
+
+#: includes/admin/class-q2a-guide.php:785
+msgctxt "Question2Answer admin"
+msgid "Voting posts down"
+msgstr "Votar contra posts"
+
+#: includes/admin/class-q2a-guide.php:786
+msgctxt "Question2Answer admin"
+msgid "Voting posts down – points"
+msgstr "Votar contra posts – pontos"
+
+#: includes/admin/class-q2a-guide.php:787
+msgctxt "Question2Answer admin"
+msgid "Recategorizing any question / Retagging any question"
+msgstr ""
+"Alterar a categoria de qualquer pergunta / Alterar as tags de qualquer pergunta"
+
+#: includes/admin/class-q2a-guide.php:788
+msgctxt "Question2Answer admin"
+msgid "Recategorizing any question / Retagging any question – points"
+msgstr ""
+"Alterar a categoria de qualquer pergunta / Alterar as tags de qualquer pergunta – pontos"
+
+#: includes/admin/class-q2a-guide.php:789
+msgctxt "Question2Answer admin"
+msgid "Editing any question"
+msgstr "Editar qualquer pergunta"
+
+#: includes/admin/class-q2a-guide.php:790
+msgctxt "Question2Answer admin"
+msgid "Editing any question – points"
+msgstr "Editar qualquer pergunta – pontos"
+
+#: includes/admin/class-q2a-guide.php:791
+msgctxt "Question2Answer admin"
+msgid "Editing any answer"
+msgstr "Editar qualquer resposta"
+
+#: includes/admin/class-q2a-guide.php:792
+msgctxt "Question2Answer admin"
+msgid "Editing any answer – points"
+msgstr "Editar qualquer resposta – pontos"
+
+#: includes/admin/class-q2a-guide.php:793
+msgctxt "Question2Answer admin"
+msgid "Editing any comment"
+msgstr "Editar qualquer comentário"
+
+#: includes/admin/class-q2a-guide.php:794
+msgctxt "Question2Answer admin"
+msgid "Editing any comment – points"
+msgstr "Editar qualquer comentário – pontos"
+
+#: includes/admin/class-q2a-guide.php:795
+msgctxt "Question2Answer admin"
+msgid "Editing posts silently"
+msgstr "Editar posts sem aviso"
+
+#: includes/admin/class-q2a-guide.php:796
+msgctxt "Question2Answer admin"
+msgid "Editing posts silently – points"
+msgstr "Editar posts sem aviso – pontos"
+
+#: includes/admin/class-q2a-guide.php:797
+msgctxt "Question2Answer admin"
+msgid "Closing any question"
+msgstr "Fechar qualquer pergunta"
+
+#: includes/admin/class-q2a-guide.php:798
+msgctxt "Question2Answer admin"
+msgid "Closing any question – points"
+msgstr "Fechar qualquer pergunta – pontos"
+
+#: includes/admin/class-q2a-guide.php:799
+msgctxt "Question2Answer admin"
+msgid "Selecting answer for any question"
+msgstr "Escolher a resposta de qualquer pergunta"
+
+#: includes/admin/class-q2a-guide.php:800
+msgctxt "Question2Answer admin"
+msgid "Selecting answer for any question – points"
+msgstr "Escolher a resposta de qualquer pergunta – pontos"
+
+#: includes/admin/class-q2a-guide.php:801
+msgctxt "Question2Answer admin"
+msgid "Viewing IPs of anonymous posts"
+msgstr "Ver IPs de posts anônimos"
+
+#: includes/admin/class-q2a-guide.php:802
+msgctxt "Question2Answer admin"
+msgid "Viewing IPs of anonymous posts – points"
+msgstr "Ver IPs de posts anônimos – pontos"
+
+#: includes/admin/class-q2a-guide.php:803
+msgctxt "Question2Answer admin"
+msgid "Viewing who voted or flagged posts"
+msgstr "Ver quem votou ou denunciou posts"
+
+#: includes/admin/class-q2a-guide.php:804
+msgctxt "Question2Answer admin"
+msgid "Viewing who voted or flagged posts – points"
+msgstr "Ver quem votou ou denunciou posts – pontos"
+
+#: includes/admin/class-q2a-guide.php:805
+msgctxt "Question2Answer admin"
+msgid "Flagging posts"
+msgstr "Denunciar posts"
+
+#: includes/admin/class-q2a-guide.php:806
+msgctxt "Question2Answer admin"
+msgid "Flagging posts – points"
+msgstr "Denunciar posts – pontos"
+
+#: includes/admin/class-q2a-guide.php:807
+msgctxt "Question2Answer admin"
+msgid "Approving or rejecting posts"
+msgstr "Aprovar ou rejeitar posts"
+
+#: includes/admin/class-q2a-guide.php:808
+msgctxt "Question2Answer admin"
+msgid "Approving or rejecting posts – points"
+msgstr "Aprovar ou rejeitar posts – pontos"
+
+#: includes/admin/class-q2a-guide.php:809
+msgctxt "Question2Answer admin"
+msgid "Hiding or showing any post"
+msgstr "Ocultar ou mostrar qualquer post"
+
+#: includes/admin/class-q2a-guide.php:810
+msgctxt "Question2Answer admin"
+msgid "Hiding or showing any post – points"
+msgstr "Ocultar ou mostrar qualquer post – pontos"
+
+#: includes/admin/class-q2a-guide.php:811
+msgctxt "Question2Answer admin"
+msgid "Deleting hidden posts"
+msgstr "Excluir posts ocultos"
+
+#: includes/admin/class-q2a-guide.php:812
+msgctxt "Question2Answer admin"
+msgid "Deleting hidden posts – points"
+msgstr "Excluir posts ocultos – pontos"
+
+#: includes/admin/class-q2a-guide.php:813
+msgctxt "Question2Answer admin"
+msgid "Posting on user walls"
+msgstr "Publicar em murais de usuários"
+
+#: includes/admin/class-q2a-guide.php:814
+msgctxt "Question2Answer admin"
+msgid "Posting on user walls – points"
+msgstr "Publicar em murais de usuários – pontos"
+
+#: includes/admin/class-q2a-guide.php:815
+msgctxt "Question2Answer admin"
+msgid "Viewing the newest users page"
+msgstr "Ver a página de usuários mais novos"
+
+#: includes/admin/class-q2a-guide.php:816
+msgctxt "Question2Answer admin"
+msgid "Viewing the newest users page – points"
+msgstr "Ver a página de usuários mais novos – pontos"
+
+#: includes/admin/class-q2a-guide.php:817
+msgctxt "Question2Answer admin"
+msgid "Viewing the special users page"
+msgstr "Ver a página de usuários especiais"
+
+#: includes/admin/class-q2a-guide.php:818
+msgctxt "Question2Answer admin"
+msgid "Viewing the special users page – points"
+msgstr "Ver a página de usuários especiais – pontos"
+
+#: includes/admin/class-q2a-guide.php:819
+msgctxt "Question2Answer admin"
+msgid "Feed for recent questions"
+msgstr "Feed de perguntas recentes"
+
+#: includes/admin/class-q2a-guide.php:820
+msgctxt "Question2Answer admin"
+msgid "Feed for recent questions and answers"
+msgstr "Feed de perguntas e respostas recentes"
+
+#: includes/admin/class-q2a-guide.php:821
+msgctxt "Question2Answer admin"
+msgid "Feed for recent activity"
+msgstr "Feed de atividade recente"
+
+#: includes/admin/class-q2a-guide.php:822
+msgctxt "Question2Answer admin"
+msgid "Feed for hot questions"
+msgstr "Feed de perguntas em alta"
+
+#: includes/admin/class-q2a-guide.php:823
+msgctxt "Question2Answer admin"
+msgid "Feed for unanswered questions"
+msgstr "Feed de perguntas sem resposta"
+
+#: includes/admin/class-q2a-guide.php:824
+msgctxt "Question2Answer admin"
+msgid "Feed for each tag's questions"
+msgstr "Feed das perguntas de cada tag"
+
+#: includes/admin/class-q2a-guide.php:825
+msgctxt "Question2Answer admin"
+msgid "Individual feeds per category"
+msgstr "Feeds individuais por categoria"
+
+#: includes/admin/class-q2a-guide.php:826
+msgctxt "Question2Answer admin"
+msgid "Feeds for search results"
+msgstr "Feeds para resultados da pesquisa"
+
+#: includes/admin/class-q2a-guide.php:827
+msgctxt "Question2Answer admin"
+msgid "Maximum length of feeds"
+msgstr "Tamanho máximo dos feeds"
+
+#: includes/admin/class-q2a-guide.php:828
+msgctxt "Question2Answer admin"
+msgid "Include full text in feeds"
+msgstr "Incluir o texto completo nos feeds"
+
+#: includes/admin/class-q2a-guide.php:829
+msgctxt "Question2Answer admin"
+msgid "Request confirmation of user emails"
+msgstr "Solicitar a confirmação dos e-mails dos usuários"
+
+#: includes/admin/class-q2a-guide.php:830
+msgctxt "Question2Answer admin"
+msgid "All new users must confirm their email"
+msgstr "Todos os novos usuários devem confirmar seu e-mail"
+
+#: includes/admin/class-q2a-guide.php:831
+msgctxt "Question2Answer admin"
+msgid "Enable moderation (approval) of users"
+msgstr "Ativar a moderação (aprovação) de usuários"
+
+#: includes/admin/class-q2a-guide.php:832
+msgctxt "Question2Answer admin"
+msgid "Use captcha for user registration"
+msgstr "Usar captcha no cadastro de usuários"
+
+#: includes/admin/class-q2a-guide.php:833
+msgctxt "Question2Answer admin"
+msgid "Use captcha on reset password form"
+msgstr "Usar captcha no formulário de redefinição de senha"
+
+#: includes/admin/class-q2a-guide.php:834
+msgctxt "Question2Answer admin"
+msgid "Use captcha for anonymous posts"
+msgstr "Usar captcha para posts anônimos"
+
+#: includes/admin/class-q2a-guide.php:835
+msgctxt "Question2Answer admin"
+msgid "Use captcha if user not yet approved"
+msgstr "Usar captcha se o usuário ainda não foi aprovado"
+
+#: includes/admin/class-q2a-guide.php:836
+msgctxt "Question2Answer admin"
+msgid "Use captcha if email not confirmed"
+msgstr "Usar captcha se o e-mail não foi confirmado"
+
+#: includes/admin/class-q2a-guide.php:837
+msgctxt "Question2Answer admin"
+msgid "Use captcha on feedback form"
+msgstr "Usar captcha no formulário de opinião"
+
+#: includes/admin/class-q2a-guide.php:838
+msgctxt "Question2Answer admin"
+msgid "Use captcha module"
+msgstr "Usar o módulo de captcha"
+
+#: includes/admin/class-q2a-guide.php:839
+msgctxt "Question2Answer admin"
+msgid "Use moderation for anonymous posts"
+msgstr "Usar moderação para posts anônimos"
+
+#: includes/admin/class-q2a-guide.php:840
+msgctxt "Question2Answer admin"
+msgid "Use moderation if user not yet approved"
+msgstr "Usar moderação se o usuário ainda não foi aprovado"
+
+#: includes/admin/class-q2a-guide.php:841
+msgctxt "Question2Answer admin"
+msgid "Use moderation if email not confirmed"
+msgstr "Usar moderação se o e-mail não foi confirmado"
+
+#: includes/admin/class-q2a-guide.php:842
+msgctxt "Question2Answer admin"
+msgid "Use moderation for users with few points"
+msgstr "Usar moderação para usuários com poucos pontos"
+
+#: includes/admin/class-q2a-guide.php:843
+msgctxt "Question2Answer admin"
+msgid "Use moderation for users with less than"
+msgstr "Usar moderação para usuários com menos de"
+
+#: includes/admin/class-q2a-guide.php:844
+msgctxt "Question2Answer admin"
+msgid "Re-moderate posts after editing"
+msgstr "Moderar novamente os posts após a edição"
+
+#: includes/admin/class-q2a-guide.php:845
+msgctxt "Question2Answer admin"
+msgid "Email me when a post needs moderation"
+msgstr "Enviar e-mail para mim quando um post precisar de moderação"
+
+#: includes/admin/class-q2a-guide.php:846
+msgctxt "Question2Answer admin"
+msgid "Time to show on moderated posts"
+msgstr "Horário a mostrar nos posts moderados"
+
+#: includes/admin/class-q2a-guide.php:847
+msgctxt "Question2Answer admin"
+msgid "Allow posts to be flagged"
+msgstr "Permitir que posts sejam denunciados"
+
+#: includes/admin/class-q2a-guide.php:848
+msgctxt "Question2Answer admin"
+msgid "Email me if a post receives"
+msgstr "Enviar e-mail para mim se um post receber"
+
+#: includes/admin/class-q2a-guide.php:849
+msgctxt "Question2Answer admin"
+msgid "Email me again after every additional"
+msgstr "Enviar e-mail novamente a cada"
+
+#: includes/admin/class-q2a-guide.php:850
+msgctxt "Question2Answer admin"
+msgid "Automatically hide posts which reach"
+msgstr "Ocultar automaticamente os posts que atingirem"
+
+#: includes/admin/class-q2a-guide.php:851
+msgctxt "Question2Answer admin"
+msgid "Blocked IP addresses - separate by spaces or commas"
+msgstr "Endereços IP bloqueados - separe com espaços ou vírgulas"
+
+#: includes/admin/class-q2a-guide.php:852
+msgctxt "Question2Answer admin"
+msgid "Rate limit for user registrations"
+msgstr "Limite de frequência para cadastros de usuários"
+
+#: includes/admin/class-q2a-guide.php:853
+msgctxt "Question2Answer admin"
+msgid "Rate limit for logging in"
+msgstr "Limite de frequência para acessos"
+
+#: includes/admin/class-q2a-guide.php:854
+msgctxt "Question2Answer admin"
+msgid "Rate limit for asking questions"
+msgstr "Limite de frequência para fazer perguntas"
+
+#: includes/admin/class-q2a-guide.php:855
+msgctxt "Question2Answer admin"
+msgid "Maximum questions per user per hour"
+msgstr "Máximo de perguntas por usuário por hora"
+
+#: includes/admin/class-q2a-guide.php:856
+msgctxt "Question2Answer admin"
+msgid "Rate limit for adding answers"
+msgstr "Limite de frequência para adicionar respostas"
+
+#: includes/admin/class-q2a-guide.php:857
+msgctxt "Question2Answer admin"
+msgid "Maximum answers per user per hour"
+msgstr "Máximo de respostas por usuário por hora"
+
+#: includes/admin/class-q2a-guide.php:858
+msgctxt "Question2Answer admin"
+msgid "Rate limit for posting comments"
+msgstr "Limite de frequência para publicar comentários"
+
+#: includes/admin/class-q2a-guide.php:859
+msgctxt "Question2Answer admin"
+msgid "Maximum comments per user per hour"
+msgstr "Máximo de comentários por usuário por hora"
+
+#: includes/admin/class-q2a-guide.php:860
+msgctxt "Question2Answer admin"
+msgid "Rate limit for voting"
+msgstr "Limite de frequência para votar"
+
+#: includes/admin/class-q2a-guide.php:861
+msgctxt "Question2Answer admin"
+msgid "Maximum votes per user per hour"
+msgstr "Máximo de votos por usuário por hora"
+
+#: includes/admin/class-q2a-guide.php:862
+msgctxt "Question2Answer admin"
+msgid "Rate limit for flagging posts"
+msgstr "Limite de frequência para denunciar posts"
+
+#: includes/admin/class-q2a-guide.php:863
+msgctxt "Question2Answer admin"
+msgid "Maximum flags per user per hour"
+msgstr "Máximo de denúncias por usuário por hora"
+
+#: includes/admin/class-q2a-guide.php:864
+msgctxt "Question2Answer admin"
+msgid "Rate limit for uploading files"
+msgstr "Limite de frequência para enviar arquivos"
+
+#: includes/admin/class-q2a-guide.php:865
+msgctxt "Question2Answer admin"
+msgid "Maximum uploads per user per hour"
+msgstr "Máximo de envios de arquivos por usuário por hora"
+
+#: includes/admin/class-q2a-guide.php:866
+msgctxt "Question2Answer admin"
+msgid "Rate limit for private and wall messages"
+msgstr "Limite de frequência para mensagens privadas e do mural"
+
+#: includes/admin/class-q2a-guide.php:867
+msgctxt "Question2Answer admin"
+msgid "Maximum private messages per user per hour"
+msgstr "Máximo de mensagens privadas por usuário por hora"
+
+#: includes/admin/class-q2a-guide.php:868
+msgctxt "Question2Answer admin"
+msgid "Enable caching"
+msgstr "Ativar o cache"
+
+#: includes/admin/class-q2a-guide.php:869
+msgctxt "Question2Answer admin"
+msgid "Caching driver"
+msgstr "Driver de cache"
+
+#: includes/admin/class-q2a-guide.php:870
+msgctxt "Question2Answer admin"
+msgid "Start caching questions after"
+msgstr "Começar a armazenar perguntas em cache após"
+
+#: includes/admin/class-q2a-guide.php:871
+msgctxt "Question2Answer admin"
+msgid "Cache question pages for"
+msgstr "Armazenar páginas de pergunta em cache por"
+
+#: includes/admin/class-q2a-guide.php:872
+msgctxt "Question2Answer admin"
+msgid "Cache category widget for"
+msgstr "Armazenar o widget de categorias em cache por"
+
+#: includes/admin/class-q2a-guide.php:873
+msgctxt "Question2Answer admin"
+msgid "Enable mass mailings to all users"
+msgstr "Ativar envios em massa para todos os usuários"
+
+#: includes/admin/class-q2a-guide.php:874
+msgctxt "Question2Answer admin"
+msgid "From name"
+msgstr "Nome do remetente"
+
+#: includes/admin/class-q2a-guide.php:875
+msgctxt "Question2Answer admin"
+msgid "From email address"
+msgstr "Endereço de e-mail do remetente"
+
+#: includes/admin/class-q2a-guide.php:876
+msgctxt "Question2Answer admin"
+msgid "Subject line"
+msgstr "Linha de assunto"
+
+#: includes/admin/class-q2a-guide.php:877
+msgctxt "Question2Answer admin"
+msgid "Body text"
+msgstr "Texto do corpo"
+
+#: includes/admin/class-q2a-guide.php:878
+msgctxt "Question2Answer admin"
+msgid "Maximum mailing rate"
+msgstr "Taxa máxima de envio"
+
+#: includes/admin/class-q2a-guide.php:879
+msgctxt "Question2Answer admin"
+msgid "Posting a question"
+msgstr "Publicar uma pergunta"
+
+#: includes/admin/class-q2a-guide.php:880
+msgctxt "Question2Answer admin"
+msgid "Selecting an answer for your question"
+msgstr "Escolher uma resposta para sua pergunta"
+
+#: includes/admin/class-q2a-guide.php:881
+msgctxt "Question2Answer admin"
+msgid "Per up vote on your question"
+msgstr "Por voto positivo na sua pergunta"
+
+#: includes/admin/class-q2a-guide.php:882
+msgctxt "Question2Answer admin"
+msgid "Per down vote on your question"
+msgstr "Por voto negativo na sua pergunta"
+
+#: includes/admin/class-q2a-guide.php:883
+msgctxt "Question2Answer admin"
+msgid "Limit from up votes on each question"
+msgstr "Limite dos votos positivos em cada pergunta"
+
+#: includes/admin/class-q2a-guide.php:884
+msgctxt "Question2Answer admin"
+msgid "Limit from down votes on each question"
+msgstr "Limite dos votos negativos em cada pergunta"
+
+#: includes/admin/class-q2a-guide.php:885
+msgctxt "Question2Answer admin"
+msgid "Posting an answer"
+msgstr "Publicar uma resposta"
+
+#: includes/admin/class-q2a-guide.php:886
+msgctxt "Question2Answer admin"
+msgid "Having your answer selected as the best"
+msgstr "Ter sua resposta escolhida como a melhor"
+
+#: includes/admin/class-q2a-guide.php:887
+msgctxt "Question2Answer admin"
+msgid "Per up vote on your answer"
+msgstr "Por voto positivo na sua resposta"
+
+#: includes/admin/class-q2a-guide.php:888
+msgctxt "Question2Answer admin"
+msgid "Per down vote on your answer"
+msgstr "Por voto negativo na sua resposta"
+
+#: includes/admin/class-q2a-guide.php:889
+msgctxt "Question2Answer admin"
+msgid "Limit from up votes on each answer"
+msgstr "Limite dos votos positivos em cada resposta"
+
+#: includes/admin/class-q2a-guide.php:890
+msgctxt "Question2Answer admin"
+msgid "Limit from down votes on each answer"
+msgstr "Limite dos votos negativos em cada resposta"
+
+#: includes/admin/class-q2a-guide.php:891
+msgctxt "Question2Answer admin"
+msgid "Per up vote on your comment"
+msgstr "Por voto positivo no seu comentário"
+
+#: includes/admin/class-q2a-guide.php:892
+msgctxt "Question2Answer admin"
+msgid "Per down vote on your comment"
+msgstr "Por voto negativo no seu comentário"
+
+#: includes/admin/class-q2a-guide.php:893
+msgctxt "Question2Answer admin"
+msgid "Limit from up votes on each comment"
+msgstr "Limite dos votos positivos em cada comentário"
+
+#: includes/admin/class-q2a-guide.php:894
+msgctxt "Question2Answer admin"
+msgid "Limit from down votes on each comment"
+msgstr "Limite dos votos negativos em cada comentário"
+
+#: includes/admin/class-q2a-guide.php:895
+msgctxt "Question2Answer admin"
+msgid "Voting up a question"
+msgstr "Votar a favor de uma pergunta"
+
+#: includes/admin/class-q2a-guide.php:896
+msgctxt "Question2Answer admin"
+msgid "Voting down a question"
+msgstr "Votar contra uma pergunta"
+
+#: includes/admin/class-q2a-guide.php:897
+msgctxt "Question2Answer admin"
+msgid "Voting up an answer"
+msgstr "Votar a favor de uma resposta"
+
+#: includes/admin/class-q2a-guide.php:898
+msgctxt "Question2Answer admin"
+msgid "Voting down an answer"
+msgstr "Votar contra uma resposta"
+
+#: includes/admin/class-q2a-guide.php:899
+msgctxt "Question2Answer admin"
+msgid "Multiply all points"
+msgstr "Multiplicar todos os pontos"
+
+#: includes/admin/class-q2a-guide.php:900
+msgctxt "Question2Answer admin"
+msgid "Add for all users"
+msgstr "Adicionar para todos os usuários"
+
+#: includes/admin/class-q2a-guide.php:901
+msgctxt "Question2Answer admin"
+msgid "Allow questions with no category"
+msgstr "Permitir perguntas sem categoria"
+
+#: includes/admin/class-q2a-guide.php:902
+msgctxt "Question2Answer admin"
+msgid "Allow questions with a category but no sub-category"
+msgstr "Permitir perguntas com categoria mas sem subcategoria"
+
+#: includes/admin/class-q2a-guide.php:903
+msgctxt "Question2Answer admin"
+msgid "User titles"
+msgstr "Títulos de usuário"
+
+#. translators: %s: name of a screen in the easyQ menu.
+#: includes/admin/class-q2a-guide.php:916
+#, php-format
+msgid "easyQ → %s"
+msgstr "easyQ → %s"
+
+#: includes/admin/class-q2a-guide.php:920
+msgid "easyQ → Posts, opened from an IP address"
+msgstr "easyQ → Posts, aberto a partir de um endereço IP"
+
+#: includes/admin/class-q2a-guide.php:924
+#: includes/admin/class-user-fields-screen.php:100
+#: includes/admin/class-user-fields-screen.php:320
+msgid "User Fields"
+msgstr "Campos de usuário"
+
+#: includes/admin/class-q2a-guide.php:927
+msgid ""
+"Users → All Users, row action “Q&A Level”, and the section “Questions and answers” of each profile"
+msgstr ""
+"Usuários → Todos os usuários, ação da linha “Nível de perguntas e respostas”, e a seção “Perguntas e respostas” de cada perfil"
+
+#. translators: %s: name of a tab of the easyQ settings.
+#: includes/admin/class-q2a-guide.php:931
+#, php-format
+msgid "easyQ → Settings → %s"
+msgstr "easyQ → Configurações → %s"
+
+#: includes/admin/class-q2a-guide.php:946
+msgid "In WordPress: Settings → General, Site Title"
+msgstr "No WordPress: Configurações → Geral, Título do site"
+
+#: includes/admin/class-q2a-guide.php:947
+msgid "In WordPress: Settings → General, Site Address (URL)"
+msgstr "No WordPress: Configurações → Geral, Endereço do site (URL)"
+
+#: includes/admin/class-q2a-guide.php:948
+msgid "In WordPress: Settings → Permalinks"
+msgstr "No WordPress: Configurações → Links permanentes"
+
+#: includes/admin/class-q2a-guide.php:949
+msgid ""
+"In WordPress: Settings → General, Site Language, and the language in each user’s profile"
+msgstr ""
+"No WordPress: Configurações → Geral, Idioma do site, e o idioma no perfil de cada usuário"
+
+#: includes/admin/class-q2a-guide.php:950
+msgid ""
+"In WordPress: Appearance → Themes; a block theme fits every screen size"
+msgstr ""
+"No WordPress: Aparência → Temas; um tema de bloco se adapta a todos os tamanhos de tela"
+
+#: includes/admin/class-q2a-guide.php:951
+msgid "In WordPress: follows the language of the site"
+msgstr "No WordPress: segue o idioma do site"
+
+#: includes/admin/class-q2a-guide.php:952
+msgid ""
+"In WordPress: WordPress sends the emails; for SMTP, use a plugin that sends email"
+msgstr ""
+"No WordPress: o WordPress envia os e-mails; para SMTP, use um plugin de envio de e-mail"
+
+#: includes/admin/class-q2a-guide.php:953
+msgid "In WordPress: users log in with their username or their email address"
+msgstr ""
+"No WordPress: os usuários acessam com seu nome de usuário ou seu endereço de e-mail"
+
+#: includes/admin/class-q2a-guide.php:954
+msgid ""
+"In WordPress: usernames cannot be changed; the public name is the “Display name” in each user’s profile"
+msgstr ""
+"No WordPress: não é possível alterar nomes de usuário; o nome público é o “Nome de exibição” no perfil de cada usuário"
+
+#: includes/admin/class-q2a-guide.php:955
+msgid "In WordPress: Settings → General, Membership, “Anyone can register”"
+msgstr ""
+"No WordPress: Configurações → Geral, Membros, “Qualquer pessoa pode se registrar”"
+
+#: includes/admin/class-q2a-guide.php:956
+msgid "In WordPress: Settings → Discussion, Avatars"
+msgstr "No WordPress: Configurações → Discussão, Avatares"
+
+#: includes/admin/class-q2a-guide.php:957
+msgid ""
+"In WordPress: Appearance → Editor, in the templates and template parts of the theme"
+msgstr ""
+"No WordPress: Aparência → Editor, nos modelos e partes de modelo do tema"
+
+#: includes/admin/class-q2a-guide.php:958
+msgid "In WordPress: the Site Logo block in Appearance → Editor"
+msgstr "No WordPress: o bloco Logo do site em Aparência → Editor"
+
+#: includes/admin/class-q2a-guide.php:959
+msgid ""
+"In WordPress: descriptions for search engines come from the theme or a plugin for search engines"
+msgstr ""
+"No WordPress: as descrições para mecanismos de busca vêm do tema ou de um plugin para mecanismos de busca"
+
+#: includes/admin/class-q2a-guide.php:960
+msgid "In WordPress: addresses never contain accents"
+msgstr "No WordPress: os endereços nunca contêm acentos"
+
+#: includes/admin/class-q2a-guide.php:961
+msgid "In WordPress: blocks in Appearance → Editor"
+msgstr "No WordPress: blocos em Aparência → Editor"
+
+#: includes/admin/class-q2a-guide.php:962
+msgid "In WordPress: Pages, and the Navigation block in Appearance → Editor"
+msgstr "No WordPress: Páginas, e o bloco Navegação em Aparência → Editor"
+
+#: includes/admin/class-q2a-guide.php:963
+msgid "In WordPress: Plugins"
+msgstr "No WordPress: Plugins"
+
+#: includes/admin/class-q2a-guide.php:964
+msgid "In WordPress: Users → All Users, view “Awaiting approval”"
+msgstr ""
+"No WordPress: Usuários → Todos os usuários, visualização “Aguardando aprovação”"
+
+#: includes/admin/class-q2a-guide.php:965
+#: includes/admin/class-q2a-guide.php:978
+msgid "Nothing to set: easyQ uses the object cache of WordPress"
+msgstr "Nada a configurar: o easyQ usa o cache de objetos do WordPress"
+
+#: includes/admin/class-q2a-guide.php:979
+msgid "Dropped: a job for caching or optimization plugins"
+msgstr "Removido: uma tarefa para plugins de cache ou otimização"
+
+#: includes/admin/class-q2a-guide.php:980
+msgid ""
+"Dropped: code in the head of every page belongs to the theme or a plugin"
+msgstr ""
+"Removido: código no head de todas as páginas cabe ao tema ou a um plugin"
+
+#: includes/admin/class-q2a-guide.php:981
+msgid ""
+"Dropped: search engines see what visitors see; the sitemaps and the search engine setting of WordPress decide what is indexed"
+msgstr ""
+"Removido: os mecanismos de busca veem o que os visitantes veem; os sitemaps e a configuração de mecanismos de busca do WordPress decidem o que é indexado"
+
+#: includes/admin/class-q2a-guide.php:982
+msgid "Always on: question pages carry structured data (JSON-LD)"
+msgstr ""
+"Sempre ativo: as páginas de pergunta contêm dados estruturados (JSON-LD)"
+
+#: includes/admin/class-q2a-guide.php:983
+msgid ""
+"Planned as a separate add-on plugin: 1.0.0 uses the plain text field of the comment form of WordPress"
+msgstr ""
+"Previsto como plugin complementar separado: a 1.0.0 usa o campo de texto simples do formulário de comentário do WordPress"
+
+#: includes/admin/class-q2a-guide.php:984
+msgid ""
+"Left to a captcha plugin: easyQ has none of its own; such a plugin adds its field to the forms to ask, answer, comment and send feedback, and to the login and registration forms of WordPress, and decides when to ask"
+msgstr ""
+"Fica a cargo de um plugin de captcha: o easyQ não tem captcha próprio; um plugin desse tipo adiciona seu campo aos formulários de perguntar, responder, comentar e enviar opinião, e aos formulários de acesso e cadastro do WordPress, e decide quando perguntar"
+
+#: includes/admin/class-q2a-guide.php:985
+msgid ""
+"Dropped: Question2Answer never shows it, as these lists need a level, not points"
+msgstr ""
+"Removido: o Question2Answer nunca a exibe, pois essas listas exigem um nível, não pontos"
+
+#: includes/admin/class-q2a-guide.php:986
+msgid "Dropped: messages and wall posts are listed without avatars"
+msgstr "Removido: mensagens e posts do mural são listados sem avatares"
+
+#: includes/admin/class-q2a-guide.php:999
+#: src/editor/inspector.js:42
+msgid "Avatar size"
+msgstr "Tamanho do avatar"
+
+#: includes/admin/class-q2a-guide.php:1000
+#: src/editor/inspector.js:55
+msgid "Number of questions"
+msgstr "Número de perguntas"
+
+#: includes/admin/class-q2a-guide.php:1001
+#: src/editor/inspector.js:75
+msgid "Number of links"
+msgstr "Número de links"
+
+#: includes/admin/class-q2a-guide.php:1002
+#: src/editor/inspector.js:81
+msgid "Show vote buttons"
+msgstr "Mostrar botões de voto"
+
+#: includes/admin/class-q2a-guide.php:1003
+msgid "Layout"
+msgstr "Apresentação"
+
+#: includes/admin/class-q2a-guide.php:1004
+msgid "placed in a template or not"
+msgstr "colocado em um modelo ou não"
+
+#: includes/admin/class-q2a-guide.php:1094
+msgid "Where the admin pages of Question2Answer are in WordPress:"
+msgstr ""
+"Onde estão as páginas de administração do Question2Answer no WordPress:"
+
+#. translators: %s: list of admin pages of Question2Answer.
+#: includes/admin/class-q2a-guide.php:1105
+#, php-format
+msgid "The admin of Question2Answer had this here: %s."
+msgstr "A administração do Question2Answer tinha isto aqui: %s."
+
+#: includes/admin/class-q2a-guide.php:1128
+msgid "Question2Answer had no admin page for this."
+msgstr "O Question2Answer não tinha uma página de administração para isto."
+
+#. translators: 1: name in Question2Answer, 2: where it is now.
+#: includes/admin/class-q2a-guide.php:1146
+#, php-format
+msgid "%1$s → %2$s"
+msgstr "%1$s → %2$s"
+
+#: includes/admin/class-q2a-guide.php:1167
+msgid "Search with, once a plugin adds another search provider"
+msgstr "Pesquisar com, quando um plugin adicionar outro provedor de pesquisa"
+
+#. translators: 1: name of a block, 2: name of its setting.
+#: includes/admin/class-q2a-guide.php:1178
+#, php-format
+msgid "Block “%1$s” in Appearance → Editor: %2$s"
+msgstr "Bloco “%1$s” em Aparência → Editor: %2$s"
+
 #: includes/admin/class-refusal.php:29
 msgid "You need a higher level of permission."
 msgstr "Você precisa de um nível de permissão maior."
@@ -1483,7 +3424,7 @@ msgid "Newsletter"
 msgstr "Newsletter"
 
 #: includes/admin/class-settings-layout.php:136
-#: includes/blocks/render/class-forms.php:649
+#: includes/blocks/render/class-forms.php:682
 msgid "Content"
 msgstr "Conteúdo"
 
@@ -1582,8 +3523,8 @@ msgstr "Títulos das perguntas"
 
 #: includes/admin/class-settings-layout.php:196
 #: includes/blocks/class-layouts.php:308
-#: includes/blocks/render/class-forms.php:906
-#: includes/blocks/render/class-forms.php:914
+#: includes/blocks/render/class-forms.php:939
+#: includes/blocks/render/class-forms.php:947
 #: includes/blocks/render/class-widgets.php:97
 #: includes/frontend/class-navigation.php:75
 #: includes/settings/class-fields.php:577
@@ -1751,50 +3692,50 @@ msgid ""
 msgstr ""
 "As configurações da área de perguntas e respostas, agrupadas em abas. As permissões dizem quem pode perguntar, responder, votar e moderar; as outras abas definem a aparência das páginas e como o easyQ trata spam e dados."
 
-#: includes/admin/class-settings-screen.php:212
+#: includes/admin/class-settings-screen.php:213
 msgid "Settings sections"
 msgstr "Seções de configurações"
 
-#: includes/admin/class-settings-screen.php:257
+#: includes/admin/class-settings-screen.php:258
 msgid "The newsletter is being sent."
 msgstr "A newsletter está sendo enviada."
 
-#: includes/admin/class-settings-screen.php:258
+#: includes/admin/class-settings-screen.php:259
 msgid "Sending was cancelled."
 msgstr "O envio foi cancelado."
 
-#: includes/admin/class-settings-screen.php:259
+#: includes/admin/class-settings-screen.php:260
 msgid "The test email was sent to you."
 msgstr "O e-mail de teste foi enviado para você."
 
-#: includes/admin/class-settings-screen.php:265
+#: includes/admin/class-settings-screen.php:266
 msgid "Send the newsletter"
 msgstr "Enviar a newsletter"
 
 #. translators: 1: users handled, 2: all users who get it.
-#: includes/admin/class-settings-screen.php:272
+#: includes/admin/class-settings-screen.php:279
 #, php-format
 msgid "Sending: %1$s of %2$s user."
 msgid_plural "Sending: %1$s of %2$s users."
 msgstr[0] "Enviando: %1$s de %2$s usuário."
 msgstr[1] "Enviando: %1$s de %2$s usuários."
 
-#: includes/admin/class-settings-screen.php:273
+#: includes/admin/class-settings-screen.php:280
 msgid ""
 "The newsletter goes to the users who subscribed on their account page and confirmed it by email."
 msgstr ""
 "A newsletter vai para os usuários que se inscreveram na página da conta e confirmaram por e-mail."
 
-#: includes/admin/class-settings-screen.php:284
-msgid "Send a test to me"
+#: includes/admin/class-settings-screen.php:292
+msgid "Send a Test to Me"
 msgstr "Enviar um teste para mim"
 
-#: includes/admin/class-settings-screen.php:286
-msgid "Cancel sending"
+#: includes/admin/class-settings-screen.php:294
+msgid "Cancel Sending"
 msgstr "Cancelar envio"
 
-#: includes/admin/class-settings-screen.php:288
-msgid "Start sending"
+#: includes/admin/class-settings-screen.php:296
+msgid "Start Sending"
 msgstr "Iniciar envio"
 
 #: includes/admin/class-tools-screen.php:117
@@ -1807,186 +3748,206 @@ msgid ""
 msgstr ""
 "Recalcule contagens, pontos e o índice de pesquisa após uma importação ou uma mudança de configurações. Cada ferramenta é executada em lotes até terminar."
 
-#: includes/admin/class-tools-screen.php:183
+#: includes/admin/class-tools-screen.php:184
 msgid "Sorry, you are not allowed to run the tools."
 msgstr "Sem permissão para executar as ferramentas."
 
 #. translators: %s: name of a tool.
-#: includes/admin/class-tools-screen.php:237
+#: includes/admin/class-tools-screen.php:238
 #, php-format
 msgid "Finished: %s."
 msgstr "Concluído: %s."
 
-#: includes/admin/class-tools-screen.php:247
+#: includes/admin/class-tools-screen.php:248
 msgid ""
 "These tools recalculate stored values and clean up the database. They can take a while on large sites; keep this page open until they are done."
 msgstr ""
 "Estas ferramentas recalculam valores armazenados e limpam o banco de dados. Elas podem demorar em sites grandes; mantenha esta página aberta até que terminem."
 
-#: includes/admin/class-tools-screen.php:292
+#: includes/admin/class-tools-screen.php:293
 msgid "I understand that the posts are deleted for good."
 msgstr "Entendo que os posts serão excluídos definitivamente."
 
-#: includes/admin/class-tools-screen.php:303
+#: includes/admin/class-tools-screen.php:304
 msgid "Run"
 msgstr "Executar"
 
-#: includes/admin/class-tools-screen.php:303
+#: includes/admin/class-tools-screen.php:304
 msgid "Continue"
 msgstr "Prosseguir"
 
 #. translators: 1: number of the step, 2: number of steps, 3: items done, 4: items in the step.
-#: includes/admin/class-tools-screen.php:320
+#: includes/admin/class-tools-screen.php:321
 #: src/tools/index.js:35
 #, php-format, js-format
 msgid "Step %1$d of %2$d: %3$s of %4$s done."
 msgstr "Etapa %1$d de %2$d: %3$s de %4$s concluídos."
 
-#: includes/admin/class-user-fields-list-table.php:56
+#: includes/admin/class-user-fields-list-table.php:58
 msgid "One line of text"
 msgstr "Uma linha de texto"
 
-#: includes/admin/class-user-fields-list-table.php:57
+#: includes/admin/class-user-fields-list-table.php:59
 msgid "Several lines of text"
 msgstr "Várias linhas de texto"
 
-#: includes/admin/class-user-fields-list-table.php:58
+#: includes/admin/class-user-fields-list-table.php:60
 msgid "Web address"
 msgstr "Endereço web"
 
-#: includes/admin/class-user-fields-list-table.php:80
-#: includes/admin/class-user-fields-screen.php:277
-#: includes/admin/class-user-fields-screen.php:323
+#: includes/admin/class-user-fields-list-table.php:91
+#: includes/admin/class-user-fields-screen.php:341
+#: includes/admin/class-user-fields-screen.php:420
 #: src/editor/inspector.js:72
 msgid "Label"
 msgstr "Rótulo"
 
-#: includes/admin/class-user-fields-list-table.php:82
-#: includes/admin/class-user-fields-screen.php:283
-#: includes/admin/class-user-fields-screen.php:331
+#: includes/admin/class-user-fields-list-table.php:93
+#: includes/admin/class-user-fields-screen.php:347
+#: includes/admin/class-user-fields-screen.php:428
 msgid "Type"
 msgstr "Tipo"
 
-#: includes/admin/class-user-fields-list-table.php:83
-#: includes/admin/class-user-fields-screen.php:286
-#: includes/admin/class-user-fields-screen.php:335
+#: includes/admin/class-user-fields-list-table.php:94
+#: includes/admin/class-user-fields-screen.php:350
+#: includes/admin/class-user-fields-screen.php:432
 msgid "Visible to"
 msgstr "Visível para"
 
-#: includes/admin/class-user-fields-list-table.php:84
-#: includes/admin/class-user-fields-screen.php:342
+#: includes/admin/class-user-fields-list-table.php:95
+#: includes/admin/class-user-fields-screen.php:439
 msgid "Registration form"
 msgstr "Formulário de cadastro"
 
-#: includes/admin/class-user-fields-list-table.php:94
-msgid "No profile fields yet."
-msgstr "Ainda não há campos de perfil."
+#: includes/admin/class-user-fields-list-table.php:105
+msgid "No user fields found."
+msgstr "Nenhum campo de usuário encontrado."
 
-#: includes/admin/class-user-fields-list-table.php:189
+#: includes/admin/class-user-fields-list-table.php:218
 #: includes/health/class-site-health.php:352
 #: src/editor/inspector.js:260
 msgid "Yes"
 msgstr "Sim"
 
-#: includes/admin/class-user-fields-list-table.php:189
+#: includes/admin/class-user-fields-list-table.php:218
 #: includes/health/class-site-health.php:352
 #: src/editor/inspector.js:261
 msgid "No"
 msgstr "Não"
 
-#: includes/admin/class-user-fields-screen.php:91
-#: includes/admin/class-user-fields-screen.php:266
-msgid "User Fields"
-msgstr "Campos de usuário"
-
-#: includes/admin/class-user-fields-screen.php:137
+#: includes/admin/class-user-fields-screen.php:146
 msgid ""
 "Fields that users fill in on their profile, and optionally when they register. Who sees a field is set for each field."
 msgstr ""
 "Campos que os usuários preenchem no perfil e, opcionalmente, ao se cadastrar. Quem vê um campo é definido para cada campo."
 
-#: includes/admin/class-user-fields-screen.php:144
+#: includes/admin/class-user-fields-screen.php:154
 msgid "Filter user fields list"
 msgstr "Filtrar lista de campos de usuário"
 
-#: includes/admin/class-user-fields-screen.php:145
+#: includes/admin/class-user-fields-screen.php:155
 msgid "User fields list navigation"
 msgstr "Navegação da lista de campos de usuário"
 
-#: includes/admin/class-user-fields-screen.php:146
+#: includes/admin/class-user-fields-screen.php:156
 msgid "User fields list"
 msgstr "Lista de campos de usuário"
 
-#: includes/admin/class-user-fields-screen.php:173
+#: includes/admin/class-user-fields-screen.php:191
+#: includes/admin/class-user-fields-screen.php:207
 msgid "Sorry, you are not allowed to manage the user fields."
 msgstr "Sem permissão para gerenciar os campos de usuário."
 
-#: includes/admin/class-user-fields-screen.php:268
+#: includes/admin/class-user-fields-screen.php:327
 msgid ""
 "Users fill in these fields in their profile. Name, email address, website and biography come from the WordPress profile."
 msgstr ""
 "Os usuários preenchem estes campos no perfil. Nome, endereço de e-mail, site e biografia vêm do perfil do WordPress."
 
-#: includes/admin/class-user-fields-screen.php:271
-#: includes/admin/class-user-fields-screen.php:291
+#: includes/admin/class-user-fields-screen.php:331
+msgid "Search User Fields"
+msgstr "Pesquisar campos de usuário"
+
+#: includes/admin/class-user-fields-screen.php:335
+#: includes/admin/class-user-fields-screen.php:355
 msgid "Add User Field"
 msgstr "Adicionar campo de usuário"
 
-#: includes/admin/class-user-fields-screen.php:281
+#: includes/admin/class-user-fields-screen.php:345
 msgid ""
 "Lowercase letters, digits, hyphens and underscores; derived from the label if left empty. It cannot change later."
 msgstr ""
 "Letras minúsculas, algarismos, hifens e sublinhados; se ficar vazio, é derivado do rótulo. Não pode ser alterado depois."
 
-#: includes/admin/class-user-fields-screen.php:312
+#: includes/admin/class-user-fields-screen.php:377
+msgid "Delete User Fields"
+msgstr "Excluir campos de usuário"
+
+#: includes/admin/class-user-fields-screen.php:379
+msgid "You have chosen this field for deletion:"
+msgid_plural "You have chosen these fields for deletion:"
+msgstr[0] "Você escolheu este campo para exclusão:"
+msgstr[1] "Você escolheu estes campos para exclusão:"
+
+#: includes/admin/class-user-fields-screen.php:389
+#: includes/admin/class-user-fields-screen.php:446
+msgid "Deleting the field also deletes what users entered in it."
+msgid_plural "Deleting the fields also deletes what users entered in them."
+msgstr[0] "Excluir o campo também exclui o que os usuários preencheram nele."
+msgstr[1] "Excluir os campos também exclui o que os usuários preencheram neles."
+
+#: includes/admin/class-user-fields-screen.php:390
+#: includes/admin/class-user-fields-screen.php:451
+msgid "I understand that the field and its values are deleted for good."
+msgid_plural "I understand that the fields and their values are deleted for good."
+msgstr[0] "Entendo que o campo e seus valores serão excluídos definitivamente."
+msgstr[1] "Entendo que os campos e seus valores serão excluídos definitivamente."
+
+#: includes/admin/class-user-fields-screen.php:409
 msgid "Edit User Field"
 msgstr "Editar campo de usuário"
 
-#: includes/admin/class-user-fields-screen.php:314
+#: includes/admin/class-user-fields-screen.php:411
 msgid "← Back to User Fields"
 msgstr "← Voltar para campos de usuário"
 
-#: includes/admin/class-user-fields-screen.php:348
-#: includes/admin/class-user-fields-screen.php:364
+#: includes/admin/class-user-fields-screen.php:445
+#: includes/admin/class-user-fields-screen.php:453
 msgid "Delete User Field"
 msgstr "Excluir campo de usuário"
 
-#: includes/admin/class-user-fields-screen.php:349
-msgid "Deleting the field also deletes what users entered in it."
-msgstr "Excluir o campo também exclui o que os usuários preencheram nele."
-
-#: includes/admin/class-user-fields-screen.php:358
-msgid "I understand that the field and its values are deleted for good."
-msgstr "Entendo que o campo e seus valores serão excluídos definitivamente."
-
-#: includes/admin/class-user-fields-screen.php:396
+#: includes/admin/class-user-fields-screen.php:504
 msgid "User field added."
 msgstr "Campo de usuário adicionado."
 
-#: includes/admin/class-user-fields-screen.php:397
+#: includes/admin/class-user-fields-screen.php:505
 msgid "User field saved."
 msgstr "Campo de usuário salvo."
 
-#: includes/admin/class-user-fields-screen.php:398
+#: includes/admin/class-user-fields-screen.php:506
 msgid "User field deleted."
 msgstr "Campo de usuário excluído."
 
-#: includes/admin/class-user-fields-screen.php:399
+#: includes/admin/class-user-fields-screen.php:508
+msgid "User fields deleted."
+msgstr "Campos de usuário excluídos."
+
+#: includes/admin/class-user-fields-screen.php:509
 #: includes/users/class-user-fields.php:159
 msgid "The field does not exist."
 msgstr "O campo não existe."
 
-#: includes/admin/class-user-fields-screen.php:413
+#: includes/admin/class-user-fields-screen.php:523
 msgid "The field could not be saved. Please correct the marked fields."
 msgstr "Não foi possível salvar o campo. Corrija os campos marcados."
 
-#: includes/admin/class-user-fields-screen.php:499
+#: includes/admin/class-user-fields-screen.php:609
 msgid "Show on the registration form"
 msgstr "Mostrar no formulário de cadastro"
 
 #: includes/admin/class-user-levels-screen.php:68
 #: includes/admin/class-user-levels-screen.php:133
-#: includes/admin/class-user-levels-screen.php:177
+#: includes/admin/class-user-levels-screen.php:178
 msgid "Q&A Level"
 msgstr "Nível de perguntas e respostas"
 
@@ -2002,7 +3963,7 @@ msgid ""
 msgstr ""
 "O nível de um usuário na área de perguntas e respostas, os níveis dele em categorias e os pontos de bônus. Um nível em uma categoria também vale para as subcategorias dela. Você pode atribuir níveis até o seu próprio, mas não a si mesmo, assim como ao alterar funções na lista de usuários."
 
-#: includes/admin/class-user-levels-screen.php:169
+#: includes/admin/class-user-levels-screen.php:170
 #: includes/rest/class-rest-errors.php:91
 #: includes/rest/class-rest-errors.php:92
 #: includes/rest/class-users-controller.php:355
@@ -2010,20 +3971,20 @@ msgid "Sorry, you are not allowed to edit this user."
 msgstr "Sem permissão para editar este usuário."
 
 #. translators: %s: user name.
-#: includes/admin/class-user-levels-screen.php:232
+#: includes/admin/class-user-levels-screen.php:233
 #, php-format
 msgid "Q&A Level of %s"
 msgstr "Nível de perguntas e respostas de %s"
 
-#: includes/admin/class-user-levels-screen.php:238
+#: includes/admin/class-user-levels-screen.php:239
 msgid "User updated."
 msgstr "Usuário atualizado."
 
-#: includes/admin/class-user-levels-screen.php:246
+#: includes/admin/class-user-levels-screen.php:247
 msgid "← Go to Users"
 msgstr "← Ir para Usuários"
 
-#: includes/admin/class-user-levels-screen.php:252
+#: includes/admin/class-user-levels-screen.php:253
 msgid "Update User"
 msgstr "Atualizar usuário"
 
@@ -2234,288 +4195,288 @@ msgstr "Separe as tags com espaços; use hifens para combinar palavras."
 msgid "Email me if my question is answered or commented on"
 msgstr "Avise-me por e-mail se minha pergunta for respondida ou comentada"
 
-#: includes/blocks/render/class-forms.php:150
+#: includes/blocks/render/class-forms.php:151
 msgid "Ask the question"
 msgstr "Enviar a pergunta"
 
-#: includes/blocks/render/class-forms.php:184
+#: includes/blocks/render/class-forms.php:185
 msgid ""
 "You can upload a profile picture once you have confirmed your email address."
 msgstr ""
 "Você poderá enviar uma foto de perfil depois de confirmar seu endereço de e-mail."
 
-#: includes/blocks/render/class-forms.php:191
+#: includes/blocks/render/class-forms.php:192
 msgid "Send me the emails I asked for about my posts"
 msgstr "Enviar-me os e-mails que solicitei sobre meus posts"
 
-#: includes/blocks/render/class-forms.php:199
+#: includes/blocks/render/class-forms.php:200
 msgid "Send me the newsletter"
 msgstr "Enviar-me a newsletter"
 
-#: includes/blocks/render/class-forms.php:200
+#: includes/blocks/render/class-forms.php:201
 msgid "(waiting for your confirmation by email)"
 msgstr "(aguardando sua confirmação por e-mail)"
 
-#: includes/blocks/render/class-forms.php:207
+#: includes/blocks/render/class-forms.php:208
 msgid "Allow other users to send me private messages"
 msgstr "Permitir que outros usuários me enviem mensagens privadas"
 
-#: includes/blocks/render/class-forms.php:214
+#: includes/blocks/render/class-forms.php:215
 msgid "Allow other users to post on my wall"
 msgstr "Permitir que outros usuários publiquem no meu mural"
 
-#: includes/blocks/render/class-forms.php:221
+#: includes/blocks/render/class-forms.php:222
 msgid "Change your name, email address or password"
 msgstr "Altere seu nome, endereço de e-mail ou senha"
 
-#: includes/blocks/render/class-forms.php:224
+#: includes/blocks/render/class-forms.php:225
 msgid "Save profile"
 msgstr "Salvar perfil"
 
 #. translators: %s: site name.
-#: includes/blocks/render/class-forms.php:252
+#: includes/blocks/render/class-forms.php:253
 #, php-format
 msgid "Your feedback or suggestion for %s"
 msgstr "Sua opinião ou sugestão para %s"
 
-#: includes/blocks/render/class-forms.php:260
-#: includes/blocks/render/class-forms.php:662
-#: includes/blocks/render/class-forms.php:1008
+#: includes/blocks/render/class-forms.php:261
+#: includes/blocks/render/class-forms.php:695
+#: includes/blocks/render/class-forms.php:1041
 msgid "Your name (optional)"
 msgstr "Seu nome (opcional)"
 
-#: includes/blocks/render/class-forms.php:261
+#: includes/blocks/render/class-forms.php:262
 msgid "Your email address (optional)"
 msgstr "Seu endereço de e-mail (opcional)"
 
-#: includes/blocks/render/class-forms.php:263
+#: includes/blocks/render/class-forms.php:265
 #: includes/blocks/render/class-widgets.php:109
 msgid "Send feedback"
 msgstr "Enviar opinião"
 
-#: includes/blocks/render/class-forms.php:287
+#: includes/blocks/render/class-forms.php:289
 msgid "Do you want to get the newsletter?"
 msgstr "Deseja receber a newsletter?"
 
-#: includes/blocks/render/class-forms.php:288
+#: includes/blocks/render/class-forms.php:290
 msgid "Confirm the newsletter"
 msgstr "Confirmar a newsletter"
 
-#: includes/blocks/render/class-forms.php:297
-#: includes/blocks/render/class-forms.php:320
+#: includes/blocks/render/class-forms.php:299
+#: includes/blocks/render/class-forms.php:322
 #: includes/newsletter/class-newsletter.php:244
 #: includes/rest/class-unsubscribe-controller.php:116
 #: includes/rest/class-unsubscribe-controller.php:145
 msgid "This link is not valid."
 msgstr "Este link não é válido."
 
-#: includes/blocks/render/class-forms.php:303
+#: includes/blocks/render/class-forms.php:305
 msgid "Do you want to stop the newsletter?"
 msgstr "Deseja cancelar a newsletter?"
 
-#: includes/blocks/render/class-forms.php:304
+#: includes/blocks/render/class-forms.php:306
 msgid "Stop the newsletter"
 msgstr "Cancelar a newsletter"
 
-#: includes/blocks/render/class-forms.php:327
+#: includes/blocks/render/class-forms.php:329
 msgid "Do you want emails about the answers and comments to this post?"
 msgstr "Deseja receber e-mails sobre as respostas e comentários deste post?"
 
-#: includes/blocks/render/class-forms.php:328
+#: includes/blocks/render/class-forms.php:330
 msgid "Confirm the emails"
 msgstr "Confirmar os e-mails"
 
-#: includes/blocks/render/class-forms.php:340
+#: includes/blocks/render/class-forms.php:342
 msgid "Do you want to stop the emails about this post?"
 msgstr "Deseja parar de receber os e-mails sobre este post?"
 
-#: includes/blocks/render/class-forms.php:341
+#: includes/blocks/render/class-forms.php:343
 msgid "Stop the emails"
 msgstr "Parar os e-mails"
 
-#: includes/blocks/render/class-forms.php:358
+#: includes/blocks/render/class-forms.php:360
 msgid "Your current avatar"
 msgstr "Seu avatar atual"
 
-#: includes/blocks/render/class-forms.php:361
+#: includes/blocks/render/class-forms.php:363
 msgid "Remove the uploaded image and use the default avatar"
 msgstr "Remover a imagem enviada e usar o avatar padrão"
 
-#: includes/blocks/render/class-forms.php:368
+#: includes/blocks/render/class-forms.php:370
 msgid "Upload a new avatar"
 msgstr "Enviar um novo avatar"
 
-#: includes/blocks/render/class-forms.php:372
+#: includes/blocks/render/class-forms.php:374
 msgid "JPEG, PNG, GIF or WebP. The image is cropped to a square."
 msgstr "JPEG, PNG, GIF ou WebP. A imagem é recortada em um quadrado."
 
-#: includes/blocks/render/class-forms.php:428
-#: includes/blocks/render/class-forms.php:435
+#: includes/blocks/render/class-forms.php:430
+#: includes/blocks/render/class-forms.php:438
 msgid "Your answer"
 msgstr "Sua resposta"
 
-#: includes/blocks/render/class-forms.php:429
+#: includes/blocks/render/class-forms.php:431
 msgid "Email me if my answer is selected or commented on"
 msgstr "Avise-me por e-mail se minha resposta for escolhida ou comentada"
 
-#: includes/blocks/render/class-forms.php:430
-#: includes/blocks/render/class-forms.php:446
+#: includes/blocks/render/class-forms.php:433
+#: includes/blocks/render/class-forms.php:449
 msgctxt "verb"
 msgid "Answer"
 msgstr "Responder"
 
-#: includes/blocks/render/class-forms.php:528
+#: includes/blocks/render/class-forms.php:531
 msgid "Your comment"
 msgstr "Seu comentário"
 
-#: includes/blocks/render/class-forms.php:529
+#: includes/blocks/render/class-forms.php:532
 msgid "Email me if a comment is added after mine"
 msgstr "Avise-me por e-mail se um comentário for adicionado depois do meu"
 
-#: includes/blocks/render/class-forms.php:530
+#: includes/blocks/render/class-forms.php:534
 msgid "Add comment"
 msgstr "Adicionar comentário"
 
-#: includes/blocks/render/class-forms.php:553
+#: includes/blocks/render/class-forms.php:557
 msgid "Add a comment"
 msgstr "Adicionar um comentário"
 
-#: includes/blocks/render/class-forms.php:588
+#: includes/blocks/render/class-forms.php:621
 msgctxt "verb"
 msgid "Reply"
 msgstr "Responder"
 
 #. translators: %s: comment author name.
-#: includes/blocks/render/class-forms.php:597
+#: includes/blocks/render/class-forms.php:630
 #, php-format
 msgid "Reply to %s"
 msgstr "Responder para %s"
 
-#: includes/blocks/render/class-forms.php:611
+#: includes/blocks/render/class-forms.php:644
 msgid "What is your question?"
 msgstr "Qual é a sua pergunta?"
 
-#: includes/blocks/render/class-forms.php:613
+#: includes/blocks/render/class-forms.php:646
 #: includes/blocks/render/class-widgets.php:96
 #: includes/frontend/class-navigation.php:71
 msgid "Ask a question"
 msgstr "Fazer uma pergunta"
 
-#: includes/blocks/render/class-forms.php:613
+#: includes/blocks/render/class-forms.php:646
 msgid "Ask"
 msgstr "Perguntar"
 
-#: includes/blocks/render/class-forms.php:629
+#: includes/blocks/render/class-forms.php:662
 msgid "Search questions"
 msgstr "Pesquisar perguntas"
 
-#: includes/blocks/render/class-forms.php:629
+#: includes/blocks/render/class-forms.php:662
 msgctxt "submit button"
 msgid "Search"
 msgstr "Pesquisar"
 
-#: includes/blocks/render/class-forms.php:668
+#: includes/blocks/render/class-forms.php:701
 msgid "Do not show that the post was edited"
 msgstr "Não mostrar que o post foi editado"
 
-#: includes/blocks/render/class-forms.php:675
+#: includes/blocks/render/class-forms.php:708
 msgid "Save changes"
 msgstr "Salvar alterações"
 
-#: includes/blocks/render/class-forms.php:691
+#: includes/blocks/render/class-forms.php:724
 #: includes/privacy/class-post-data.php:115
 msgid "Extra information"
 msgstr "Informações extras"
 
-#: includes/blocks/render/class-forms.php:707
+#: includes/blocks/render/class-forms.php:740
 #: includes/privacy/class-post-data.php:540
 msgid "Reason for closing"
 msgstr "Motivo do fechamento"
 
-#: includes/blocks/render/class-forms.php:708
+#: includes/blocks/render/class-forms.php:741
 msgid "Or: number of the question this one duplicates"
 msgstr "Ou: número da pergunta da qual esta é uma duplicata"
 
-#: includes/blocks/render/class-forms.php:714
+#: includes/blocks/render/class-forms.php:747
 msgid "Close this question"
 msgstr "Fechar esta pergunta"
 
-#: includes/blocks/render/class-forms.php:715
+#: includes/blocks/render/class-forms.php:748
 msgid "Close question"
 msgstr "Fechar pergunta"
 
-#: includes/blocks/render/class-forms.php:806
+#: includes/blocks/render/class-forms.php:839
 msgid ""
 "The server did not answer as expected. What you wrote is still in the form; please check the page and try again."
 msgstr ""
 "O servidor não respondeu como esperado. O que você escreveu continua no formulário; verifique a página e tente novamente."
 
-#: includes/blocks/render/class-forms.php:950
+#: includes/blocks/render/class-forms.php:983
 msgid "— Select a category —"
 msgstr "— Selecione uma categoria —"
 
-#: includes/blocks/render/class-forms.php:1004
+#: includes/blocks/render/class-forms.php:1037
 #: includes/privacy/class-post-data.php:121
 msgid "Email address for notifications"
 msgstr "Endereço de e-mail para notificações"
 
-#: includes/blocks/render/class-forms.php:1015
+#: includes/blocks/render/class-forms.php:1048
 msgid ""
 "Posting without an account stores a cookie in your browser, so you can edit your post later."
 msgstr ""
 "Publicar sem uma conta armazena um cookie no seu navegador, para que você possa editar seu post depois."
 
 #. translators: %s: address of the privacy policy.
-#: includes/blocks/render/class-forms.php:1019
+#: includes/blocks/render/class-forms.php:1052
 #, php-format
 msgid ""
 "Posting without an account stores a cookie in your browser, so you can edit your post later. See the <a href=\"%s\">privacy policy</a>."
 msgstr ""
 "Publicar sem uma conta armazena um cookie no seu navegador, para que você possa editar seu post depois. Consulte a <a href=\"%s\">política de privacidade</a>."
 
-#: includes/blocks/render/class-forms.php:1033
+#: includes/blocks/render/class-forms.php:1066
 msgid "Remember me in this browser, so I can edit my post later."
 msgstr ""
 "Lembrar de mim neste navegador, para que eu possa editar meu post depois."
 
 #. translators: 1: address of the login page, 2: address of the registration page.
-#: includes/blocks/render/class-forms.php:1076
+#: includes/blocks/render/class-forms.php:1109
 #, php-format
 msgid "<a href=\"%1$s\">Log in</a> or <a href=\"%2$s\">register</a> to take part."
 msgstr ""
 "<a href=\"%1$s\">Acesse</a> ou <a href=\"%2$s\">cadastre-se</a> para participar."
 
 #. translators: %s: address of the login page.
-#: includes/blocks/render/class-forms.php:1078
+#: includes/blocks/render/class-forms.php:1111
 #, php-format
 msgid "<a href=\"%s\">Log in</a> to take part."
 msgstr "<a href=\"%s\">Acesse</a> para participar."
 
-#: includes/blocks/render/class-forms.php:1085
+#: includes/blocks/render/class-forms.php:1118
 msgid "Please confirm your email address to take part."
 msgstr "Confirme seu endereço de e-mail para participar."
 
-#: includes/blocks/render/class-forms.php:1086
+#: includes/blocks/render/class-forms.php:1119
 msgid "Your account must be approved by a moderator before you can take part."
 msgstr ""
 "Sua conta precisa ser aprovada por um moderador antes que você possa participar."
 
-#: includes/blocks/render/class-forms.php:1087
+#: includes/blocks/render/class-forms.php:1120
 #: includes/rest/class-rest-errors.php:47
 msgid "Your account is blocked."
 msgstr "Sua conta está bloqueada."
 
-#: includes/blocks/render/class-forms.php:1088
+#: includes/blocks/render/class-forms.php:1121
 msgid "Posting is not possible from your IP address."
 msgstr "Não é possível publicar a partir do seu endereço IP."
 
-#: includes/blocks/render/class-forms.php:1089
+#: includes/blocks/render/class-forms.php:1122
 #: includes/messages/class-messages.php:542
 #: includes/rest/class-rest-errors.php:49
 msgid "You have reached the limit for this hour. Please try again later."
 msgstr "Você atingiu o limite desta hora. Tente novamente mais tarde."
 
-#: includes/blocks/render/class-forms.php:1090
+#: includes/blocks/render/class-forms.php:1123
 #: includes/messages/class-messages.php:546
 #: includes/rest/class-rest-errors.php:118
 msgid "Sorry, you are not allowed to do that."
@@ -2553,12 +4514,6 @@ msgstr "Seu post"
 #: includes/mail/class-templates.php:313
 msgid "Post on the wall"
 msgstr "Publicar no mural"
-
-#: includes/blocks/render/class-messages-render.php:90
-#: includes/blocks/render/class-messages-render.php:205
-#: includes/blocks/render/class-post-fields.php:646
-msgid "Delete"
-msgstr "Excluir"
 
 #. translators: %s: user name.
 #: includes/blocks/render/class-messages-render.php:99
@@ -3095,11 +5050,6 @@ msgstr ""
 msgid "Delete or move the subcategories first."
 msgstr "Exclua ou mova as subcategorias primeiro."
 
-#: includes/categories/class-categories.php:485
-#: includes/categories/class-categories.php:522
-msgid "The posts cannot be moved to this category."
-msgstr "Os posts não podem ser movidos para esta categoria."
-
 #: includes/categories/class-categories.php:600
 msgid "Please choose a category."
 msgstr "Escolha uma categoria."
@@ -3210,23 +5160,23 @@ msgstr "O formulário de opinião está desativado."
 msgid "Sorry, you cannot send feedback at the moment."
 msgstr "Desculpe, não é possível enviar sua opinião no momento."
 
-#: includes/feedback/class-feedback.php:107
+#: includes/feedback/class-feedback.php:100
 msgid "Please write your feedback."
 msgstr "Escreva sua opinião."
 
 #. translators: %d: number of characters.
-#: includes/feedback/class-feedback.php:110
+#: includes/feedback/class-feedback.php:103
 #: includes/messages/class-messages.php:592
 #, php-format
 msgid "Please shorten the message to %d characters."
 msgstr "Reduza a mensagem para %d caracteres."
 
-#: includes/feedback/class-feedback.php:113
+#: includes/feedback/class-feedback.php:106
 #: includes/posts/class-post-validator.php:195
 msgid "Please enter a valid email address."
 msgstr "Digite um endereço de e-mail válido."
 
-#: includes/feedback/class-feedback.php:152
+#: includes/feedback/class-feedback.php:171
 msgid "The feedback could not be sent. Please try again later."
 msgstr "Não foi possível enviar sua opinião. Tente novamente mais tarde."
 
@@ -3323,26 +5273,26 @@ msgid "Thank you! Your post will be published once a moderator approved it."
 msgstr "Obrigado! Seu post será publicado assim que um moderador o aprovar."
 
 #. translators: %s: largest size of a file, e.g. 2 MB.
-#: includes/frontend/class-form-handler.php:173
+#: includes/frontend/class-form-handler.php:192
 #, php-format
 msgid "The form was too large to be sent. Files can be at most %s."
 msgstr ""
 "O formulário era grande demais para ser enviado. Os arquivos podem ter no máximo %s."
 
-#: includes/frontend/class-form-handler.php:226
+#: includes/frontend/class-form-handler.php:245
 msgid "The form could not be sent"
 msgstr "Não foi possível enviar o formulário"
 
-#: includes/frontend/class-form-handler.php:266
+#: includes/frontend/class-form-handler.php:285
 msgid "The form has expired. Please try again."
 msgstr "O formulário expirou. Tente novamente."
 
-#: includes/frontend/class-form-handler.php:346
+#: includes/frontend/class-form-handler.php:368
 #: includes/posts/class-post-validator.php:226
 msgid "Please fill in this field."
 msgstr "Preencha este campo."
 
-#: includes/frontend/class-form-handler.php:352
+#: includes/frontend/class-form-handler.php:374
 msgid "Please check the form."
 msgstr "Verifique o formulário."
 
@@ -5903,15 +7853,15 @@ msgstr "A pergunta, ou outra de suas respostas, à qual o comentário pertence."
 msgid "This question cannot be answered."
 msgstr "Esta pergunta não pode ser respondida."
 
-#: includes/rest/class-answers-controller.php:259
+#: includes/rest/class-answers-controller.php:272
 msgid "The answer could not be saved."
 msgstr "Não foi possível salvar a resposta."
 
-#: includes/rest/class-answers-controller.php:286
+#: includes/rest/class-answers-controller.php:299
 msgid "Whether to hide that the answer was edited."
 msgstr "Se deve ocultar que a resposta foi editada."
 
-#: includes/rest/class-answers-controller.php:395
+#: includes/rest/class-answers-controller.php:408
 msgid ""
 "The comment must belong to the question or another of its answers that may get comments."
 msgstr ""
@@ -5979,11 +7929,11 @@ msgstr "O item não pode ser exibido."
 msgid "Comments are not possible on this post."
 msgstr "Não é possível comentar neste post."
 
-#: includes/rest/class-comments-controller.php:227
+#: includes/rest/class-comments-controller.php:241
 msgid "The comment could not be saved."
 msgstr "Não foi possível salvar o comentário."
 
-#: includes/rest/class-comments-controller.php:254
+#: includes/rest/class-comments-controller.php:268
 msgid "Whether to hide that the comment was edited."
 msgstr "Se deve ocultar que o comentário foi editado."
 
@@ -6232,7 +8182,7 @@ msgid "Actions the current user can perform on the post."
 msgstr "Ações que o usuário atual pode realizar no post."
 
 #: includes/rest/class-post-schema.php:152
-#: includes/rest/class-questions-controller.php:510
+#: includes/rest/class-questions-controller.php:525
 msgid "Title of the question."
 msgstr "Título da pergunta."
 
@@ -6326,51 +8276,51 @@ msgstr "Título da pergunta que está sendo feita."
 msgid "Questions can only follow on from visible answers."
 msgstr "Perguntas só podem derivar de respostas visíveis."
 
-#: includes/rest/class-questions-controller.php:300
+#: includes/rest/class-questions-controller.php:315
 msgid "Whether to hide that the question was edited."
 msgstr "Se deve ocultar que a pergunta foi editada."
 
-#: includes/rest/class-questions-controller.php:453
+#: includes/rest/class-questions-controller.php:468
 msgid ""
 "Which questions to list and how to sort them; `favorites` lists the favorites of the current user."
 msgstr ""
 "Quais perguntas listar e como ordená-las; `favorites` lista os favoritos do usuário atual."
 
-#: includes/rest/class-questions-controller.php:459
+#: includes/rest/class-questions-controller.php:474
 msgid "Only questions in this category and its subcategories."
 msgstr "Somente perguntas nesta categoria e em suas subcategorias."
 
-#: includes/rest/class-questions-controller.php:463
+#: includes/rest/class-questions-controller.php:478
 msgid "Only questions with this tag."
 msgstr "Somente perguntas com esta tag."
 
-#: includes/rest/class-questions-controller.php:467
+#: includes/rest/class-questions-controller.php:482
 msgid "Only questions by this user."
 msgstr "Somente perguntas deste usuário."
 
-#: includes/rest/class-questions-controller.php:471
+#: includes/rest/class-questions-controller.php:486
 msgid ""
 "Only questions that match these words, best match first, as the search page finds them."
 msgstr ""
 "Somente perguntas que correspondem a estas palavras, a melhor correspondência primeiro, como a página de pesquisa as encontra."
 
-#: includes/rest/class-questions-controller.php:516
+#: includes/rest/class-questions-controller.php:531
 msgid "Tags, as an array or as text entered by a user."
 msgstr "Tags, como array ou como texto digitado por um usuário."
 
-#: includes/rest/class-questions-controller.php:521
+#: includes/rest/class-questions-controller.php:536
 msgid "Category ID."
 msgstr "ID da categoria."
 
-#: includes/rest/class-questions-controller.php:525
+#: includes/rest/class-questions-controller.php:540
 msgid "Value of the extra question field."
 msgstr "Valor do campo extra da pergunta."
 
-#: includes/rest/class-questions-controller.php:532
+#: includes/rest/class-questions-controller.php:547
 msgid "Answer the new question follows on from."
 msgstr "Resposta da qual a nova pergunta deriva."
 
-#: includes/rest/class-questions-controller.php:556
+#: includes/rest/class-questions-controller.php:571
 msgid "The question could not be saved."
 msgstr "Não foi possível salvar a pergunta."
 
@@ -8677,10 +10627,6 @@ msgstr "Mostrar quando o post foi editado"
 msgid "Show avatar"
 msgstr "Mostrar avatar"
 
-#: src/editor/inspector.js:42
-msgid "Avatar size"
-msgstr "Tamanho do avatar"
-
 #: src/editor/inspector.js:43
 msgid "Show title"
 msgstr "Mostrar título"
@@ -8716,10 +10662,6 @@ msgstr "Mostrar contagens"
 #: src/editor/inspector.js:51
 msgid "Only subcategories of the current category"
 msgstr "Somente subcategorias da categoria atual"
-
-#: src/editor/inspector.js:55
-msgid "Number of questions"
-msgstr "Número de perguntas"
 
 #: src/editor/inspector.js:56
 msgid "Message"
@@ -8785,10 +10727,6 @@ msgstr "Texto do botão"
 msgid "Button position"
 msgstr "Posição do botão"
 
-#: src/editor/inspector.js:75
-msgid "Number of links"
-msgstr "Número de links"
-
 #: src/editor/inspector.js:76
 msgid "Show hierarchy"
 msgstr "Mostrar hierarquia"
@@ -8808,10 +10746,6 @@ msgstr "Somente favoritos do visitante"
 #: src/editor/inspector.js:80
 msgid "Shown rows"
 msgstr "Linhas exibidas"
-
-#: src/editor/inspector.js:81
-msgid "Show vote buttons"
-msgstr "Mostrar botões de voto"
 
 #: src/editor/inspector.js:92
 msgid "Show heading"
