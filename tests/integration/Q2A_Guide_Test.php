@@ -168,6 +168,44 @@ final class Q2A_Guide_Test extends Test_Case {
 		$this->assertStringNotContainsString( '202', substr( $html, (int) strpos( $html, 'Coming from Question2Answer' ) ) );
 	}
 
+	public function test_the_guide_and_the_feature_mapping_say_the_same_of_what_easyq_leaves_out(): void {
+		// The rows of docs/feature-mapping.md that name an option of Question2Answer in their first cell.
+		$rows = array();
+		foreach ( explode( "\n", (string) file_get_contents( dirname( __DIR__, 2 ) . '/docs/feature-mapping.md' ) ) as $line ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads a document of the plugin.
+			$cells = explode( ' | ', trim( $line, '| ' ) );
+			if ( str_starts_with( $line, '| ' ) && count( $cells ) > 1 && preg_match_all( '/`([a-z0-9_]+)`/', $cells[0], $names ) ) {
+				foreach ( $names[1] as $name ) {
+					$rows[ $name ][] = $cells[1];
+				}
+			}
+		}
+
+		$checked = 0;
+		foreach ( self::snapshot() as $option => [ $page ] ) {
+			$target = '' === $page ? null : Q2A_Guide::target( $option, $page );
+			$mapped = implode( ' ', $rows[ $option ] ?? array() );
+			// Deferred in the mapping is left out in the guide, and the reverse for the editor and the feedback captcha.
+			if ( str_contains( $mapped, '**X**' ) ) {
+				$this->assertSame( 'dropped', $target[0] ?? null, $option );
+				++$checked;
+			}
+			if ( in_array( $target[1] ?? null, array( 'editor', 'captcha_feedback' ), true ) ) {
+				$this->assertStringContainsString( '**X**', $mapped, $option );
+			}
+			// The captcha is left to plugins through the hooks of the forms, or core's forms.
+			if ( 'captcha' === ( $target[1] ?? null ) ) {
+				$this->assertStringContainsString( '**WP**', $mapped, $option );
+				$this->assertMatchesRegularExpression( '/`easyq_\{type\}_errors`|`registration_errors`/', $mapped, $option );
+				++$checked;
+			}
+		}
+		$this->assertGreaterThanOrEqual( 10, $checked );
+
+		$reasons = Q2A_Guide::reasons();
+		$this->assertStringContainsString( 'add-on plugin', $reasons['editor'] );
+		$this->assertStringContainsString( 'captcha plugin', $reasons['captcha'] );
+	}
+
 	/**
 	 * Returns a second search provider.
 	 *

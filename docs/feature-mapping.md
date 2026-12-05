@@ -487,7 +487,7 @@ All options are dropped; the block theme and the Site Editor handle layout.
 | `allow_no_category`, `allow_no_sub_category` (on the Q2A categories page) | **P** on this tab, like the default category under Settings → Writing; checked when asking, editing and moving |
 | `comment_on_qs`, `comment_on_as` | **P** |
 | `allow_anonymous_naming` | **P** (section 11) |
-| `editor_for_qs`, `editor_for_as`, `editor_for_cs` | **P** shown once more than one editor is registered; core ships the plain editor (textarea) |
+| `editor_for_qs`, `editor_for_as`, `editor_for_cs` | **X**: a rich editor is planned as a separate add-on plugin; 1.0.0 uses the plain textarea of core's comment form |
 | `show_custom_ask`, `custom_ask`, `show_custom_answer`, `custom_answer`, `show_custom_comment`, `custom_comment` | **P** (HTML through `wp_kses_post`) |
 | `extra_field_active`, `extra_field_prompt`, `extra_field_display`, `extra_field_label` | **P** field on the ask and edit forms, shown by the Extra Field block (decision 71) |
 | `min_len_q_title`, `max_len_q_title`, `min_len_q_content`, `min_len_a_content`, `min_len_c_content` | **P** |
@@ -533,7 +533,9 @@ WordPress's conditional GET (based on its own posts) is turned off for these fee
 | --- | --- |
 | `confirm_user_emails`, `confirm_user_required` | **P** (section 2) |
 | `moderate_users` | **P** |
-| `captcha_on_register`, `captcha_on_reset_password`, `captcha_on_anon_post`, `captcha_on_unapproved`, `captcha_on_unconfirmed`, `captcha_on_feedback`, `captcha_module` | **P** through a captcha interface; options appear once a provider is registered (providers: **X**) |
+| `captcha_on_anon_post`, `captcha_on_unapproved`, `captcha_on_unconfirmed`, `captcha_module` | **WP** pattern of core: easyQ has no captcha of its own; a captcha plugin adds its field to the forms to ask, answer and comment (`easyq_{type}_form`) and checks it before the post is saved (`easyq_{type}_errors`), from the forms and the REST API, as it hooks into core's comment form; it decides when to ask (`docs/hooks.md`) |
+| `captcha_on_register`, `captcha_on_reset_password` | **WP** core's registration and lost password forms, where a captcha plugin hooks in (`register_form`, `registration_errors`, `lostpassword_form`, `lostpassword_post`) |
+| `captcha_on_feedback` | **X**: the feedback form has no hooks for a captcha; its rate limit protects it (decision 56) |
 | `moderate_anon_post`, `moderate_unapproved`, `moderate_unconfirmed`, `moderate_by_points`, `moderate_points_limit`, `moderate_edited_again`, `moderate_notify_admin`, `moderate_update_time` | **P** |
 | `flagging_of_posts`, `flagging_notify_first`, `flagging_notify_every`, `flagging_hide_after` | **P** |
 | `block_ips_write` | **P** |
@@ -676,8 +678,8 @@ sent for now: setting the password through core's emailed link confirms the addr
 | Theme (`qa-theme`) | **WP** block theme |
 | Module `page` | **P** registration API for additional Q&A routes |
 | Module `widget` | **WP** blocks |
-| Modules `editor`, `viewer` | **P** editor registry (interface) |
-| Module `captcha` | **P** captcha registry (interface) |
+| Modules `editor`, `viewer` | **X**: a rich editor is planned as a separate add-on plugin; 1.0.0 uses the plain textarea of core's comment form |
+| Module `captcha` | **WP** pattern of core: actions and filters of the forms (`easyq_{type}_form`, `easyq_{type}_errors`) instead of a registry, as captcha plugins hook into core's forms |
 | Module `search` | **P** search provider interface |
 | Module `filter` | **P** validation filters for posts and profiles |
 | Module `event` | **WP** actions (section 7) |
@@ -693,8 +695,8 @@ All public hooks and interfaces are documented in `docs/hooks.md`.
 
 | Plugin | Proposal |
 | --- | --- |
-| reCAPTCHA | Port (captcha interface); opt-in with privacy notice. Consider privacy-friendlier providers too |
-| WYSIWYG editor (CKEditor) | Port as an editor based on core assets |
+| reCAPTCHA | Left to captcha plugins, which hook into the forms (`easyq_{type}_form`, `easyq_{type}_errors`); each brings its own privacy notice |
+| WYSIWYG editor (CKEditor) | Planned as a separate add-on plugin, based on core assets |
 | Tag cloud widget | Port as a block |
 | Event logger | Port (log screen in the admin) |
 | Mouseover layer | Port as a block option of the question list |

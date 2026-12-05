@@ -145,7 +145,7 @@ final class Q2A_Guide {
 		// Admin → Spam.
 		'captcha_module'                        => array( 'dropped', 'captcha' ),
 		'captcha_on_anon_post'                  => array( 'dropped', 'captcha' ),
-		'captcha_on_feedback'                   => array( 'dropped', 'captcha' ),
+		'captcha_on_feedback'                   => array( 'dropped', 'captcha_feedback' ),
 		'captcha_on_register'                   => array( 'dropped', 'captcha' ),
 		'captcha_on_reset_password'             => array( 'dropped', 'captcha' ),
 		'captcha_on_unapproved'                 => array( 'dropped', 'captcha' ),
@@ -975,15 +975,16 @@ final class Q2A_Guide {
 	 */
 	public static function reasons(): array {
 		return array(
-			'cache'           => __( 'Nothing to set: easyQ uses the object cache of WordPress', 'easyq' ),
-			'minify'          => __( 'Dropped: a job for caching or optimization plugins', 'easyq' ),
-			'head'            => __( 'Dropped: code in the head of every page belongs to the theme or a plugin', 'easyq' ),
-			'bots'            => __( 'Dropped: search engines see what visitors see; the sitemaps and the search engine setting of WordPress decide what is indexed', 'easyq' ),
-			'microdata'       => __( 'Always on: question pages carry structured data (JSON-LD)', 'easyq' ),
-			'editor'          => __( 'Not in this version: posts are written in a plain text field', 'easyq' ),
-			'captcha'         => __( 'Not in this version: there is no captcha; the rate limits on the Spam tab protect the forms', 'easyq' ),
-			'never_shown'     => __( 'Dropped: Question2Answer never shows it, as these lists need a level, not points', 'easyq' ),
-			'message_avatars' => __( 'Dropped: messages and wall posts are listed without avatars', 'easyq' ),
+			'cache'            => __( 'Nothing to set: easyQ uses the object cache of WordPress', 'easyq' ),
+			'minify'           => __( 'Dropped: a job for caching or optimization plugins', 'easyq' ),
+			'head'             => __( 'Dropped: code in the head of every page belongs to the theme or a plugin', 'easyq' ),
+			'bots'             => __( 'Dropped: search engines see what visitors see; the sitemaps and the search engine setting of WordPress decide what is indexed', 'easyq' ),
+			'microdata'        => __( 'Always on: question pages carry structured data (JSON-LD)', 'easyq' ),
+			'editor'           => __( 'Planned as a separate add-on plugin: 1.0.0 uses the plain text field of the comment form of WordPress', 'easyq' ),
+			'captcha'          => __( 'Left to a captcha plugin: easyQ has none of its own; such a plugin adds its field to the forms to ask, answer and comment, and to the login and registration forms of WordPress, and decides when to ask', 'easyq' ),
+			'captcha_feedback' => __( 'Not in this version: the feedback form has no captcha; its rate limit on the Spam tab protects it', 'easyq' ),
+			'never_shown'      => __( 'Dropped: Question2Answer never shows it, as these lists need a level, not points', 'easyq' ),
+			'message_avatars'  => __( 'Dropped: messages and wall posts are listed without avatars', 'easyq' ),
 		);
 	}
 

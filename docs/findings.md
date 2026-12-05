@@ -36,7 +36,8 @@ with a reason.
 
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
-| F-335 | should | `docs/feature-mapping.md` marks the editor and captcha modules of Question2Answer as ported (**P**, sections 5.8, 5.11 and 9), but easyQ 1.0.0 has no registry for either; the options `editor_for_*` and `captcha_*` have no field. The guide says "Not in this version"; the mapping needs the owner's word whether they become **X** (deferred) | G × Docs | Guide "Coming from Question2Answer", 2026-12-05 | `Docs_Test` checks paths and class names of the documents, not whether a **P** row has code; `Q2A_Guide_Test` now names both as dropped |
+
+None since 2026-12-05: F-334 and F-335 were fixed on the owner's word.
 
 ## Open suspicions
 
