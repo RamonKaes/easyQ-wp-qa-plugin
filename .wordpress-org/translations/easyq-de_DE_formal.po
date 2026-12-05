@@ -8384,6 +8384,25 @@ msgstr "Seitenzahlen anzeigen"
 msgid "Arrow"
 msgstr "Pfeil"
 
+#: src/editor/inspector.js
+msgid "A decorative arrow for the next and previous link."
+msgstr "Ein dekorativer Pfeil für die Links vor und zurück."
+
+#: src/editor/inspector.js
+msgctxt "Arrow option for Next/Previous link"
+msgid "None"
+msgstr "Ohne"
+
+#: src/editor/inspector.js
+msgctxt "Arrow option for Next/Previous link"
+msgid "Arrow"
+msgstr "Pfeil"
+
+#: src/editor/inspector.js
+msgctxt "Arrow option for Next/Previous link"
+msgid "Chevron"
+msgstr "Winkel"
+
 #: src/editor/inspector.js:68
 msgid "Show labels"
 msgstr "Beschriftungen anzeigen"

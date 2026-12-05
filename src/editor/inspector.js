@@ -3,7 +3,7 @@
  *
  * @since 1.0.0
  */
-import { __ } from '@wordpress/i18n';
+import { __, _x } from '@wordpress/i18n';
 import {
 	InspectorControls,
 	// The core Date block uses the same picker; it has no stable export yet (WordPress 6.7 to 7.1).
@@ -166,6 +166,7 @@ const HELP = {
 		'A select with a button that opens the chosen category; works without JavaScript.',
 		'easyq'
 	),
+	arrow: __( 'A decorative arrow for the next and previous link.', 'easyq' ),
 	showButtons: __(
 		'Without buttons only the count is shown, e.g. in question lists.',
 		'easyq'
@@ -286,10 +287,28 @@ const OPTIONS = {
 		{ value: 'button-inside', label: __( 'Button inside', 'easyq' ) },
 		{ value: 'no-button', label: __( 'No button', 'easyq' ) },
 	],
+	// The options of core's Query Pagination block, with its strings and context.
 	arrow: [
-		{ value: 'none', label: __( 'None', 'easyq' ) },
-		{ value: 'arrow', label: '← →' },
-		{ value: 'chevron', label: '« »' },
+		{
+			value: 'none',
+			label: _x( 'None', 'Arrow option for Next/Previous link', 'easyq' ),
+		},
+		{
+			value: 'arrow',
+			label: _x(
+				'Arrow',
+				'Arrow option for Next/Previous link',
+				'easyq'
+			),
+		},
+		{
+			value: 'chevron',
+			label: _x(
+				'Chevron',
+				'Arrow option for Next/Previous link',
+				'easyq'
+			),
+		},
 	],
 };
 

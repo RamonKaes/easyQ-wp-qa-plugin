@@ -383,6 +383,46 @@ test.describe( 'Block editor', () => {
 		] );
 	} );
 
+	test( 'labels the arrows of the pagination as core does', async ( {
+		admin,
+		editor,
+		page,
+	} ) => {
+		await admin.createNewPost();
+		await page.evaluate( () => {
+			const { createBlock } = window.wp.blocks;
+			const pagination = createBlock( 'easyq/query-pagination' );
+			window.wp.data
+				.dispatch( 'core/block-editor' )
+				.insertBlocks(
+					createBlock( 'easyq/question-query', {}, [
+						createBlock( 'easyq/question-template' ),
+						pagination,
+					] )
+				);
+			window.wp.data
+				.dispatch( 'core/block-editor' )
+				.selectBlock( pagination.clientId );
+		} );
+		await editor.openDocumentSettingsSidebar();
+
+		// Words as in core's Query Pagination block, translatable with its context, not glyphs
+		// whose order a right-to-left language would read the other way (F-329).
+		const arrow = page
+			.getByRole( 'region', { name: 'Editor settings' } )
+			.getByRole( 'combobox', { name: 'Arrow' } );
+		await expect( arrow.locator( 'option' ) ).toHaveText( [
+			'None',
+			'Arrow',
+			'Chevron',
+		] );
+		await expect(
+			page.getByText(
+				'A decorative arrow for the next and previous link.'
+			)
+		).toBeVisible();
+	} );
+
 	test( 'applies block supports once to a server-rendered preview', async ( {
 		admin,
 		editor,
