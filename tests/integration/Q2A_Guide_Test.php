@@ -42,7 +42,7 @@ final class Q2A_Guide_Test extends Test_Case {
 				continue;
 			}
 			$this->assertSame( $page, $pages[ $option ] ?? null, $option );
-			$this->assertSame( $label, $labels[ $option ] ?? null, $option );
+			$this->assertSame( $label, html_entity_decode( $labels[ $option ] ?? '', ENT_QUOTES ), $option );
 			$this->assertNotNull( Q2A_Guide::target( $option, $page ), $option );
 			$this->assertNotSame( 'internal', Q2A_Guide::target( $option, $page )[0] ?? null, $option );
 			$this->assertArrayHasKey( $page, Q2A_Guide::PAGES, $option );

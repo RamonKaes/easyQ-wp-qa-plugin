@@ -600,7 +600,8 @@ final class Q2A_Guide {
 	}
 
 	/**
-	 * Returns the labels of the options of Question2Answer, as its admin shows them.
+	 * Returns the labels of the options of Question2Answer, as its admin shows them, with `<`
+	 * and `>` as entities (esc_html() keeps them).
 	 *
 	 * @since 1.0.0
 	 *
@@ -677,8 +678,9 @@ final class Q2A_Guide {
 			'show_custom_home'                      => _x( 'Custom content in home page instead of Q&A', 'Question2Answer admin', 'easyq' ),
 			'custom_home_heading'                   => _x( 'Home page heading', 'Question2Answer admin', 'easyq' ),
 			'custom_home_content'                   => _x( 'Home page content - HTML allowed', 'Question2Answer admin', 'easyq' ),
-			'show_home_description'                 => _x( 'Include <meta> description for home page', 'Question2Answer admin', 'easyq' ),
-			'home_description'                      => _x( 'Include <meta> description for home page (text box)', 'Question2Answer admin', 'easyq' ),
+			// The element is named as text, escaped as the void elements of the plugin are closed.
+			'show_home_description'                 => _x( 'Include &lt;meta&gt; description for home page', 'Question2Answer admin', 'easyq' ),
+			'home_description'                      => _x( 'Include &lt;meta&gt; description for home page (text box)', 'Question2Answer admin', 'easyq' ),
 			'q_urls_title_length'                   => _x( 'Question title length in URLs', 'Question2Answer admin', 'easyq' ),
 			'q_urls_remove_accents'                 => _x( 'Remove accents from question URLs', 'Question2Answer admin', 'easyq' ),
 			'do_count_q_views'                      => _x( 'Count the number of question views', 'Question2Answer admin', 'easyq' ),
