@@ -4,7 +4,7 @@
 	"name": "easyq/post-votes",
 	"title": "Votes",
 	"category": "easyq",
-	"description": "Vote count with buttons to vote up and down.",
+	"description": "Vote count with buttons to vote up and down, or the count alone.",
 	"keywords": [
 		"vote",
 		"upvote",
@@ -21,6 +21,10 @@
 				"separated"
 			],
 			"default": ""
+		},
+		"showButtons": {
+			"type": "boolean",
+			"default": true
 		}
 	},
 	"usesContext": [

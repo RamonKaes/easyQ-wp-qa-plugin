@@ -267,7 +267,7 @@ arranged and styled in the Site Editor without plugin CSS.
 | `easyq/post-title` | Question title; heading level, link with `linkTarget` and `rel` |
 | `easyq/post-content` | Formatted content |
 | `easyq/post-excerpt` | Shortened content (list items) |
-| `easyq/post-votes` | Vote score and buttons; difference or up and down votes separately (`votes_separated`) |
+| `easyq/post-votes` | Vote score and buttons, or the score alone (`showButtons`, Q2A `voting_on_q_page_only`); difference or up and down votes separately (`votes_separated`) |
 | `easyq/post-answer-count` | Answer count, "selected" state |
 | `easyq/post-view-count` | Views |
 | `easyq/post-extra` | Extra field of a question, with the label of the setting; only while question pages show it |
@@ -437,7 +437,7 @@ All options are dropped; the block theme and the Site Editor handle layout.
 | `do_count_q_views`, `recalc_hotness_q_view` | **P** (view counting without storing IPs, section 11) |
 | `show_view_counts`, `show_view_count_q_page` | **WP** placing the View Count block in the list or question template |
 | `voting_on_qs`, `voting_on_as`, `voting_on_cs`, `votes_separated` | **P** |
-| `voting_on_q_page_only` | **WP** placing the Votes block only in the question template |
+| `voting_on_q_page_only` | **WP** the Votes block without buttons (`showButtons`) in the question lists, as the lists of the templates show it |
 | `show_url_links`, `links_in_new_window` | **P** |
 | `show_full_date_days` | **P** (date format from WP) |
 | `show_when_created` | **WP** placing the Post Date block |

@@ -78,6 +78,7 @@ const LABELS = {
 	displayAsDropdown: __( 'Display as dropdown', 'easyq' ),
 	favorites: __( 'Only favorites of the visitor', 'easyq' ),
 	rows: __( 'Shown rows', 'easyq' ),
+	showButtons: __( 'Show vote buttons', 'easyq' ),
 };
 
 /**
@@ -163,6 +164,10 @@ const HELP = {
 	buttonText: __( 'Empty uses the default text.', 'easyq' ),
 	displayAsDropdown: __(
 		'A select with a button that opens the chosen category; works without JavaScript.',
+		'easyq'
+	),
+	showButtons: __(
+		'Without buttons only the count is shown, e.g. in question lists.',
 		'easyq'
 	),
 };

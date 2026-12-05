@@ -120,6 +120,30 @@ function FieldPreview( { name, attributes, context, title } ) {
 		case 'easyq/post-excerpt':
 			return <p { ...blockProps }>{ post.excerpt }</p>;
 		case 'easyq/post-votes':
+			// The count alone, as the server renders it without buttons.
+			if ( attributes.showButtons === false ) {
+				return (
+					<div { ...blockProps }>
+						{ attributes.display === 'separated'
+							? sprintf(
+									/* translators: 1: number of upvotes, 2: number of downvotes. */
+									__( '%1$s up, %2$s down', 'easyq' ),
+									post.votes.up,
+									post.votes.down
+								)
+							: sprintf(
+									/* translators: %s: number of votes. */
+									_n(
+										'%s vote',
+										'%s votes',
+										Math.abs( post.votes.net ),
+										'easyq'
+									),
+									post.votes.net
+								) }
+					</div>
+				);
+			}
 			return attributes.display === 'separated' ? (
 				<div { ...blockProps }>
 					<span aria-hidden="true">▲</span>

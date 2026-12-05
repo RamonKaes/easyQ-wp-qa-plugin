@@ -255,13 +255,14 @@ No attributes of its own.
 
 ### `easyq/post-votes`
 
-**Votes.** Vote count with buttons to vote up and down.
+**Votes.** Vote count with buttons to vote up and down, or the count alone.
 
 - Uses context: easyq/postId
 
 | Attribute | Type | Default |
 | --- | --- | --- |
 | `display` | string (, net, separated) | `""` |
+| `showButtons` | boolean | `true` |
 
 ### `easyq/query-no-results`
 

@@ -166,6 +166,22 @@ final class Block_Settings_Test extends Test_Case {
 		$this->assertStringContainsString( 'context.up', do_blocks( '<!-- wp:easyq/post-votes /-->' ), 'The site setting applies without a block setting.' );
 	}
 
+	public function test_votes_can_show_the_count_without_buttons_as_q2a_lists_do(): void {
+		$question = $this->ask( $this->user() );
+		Services::votes()->vote( $this->user(), $question, 1 );
+		Services::votes()->vote( $this->user(), $question, 1 );
+		Block_Context::router()->set_current( new Route( 'question', $this->post( $question->id ) ) );
+
+		// Q2A `voting_on_q_page_only`: the count stays in lists, the buttons do not (F-324).
+		$count = do_blocks( '<!-- wp:easyq/post-votes {"showButtons":false} /-->' );
+		$this->assertStringContainsString( '>2 votes</div>', $count );
+		$this->assertStringNotContainsString( '<button', $count );
+		$this->assertStringNotContainsString( 'data-wp-interactive', $count );
+
+		$this->assertStringContainsString( '>2 up, 0 down</div>', do_blocks( '<!-- wp:easyq/post-votes {"showButtons":false,"display":"separated"} /-->' ) );
+		$this->assertStringContainsString( 'aria-label="Vote up"', do_blocks( '<!-- wp:easyq/post-votes /-->' ), 'The buttons stay by default.' );
+	}
+
 	public function test_the_counts_of_votes_keep_the_number_format_of_the_site(): void {
 		$question = $this->ask( $this->user() );
 		$GLOBALS['wpdb']->update( \EasyQ\Database\Schema::table( 'posts' ), array( 'net_votes' => 12345 ), array( 'id' => $question->id ) );
