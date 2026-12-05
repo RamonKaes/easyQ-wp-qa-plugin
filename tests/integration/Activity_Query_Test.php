@@ -103,13 +103,18 @@ final class Activity_Query_Test extends Test_Case {
 		$question = $this->ask( $this->user() );
 		$answer   = $this->answer( $this->user(), $question );
 		$visible  = $this->ask( $this->user(), 'A visible question stays in the list' );
+		$hidden   = $this->answer( $this->user(), $visible );
 		Services::post_service()->set_question_status( Actor::system(), $this->post( $question->id ), Post::STATUS_HIDDEN );
+		Services::post_service()->set_answer_status( Actor::system(), $this->post( $hidden->id ), $this->post( $visible->id ), Post::STATUS_HIDDEN );
 
 		$items = $this->query->recent( Activity_Query::KINDS, array(), 10 );
 
+		// Two answers are left out for two reasons: one is hidden itself, the other is shown and its question is hidden.
+		$this->assertTrue( $this->post( $hidden->id )->is_hidden() );
+		$this->assertTrue( $this->post( $answer->id )->is_visible() );
 		$this->assertSame( array( $visible->id ), array_map( static fn ( Activity_Item $item ): int => $item->question_id, $items ) );
+		$this->assertSame( array( $visible->id ), array_map( static fn ( Activity_Item $item ): int => $item->post_id, $items ), 'The visible question is listed for itself, not for its hidden answer.' );
 		$this->assertSame( array(), $this->query->recent( array( 'answers' ), array(), 10 ) );
-		$this->assertNotNull( $answer );
 	}
 
 	public function test_edits_are_activity_of_the_editor(): void {
