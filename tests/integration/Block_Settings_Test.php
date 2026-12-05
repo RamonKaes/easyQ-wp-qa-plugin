@@ -515,6 +515,21 @@ final class Block_Settings_Test extends Test_Case {
 		$this->assertStringNotContainsString( 'font-size', $html );
 	}
 
+	public function test_buttons_take_the_button_colors_of_their_block(): void {
+		$question = $this->ask( $this->user() );
+		wp_set_current_user( (int) $this->user()->user_id );
+		Block_Context::router()->set_current( new Route( 'question', $question ) );
+
+		// Colors → Button of core's Group block, for the buttons a block renders itself (F-328).
+		foreach ( array( 'easyq/post-votes', 'easyq/post-actions', 'easyq/favorite-button' ) as $name ) {
+			$html = do_blocks( '<!-- wp:easyq/question --><!-- wp:' . $name . ' {"style":{"elements":{"button":{"color":{"text":"#ff0000","background":"#00ff00"}}}}} /--><!-- /wp:easyq/question -->' );
+			$this->assertMatchesRegularExpression( '/class="[^"]*wp-elements-[0-9a-f]+/', $html, $name );
+			$this->assertStringContainsString( 'wp-element-button', $html, $name );
+		}
+		$css = wp_style_engine_get_stylesheet_from_context( 'block-supports' );
+		$this->assertMatchesRegularExpression( '/\.wp-elements-[0-9a-f]+ \.wp-element-button[^{]*\{[^}]*color:\s*#ff0000/', $css );
+	}
+
 	public function test_forms_use_the_markup_of_the_core_comment_form(): void {
 		$question = $this->ask( $this->user() );
 		$answer   = $this->answer( $this->user(), $question );

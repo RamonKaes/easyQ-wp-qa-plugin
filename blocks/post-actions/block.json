@@ -26,6 +26,7 @@
 			"text": true,
 			"background": true,
 			"link": true,
+			"button": true,
 			"gradients": true,
 			"__experimentalDefaultControls": {
 				"background": true,

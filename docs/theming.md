@@ -61,13 +61,29 @@ usual way, with `register_block_pattern()` or a file in `patterns/`.
 
 ## Styles
 
-Each easyQ block declares the block supports of its core counterpart: colors,
-typography, spacing and borders, set in the block's settings or for all blocks of a
-type under Styles → Blocks, and stored by the theme in `theme.json`
-(`styles.blocks["easyq/question-query"]`). Buttons of easyQ use the core button
-classes (`wp-element-button`, `wp-block-button__link`) and therefore the button
-styles of the theme; forms use the field classes of core's comment form. A theme
-that styles core blocks and the comment form styles easyQ as well.
+Each easyQ block declares at least the block supports of its core counterpart (the
+nearest core block, e.g. core's Title for the question title, core's Comments for the
+answer list, core's Group for the question and the user; `Block_Supports_Test` holds the
+list and the few supports left out with their reason): colors, typography, spacing,
+borders, alignment and, where core offers them, shadow, minimum height, background
+images and duotone, set in the block's settings or for all blocks of a type under
+Styles → Blocks, and stored by the theme in `theme.json`
+(`styles.blocks["easyq/question-query"]`).
+
+The templates and patterns only choose presets of the theme, never fixed values: lines
+about a post or a user (dates, authors, counts, tags, points) in the small font size,
+the titles of questions in lists in the medium one, titles of pages in the size of
+their heading, as the core themes leave it, and the small spacing preset between the
+parts of a list row. Every preset can be changed in the block's settings or under
+Styles → Blocks; `Layout_Typography_Test` holds the defaults.
+
+The buttons easyQ renders itself (votes, post actions, favorites) take the font size of
+their block and, as in core's Group block, its colors under Colors → Button; their
+shape and padding are those of the theme's buttons (Styles → Blocks → Button).
+Buttons of easyQ use the core button classes (`wp-element-button`,
+`wp-block-button__link`) and therefore the button styles of the theme; forms use the
+field classes of core's comment form. A theme that styles core blocks and the comment
+form styles easyQ as well.
 
 ## Classic themes
 

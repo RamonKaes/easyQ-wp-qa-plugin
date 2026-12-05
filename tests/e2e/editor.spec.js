@@ -356,6 +356,33 @@ test.describe( 'Block editor', () => {
 			.toBe( false );
 	} );
 
+	test( 'offers button colors for the blocks that render buttons', async ( {
+		admin,
+		page,
+	} ) => {
+		await admin.createNewPost();
+
+		// Colors → Button, as core's Group block offers it for the buttons inside (F-328). Core
+		// renders the colors on the server either way; the support is what the editor offers.
+		// Its panels differ from one version to the next, so the editor's own check is asked.
+		const offered = await page.evaluate( () =>
+			[
+				'easyq/post-votes',
+				'easyq/post-actions',
+				'easyq/favorite-button',
+				'core/group',
+			].filter( ( name ) =>
+				window.wp.blocks.hasBlockSupport( name, [ 'color', 'button' ] )
+			)
+		);
+		expect( offered ).toEqual( [
+			'easyq/post-votes',
+			'easyq/post-actions',
+			'easyq/favorite-button',
+			'core/group',
+		] );
+	} );
+
 	test( 'applies block supports once to a server-rendered preview', async ( {
 		admin,
 		editor,
