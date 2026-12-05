@@ -533,6 +533,7 @@ final class Help {
 				__( 'While the newsletter is on, users can subscribe on their account page and confirm it by email; the newsletter goes to confirmed subscribers only.', 'easyq' ),
 				__( 'Send a Test to Me sends the newsletter to your address. Start Sending sends it in batches, the number of emails per minute set here, until all subscribers have it; Cancel Sending stops it. Sending needs a subject and a text, below which a link to stop the newsletter is added.', 'easyq' ),
 			),
+			// Not reachable: the tab is one of Fields::tabs(), checked above, and each has its texts (Help_Test).
 			default       => array(),
 		};
 		$help[ 'settings-' . $tab ] = array( $tabs[ $tab ], $texts );

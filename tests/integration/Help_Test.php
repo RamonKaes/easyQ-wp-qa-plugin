@@ -74,6 +74,16 @@ final class Help_Test extends Test_Case {
 		$this->assertSame( 'Spam', self::help( 'settings-spam' )['easyq-settings-spam']['title'] );
 	}
 
+	public function test_an_unknown_screen_or_no_screen_gets_no_tabs(): void {
+		$this->assertSame( array(), Help::tabs( 'no-such-screen' ) );
+		$this->assertSame( array(), Help::tabs( 'settings-no-such-tab' ) );
+
+		// Outside a screen of the admin, as core's functions that add help do nothing there.
+		$GLOBALS['current_screen'] = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- No screen, as before set_current_screen().
+		Help::add( 'posts' );
+		$this->assertNull( get_current_screen() );
+	}
+
 	public function test_the_ids_of_the_tabs_are_unique_and_kept_apart_from_core(): void {
 		// A tab of the same id replaces the other (WP_Screen::add_help_tab()); core's own ids are
 		// unprefixed, such as `overview`.
