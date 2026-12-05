@@ -1,6 +1,6 @@
 <?php
 /**
- * Tests the German translations kept for translate.wordpress.org.
+ * Tests the translations kept for translate.wordpress.org.
  *
  * @package easyQ
  */
@@ -8,15 +8,50 @@
 namespace EasyQ\Tests\Integration;
 
 /**
- * The German translations, informal (`de_DE`) and formal (`de_DE_formal`), are kept in
- * `.wordpress-org/translations/` and imported into translate.wordpress.org, which builds the
- * language packs (decisions 2 and 86). GlotPress refuses a translation whose placeholders
- * differ from the original; this test refuses it before the import, and holds the form of
- * address each locale promises.
+ * The translations are kept in `.wordpress-org/translations/` and imported into
+ * translate.wordpress.org, which builds the language packs (decisions 2 and 86). GlotPress
+ * refuses a translation whose placeholders differ from the original; this test refuses it
+ * before the import, holds every file complete against the template and its plural forms to
+ * those of the locale, and holds the form of address each German locale promises.
  *
  * @coversNothing
  */
-final class German_Translations_Test extends Test_Case {
+final class Translations_Test extends Test_Case {
+
+	/**
+	 * The plural forms of each locale, as the core language packs of WordPress 7.1 declare
+	 * them (translate.wordpress.org builds them from the locales of GlotPress).
+	 *
+	 * @var array<string, string>
+	 */
+	private const PLURAL_FORMS = array(
+		'de_DE'        => 'nplurals=2; plural=n != 1;',
+		'de_DE_formal' => 'nplurals=2; plural=n != 1;',
+		'es_ES'        => 'nplurals=2; plural=n != 1;',
+		'fr_FR'        => 'nplurals=2; plural=n > 1;',
+		'it_IT'        => 'nplurals=2; plural=n != 1;',
+		'ja'           => 'nplurals=1; plural=0;',
+		'nl_NL'        => 'nplurals=2; plural=n != 1;',
+		'pl_PL'        => 'nplurals=3; plural=(n == 1) ? 0 : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 1 : 2);',
+		'pt_BR'        => 'nplurals=2; plural=n > 1;',
+		'ru_RU'        => 'nplurals=3; plural=(n % 10 == 1 && n % 100 != 11) ? 0 : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 1 : 2);',
+		'tr_TR'        => 'nplurals=2; plural=n > 1;',
+		'zh_CN'        => 'nplurals=1; plural=0;',
+	);
+
+	/**
+	 * Returns a translation file.
+	 *
+	 * @param string $locale Locale.
+	 * @return \PO
+	 */
+	private static function po( string $locale ): \PO {
+		require_once ABSPATH . WPINC . '/pomo/po.php';
+		$po = new \PO();
+		$po->import_from_file( \EasyQ\PLUGIN_DIR . "/.wordpress-org/translations/easyq-$locale.po" );
+
+		return $po;
+	}
 
 	/**
 	 * Returns the entries of a translation file.
@@ -25,11 +60,26 @@ final class German_Translations_Test extends Test_Case {
 	 * @return \Translation_Entry[]
 	 */
 	private static function entries( string $locale ): array {
-		require_once ABSPATH . WPINC . '/pomo/po.php';
-		$po = new \PO();
-		$po->import_from_file( \EasyQ\PLUGIN_DIR . "/.wordpress-org/translations/easyq-$locale.po" );
+		return array_values( self::po( $locale )->entries );
+	}
 
-		return array_values( $po->entries );
+	/**
+	 * Returns the number of forms and the plural form of each number from 0 to 1000.
+	 *
+	 * @param string $header Value of the Plural-Forms header.
+	 * @return array{int, int[]}|null Null if the header is not one gettext reads.
+	 */
+	private static function plural_forms( string $header ): ?array {
+		if ( ! preg_match( '/^\s*nplurals\s*=\s*(\d+)\s*;\s+plural\s*=\s*(.+)$/', $header, $matches ) ) {
+			return null;
+		}
+		try {
+			$forms = new \Plural_Forms( rtrim( trim( $matches[2] ), ';' ) );
+		} catch ( \Exception $e ) {
+			return null;
+		}
+
+		return array( (int) $matches[1], array_map( array( $forms, 'get' ), range( 0, 1000 ) ) );
 	}
 
 	/**
@@ -61,15 +111,64 @@ final class German_Translations_Test extends Test_Case {
 	}
 
 	/**
-	 * Data: the two locales.
+	 * Data: the locales.
 	 *
 	 * @return array<string, array{string}>
 	 */
 	public static function locales(): array {
-		return array(
-			'informal' => array( 'de_DE' ),
-			'formal'   => array( 'de_DE_formal' ),
+		$locales = array();
+		foreach ( array_keys( self::PLURAL_FORMS ) as $locale ) {
+			$locales[ $locale ] = array( $locale );
+		}
+
+		return $locales;
+	}
+
+	public function test_every_translation_file_is_one_of_the_tested_locales(): void {
+		$files = array_map(
+			static fn ( string $path ): string => (string) preg_replace( '/^easyq-(.+)\.po$/', '$1', basename( $path ) ),
+			(array) glob( \EasyQ\PLUGIN_DIR . '/.wordpress-org/translations/easyq-*.po' )
 		);
+		sort( $files );
+		$locales = array_keys( self::PLURAL_FORMS );
+		sort( $locales );
+
+		$this->assertSame( $locales, $files );
+	}
+
+	/**
+	 * @dataProvider locales
+	 *
+	 * @param string $locale Locale.
+	 */
+	public function test_each_file_declares_its_locale_and_the_plural_forms_of_it( string $locale ): void {
+		$po = self::po( $locale );
+
+		$this->assertSame( $locale, $po->get_header( 'Language' ) );
+		$this->assertSame( 'text/plain; charset=UTF-8', $po->get_header( 'Content-Type' ) );
+		$this->assertSame( 'easyq', $po->get_header( 'X-Domain' ) );
+		$actual = self::plural_forms( (string) $po->get_header( 'Plural-Forms' ) );
+		$this->assertNotNull( $actual, 'gettext reads the Plural-Forms header.' );
+		// The same forms for every number, however the formula is written.
+		$this->assertSame( self::plural_forms( self::PLURAL_FORMS[ $locale ] ), $actual );
+	}
+
+	/**
+	 * @dataProvider locales
+	 *
+	 * @param string $locale Locale.
+	 */
+	public function test_each_translation_has_every_plural_form_of_its_locale( string $locale ): void {
+		[ $nplurals ] = (array) self::plural_forms( self::PLURAL_FORMS[ $locale ] );
+		$wrong        = array();
+		foreach ( self::entries( $locale ) as $entry ) {
+			$expected = null === $entry->plural ? 1 : $nplurals;
+			if ( count( $entry->translations ) !== $expected || count( array_filter( $entry->translations, 'strlen' ) ) !== $expected ) {
+				$wrong[] = $entry->singular . ' => ' . count( array_filter( $entry->translations, 'strlen' ) ) . " of $expected forms";
+			}
+		}
+
+		$this->assertSame( array(), $wrong );
 	}
 
 	/**
@@ -78,15 +177,21 @@ final class German_Translations_Test extends Test_Case {
 	 * @param string $locale Locale.
 	 */
 	public function test_each_translation_keeps_the_placeholders_and_markup_of_its_original( string $locale ): void {
+		[ , $numbers ] = (array) self::plural_forms( self::PLURAL_FORMS[ $locale ] );
+		// A form used for the number one alone may name it in words ("one answer"); it
+		// translates the singular. Every other form stands for other numbers, too.
+		$only_one = array();
+		foreach ( array_unique( $numbers ) as $form ) {
+			$only_one[ $form ] = array( 1 ) === array_keys( $numbers, $form, true );
+		}
+
 		$wrong = array();
 		foreach ( self::entries( $locale ) as $entry ) {
-			$originals = array( (string) $entry->singular, (string) ( $entry->plural ?? $entry->singular ) );
 			foreach ( $entry->translations as $form => $translation ) {
-				$original = $originals[ min( 1, (int) $form ) ];
-				// A singular may name the number in words ("one answer"), the plural must not.
+				$original = null === $entry->plural || ! empty( $only_one[ $form ] ) ? (string) $entry->singular : (string) $entry->plural;
 				$expected = self::placeholders( $original );
 				$actual   = self::placeholders( (string) $translation );
-				if ( ( $expected !== $actual && ! ( 0 === $form && null !== $entry->plural && array() === $actual ) ) || self::markup( $original ) !== self::markup( (string) $translation ) ) {
+				if ( ( $expected !== $actual && ! ( ! empty( $only_one[ $form ] ) && null !== $entry->plural && array() === $actual ) ) || self::markup( $original ) !== self::markup( (string) $translation ) ) {
 					$wrong[] = $original . ' => ' . $translation;
 				}
 			}
@@ -98,7 +203,7 @@ final class German_Translations_Test extends Test_Case {
 		$this->assertSame( array(), $wrong );
 	}
 
-	public function test_the_informal_translation_says_du_and_the_formal_one_sie(): void {
+	public function test_the_informal_german_translation_says_du_and_the_formal_one_sie(): void {
 		$informal = array();
 		foreach ( self::entries( 'de_DE_formal' ) as $entry ) {
 			foreach ( $entry->translations as $translation ) {
@@ -121,17 +226,20 @@ final class German_Translations_Test extends Test_Case {
 		$this->assertSame( array(), $formal, 'Deutsch says "du".' );
 	}
 
-	public function test_both_files_translate_every_string_of_the_template(): void {
+	/**
+	 * @dataProvider locales
+	 *
+	 * @param string $locale Locale.
+	 */
+	public function test_each_file_translates_every_string_of_the_template( string $locale ): void {
 		require_once ABSPATH . WPINC . '/pomo/po.php';
 		$pot = new \PO();
 		$pot->import_from_file( \EasyQ\PLUGIN_DIR . '/languages/easyq.pot' );
 		$template = array_keys( $pot->entries );
 		sort( $template );
 
-		foreach ( array( 'de_DE', 'de_DE_formal' ) as $locale ) {
-			$keys = array_map( static fn ( \Translation_Entry $entry ): string => (string) $entry->key(), self::entries( $locale ) );
-			sort( $keys );
-			$this->assertSame( $template, $keys, "$locale follows languages/easyq.pot; run the import again after a string changes." );
-		}
+		$keys = array_map( static fn ( \Translation_Entry $entry ): string => (string) $entry->key(), self::entries( $locale ) );
+		sort( $keys );
+		$this->assertSame( $template, $keys, "$locale follows languages/easyq.pot; run the import again after a string changes." );
 	}
 }

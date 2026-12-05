@@ -96,6 +96,12 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run lint:js
       - run: npm run lint:pkg-json
+      # The translations for translate.wordpress.org as gettext reads them: one definition per
+      # string, the header and the format of each placeholder (Translations_Test cannot see a
+      # string defined twice, as WordPress's PO reader keeps the last one).
+      - run: |
+          command -v msgfmt || sudo apt-get install --yes --no-install-recommends gettext
+          npm run lint:po
 
   audit:
     name: Known vulnerabilities

@@ -1,7 +1,8 @@
 /**
- * The German translations, informal and formal, installed as the language packs of
- * translate.wordpress.org would install them: the Q&A pages and admin screens speak German
- * and stay free of accessibility violations with the longer German texts.
+ * The translations installed as the language packs of translate.wordpress.org would install
+ * them: the Q&A pages and admin screens speak the language and stay free of accessibility
+ * violations, with the longer German texts, the Japanese script and the three plural forms
+ * of Russian.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 const { activatePlugin } = require( './plugin' );
@@ -33,27 +34,63 @@ const MAP = JSON.stringify( {
 	'src/tools/index.js': 'build/tools.js',
 } );
 
+// Per locale: what the question list, a question, the ask form, the settings and the posts
+// screen show; the form of address of the ask form, where the locale has two.
 const LOCALES = [
 	{
 		locale: 'de_DE',
-		ask: 'Frage stellen',
+		texts: [
+			'Neueste Fragen',
+			'Antworten',
+			'Frage',
+			'Einstellungen',
+			'Beiträge',
+		],
 		address: /\b([Dd]u|[Dd]ein\w*)\b/,
 	},
 	{
 		locale: 'de_DE_formal',
-		ask: 'Frage stellen',
+		texts: [
+			'Neueste Fragen',
+			'Antworten',
+			'Frage',
+			'Einstellungen',
+			'Beiträge',
+		],
 		address: /\b(Sie|Ihre?\w*)\b/,
 	},
+	{
+		locale: 'ja',
+		texts: [ '最近の質問', '回答', '質問', '設定', '投稿' ],
+	},
+	{
+		locale: 'ru_RU',
+		texts: [
+			'Последние вопросы',
+			'0 ответов',
+			'Задать вопрос',
+			'Настройки',
+			'Публикации',
+		],
+	},
 ];
+const INSTALLED = LOCALES.map( ( { locale } ) => locale ).join( ' ' );
 
-test.describe( 'German translations', () => {
+// The heading of the answers of a question with 1, 3 and 5 answers: one form for every
+// number in Japanese, three forms in Russian (1, 2–4, 5–20).
+const ANSWER_COUNTS = {
+	ja: [ '1件の回答', '3件の回答', '5件の回答' ],
+	ru_RU: [ '1 ответ', '3 ответа', '5 ответов' ],
+};
+
+test.describe( 'Translations', () => {
 	test.beforeAll( async ( { requestUtils } ) => {
 		await activatePlugin( requestUtils );
 		await requestUtils.activateTheme( 'twentytwentyfive' );
 		// Core accepts a site language only when its files are there (sanitize_option( 'WPLANG' )):
 		// empty core files make both locales available without translating core.
 		cli(
-			`mkdir -p ${ PACKS } && echo '${ MAP }' > /tmp/easyq-map.json && for l in de_DE de_DE_formal; do ` +
+			`mkdir -p ${ PACKS } && echo '${ MAP }' > /tmp/easyq-map.json && for l in ${ INSTALLED }; do ` +
 				`[ -e wp-content/languages/$l.mo ] || { printf 'msgid ""\\nmsgstr "Language: %s\\\\n"\\n' $l > /tmp/$l.po && wp i18n make-mo /tmp/$l.po wp-content/languages && touch wp-content/languages/.easyq-$l; } && ` +
 				`wp i18n make-mo ${ SOURCE }/easyq-$l.po ${ PACKS } && ` +
 				// From a copy: WP-CLI 2 removes the JavaScript strings from the PO file it reads
@@ -65,12 +102,12 @@ test.describe( 'German translations', () => {
 
 	test.afterAll( () => {
 		cli(
-			`wp option update WPLANG ''; rm -f ${ PACKS }/easyq-de_DE*.mo ${ PACKS }/easyq-de_DE*.json; ` +
-				`for l in de_DE de_DE_formal; do [ -e wp-content/languages/.easyq-$l ] && rm -f wp-content/languages/$l.mo wp-content/languages/.easyq-$l; done; true`
+			`wp option update WPLANG ''; for l in ${ INSTALLED }; do rm -f ${ PACKS }/easyq-$l.mo ${ PACKS }/easyq-$l-*.json; ` +
+				`[ -e wp-content/languages/.easyq-$l ] && rm -f wp-content/languages/$l.mo wp-content/languages/.easyq-$l; done; true`
 		);
 	} );
 
-	for ( const { locale, address } of LOCALES ) {
+	for ( const { locale, texts, address } of LOCALES ) {
 		test( `pages and screens speak ${ locale } without violations`, async ( {
 			page,
 			requestUtils,
@@ -87,17 +124,17 @@ test.describe( 'German translations', () => {
 			} );
 
 			for ( const [ path, text, region ] of [
-				[ route( 'questions' ), 'Neueste Fragen', 'main' ],
-				[ route( 'question', question.id ), 'Antworten', 'main' ],
-				[ route( 'ask' ), 'Frage', 'main' ],
+				[ route( 'questions' ), texts[ 0 ], 'main' ],
+				[ route( 'question', question.id ), texts[ 1 ], 'main' ],
+				[ route( 'ask' ), texts[ 2 ], 'main' ],
 				[
 					'/wp-admin/admin.php?page=easyq-settings',
-					'Einstellungen',
+					texts[ 3 ],
 					'#wpbody-content',
 				],
 				[
 					'/wp-admin/admin.php?page=easyq-posts',
-					'Beiträge',
+					texts[ 4 ],
 					'#wpbody-content',
 				],
 			] ) {
@@ -116,9 +153,51 @@ test.describe( 'German translations', () => {
 			}
 
 			// The ask form addresses the visitor in the form of the locale.
-			await page.goto( route( 'ask' ) );
-			const form = await page.locator( 'main' ).innerText();
-			expect( form ).toMatch( address );
+			if ( address ) {
+				await page.goto( route( 'ask' ) );
+				const form = await page.locator( 'main' ).innerText();
+				expect( form ).toMatch( address );
+			}
+		} );
+	}
+
+	for ( const [ locale, headings ] of Object.entries( ANSWER_COUNTS ) ) {
+		test( `the number of answers takes the plural form of ${ locale }`, async ( {
+			page,
+			requestUtils,
+		} ) => {
+			cli( `wp option update WPLANG ${ locale }` );
+			const question = await requestUtils.rest( {
+				method: 'POST',
+				path: '/easyq/v1/questions',
+				data: {
+					title: `Plural ${ locale } ${ Date.now() }`,
+					content: 'Counted in the language of the site.',
+				},
+			} );
+			let answers = 0;
+			for ( const [ count, heading ] of [ 1, 3, 5 ].map( ( n, i ) => [
+				n,
+				headings[ i ],
+			] ) ) {
+				for ( ; answers < count; answers++ ) {
+					await requestUtils.rest( {
+						method: 'POST',
+						path: `/easyq/v1/questions/${ question.id }/answers`,
+						data: {
+							content: `Answer ${ answers + 1 } of ${ count }.`,
+						},
+					} );
+				}
+				await page.goto( route( 'question', question.id ) );
+				await expect(
+					page.getByRole( 'heading', { name: heading, exact: true } )
+				).toBeVisible();
+			}
+			const results = await new AxeBuilder( { page } )
+				.include( 'main' )
+				.analyze();
+			expect( results.violations ).toEqual( [] );
 		} );
 	}
 
