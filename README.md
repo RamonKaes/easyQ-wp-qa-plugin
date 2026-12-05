@@ -1,6 +1,6 @@
-<img src=".wordpress-org/icon-256x256.png" alt="" width="128" height="128" />
-
 # easyQ Questions and Answers
+
+![The easyQ icon, a white Q on blue](.wordpress-org/icon-128x128.png)
 
 [![CI](https://github.com/RamonKaes/easyQ-wp-qa-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/RamonKaes/easyQ-wp-qa-plugin/actions/workflows/ci.yml)
 
