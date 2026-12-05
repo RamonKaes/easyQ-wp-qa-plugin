@@ -47,8 +47,7 @@ final class Filter_Values_Test extends REST_Test_Case {
 	public function test_every_filter_of_the_plugin_hands_on_what_it_does_not_know(): void {
 		global $wp_filter;
 		// The filters of the admin screens, which the plugin adds in the admin.
-		foreach ( array( 'Profile_Screen', 'Users_Screen', 'Dashboard_Screen', 'Settings_Screen', 'Categories_Screen', 'Posts_Screen', 'Points_Screen', 'User_Fields_Screen', 'Email_Templates_Screen', 'Tools_Screen' ) as $screen ) {
-			$class = '\\EasyQ\\Admin\\' . $screen;
+		foreach ( self::admin_classes() as $class ) {
 			( new $class() )->register();
 		}
 

@@ -203,6 +203,27 @@ abstract class Test_Case extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Returns the classes of the admin that hook themselves in: every class under
+	 * `includes/admin/` with a public `register()` and a constructor without arguments.
+	 *
+	 * Read from the plugin, so that a new screen is in every test of the screens (F-343).
+	 *
+	 * @return array<int, class-string>
+	 */
+	protected static function admin_classes(): array {
+		$classes = array();
+		foreach ( (array) glob( dirname( __DIR__, 2 ) . '/includes/admin/class-*.php' ) as $file ) {
+			$class = 'EasyQ\\Admin\\' . str_replace( ' ', '_', ucwords( str_replace( '-', ' ', substr( basename( (string) $file, '.php' ), strlen( 'class-' ) ) ) ) );
+			if ( class_exists( $class ) && method_exists( $class, 'register' ) && 0 === ( ( new \ReflectionClass( $class ) )->getConstructor()?->getNumberOfRequiredParameters() ?? 0 ) && ! ( new \ReflectionMethod( $class, 'register' ) )->isStatic() ) {
+				$classes[] = $class;
+			}
+		}
+		self::assertGreaterThanOrEqual( 11, count( $classes ) );
+
+		return $classes;
+	}
+
+	/**
 	 * Returns the IDs of the questions a search finds.
 	 *
 	 * @param string $query Search query.

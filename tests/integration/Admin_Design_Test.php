@@ -37,11 +37,19 @@ final class Admin_Design_Test extends Test_Case {
 		$menu              = array();
 		$_registered_pages = array();
 		// phpcs:enable WordPress.WP.GlobalVariablesOverride.Prohibited
-		foreach ( array( 'Dashboard', 'Posts', 'Categories', 'Points', 'User_Fields', 'Email_Templates', 'Settings', 'Tools' ) as $name ) {
-			$class = 'EasyQ\\Admin\\' . $name . '_Screen';
-			( new $class() )->register();
+		// The screens are read from the plugin, not listed here.
+		$pages = array();
+		foreach ( self::admin_classes() as $class ) {
+			if ( defined( $class . '::PAGE' ) ) {
+				// A class may bring a second page, as the points screen brings the user titles.
+				$pages = array_merge( $pages, array_values( array_filter( ( new \ReflectionClass( $class ) )->getConstants(), 'is_string' ) ) );
+				( new $class() )->register();
+			}
 		}
 		do_action( 'admin_menu' );
+		$listed = array_map( static fn ( array $entry ): string => (string) $entry[2], (array) ( $submenu['easyq'] ?? array() ) );
+		$this->assertSame( array(), array_values( array_diff( $listed, $pages ) ), 'Every entry of the menu is a page of a screen class.' );
+		$this->assertGreaterThanOrEqual( 8, count( $listed ) );
 
 		$requests = array();
 		foreach ( (array) ( $submenu['easyq'] ?? array() ) as $entry ) {
