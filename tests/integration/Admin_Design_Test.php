@@ -31,6 +31,7 @@ final class Admin_Design_Test extends Test_Case {
 
 		wp_set_current_user( $this->administrator() );
 		set_current_screen( 'dashboard' );
+		$saved = array( $submenu, $menu, $_registered_pages );
 		// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited -- A fresh admin menu for the test.
 		$submenu           = array();
 		$menu              = array();
@@ -68,7 +69,8 @@ final class Admin_Design_Test extends Test_Case {
 		}
 		$_GET = array();
 		unset( $GLOBALS['plugin_page'], $GLOBALS['title'] );
-		$GLOBALS['pagenow'] = $pagenow; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restored as it was.
+		$GLOBALS['pagenow']                     = $pagenow; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restored as it was.
+		[ $submenu, $menu, $_registered_pages ] = $saved; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restored as it was, for the tests after this one.
 
 		$this->assertGreaterThanOrEqual( 17, count( $html ) );
 
@@ -115,5 +117,31 @@ final class Admin_Design_Test extends Test_Case {
 		}
 
 		$this->assertSame( array(), $lower );
+	}
+
+	public function test_the_result_of_a_newsletter_action_is_a_dismissible_notice_of_its_kind(): void {
+		// Results of an action are success or error and can be dismissed, as wp-admin/edit-comments.php
+		// and edit-tags.php show them (`'dismissible' => true`).
+		require_once ABSPATH . 'wp-admin/includes/template.php';
+		wp_set_current_user( $this->administrator() );
+		$render = static function ( string $result ): string {
+			$_GET             = array(
+				'tab'              => 'newsletter',
+				'easyq_newsletter' => $result,
+			);
+			$GLOBALS['title'] = 'Settings'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- As wp-admin/admin.php sets it for a plugin page.
+			ob_start();
+			( new \EasyQ\Admin\Settings_Screen() )->render();
+			$_GET = array();
+			unset( $GLOBALS['title'] );
+
+			return (string) ob_get_clean();
+		};
+
+		$this->assertStringContainsString( 'class="notice notice-success is-dismissible"', $render( 'tested' ) );
+		set_transient( 'easyq_newsletter_error_' . get_current_user_id(), 'It failed.', MINUTE_IN_SECONDS );
+		$html = $render( 'error' );
+		$this->assertStringContainsString( 'class="notice notice-error is-dismissible"', $html );
+		$this->assertStringContainsString( 'It failed.', $html );
 	}
 }

@@ -265,7 +265,13 @@ final class Settings_Screen {
 
 		echo '<h2>' . esc_html__( 'Send the newsletter', 'easyq' ) . '</h2>';
 		if ( '' !== $message ) {
-			wp_admin_notice( $message, array( 'type' => 'info' ) );
+			wp_admin_notice(
+				$message,
+				array(
+					'type'        => 'error' === $result ? 'error' : 'success',
+					'dismissible' => true,
+				)
+			);
 		}
 		echo '<p>' . esc_html(
 			$progress['running']
