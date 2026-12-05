@@ -160,21 +160,22 @@ easyQ registers the edited email templates with `wpml_register_single_string` (d
 
 ## Fields and checks of plugins, such as a captcha
 
-easyQ has no captcha of its own. A captcha plugin hooks into the forms to ask, answer and
-comment as it hooks into core's comment and registration forms: an action adds its field
-before the button (`easyq_{type}_form`), a filter checks it before the post is saved
-(`easyq_{type}_errors`); `{type}` is `question`, `answer` or `comment`.
+easyQ has no captcha of its own. A captcha plugin hooks into the forms to ask, answer,
+comment and send feedback as it hooks into core's comment and registration forms: an action
+adds its field before the button (`easyq_{type}_form`), a filter checks it before the post is
+saved or the feedback sent (`easyq_{type}_errors`); `{type}` is `question`, `answer`,
+`comment` or `feedback`.
 
 | Hook | Kind | Arguments | Like core's |
 | --- | --- | --- | --- |
-| `easyq_question_form`, `easyq_answer_form`, `easyq_comment_form` | Action | `int $post_id`: the question an answer is for, the post a comment is for, 0 for a question | `register_form`, `comment_form` |
-| `easyq_question_errors`, `easyq_answer_errors`, `easyq_comment_errors` | Filter | `WP_Error $errors` (empty), `array $data` (the checked values: `title`, `content`, `format`, `tags`, `category_id` of a question; `question_id`, `content`, `format` of an answer; `parent_id`, `question_id`, `content`, `format` of a comment), `WP_REST_Request $request` | `registration_errors`; `pre_comment_approved`, which may return a `WP_Error` |
+| `easyq_question_form`, `easyq_answer_form`, `easyq_comment_form`, `easyq_feedback_form` | Action | `int $post_id`: the question an answer is for, the post a comment is for, 0 for a question and for feedback | `register_form`, `comment_form` |
+| `easyq_question_errors`, `easyq_answer_errors`, `easyq_comment_errors`, `easyq_feedback_errors` | Filter | `WP_Error $errors` (empty), `array $data` (the checked values: `title`, `content`, `format`, `tags`, `category_id` of a question; `question_id`, `content`, `format` of an answer; `parent_id`, `question_id`, `content`, `format` of a comment; `message`, `name`, `email`, `previous` of feedback), `WP_REST_Request $request` | `registration_errors`; `pre_comment_approved`, which may return a `WP_Error` |
 
-The check runs for every new question, answer and comment, from the forms and from the REST
-API alike: the forms send their request to the REST API, and hand on the text fields a
+The check runs for every new question, answer and comment and for all feedback, from the
+forms and from the REST API alike: the forms send their request to the REST API, and hand on the text fields a
 plugin added, so that `$request->get_param()` reads them in both cases. It runs after the
-checks of easyQ and before the post is saved. When the filter returns errors, nothing is
-saved: the REST API answers with them (status 400 unless the error carries one, as core
+checks of easyQ and before the post is saved or the feedback sent. When the filter returns
+errors, nothing is saved or sent: the REST API answers with them (status 400 unless the error carries one, as core
 answers a comment it refuses), and the form shows the first message and keeps what was
 typed. Editing a post runs no check, as core's comment form has none for edits.
 

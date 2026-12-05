@@ -93,7 +93,7 @@ final class Form_Handler {
 	 *
 	 * @var string[]
 	 */
-	private const EXTENSIBLE = array( 'ask', 'answer', 'comment' );
+	private const EXTENSIBLE = array( 'ask', 'answer', 'comment', 'feedback' );
 
 	/**
 	 * Fields of the handler itself, which no plugin adds.

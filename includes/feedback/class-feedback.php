@@ -85,23 +85,16 @@ final class Feedback {
 	}
 
 	/**
-	 * Sends feedback.
+	 * Checks the fields of feedback, before plugins check what they added to the form
+	 * (`easyq_feedback_errors`) and before it is sent.
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param Actor  $actor    Sender.
-	 * @param string $message  Text.
-	 * @param string $name     Name, optional.
-	 * @param string $email    Email address to reply to, optional.
-	 * @param string $previous Page the sender came from, optional.
-	 * @return true|WP_Error
+	 * @param string $message Text.
+	 * @param string $email   Email address to reply to, optional.
+	 * @return WP_Error|null The errors, or null when the fields are valid.
 	 */
-	public function send( Actor $actor, string $message, string $name = '', string $email = '', string $previous = '' ): bool|WP_Error {
-		$reason = $this->error( $actor );
-		if ( null !== $reason ) {
-			return self::refused( $reason );
-		}
-
+	public static function invalid( string $message, string $email ): ?WP_Error {
 		$fields = array();
 		if ( '' === trim( $message ) ) {
 			$fields['message'] = __( 'Please write your feedback.', 'easyq' );
@@ -119,6 +112,32 @@ final class Feedback {
 			}
 
 			return \EasyQ\REST\REST_Errors::invalid( $errors );
+		}
+
+		return null;
+	}
+
+	/**
+	 * Sends feedback.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Actor  $actor    Sender.
+	 * @param string $message  Text.
+	 * @param string $name     Name, optional.
+	 * @param string $email    Email address to reply to, optional.
+	 * @param string $previous Page the sender came from, optional.
+	 * @return true|WP_Error
+	 */
+	public function send( Actor $actor, string $message, string $name = '', string $email = '', string $previous = '' ): bool|WP_Error {
+		$reason = $this->error( $actor );
+		if ( null !== $reason ) {
+			return self::refused( $reason );
+		}
+
+		$invalid = self::invalid( $message, $email );
+		if ( null !== $invalid ) {
+			return $invalid;
 		}
 
 		$user  = null === $actor->user_id ? false : get_userdata( $actor->user_id );

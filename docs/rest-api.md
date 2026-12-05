@@ -103,7 +103,7 @@ Errors use the usual WordPress format with `code`, `message` and `data.status`.
 | `rest_post_invalid_id`, `rest_user_invalid_id`, `rest_term_invalid` | 404 | A post (question, answer, comment), user or category that is missing or not visible to the user, with core's codes for them |
 | `easyq_not_found` | 404 | Another item that is missing or not visible to the user: a user field, email template, IP address, notice or message, which core does not have |
 | `rest_invalid_param` | 400 | Invalid input, as core answers invalid parameters: `data.params` holds a message per field, `data.details` its error |
-| The code of a plugin | 400, or the status of the error | A plugin refused a new question, answer or comment through `easyq_question_errors`, `easyq_answer_errors` or `easyq_comment_errors`, such as a captcha; the error as the plugin made it, as core answers a comment that `pre_comment_approved` refuses (see `docs/hooks.md`). The fields the plugin checks are sent as further parameters of the request |
+| The code of a plugin | 400, or the status of the error | A plugin refused a new question, answer or comment or feedback through `easyq_question_errors`, `easyq_answer_errors`, `easyq_comment_errors` or `easyq_feedback_errors`, such as a captcha; the error as the plugin made it, as core answers a comment that `pre_comment_approved` refuses (see `docs/hooks.md`). The fields the plugin checks are sent as further parameters of the request |
 
 ## Posts
 

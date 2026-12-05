@@ -106,14 +106,27 @@ final class Feedback_Controller extends Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function create_item( $request ): WP_REST_Response|WP_Error {
-		$sent = Services::feedback()->send(
-			$this->actor(),
-			// Plain text as typed, as a title (F-298): the email to the site owner is plain text.
-			Text::plain_lines( (string) self::string_param( $request, 'message' ) ),
-			Text::plain_text( (string) self::string_param( $request, 'name' ) ),
-			trim( (string) self::string_param( $request, 'email' ) ),
-			esc_url_raw( (string) self::string_param( $request, 'previous' ) )
+		// Plain text as typed, as a title (F-298): the email to the site owner is plain text.
+		$message  = Text::plain_lines( (string) self::string_param( $request, 'message' ) );
+		$name     = Text::plain_text( (string) self::string_param( $request, 'name' ) );
+		$email    = trim( (string) self::string_param( $request, 'email' ) );
+		$previous = esc_url_raw( (string) self::string_param( $request, 'previous' ) );
+
+		$refused = Feedback::invalid( $message, $email ) ?? self::insert_errors(
+			'feedback',
+			array(
+				'message'  => $message,
+				'name'     => $name,
+				'email'    => $email,
+				'previous' => $previous,
+			),
+			$request
 		);
+		if ( null !== $refused ) {
+			return $refused;
+		}
+
+		$sent = Services::feedback()->send( $this->actor(), $message, $name, $email, $previous );
 		if ( $sent instanceof WP_Error ) {
 			return $sent;
 		}

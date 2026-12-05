@@ -260,6 +260,7 @@ final class Forms {
 		);
 		$fields .= self::field( 'feedback', 'easyq_author', __( 'Your name (optional)', 'easyq' ), 'text', $value( 'easyq_author', false === $user ? '' : $user->display_name ), array( 'autocomplete' => 'name' ) );
 		$fields .= self::field( 'feedback', 'email', __( 'Your email address (optional)', 'easyq' ), 'email', $value( 'email', false === $user ? '' : $user->user_email ), array( 'autocomplete' => 'email' ), Options::get_string( 'emails', 'email_privacy' ) );
+		$fields .= self::added_fields( 'feedback', 0 );
 
 		return self::form( 'feedback', 0, $fields, __( 'Send feedback', 'easyq' ), array( 'previous' => false === $previous ? '' : $previous ) );
 	}
@@ -561,25 +562,25 @@ final class Forms {
 	 * Returns what plugins add to a form before its button, such as a captcha, as core lets them
 	 * add to its registration form (`register_form`) and its comment form (`comment_form`).
 	 *
-	 * The filter `easyq_{$type}_errors` checks what they add before the post is saved
-	 * (`Controller::insert_errors()`).
+	 * The filter `easyq_{$type}_errors` checks what they add before the post is saved or the
+	 * feedback is sent (`Controller::insert_errors()`).
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param string $type    `question`, `answer` or `comment`.
-	 * @param int    $post_id Question the answer is for, post the comment is for; 0 for a question.
+	 * @param string $type    `question`, `answer`, `comment` or `feedback`.
+	 * @param int    $post_id Question the answer is for, post the comment is for; 0 for a question and for feedback.
 	 * @return string HTML.
 	 */
 	private static function added_fields( string $type, int $post_id ): string {
 		ob_start();
 		/**
-		 * Fires in the form to ask a question, answer or comment, before its button.
+		 * Fires in the form to ask a question, answer, comment or send feedback, before its button.
 		 *
-		 * The dynamic portion of the hook name, `$type`, is `question`, `answer` or `comment`.
+		 * The dynamic portion of the hook name, `$type`, is `question`, `answer`, `comment` or `feedback`.
 		 *
 		 * @since 1.0.0
 		 *
-		 * @param int $post_id Question the answer is for, post the comment is for; 0 for a question.
+		 * @param int $post_id Question the answer is for, post the comment is for; 0 for a question and for feedback.
 		 */
 		do_action( "easyq_{$type}_form", $post_id );
 

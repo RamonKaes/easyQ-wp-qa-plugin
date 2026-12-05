@@ -184,12 +184,12 @@ final class Q2A_Guide_Test extends Test_Case {
 		foreach ( self::snapshot() as $option => [ $page ] ) {
 			$target = '' === $page ? null : Q2A_Guide::target( $option, $page );
 			$mapped = implode( ' ', $rows[ $option ] ?? array() );
-			// Deferred in the mapping is left out in the guide, and the reverse for the editor and the feedback captcha.
+			// Deferred in the mapping is left out in the guide, and the reverse for the editor.
 			if ( str_contains( $mapped, '**X**' ) ) {
 				$this->assertSame( 'dropped', $target[0] ?? null, $option );
 				++$checked;
 			}
-			if ( in_array( $target[1] ?? null, array( 'editor', 'captcha_feedback' ), true ) ) {
+			if ( 'editor' === ( $target[1] ?? null ) ) {
 				$this->assertStringContainsString( '**X**', $mapped, $option );
 			}
 			// The captcha is left to plugins through the hooks of the forms, or core's forms.
@@ -204,6 +204,8 @@ final class Q2A_Guide_Test extends Test_Case {
 		$reasons = Q2A_Guide::reasons();
 		$this->assertStringContainsString( 'add-on plugin', $reasons['editor'] );
 		$this->assertStringContainsString( 'captcha plugin', $reasons['captcha'] );
+		$this->assertStringContainsString( 'send feedback', $reasons['captcha'] );
+		$this->assertSame( array( 'dropped', 'captcha' ), Q2A_Guide::target( 'captcha_on_feedback', 'spam' ) );
 	}
 
 	/**

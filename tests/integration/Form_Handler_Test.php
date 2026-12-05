@@ -825,7 +825,10 @@ final class Form_Handler_Test extends REST_Test_Case {
 		$calls = new \ArrayObject();
 		// Comments on the question, which Question2Answer and easyQ allow on answers only by default.
 		Options::update( 'posting', array( 'comment_on_qs' => true ) );
-		foreach ( array( 'question', 'answer', 'comment' ) as $type ) {
+		// A sender that PHPMailer accepts on localhost, for the feedback (as Feedback_Test sends it).
+		add_filter( 'wp_mail_from', static fn (): string => 'wordpress@example.org' );
+		reset_phpmailer_instance();
+		foreach ( array( 'question', 'answer', 'comment', 'feedback' ) as $type ) {
 			add_action(
 				"easyq_{$type}_form",
 				static function ( int $post_id ) use ( $calls, $type ): void {
@@ -862,7 +865,7 @@ final class Form_Handler_Test extends REST_Test_Case {
 		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', \EasyQ\Database\Schema::table( 'posts' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Counts the posts, in a test.
 	}
 
-	public function test_a_plugin_adds_a_field_before_the_button_of_the_forms_to_ask_answer_and_comment(): void {
+	public function test_a_plugin_adds_a_field_before_the_button_of_the_forms_to_ask_answer_comment_and_send_feedback(): void {
 		$this->login();
 		$question = $this->ask( $this->user() );
 		$calls    = $this->add_captcha();
@@ -876,13 +879,17 @@ final class Form_Handler_Test extends REST_Test_Case {
 		$html = do_blocks( '<!-- wp:easyq/question --><!-- wp:easyq/answer-form /--><!-- wp:easyq/comment-form /--><!-- /wp:easyq/question -->' );
 		$this->assertMatchesRegularExpression( '/id="easyq-test-captcha-answer' . $question->id . '" name="easyq_test_captcha" \/><\/p>.*<p class="form-submit/s', $html );
 		$this->assertMatchesRegularExpression( '/id="easyq-test-captcha-comment' . $question->id . '" name="easyq_test_captcha" \/><\/p>.*<p class="form-submit/s', $html );
+
+		\EasyQ\Blocks\Block_Context::router()->set_current( new \EasyQ\Frontend\Route( 'feedback' ) );
+		$html = do_blocks( '<!-- wp:easyq/feedback-form /-->' );
+		$this->assertMatchesRegularExpression( '/id="easyq-test-captcha-feedback0" name="easyq_test_captcha" \/><\/p>.*<p class="form-submit/s', $html );
 		\EasyQ\Blocks\Block_Context::router()->set_current( null );
 
 		// With the post the form is for, as core's `comment_form` action gets the post.
-		$this->assertSame( array( array( 'question_form', 0 ), array( 'answer_form', $question->id ), array( 'comment_form', $question->id ) ), $calls->getArrayCopy() );
+		$this->assertSame( array( array( 'question_form', 0 ), array( 'answer_form', $question->id ), array( 'comment_form', $question->id ), array( 'feedback_form', 0 ) ), $calls->getArrayCopy() );
 	}
 
-	public function test_a_plugin_refuses_a_question_answer_or_comment_of_the_rest_api(): void {
+	public function test_a_plugin_refuses_a_question_answer_comment_or_feedback_of_the_rest_api(): void {
 		$this->login();
 		$question = $this->ask( $this->user() );
 		$calls    = $this->add_captcha();
@@ -896,24 +903,35 @@ final class Form_Handler_Test extends REST_Test_Case {
 			),
 			'answer'   => array( '/questions/' . $question->id . '/answers', array( 'content' => 'An answer a captcha checks first.' ) ),
 			'comment'  => array( '/posts/' . $question->id . '/comments', array( 'content' => 'A comment a captcha checks first.' ) ),
+			'feedback' => array( '/feedback', array( 'message' => 'Feedback a captcha checks first.' ) ),
 		);
 
 		foreach ( $requests as $type => [ $route, $params ] ) {
 			$before   = $this->count_posts();
+			$mails    = count( tests_retrieve_phpmailer_instance()->mock_sent );
 			$response = $this->request( 'POST', $route, $params );
 			// The error of the plugin as it is, with 400 where it gives no status, as core refuses a comment.
 			$this->assertSame( 400, $response->get_status(), $type );
 			$this->assertSame( 'easyq_test_captcha', $response->as_error()?->get_error_code(), $type );
 			$this->assertSame( 'The sum is wrong.', $response->as_error()?->get_error_message(), $type );
 			$this->assertSame( $before, $this->count_posts(), $type );
+			$this->assertCount( $mails, tests_retrieve_phpmailer_instance()->mock_sent, $type );
 
-			$this->assertSame( 201, $this->request( 'POST', $route, $params + array( 'easyq_test_captcha' => '4' ) )->get_status(), $type );
+			$this->assertSame( 'feedback' === $type ? 200 : 201, $this->request( 'POST', $route, $params + array( 'easyq_test_captcha' => '4' ) )->get_status(), $type );
 		}
+		$this->assertStringContainsString( 'Feedback a captcha checks first.', (string) tests_retrieve_phpmailer_instance()->get_sent( 0 )->body );
 
 		$checked = array_values( array_filter( $calls->getArrayCopy(), static fn ( array $call ): bool => str_ends_with( $call[0], '_errors' ) ) );
 		$this->assertSame( 'A question a captcha checks first', $checked[0][1]['title'] );
 		$this->assertSame( $question->id, $checked[2][1]['question_id'] );
 		$this->assertSame( $question->id, $checked[4][1]['parent_id'] );
+		$this->assertSame( 'Feedback a captcha checks first.', $checked[6][1]['message'] );
+
+		// The checks of easyQ come first, as core checks a comment before `pre_comment_approved`.
+		$count    = count( $calls );
+		$response = $this->request( 'POST', '/feedback', array( 'message' => '' ) );
+		$this->assertSame( 'rest_invalid_param', $response->as_error()?->get_error_code() );
+		$this->assertCount( $count, $calls );
 
 		// A status of the plugin's own is kept.
 		add_filter(
@@ -938,25 +956,26 @@ final class Form_Handler_Test extends REST_Test_Case {
 		);
 	}
 
-	public function test_a_plugin_refuses_a_question_answer_or_comment_of_the_forms_and_gets_its_field(): void {
+	public function test_a_plugin_refuses_a_question_answer_comment_or_feedback_of_the_forms_and_gets_its_field(): void {
 		$this->login();
 		$question = $this->ask( $this->user() );
 		$other    = $this->ask( $this->user(), 'Another question the answer must not move to' );
 		$this->add_captcha();
 		$from  = URLs::question( $question );
 		$forms = array(
-			'ask'     => array(
+			'ask'      => array(
 				'title'   => 'A question from the form a captcha checks',
 				'content' => 'Its text.',
 			),
-			'answer'  => array(
+			'answer'   => array(
 				'easyq_post' => (string) $question->id,
 				'content'    => 'An answer from the form a captcha checks.',
 			),
-			'comment' => array(
+			'comment'  => array(
 				'easyq_post' => (string) $question->id,
 				'content'    => 'A comment from the form a captcha checks.',
 			),
+			'feedback' => array( 'message' => 'Feedback from the form a captcha checks.' ),
 		);
 
 		foreach ( $forms as $form => $fields ) {
@@ -988,5 +1007,7 @@ final class Form_Handler_Test extends REST_Test_Case {
 		global $wpdb;
 		$this->assertSame( array( null, null ), $wpdb->get_col( $wpdb->prepare( 'SELECT format FROM %i WHERE type IN (%s, %s)', \EasyQ\Database\Schema::table( 'posts' ), Post::ANSWER, Post::COMMENT ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The posts just sent, in a test.
 		$this->assertSame( 3, Services::question_query()->find( array() )['total'] );
+		$this->assertCount( 1, tests_retrieve_phpmailer_instance()->mock_sent );
+		$this->assertStringContainsString( 'Feedback from the form a captcha checks.', (string) tests_retrieve_phpmailer_instance()->get_sent( 0 )->body );
 	}
 }
