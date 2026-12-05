@@ -16,12 +16,12 @@ easyQ Questions and Answers adds a question and answer community to your WordPre
 
 easyQ brings the proven feature set of the open source platform [Question2Answer](https://www.question2answer.org/) to WordPress, rebuilt the WordPress way: every Q&A page is a block template, every part of it a block, and your theme decides how it looks.
 
-easyQ is translated into German, informal and formal, through translate.wordpress.org; you can help translate it into your language there.
+Translations into German (informal and formal), Dutch, French, Italian, Japanese, Polish, Portuguese (Brazil), Russian, Simplified Chinese, Spanish and Turkish are prepared for translate.wordpress.org; help review them or add your language there.
 
 = Questions and answers =
 
 * Questions with title, text, category and tags; answers and comments on both
-* Up and down votes, best answer selection, related questions
+* Up and down votes, or the vote count alone; best answer selection, related questions
 * Question lists: recent, hot, unanswered, most votes, most answers, most views and recent activity
 * Nested categories, a tag cloud and a full-text search with relevance ranking
 * Editing, closing (as a duplicate or with a reason), hiding and restoring posts
@@ -39,8 +39,9 @@ easyQ is translated into German, informal and formal, through translate.wordpres
 
 = Made for WordPress =
 
-* Over 50 blocks and block patterns, arranged and styled in the Site Editor
-* No stylesheet of its own: the Q&A area takes on the look of your block theme; classic themes are supported too
+* Over 50 blocks and block patterns, arranged and styled in the Site Editor; each block offers the design tools of its core counterpart, button colors included
+* No stylesheet of its own: the Q&A area takes on the look of your block theme, with compact question lists; classic themes are supported too
+* Right-to-left languages, as in core
 * Voting, answering and commenting without page reloads, built on the Interactivity API
 * RSS feeds, XML sitemaps, search engine metadata and Q&A links for the Navigation block
 * Works with WordPress users, roles, avatars and media, and on multisite
@@ -53,7 +54,7 @@ easyQ is developed with the help of Claude, an AI assistant by Anthropic. Claude
 
 = Privacy =
 
-easyQ itself makes no requests to external services and does not track visitors. Profile pictures may come from Gravatar, as for comments in core (see External services). easyQ suggests text for your privacy policy that follows your settings, under Settings → Privacy. IP addresses are stored only to prevent abuse, optionally shortened, and removed after 30 days by default. Posting without an account stores a cookie, so the author can edit the post later; the forms point to your privacy policy. A form visitors can send, such as the feedback form, sets a session cookie that binds it to the browser, so that other sites cannot send it in the visitor's name; leave pages with such a form out of a shared page cache. Tools → Export Personal Data and Erase Personal Data include the posts, votes, flags, profiles, favorites, updates, notices, private messages and wall posts, and the newsletter subscriptions of easyQ; erased posts stay without their author, or are deleted if nobody else replied, as you choose. If new users accept your terms on registration, the time and the text are stored as proof.
+easyQ itself makes no requests to external services and does not track visitors. Profile pictures may come from Gravatar, as for comments in core (see External services). easyQ suggests text for your privacy policy that follows your settings, under Settings → Privacy. IP addresses are stored only to prevent abuse, optionally shortened, and removed after 30 days by default. Posting without an account stores a cookie, so the author can edit the post later; the forms point to your privacy policy. A form visitors can send, such as the feedback form, sets a session cookie that binds it to the browser, so that other sites cannot send it in the visitor's name; leave pages with such a form out of a shared page cache. Tools → Export Personal Data and Erase Personal Data include all Q&A data of easyQ, newsletter subscriptions too; erased posts stay without their author, or are deleted if nobody else replied, as you choose. If new users accept your terms on registration, the time and the text are stored as proof.
 
 = Source code and build =
 
@@ -78,15 +79,15 @@ easyQ is made for block themes, such as Twenty Twenty-Five. Classic themes show 
 
 = Where do I change the settings? =
 
-In the admin menu under easyQ → Settings. The tabs are General, Permissions, Email (notifications, feedback form and email templates), Users, Posting, Viewing, Lists, Feeds, Spam and Newsletter.
+In the admin menu under easyQ → Settings. The tabs are General, Permissions, Email, Users, Posting, Viewing, Lists, Feeds, Spam and Newsletter.
 
 = What do the tools do? =
 
-Under easyQ → Tools you can recount the answers, votes and flags of all posts, rebuild the search index, recalculate points and categories, and refill what the updates pages of users show, for example after importing data. Another tool deletes all hidden posts that have no answers or comments of their own; it asks first, because this cannot be undone. Each tool runs in small steps with a progress bar, so it also works on large sites.
+Under easyQ → Tools you can recount the answers, votes and flags of all posts, rebuild the search index, recalculate points and categories, and refill what the updates pages of users show, for example after importing data. Another tool deletes all hidden posts that have no answers or comments of their own; it asks first, because this cannot be undone. Each tool runs in small steps, so it also works on large sites.
 
 = Where do I moderate posts? =
 
-In the admin menu under easyQ → Posts: one list of questions, answers and comments with the views All, Pending, Flagged, Hidden and Closed, like the Comments screen. The number of posts awaiting approval appears in the menu and the admin bar. A link at the IP address of an anonymous post shows all posts from that address and lets moderators block it.
+In the admin menu under easyQ → Posts: one list of questions, answers and comments with the views All, Pending, Flagged, Hidden and Closed, like the Comments screen. The number of posts awaiting approval appears in the menu and the admin bar. Moderators can list and block the posts of an IP address.
 
 = How do I change the points users get? =
 
@@ -102,7 +103,7 @@ Only if you ask for it: with "Delete all Q&A data when the plugin is deleted" un
 
 = Is easyQ available in my language? =
 
-easyQ is translated on [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/easyq/); WordPress installs the translation of your site language automatically. German comes in two variants, informal (Deutsch) and formal (Deutsch (Sie)). The questions and answers themselves are not translated: they stay in the language the users write them in.
+easyQ is translated on [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/easyq/); WordPress installs the translation of your site language automatically. German comes informal (Deutsch) and formal (Deutsch (Sie)). Posts are not translated: they stay in the language their users write.
 
 = Does easyQ help with the GDPR? =
 

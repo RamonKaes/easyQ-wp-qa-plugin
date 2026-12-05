@@ -20,12 +20,12 @@ easyQ Fragen und Antworten ergänzt Ihre WordPress-Website um eine Community fü
 
 easyQ bringt den bewährten Funktionsumfang der Open-Source-Plattform [Question2Answer](https://www.question2answer.org/) zu WordPress, neu gebaut auf WordPress-Art: Jede Q&A-Seite ist ein Template, jeder ihrer Teile ein Block, und Ihr Theme bestimmt, wie sie aussieht.
 
-easyQ ist über translate.wordpress.org ins Deutsche übersetzt, informell und formell; dort können Sie helfen, es in Ihre Sprache zu übersetzen.
+Übersetzungen ins Deutsche (informell und formell), Niederländische, Französische, Italienische, Japanische, Polnische, Portugiesische (Brasilien), Russische, Chinesische (vereinfacht), Spanische und Türkische sind für translate.wordpress.org vorbereitet; dort können Sie sie prüfen oder Ihre Sprache ergänzen.
 
 = Fragen und Antworten =
 
 * Fragen mit Titel, Text, Kategorie und Schlagwörtern; Antworten und Kommentare zu beiden
-* Positive und negative Stimmen, Auswahl der besten Antwort, ähnliche Fragen
+* Positive und negative Stimmen, oder nur die Zahl der Stimmen; Auswahl der besten Antwort, ähnliche Fragen
 * Fragenlisten: neueste, angesagte, unbeantwortete, meiste Stimmen, meiste Antworten, meiste Aufrufe und neueste Aktivität
 * Verschachtelte Kategorien, eine Schlagwort-Wolke und eine Volltextsuche mit Sortierung nach Relevanz
 * Bearbeiten, Schließen (als Duplikat oder mit Begründung), Ausblenden und Wiederherstellen von Beiträgen
@@ -43,8 +43,9 @@ easyQ ist über translate.wordpress.org ins Deutsche übersetzt, informell und f
 
 = Für WordPress gemacht =
 
-* Über 50 Blöcke und Block-Vorlagen, angeordnet und gestaltet im Website-Editor
-* Kein eigenes Stylesheet: Der Q&A-Bereich übernimmt das Aussehen Ihres Block-Themes; klassische Themes werden ebenfalls unterstützt
+* Über 50 Blöcke und Block-Vorlagen, angeordnet und gestaltet im Website-Editor; jeder Block bietet die Design-Werkzeuge seines Gegenstücks in Core, Button-Farben eingeschlossen
+* Kein eigenes Stylesheet: Der Q&A-Bereich übernimmt das Aussehen Ihres Block-Themes, mit kompakten Fragenlisten; klassische Themes werden ebenfalls unterstützt
+* Sprachen, die von rechts nach links geschrieben werden, wie in Core
 * Abstimmen, Antworten und Kommentieren ohne Neuladen der Seite, gebaut auf der Interactivity API
 * RSS-Feeds, XML-Sitemaps, Metadaten für Suchmaschinen und Q&A-Links für den Navigation-Block
 * Arbeitet mit WordPress-Benutzern, -Rollen, -Avataren und -Medien, auch in Multisite
@@ -57,7 +58,7 @@ easyQ wird mit Hilfe von Claude entwickelt, einem KI-Assistenten von Anthropic. 
 
 = Datenschutz =
 
-easyQ selbst stellt keine Anfragen an externe Dienste und verfolgt keine Besucher. Profilbilder können von Gravatar kommen, wie bei Kommentaren in Core (siehe Externe Dienste). easyQ schlägt unter Einstellungen → Datenschutz einen Text für Ihre Datenschutzerklärung vor, der Ihren Einstellungen folgt. IP-Adressen werden nur zur Abwehr von Missbrauch gespeichert, auf Wunsch gekürzt, und standardmäßig nach 30 Tagen entfernt. Beiträge ohne Benutzerkonto speichern ein Cookie, damit der Autor den Beitrag später bearbeiten kann; die Formulare verweisen auf Ihre Datenschutzerklärung. Ein Formular, das Besucher absenden können, etwa das Feedback-Formular, setzt ein Sitzungs-Cookie, das es an den Browser bindet, damit andere Websites es nicht im Namen des Besuchers absenden können; nehmen Sie Seiten mit einem solchen Formular aus einem gemeinsamen Seiten-Cache aus. Werkzeuge → Personenbezogene Daten exportieren und Personenbezogene Daten löschen umfassen die Beiträge, Stimmen, Meldungen, Profile, Favoriten, Neuigkeiten, Hinweise, privaten Nachrichten und Pinnwandeinträge sowie die Newsletter-Abonnements von easyQ; gelöschte Beiträge bleiben ohne ihren Autor erhalten oder werden gelöscht, falls niemand sonst geantwortet hat, ganz wie Sie wählen. Wenn neue Benutzer bei der Registrierung Ihre Nutzungsbedingungen akzeptieren, werden Zeitpunkt und Text als Nachweis gespeichert.
+easyQ selbst stellt keine Anfragen an externe Dienste und verfolgt keine Besucher. Profilbilder können von Gravatar kommen, wie bei Kommentaren in Core (siehe Externe Dienste). easyQ schlägt unter Einstellungen → Datenschutz einen Text für Ihre Datenschutzerklärung vor, der Ihren Einstellungen folgt. IP-Adressen werden nur zur Abwehr von Missbrauch gespeichert, auf Wunsch gekürzt, und standardmäßig nach 30 Tagen entfernt. Beiträge ohne Benutzerkonto speichern ein Cookie, damit der Autor den Beitrag später bearbeiten kann; die Formulare verweisen auf Ihre Datenschutzerklärung. Ein Formular, das Besucher absenden können, etwa das Feedback-Formular, setzt ein Sitzungs-Cookie, das es an den Browser bindet, damit andere Websites es nicht im Namen des Besuchers absenden können; nehmen Sie Seiten mit einem solchen Formular aus einem gemeinsamen Seiten-Cache aus. Werkzeuge → Personenbezogene Daten exportieren und Personenbezogene Daten löschen umfassen alle Q&A-Daten von easyQ, auch die Newsletter-Abonnements; gelöschte Beiträge bleiben ohne ihren Autor erhalten oder werden gelöscht, falls niemand sonst geantwortet hat, ganz wie Sie wählen. Wenn neue Benutzer bei der Registrierung Ihre Nutzungsbedingungen akzeptieren, werden Zeitpunkt und Text als Nachweis gespeichert.
 
 = Quellcode und Build =
 
@@ -82,15 +83,15 @@ easyQ ist für Block-Themes gemacht, etwa Twenty Twenty-Five. Klassische Themes 
 
 = Wo ändere ich die Einstellungen? =
 
-Im Admin-Menü unter easyQ → Einstellungen. Die Tabs heißen Allgemein, Berechtigungen, E-Mail (Benachrichtigungen, Feedback-Formular und E-Mail-Vorlagen), Benutzer, Verfassen, Anzeige, Listen, Feeds, Spam und Newsletter.
+Im Admin-Menü unter easyQ → Einstellungen. Die Tabs heißen Allgemein, Berechtigungen, E-Mail, Benutzer, Verfassen, Anzeige, Listen, Feeds, Spam und Newsletter.
 
 = Was machen die Werkzeuge? =
 
-Unter easyQ → Werkzeuge können Sie die Antworten, Stimmen und Meldungen aller Beiträge neu zählen, den Suchindex neu aufbauen, Punkte und Kategorien neu berechnen und neu füllen, was die Neuigkeiten-Seiten der Benutzer zeigen, zum Beispiel nach einem Datenimport. Ein weiteres Werkzeug löscht alle ausgeblendeten Beiträge, die keine eigenen Antworten oder Kommentare haben; es fragt vorher nach, weil sich das nicht rückgängig machen lässt. Jedes Werkzeug läuft in kleinen Schritten mit einem Fortschrittsbalken, daher funktioniert es auch auf großen Websites.
+Unter easyQ → Werkzeuge können Sie die Antworten, Stimmen und Meldungen aller Beiträge neu zählen, den Suchindex neu aufbauen, Punkte und Kategorien neu berechnen und neu füllen, was die Neuigkeiten-Seiten der Benutzer zeigen, zum Beispiel nach einem Datenimport. Ein weiteres Werkzeug löscht alle ausgeblendeten Beiträge, die keine eigenen Antworten oder Kommentare haben; es fragt vorher nach, weil sich das nicht rückgängig machen lässt. Jedes Werkzeug läuft in kleinen Schritten, daher funktioniert es auch auf großen Websites.
 
 = Wo moderiere ich Beiträge? =
 
-Im Admin-Menü unter easyQ → Beiträge: eine Liste der Fragen, Antworten und Kommentare mit den Ansichten Alle, Ausstehend, Gemeldet, Ausgeblendet und Geschlossen, wie die Kommentare-Seite. Die Anzahl der Beiträge, die auf Freigabe warten, erscheint im Menü und in der Werkzeugleiste. Ein Link an der IP-Adresse eines anonymen Beitrags zeigt alle Beiträge von dieser Adresse und lässt Moderatoren sie sperren.
+Im Admin-Menü unter easyQ → Beiträge: eine Liste der Fragen, Antworten und Kommentare mit den Ansichten Alle, Ausstehend, Gemeldet, Ausgeblendet und Geschlossen, wie die Kommentare-Seite. Die Anzahl der Beiträge, die auf Freigabe warten, erscheint im Menü und in der Werkzeugleiste. Moderatoren können die Beiträge einer IP-Adresse auflisten und sie sperren.
 
 = Wie ändere ich die Punkte, die Benutzer bekommen? =
 
@@ -106,7 +107,7 @@ Nur wenn Sie es wollen: Mit „Alle Q&A-Daten löschen, wenn das Plugin gelösch
 
 = Gibt es easyQ in meiner Sprache? =
 
-easyQ wird auf [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/easyq/) übersetzt; WordPress installiert die Übersetzung für die Sprache Ihrer Website automatisch. Deutsch gibt es in zwei Varianten, informell (Deutsch) und formell (Deutsch (Sie)). Die Fragen und Antworten selbst werden nicht übersetzt: Sie bleiben in der Sprache, in der die Benutzer sie schreiben.
+easyQ wird auf [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/easyq/) übersetzt; WordPress installiert die Übersetzung für die Sprache Ihrer Website automatisch. Deutsch gibt es informell (Deutsch) und formell (Deutsch (Sie)). Beiträge werden nicht übersetzt: Sie bleiben in der Sprache, in der ihre Benutzer sie schreiben.
 
 = Hilft easyQ bei der DSGVO? =
 

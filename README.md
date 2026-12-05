@@ -10,10 +10,9 @@ picks the best answer. easyQ brings the proven feature set of
 the WordPress way: every page is a block template, every part of it a block, and
 your theme decides how it looks.
 
-> **Status: release candidate of version 1.0.0**, on its way to the WordPress.org plugin
-> directory. Every feature of the phase plan up to the release works; German translations
-> (informal and formal) come through translate.wordpress.org, see
-> [Translating](#translating).
+> **Status: testing phase of version 1.0.0**, before it goes to the WordPress.org plugin
+> directory. Every feature of the phase plan up to the release works. Please
+> [try it on a test site](#try-it) and [tell us what you find](#feedback).
 
 ## Features
 
@@ -78,19 +77,56 @@ your theme decides how it looks.
 easyQ is built in phases, see the
 [phase plan](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/docs/feature-mapping.md#13-phases):
 
-1. **Release:** version 1.0.0 in the WordPress.org plugin directory, with the German
-   language packs
+1. **Release:** after the testing phase, version 1.0.0 in the WordPress.org plugin
+   directory, with the language packs of [the translations](#languages)
 2. **Extensions:** a selection of the plugins Question2Answer bundles
 
 ## Try it
 
-easyQ is not in the plugin directory yet. To try it on a test site:
+easyQ is not in the plugin directory yet. Try it on a test site, not on a live one:
 
-1. Build the plugin archive from the source, see [Development](#development)
-   (`npm run plugin-zip`), or start the bundled development site with `wp-env`.
-2. Upload and activate it on a site with a block theme, e.g. Twenty Twenty-Five.
+1. Download `easyq-<version>.zip` (e.g. `easyq-1.0.0.zip`) from the assets of the
+   [latest release](https://github.com/RamonKaes/easyQ-wp-qa-plugin/releases/latest).
+   Not the archives "Source code (zip)" or "Source code (tar.gz)" GitHub adds to every
+   release: they unpack into a folder with the wrong name and lack the built scripts
+   (`build/`), so the plugin does not work from them. The `.sha256` file next to the
+   archive holds its checksum.
+2. In WordPress, go to Plugins → Add Plugin, click Upload Plugin, choose the archive,
+   click Install Now and then Activate. A site with a block theme, e.g. Twenty
+   Twenty-Five, shows easyQ as it is meant to look.
 3. Open `/questions/` on your site. Add the Q&A pages to your menu with the Navigation
    block, and adjust the page templates under Appearance → Editor → Templates.
+
+To build the archive from the source instead, see [Development](#development)
+(`npm run plugin-zip`), or start the bundled development site with `wp-env`.
+
+## Feedback
+
+Found a bug, missing a feature, or something does not work as you expect? Please open an
+[issue on GitHub](https://github.com/RamonKaes/easyQ-wp-qa-plugin/issues) with the steps
+to reproduce it and the versions of easyQ, WordPress and PHP and the theme you use.
+Report security issues privately, not in an issue: see [SECURITY.md](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/SECURITY.md).
+
+## Languages
+
+easyQ speaks English and has translations into German (informal and formal), Dutch,
+French, Italian, Japanese, Polish, Portuguese (Brazil), Russian, Simplified Chinese,
+Spanish (Spain) and Turkish. They are prepared for
+[translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/easyq/),
+where native speakers review them; once easyQ is in the plugin directory, WordPress
+installs the translation of the site language by itself. The archive of a release bundles
+no translations, so until then easyQ shows English. To test a translation now, compile its
+file from [`.wordpress-org/translations/`](https://github.com/RamonKaes/easyQ-wp-qa-plugin/tree/main/.wordpress-org/translations)
+into the languages folder of your site with WP-CLI, e.g. for French:
+
+```bash
+wp i18n make-mo easyq-fr_FR.po wp-content/languages/plugins
+```
+
+This translates the pages and the PHP screens; the strings of the block editor and the
+settings and tools screens need JSON files as well, made with `wp i18n make-json` and a map
+from `src/` to `build/` (as `tests/e2e/translations.spec.js` does). Corrections are welcome
+as an issue; see also [Translating](#translating).
 
 ## Requirements
 
@@ -164,6 +200,7 @@ test site with `npm run env:test -- <command>`, e.g. `npm run env:test -- run cl
 | `npm run start` | Rebuild JavaScript on changes |
 | `npm run lint:js` | JavaScript coding standards |
 | `npm run lint:md` | Markdown coding standards |
+| `npm run lint:po` | Check the translations in `.wordpress-org/translations/` with gettext's `msgfmt --check` |
 | `npm run plugin-check` | Official Plugin Check on the development site, which `.wp-env.json` sets up with it |
 | `npm run i18n:pot` | Regenerate `languages/easyq.pot` |
 | `npm run plugin-zip` | Build the release archive |
@@ -189,7 +226,7 @@ GitHub Actions checks every push to `main` and every pull request
 
 - Markdown linting;
 - coding standards (WPCS, PHPCompatibilityWP) and PHPStan, JavaScript and `package.json`
-  linting;
+  linting, and `msgfmt --check` on the translations;
 - unit tests on PHP 8.2, 8.3, 8.4 and 8.5;
 - test coverage, measured by Xdebug over the whole PHP process of the unit, single site and
   multisite tests, so every test counts whatever its `@covers` says: a line of PHP that a
@@ -221,8 +258,10 @@ WordPress installs the language pack of the site language by itself, as for core
 bundles no translations (`load_plugin_textdomain()` is not needed for plugins in the
 directory). Please translate there rather than sending `.po` files as pull requests.
 `languages/easyq.pot` is the template for translators outside WordPress.org and is
-regenerated with `npm run i18n:pot`. The German translations, informal (`de_DE`) and formal
-(`de_DE_formal`), are kept in `.wordpress-org/translations/` and imported there.
+regenerated with `npm run i18n:pot`. The translations listed under [Languages](#languages)
+are kept in `.wordpress-org/translations/` (`easyq-<locale>.po`) and imported there as
+suggestions; `tests/integration/Translations_Test.php` holds each of them complete against
+the template, with the plural forms of its locale and the placeholders of each original.
 
 ### Project structure
 
@@ -240,7 +279,7 @@ regenerated with `npm run i18n:pot`. The German translations, informal (`de_DE`)
 | `tests/e2e/` | Playwright end-to-end tests |
 | `docs/` | Project documentation |
 | `.github/workflows/` | Continuous integration and the release build |
-| `.wordpress-org/` | Screenshots, icon and banner of the plugin directory, and the German translations to import; not in the release archive |
+| `.wordpress-org/` | Screenshots, icon and banner of the plugin directory, and the translations to import; not in the release archive |
 
 ### Conventions
 
