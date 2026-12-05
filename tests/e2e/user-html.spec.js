@@ -9,11 +9,17 @@ const questionUrl = ( id ) => `/?easyq_route=question&easyq_arg=${ id }`;
 
 test.describe( 'HTML of visitors', () => {
 	let question;
+	let permitFound;
 	const author = `htmlauthor${ Date.now() }`;
 
 	test.beforeAll( async ( { requestUtils } ) => {
 		await activatePlugin( requestUtils );
 		await requestUtils.activateTheme( 'twentytwentyfive' );
+		const settings = await requestUtils.rest( {
+			path: '/wp/v2/settings',
+		} );
+		permitFound = settings.easyq_settings_permissions.permit_post_a;
+		expect( permitFound ).toEqual( expect.any( Number ) );
 		await requestUtils.rest( {
 			method: 'POST',
 			path: '/wp/v2/settings',
@@ -44,7 +50,9 @@ test.describe( 'HTML of visitors', () => {
 		await requestUtils.rest( {
 			method: 'POST',
 			path: '/wp/v2/settings',
-			data: { easyq_settings_permissions: { permit_post_a: 120 } },
+			data: {
+				easyq_settings_permissions: { permit_post_a: permitFound },
+			},
 		} );
 	} );
 
