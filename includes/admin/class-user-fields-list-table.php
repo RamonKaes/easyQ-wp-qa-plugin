@@ -8,6 +8,7 @@
 
 namespace EasyQ\Admin;
 
+use EasyQ\Capabilities;
 use EasyQ\REST\User_Fields_Controller;
 use EasyQ\Services;
 use EasyQ\Users\Permits;
@@ -22,7 +23,8 @@ if ( ! class_exists( WP_List_Table::class ) ) {
 }
 
 /**
- * Lists the profile fields in their order.
+ * Lists the profile fields in their order, with a search and the bulk action Delete, as
+ * core's terms screen (`WP_Terms_List_Table`).
  *
  * @since 1.0.0
  */
@@ -65,7 +67,15 @@ final class User_Fields_List_Table extends WP_List_Table {
 	 * @since 1.0.0
 	 */
 	public function prepare_items(): void {
-		$this->items = array_values( Services::user_fields()->all() );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only filters the list, as core's search of terms.
+		$search      = isset( $_REQUEST['s'] ) && is_string( $_REQUEST['s'] ) ? trim( sanitize_text_field( wp_unslash( $_REQUEST['s'] ) ) ) : '';
+		$this->items = array_values(
+			array_filter(
+				Services::user_fields()->all(),
+				// The label or the name contains the terms, as core matches the name or slug of a term (`WP_Term_Query`, `search`).
+				static fn ( User_Field $field ): bool => '' === $search || false !== mb_stripos( $field->display_label(), $search ) || false !== mb_stripos( $field->name, $search )
+			)
+		);
 	}
 
 	/**
@@ -77,6 +87,7 @@ final class User_Fields_List_Table extends WP_List_Table {
 	 */
 	public function get_columns(): array {
 		return array(
+			'cb'       => '<input type="checkbox" />',
 			'label'    => __( 'Label', 'easyq' ),
 			'name'     => __( 'Name', 'easyq' ),
 			'type'     => __( 'Type', 'easyq' ),
@@ -95,13 +106,31 @@ final class User_Fields_List_Table extends WP_List_Table {
 	}
 
 	/**
-	 * Renders the table navigation. The list has no bulk actions and no pages.
+	 * Returns the bulk actions: Delete, as `WP_Terms_List_Table::get_bulk_actions()`.
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param string $which Above or below the table.
+	 * @return array<string, string>
 	 */
-	protected function display_tablenav( $which ): void {
+	protected function get_bulk_actions(): array {
+		return current_user_can( Capabilities::MANAGE ) ? array( 'delete' => __( 'Delete', 'easyq' ) ) : array();
+	}
+
+	/**
+	 * Renders the check box of a row, as `WP_Terms_List_Table::column_cb()`.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param User_Field $item Field.
+	 * @return string
+	 */
+	public function column_cb( $item ): string {
+		return sprintf(
+			'<input type="checkbox" name="fields[]" value="%1$d" id="cb-select-%1$d" /><label for="cb-select-%1$d"><span class="screen-reader-text">%2$s</span></label>',
+			(int) $item->id,
+			/* translators: Hidden accessibility text. %s: name of the item, e.g. a category or a field. */
+			esc_html( sprintf( __( 'Select %s', 'easyq' ), $item->display_label() ) )
+		);
 	}
 
 	/**

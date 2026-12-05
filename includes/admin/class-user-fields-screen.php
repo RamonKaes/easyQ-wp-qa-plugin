@@ -74,6 +74,15 @@ final class User_Fields_Screen {
 	private array $input = array();
 
 	/**
+	 * IDs of the fields chosen for the bulk action Delete, or null when none were chosen.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @var array<int, int>|null
+	 */
+	private ?array $bulk = null;
+
+	/**
 	 * Hooks the screen into WordPress.
 	 *
 	 * @since 1.0.0
@@ -148,6 +157,14 @@ final class User_Fields_Screen {
 			)
 		);
 
+		// The bulk action of the list, with the nonce core's list tables print (`WP_List_Table::display_tablenav()`).
+		if ( 'delete' === $this->table->current_action() && isset( $_POST['fields'] ) ) {
+			check_admin_referer( 'bulk-easyq-user-fields' );
+			$this->choose( wp_unslash( $_POST['fields'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read as IDs in choose().
+
+			return;
+		}
+
 		if ( ! isset( $_POST['easyq_action'] ) ) {
 			return;
 		}
@@ -159,6 +176,22 @@ final class User_Fields_Screen {
 			wp_safe_redirect( $redirect );
 			exit;
 		}
+	}
+
+	/**
+	 * Takes the fields chosen in the list for the bulk action Delete; the screen then asks to
+	 * confirm, as deleting one field does.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed $ids Field IDs from the form; the nonce has been checked.
+	 */
+	public function choose( mixed $ids ): void {
+		if ( ! current_user_can( Capabilities::MANAGE ) ) {
+			Refusal::stop( __( 'Sorry, you are not allowed to manage the user fields.', 'easyq' ) );
+		}
+
+		$this->bulk = self::ids( $ids );
 	}
 
 	/**
@@ -222,6 +255,19 @@ final class User_Fields_Screen {
 				$result = new WP_Error( 'confirm', __( 'Please confirm first.', 'easyq' ) );
 				break;
 
+			case 'bulk_delete':
+				$this->bulk = self::ids( $post['fields'] ?? array() );
+				if ( '' !== $this->input['confirm'] ) {
+					foreach ( $this->bulk as $field_id ) {
+						$fields->delete( $field_id );
+					}
+
+					return self::url( array( 'message' => 'bulk_deleted' ) );
+				}
+
+				$result = new WP_Error( 'confirm', __( 'Please confirm first.', 'easyq' ) );
+				break;
+
 			default:
 				$result = new WP_Error( 'action', __( 'Unknown action.', 'easyq' ) );
 		}
@@ -245,7 +291,9 @@ final class User_Fields_Screen {
 		$field = Services::user_fields()->find( $id );
 
 		echo '<div class="wrap">';
-		if ( 'edit' === $action && null !== $field ) {
+		if ( null !== $this->bulk && array() !== $this->bulk ) {
+			$this->render_bulk_delete( $this->bulk );
+		} elseif ( 'edit' === $action && null !== $field ) {
 			$this->render_edit( $field, $message );
 		} else {
 			$this->render_list( $message );
@@ -263,10 +311,25 @@ final class User_Fields_Screen {
 	private function render_list( string $message ): void {
 		$adding = 'add' === ( $this->input['easyq_action'] ?? '' );
 
-		// As wp-admin/edit-tags.php: the title inline, the end of the header for the notices of common.js.
-		printf( '<h1 class="wp-heading-inline">%s</h1><hr class="wp-header-end" />', esc_html__( 'User Fields', 'easyq' ) );
+		$table = $this->table ?? new User_Fields_List_Table();
+		$table->prepare_items();
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only filters the list, as core's search of terms.
+		$search = isset( $_REQUEST['s'] ) && is_string( $_REQUEST['s'] ) ? trim( sanitize_text_field( wp_unslash( $_REQUEST['s'] ) ) ) : '';
+
+		// As wp-admin/edit-tags.php: the title inline, the search terms, the end of the header for the notices of common.js.
+		printf( '<h1 class="wp-heading-inline">%s</h1>', esc_html__( 'User Fields', 'easyq' ) );
+		if ( '' !== $search ) {
+			/* translators: %s: Search query. */
+			printf( '<span class="subtitle">' . esc_html__( 'Search results for: %s', 'easyq' ) . '</span>', '<strong>' . esc_html( $search ) . '</strong>' );
+		}
+		echo '<hr class="wp-header-end" />';
 		$this->render_notices( $message );
 		printf( '<p>%s</p>', esc_html__( 'Users fill in these fields in their profile. Name, email address, website and biography come from the WordPress profile.', 'easyq' ) );
+
+		echo '<form class="search-form wp-clearfix" method="get">';
+		printf( '<input type="hidden" name="page" value="%s" />', esc_attr( self::PAGE ) );
+		$table->search_box( __( 'Search User Fields', 'easyq' ), 'easyq-user-field' );
+		echo '</form>';
 
 		echo '<div id="col-container" class="wp-clearfix"><div id="col-left"><div class="col-wrap"><div class="form-wrap">';
 		printf( '<h2>%s</h2>', esc_html__( 'Add User Field', 'easyq' ) );
@@ -293,10 +356,43 @@ final class User_Fields_Screen {
 		echo '</form></div></div></div>';
 
 		echo '<div id="col-right"><div class="col-wrap">';
-		$table = $this->table ?? new User_Fields_List_Table();
-		$table->prepare_items();
+		printf( '<form id="posts-filter" method="post" action="%s">', esc_url( self::url( '' === $search ? array() : array( 's' => $search ) ) ) );
 		$table->display();
+		echo '</form>';
 		echo '</div></div></div>';
+	}
+
+	/**
+	 * Renders the page that deletes the fields chosen in the list: it names them and asks to
+	 * confirm, as `wp-admin/users.php` names the users it deletes.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array<int, int> $ids IDs of the chosen fields.
+	 */
+	private function render_bulk_delete( array $ids ): void {
+		$fields = Services::user_fields();
+		$chosen = array_values( array_filter( array_map( array( $fields, 'find' ), $ids ) ) );
+
+		printf( '<h1>%s</h1>', esc_html__( 'Delete User Fields', 'easyq' ) );
+		$this->render_notices( '' );
+		printf( '<p>%s</p>', esc_html( _n( 'You have chosen this field for deletion:', 'You have chosen these fields for deletion:', count( $chosen ), 'easyq' ) ) );
+
+		echo '<form method="post" action="' . esc_url( self::url() ) . '">';
+		wp_nonce_field( self::NONCE );
+		echo '<input type="hidden" name="easyq_action" value="bulk_delete" />';
+		echo '<ul>';
+		foreach ( $chosen as $field ) {
+			printf( '<li><input type="hidden" name="fields[]" value="%1$d" />%2$s</li>', (int) $field->id, esc_html( $field->display_label() ) );
+		}
+		echo '</ul>';
+		printf( '<p>%s</p>', esc_html( _n( 'Deleting the field also deletes what users entered in it.', 'Deleting the fields also deletes what users entered in them.', count( $chosen ), 'easyq' ) ) );
+		$this->render_confirm( _n( 'I understand that the field and its values are deleted for good.', 'I understand that the fields and their values are deleted for good.', count( $chosen ), 'easyq' ) );
+		echo '<p class="submit">';
+		// As wp-admin/users.php confirms the deletion of users.
+		submit_button( __( 'Confirm Deletion', 'easyq' ), 'primary', 'easyq-delete', false );
+		printf( ' <a class="button" href="%s">%s</a>', esc_url( self::url() ), esc_html__( 'Cancel', 'easyq' ) );
+		echo '</p></form>';
 	}
 
 	/**
@@ -352,18 +448,29 @@ final class User_Fields_Screen {
 		wp_nonce_field( self::NONCE );
 		echo '<input type="hidden" name="easyq_action" value="delete" />';
 		printf( '<input type="hidden" name="field" value="%d" />', (int) $field->id );
+		$this->render_confirm( __( 'I understand that the field and its values are deleted for good.', 'easyq' ) );
+		// A name of its own: the edit form above has the button `submit`, and an ID must not repeat.
+		submit_button( __( 'Delete User Field', 'easyq' ), 'delete', 'easyq-delete', false );
+		echo '</form>';
+	}
+
+	/**
+	 * Renders the check box that confirms a deletion, with its error.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $label Label.
+	 */
+	private function render_confirm( string $label ): void {
 		$message = $this->error( 'confirm' );
 		printf(
 			'<p><label for="easyq-user-field-confirm"><input type="checkbox" id="easyq-user-field-confirm" name="confirm" value="1" required%1$s /> %2$s</label></p>',
 			'' === $message ? '' : ' aria-invalid="true" aria-describedby="easyq-user-field-confirm-error"',
-			esc_html__( 'I understand that the field and its values are deleted for good.', 'easyq' )
+			esc_html( $label )
 		);
 		if ( '' !== $message ) {
 			printf( '<p class="description" id="easyq-user-field-confirm-error"><strong>%s</strong></p>', esc_html( $message ) );
 		}
-		// A name of its own: the edit form above has the button `submit`, and an ID must not repeat.
-		submit_button( __( 'Delete User Field', 'easyq' ), 'delete', 'easyq-delete', false );
-		echo '</form>';
 	}
 
 	/**
@@ -397,6 +504,8 @@ final class User_Fields_Screen {
 			'added'   => __( 'User field added.', 'easyq' ),
 			'saved'   => __( 'User field saved.', 'easyq' ),
 			'deleted' => __( 'User field deleted.', 'easyq' ),
+			// As wp-admin/edit-tags.php reports the bulk action Delete.
+			'bulk_deleted' => __( 'User fields deleted.', 'easyq' ),
 			'missing' => __( 'The field does not exist.', 'easyq' ),
 			default   => '',
 		};
@@ -525,5 +634,25 @@ final class User_Fields_Screen {
 	 */
 	private function error( string $field ): string {
 		return null === $this->errors ? '' : implode( ' ', $this->errors->get_error_messages( $field ) );
+	}
+
+	/**
+	 * Returns the field IDs of a list from a form, without repeats and without what is no ID.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed $values Form values.
+	 * @return array<int, int>
+	 */
+	private static function ids( mixed $values ): array {
+		$ids = array();
+		foreach ( is_array( $values ) ? $values : array() as $value ) {
+			$id = Number::id( $value );
+			if ( $id > 0 ) {
+				$ids[ $id ] = $id;
+			}
+		}
+
+		return array_values( $ids );
 	}
 }

@@ -24,7 +24,9 @@ defined( 'ABSPATH' ) || exit;
  * lack a category or subcategory, like the Question2Answer category admin page.
  *
  * Laid out like the core category screen: the form to add a category next to the
- * list, and a separate page to edit a category.
+ * list, with its search and the bulk action Delete, and a separate page to edit a
+ * category. Deleting several categories asks once where their questions go, as
+ * `wp-admin/users.php` asks on a page of its own before it deletes users.
  *
  * @since 1.0.0
  */
@@ -75,6 +77,15 @@ final class Categories_Screen {
 	 * @var array<string, string>
 	 */
 	private array $input = array();
+
+	/**
+	 * IDs of the categories chosen for the bulk action Delete, or null when none were chosen.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @var array<int, int>|null
+	 */
+	private ?array $bulk = null;
 
 	/**
 	 * Hooks the screen into WordPress.
@@ -156,6 +167,14 @@ final class Categories_Screen {
 			)
 		);
 
+		// The bulk action of the list, with the nonce core's list tables print (`WP_List_Table::display_tablenav()`).
+		if ( 'delete' === $this->table->current_action() && isset( $_POST['categories'] ) ) {
+			check_admin_referer( 'bulk-easyq-categories' );
+			$this->choose( wp_unslash( $_POST['categories'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read as IDs in choose().
+
+			return;
+		}
+
 		if ( ! isset( $_POST['easyq_action'] ) ) {
 			return;
 		}
@@ -167,6 +186,22 @@ final class Categories_Screen {
 			wp_safe_redirect( $redirect );
 			exit;
 		}
+	}
+
+	/**
+	 * Takes the categories chosen in the list for the bulk action Delete; the screen then asks
+	 * where their questions go.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed $ids Category IDs from the form; the nonce has been checked.
+	 */
+	public function choose( mixed $ids ): void {
+		if ( ! current_user_can( Capabilities::MANAGE ) ) {
+			Refusal::stop( __( 'Sorry, you are not allowed to manage categories.', 'easyq' ) );
+		}
+
+		$this->bulk = self::ids( $ids );
 	}
 
 	/**
@@ -245,6 +280,31 @@ final class Categories_Screen {
 				}
 				break;
 
+			case 'bulk_delete':
+				$this->bulk = self::ids( $post['categories'] ?? array() );
+				$reassign   = self::id( $this->input['reassign'] );
+				if ( '' === $this->input['confirm'] ) {
+					$result = new WP_Error( 'confirm', __( 'Please confirm first.', 'easyq' ) );
+					break;
+				}
+				// The questions would move into a category that goes too.
+				if ( null !== $reassign && in_array( $reassign, $this->bulk, true ) ) {
+					$result = new WP_Error( 'reassign', __( 'The posts cannot be moved to this category.', 'easyq' ) );
+					break;
+				}
+
+				$result = true;
+				foreach ( $this->bulk as $category_id ) {
+					$result = $categories->delete( $category_id, $reassign );
+					if ( true !== $result ) {
+						break;
+					}
+				}
+				if ( true === $result ) {
+					return self::url( array( 'message' => 'bulk_deleted' ) );
+				}
+				break;
+
 			case 'reassign':
 				$result = $categories->reassign( $id, self::id( $this->input['reassign'] ) );
 				if ( true === $result ) {
@@ -286,7 +346,9 @@ final class Categories_Screen {
 
 		echo '<div class="wrap">';
 
-		if ( 'edit' === $action && null !== $category ) {
+		if ( null !== $this->bulk && array() !== $this->bulk ) {
+			$this->render_bulk_delete( $categories, $this->bulk );
+		} elseif ( 'edit' === $action && null !== $category ) {
 			$this->render_edit( $categories, $category, $message );
 		} elseif ( 'reassign' === $action && ( null === $id || null !== $category ) ) {
 			$this->render_reassign( $categories, $category );
@@ -307,9 +369,24 @@ final class Categories_Screen {
 	 * @param string     $message    Message key from the last change.
 	 */
 	private function render_list( Categories $categories, ?int $parent_id, string $message ): void {
-		// As wp-admin/edit-tags.php: the title inline, the end of the header for the notices of common.js.
-		printf( '<h1 class="wp-heading-inline">%s</h1><hr class="wp-header-end" />', esc_html__( 'Categories', 'easyq' ) );
+		$table = $this->table ?? new Categories_List_Table( $categories );
+		$table->prepare_items();
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only filters the list, as core's search of terms.
+		$search = isset( $_REQUEST['s'] ) && is_string( $_REQUEST['s'] ) ? trim( sanitize_text_field( wp_unslash( $_REQUEST['s'] ) ) ) : '';
+
+		// As wp-admin/edit-tags.php: the title inline, the search terms, the end of the header for the notices of common.js.
+		printf( '<h1 class="wp-heading-inline">%s</h1>', esc_html__( 'Categories', 'easyq' ) );
+		if ( '' !== $search ) {
+			/* translators: %s: Search query. */
+			printf( '<span class="subtitle">' . esc_html__( 'Search results for: %s', 'easyq' ) . '</span>', '<strong>' . esc_html( $search ) . '</strong>' );
+		}
+		echo '<hr class="wp-header-end" />';
 		$this->render_notices( $message );
+
+		echo '<form class="search-form wp-clearfix" method="get">';
+		printf( '<input type="hidden" name="page" value="%s" />', esc_attr( self::PAGE ) );
+		$table->search_box( __( 'Search Categories', 'easyq' ), 'easyq-category' );
+		echo '</form>';
 
 		$missing = Options::get_bool( 'posting', 'allow_no_category' ) || array() === $categories->all() ? 0 : $categories->count_direct_questions( null );
 		if ( $missing > 0 ) {
@@ -350,10 +427,66 @@ final class Categories_Screen {
 		echo '</form></div></div></div>';
 
 		echo '<div id="col-right"><div class="col-wrap">';
-		$table = $this->table ?? new Categories_List_Table( $categories );
-		$table->prepare_items();
+		printf( '<form id="posts-filter" method="post" action="%s">', esc_url( self::url( '' === $search ? array() : array( 's' => $search ) ) ) );
 		$table->display();
+		echo '</form>';
 		echo '</div></div></div>';
+	}
+
+	/**
+	 * Renders the page that deletes the categories chosen in the list: it names them and asks
+	 * once where their questions go, as `wp-admin/users.php` names the users it deletes.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param Categories      $categories Category service.
+	 * @param array<int, int> $ids        IDs of the chosen categories.
+	 */
+	private function render_bulk_delete( Categories $categories, array $ids ): void {
+		$chosen = array_values( array_filter( array_map( array( $categories, 'find' ), $ids ) ) );
+
+		printf( '<h1>%s</h1>', esc_html__( 'Delete Categories', 'easyq' ) );
+		$this->render_notices( '' );
+		printf( '<p>%s</p>', esc_html( _n( 'You have chosen this category for deletion:', 'You have chosen these categories for deletion:', count( $chosen ), 'easyq' ) ) );
+
+		echo '<form method="post" action="' . esc_url( self::url() ) . '">';
+		wp_nonce_field( self::NONCE );
+		echo '<input type="hidden" name="easyq_action" value="bulk_delete" />';
+		echo '<ul>';
+		$deletable = array();
+		foreach ( $chosen as $category ) {
+			if ( array() !== $categories->children( $category->id ) ) {
+				printf( '<li><strong>%1$s</strong>: %2$s</li>', esc_html( $category->title ), esc_html__( 'This category cannot be deleted because it has subcategories.', 'easyq' ) );
+				continue;
+			}
+			printf( '<li><input type="hidden" name="categories[]" value="%1$d" />%2$s</li>', (int) $category->id, esc_html( $category->title ) );
+			$deletable[] = $category;
+		}
+		echo '</ul>';
+
+		if ( array() !== $deletable ) {
+			$kept    = array_map( static fn ( Category $category ): int => $category->id, $deletable );
+			$targets = array_values( array_filter( $categories->tree(), static fn ( array $item ): bool => ! in_array( $item[0]->id, $kept, true ) ) );
+			$parents = array_unique( array_map( static fn ( Category $category ): int => (int) $category->parent_id, $deletable ) );
+			$shared  = 1 === count( $parents ) ? self::id( (string) reset( $parents ) ) : null;
+			echo '<p>';
+			$this->render_label( 'reassign', _n( 'Move its questions to', 'Move their questions to', count( $deletable ), 'easyq' ) );
+			echo ' ';
+			// The parent they share, as deleting one category offers its parent.
+			$this->render_category_select( 'reassign', $targets, $shared, __( 'No category', 'easyq' ) );
+			$this->render_error( 'reassign' );
+			echo '</p>';
+			$this->render_confirm( _n( 'I understand that the category is deleted for good.', 'I understand that the categories are deleted for good.', count( $deletable ), 'easyq' ) );
+		}
+
+		echo '<p class="submit">';
+		if ( array() !== $deletable ) {
+			// As wp-admin/users.php confirms the deletion of users.
+			submit_button( __( 'Confirm Deletion', 'easyq' ), 'primary', 'easyq-delete', false );
+			echo ' ';
+		}
+		printf( '<a class="button" href="%s">%s</a>', esc_url( self::url() ), esc_html__( 'Cancel', 'easyq' ) );
+		echo '</p></form>';
 	}
 
 	/**
@@ -549,6 +682,8 @@ final class Categories_Screen {
 			'added'   => __( 'Category added.', 'easyq' ),
 			'saved'   => __( 'Category saved.', 'easyq' ),
 			'deleted' => __( 'Category deleted.', 'easyq' ),
+			// As wp-admin/edit-tags.php reports the bulk action Delete.
+			'bulk_deleted' => __( 'Categories deleted.', 'easyq' ),
 			'moved'   => __( 'Questions moved.', 'easyq' ),
 			'missing' => __( 'The category does not exist.', 'easyq' ),
 			default   => '',
@@ -826,6 +961,26 @@ final class Categories_Screen {
 		}
 
 		return implode( ' ', $messages );
+	}
+
+	/**
+	 * Returns the category IDs of a list from a form, without repeats and without what is no ID.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param mixed $values Form values.
+	 * @return array<int, int>
+	 */
+	private static function ids( mixed $values ): array {
+		$ids = array();
+		foreach ( is_array( $values ) ? $values : array() as $value ) {
+			$id = is_scalar( $value ) ? self::id( (string) $value ) : null;
+			if ( null !== $id ) {
+				$ids[ $id ] = $id;
+			}
+		}
+
+		return array_values( $ids );
 	}
 
 	/**

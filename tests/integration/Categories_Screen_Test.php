@@ -27,7 +27,7 @@ final class Categories_Screen_Test extends Test_Case {
 	}
 
 	public function tear_down(): void {
-		unset( $_GET['action'], $_GET['category'], $_GET['parent'], $_GET['message'] );
+		unset( $_GET['action'], $_GET['category'], $_GET['parent'], $_GET['message'], $_GET['s'], $_REQUEST['s'], $_REQUEST['action'], $_REQUEST['_wpnonce'], $_POST['action'], $_POST['categories'], $_POST['_wpnonce'] );
 
 		parent::tear_down();
 	}
@@ -493,5 +493,120 @@ final class Categories_Screen_Test extends Test_Case {
 		$this->assertMatchesRegularExpression( '/<div class="form-field form-required form-invalid">\s*<label for="easyq-category-title"/', $html );
 		$this->assertStringContainsString( '<p class="description" id="easyq-category-title-error">', $html );
 		$this->assertStringNotContainsString( '<p class="notice-error"', $html );
+	}
+
+	public function test_the_list_has_the_search_and_the_bulk_action_delete_of_core(): void {
+		$parent = $this->create( null, 'Parent' );
+		$child  = $this->create( $parent, 'Child' );
+		$other  = $this->create( null, 'Other' );
+		$screen = new Categories_Screen();
+
+		// As wp-admin/edit-tags.php: the search form and the list in a form with the bulk action Delete.
+		$html = $this->render( $screen );
+		$this->assertMatchesRegularExpression( '/<form class="search-form wp-clearfix" method="get">\s*<input type="hidden" name="page" value="easyq-categories" \/>/', $html );
+		$this->assertStringContainsString( 'Search Categories', $html );
+		$this->assertStringContainsString( '<form id="posts-filter" method="post"', $html );
+		$this->assertStringContainsString( '<option value="delete">Delete</option>', $html );
+		$this->assertMatchesRegularExpression( '/name="_wpnonce" value="' . wp_create_nonce( 'bulk-easyq-categories' ) . '"/', $html );
+		// A check box for each category that can be deleted; none for one with subcategories, as core gives none to a term it cannot delete.
+		$this->assertStringContainsString( 'name="categories[]" value="' . $child . '"', $html );
+		$this->assertStringContainsString( 'name="categories[]" value="' . $other . '"', $html );
+		$this->assertStringNotContainsString( 'name="categories[]" value="' . $parent . '"', $html );
+		$this->assertStringContainsString( '<span class="screen-reader-text">Select Child</span>', $html );
+
+		// A search keeps the names or slugs that contain the terms, without their tree, as core's search of terms.
+		$_GET['s']     = 'CHI';
+		$_REQUEST['s'] = 'CHI';
+		$html          = $this->render( $screen );
+		$this->assertStringContainsString( '<span class="subtitle">Search results for: <strong>CHI</strong></span>', $html );
+		$this->assertMatchesRegularExpression( '/<strong><a class="row-title" href="[^"]*">Child<\/a><\/strong>/', $html );
+		$this->assertStringNotContainsString( '>Other</a>', $html );
+		$this->assertStringNotContainsString( '>Parent</a>', $html );
+		$_GET['s']     = 'zzz';
+		$_REQUEST['s'] = 'zzz';
+		$this->assertStringContainsString( 'No categories found.', $this->render( $screen ) );
+	}
+
+	public function test_the_bulk_action_delete_asks_once_where_the_questions_go(): void {
+		$parent = $this->create( null, 'Parent' );
+		$first  = $this->create( $parent, 'First' );
+		$second = $this->create( $parent, 'Second' );
+		$target = $this->create( null, 'Target' );
+		$one    = $this->ask( $this->user(), 'Question in the first', 'x', array(), $first );
+		$two    = $this->ask( $this->user(), 'Question in the second', 'x', array(), $second );
+		$screen = new Categories_Screen();
+
+		$screen->choose( array( (string) $first, (string) $second, (string) $parent, 'x', (string) $first ) );
+		$html = $this->render( $screen );
+		$this->assertStringContainsString( '<h1>Delete Categories</h1>', $html );
+		$this->assertStringContainsString( 'You have chosen these categories for deletion:', $html );
+		$this->assertStringContainsString( '<input type="hidden" name="categories[]" value="' . $first . '" />First', $html );
+		$this->assertStringContainsString( '<input type="hidden" name="categories[]" value="' . $second . '" />Second', $html );
+		$this->assertStringContainsString( '<strong>Parent</strong>: This category cannot be deleted because it has subcategories.', $html );
+		$this->assertStringNotContainsString( 'name="categories[]" value="' . $parent . '"', $html );
+		// One question for all of them, without the categories that go; their shared parent is preselected.
+		$this->assertSame( 1, substr_count( $html, 'name="reassign"' ) );
+		$this->assertMatchesRegularExpression( '/<option value="' . $parent . '"\s+selected=\'selected\'>Parent<\/option>/', $html );
+		$this->assertStringContainsString( '<option value="' . $target . '">Target</option>', $html );
+		$this->assertStringNotContainsString( '<option value="' . $first . '"', $html );
+		$this->assertStringContainsString( 'Move their questions to', $html );
+		$this->assertStringContainsString( 'name="confirm" value="1" required', $html );
+		$this->assertStringContainsString( 'value="Confirm Deletion"', $html );
+
+		$post = array(
+			'easyq_action' => 'bulk_delete',
+			'categories'   => array( (string) $first, (string) $second ),
+			'reassign'     => (string) $target,
+		);
+		// Only with the check box, as deleting one category.
+		$this->assertNull( $screen->handle( $post ) );
+		$this->assertNotNull( Services::categories()->find( $first ) );
+		$html = $this->render( $screen );
+		$this->assertStringContainsString( '<h1>Delete Categories</h1>', $html );
+		$this->assertStringContainsString( 'id="easyq-category-confirm-error"', $html );
+
+		// Not into a category that goes too.
+		$this->assertNull(
+			$screen->handle(
+				array(
+					'reassign' => (string) $second,
+					'confirm'  => '1',
+				) + $post
+			)
+		);
+		$this->assertNotNull( Services::categories()->find( $second ) );
+
+		$this->assertSame( Categories_Screen::url( array( 'message' => 'bulk_deleted' ) ), $screen->handle( array( 'confirm' => '1' ) + $post ) );
+		$this->assertNull( Services::categories()->find( $first ) );
+		$this->assertNull( Services::categories()->find( $second ) );
+		$this->assertSame( $target, $this->post( $one->id )->category_id );
+		$this->assertSame( $target, $this->post( $two->id )->category_id );
+		$this->assertStringContainsString( '<div class="notice notice-success is-dismissible"><p>Categories deleted.</p>', $this->render( new Categories_Screen(), array( 'message' => 'bulk_deleted' ) ) );
+	}
+
+	public function test_the_bulk_action_of_the_list_needs_its_nonce_and_the_right_to_manage(): void {
+		$category = $this->create( null, 'Chosen' );
+		set_current_screen( 'easyq_page_' . Categories_Screen::PAGE );
+		$nonce                = wp_create_nonce( 'bulk-easyq-categories' );
+		$_POST['action']      = 'delete';
+		$_REQUEST['action']   = 'delete';
+		$_POST['categories']  = array( (string) $category );
+		$_POST['_wpnonce']    = $nonce;
+		$_REQUEST['_wpnonce'] = $nonce;
+		$screen               = new Categories_Screen();
+		$screen->load();
+		$this->assertStringContainsString( '<h1>Delete Categories</h1>', $this->render( $screen ) );
+
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'easyq-categories' );
+		try {
+			( new Categories_Screen() )->load();
+			$this->fail( 'The bulk action ran without the nonce of the list.' );
+		} catch ( \WPDieException $e ) {
+			$this->assertNotNull( Services::categories()->find( $category ) );
+		}
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->expectException( \WPDieException::class );
+		( new Categories_Screen() )->choose( array( (string) $category ) );
 	}
 }

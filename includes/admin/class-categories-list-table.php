@@ -8,6 +8,7 @@
 
 namespace EasyQ\Admin;
 
+use EasyQ\Capabilities;
 use EasyQ\Categories\Categories;
 use EasyQ\Categories\Category;
 use EasyQ\Frontend\URLs;
@@ -21,7 +22,8 @@ if ( ! class_exists( WP_List_Table::class ) ) {
 }
 
 /**
- * Lists all categories as a tree, like the core category screen.
+ * Lists all categories as a tree, like the core category screen, with its search and the
+ * bulk action Delete (`WP_Terms_List_Table`).
  *
  * @since 1.0.0
  */
@@ -35,6 +37,24 @@ final class Categories_List_Table extends WP_List_Table {
 	 * @var array<int, array{0: Category, 1: int}>
 	 */
 	private array $tree = array();
+
+	/**
+	 * IDs of the categories that have subcategories, which cannot be deleted.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @var array<int, true>
+	 */
+	private array $parents = array();
+
+	/**
+	 * Search terms, empty when the list is not searched.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @var string
+	 */
+	private string $search = '';
 
 	/**
 	 * Sets up the table.
@@ -55,13 +75,30 @@ final class Categories_List_Table extends WP_List_Table {
 	}
 
 	/**
-	 * Loads the categories.
+	 * Loads the categories; a search keeps those whose name or slug contains the terms, as
+	 * core searches terms (`WP_Term_Query`, `search`).
 	 *
 	 * @since 1.0.0
 	 */
 	public function prepare_items(): void {
-		$this->tree  = $this->categories->tree();
-		$this->items = $this->tree;
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only filters the list, as core's search of terms.
+		$this->search = isset( $_REQUEST['s'] ) && is_string( $_REQUEST['s'] ) ? trim( sanitize_text_field( wp_unslash( $_REQUEST['s'] ) ) ) : '';
+		$this->tree   = $this->categories->tree();
+
+		$this->parents = array();
+		foreach ( $this->tree as [ $category ] ) {
+			if ( null !== $category->parent_id ) {
+				$this->parents[ $category->parent_id ] = true;
+			}
+		}
+
+		$search      = $this->search;
+		$this->items = '' === $search ? $this->tree : array_values(
+			array_filter(
+				$this->tree,
+				static fn ( array $item ): bool => false !== mb_stripos( $item[0]->title, $search ) || false !== mb_stripos( $item[0]->slug, $search )
+			)
+		);
 	}
 
 	/**
@@ -73,6 +110,7 @@ final class Categories_List_Table extends WP_List_Table {
 	 */
 	public function get_columns(): array {
 		return array(
+			'cb'          => '<input type="checkbox" />',
 			'name'        => __( 'Name', 'easyq' ),
 			'description' => __( 'Description', 'easyq' ),
 			'slug'        => __( 'Slug', 'easyq' ),
@@ -90,13 +128,37 @@ final class Categories_List_Table extends WP_List_Table {
 	}
 
 	/**
-	 * Renders the table navigation. The list has no bulk actions and no pages.
+	 * Returns the bulk actions: Delete, as `WP_Terms_List_Table::get_bulk_actions()`.
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param string $which Above or below the table.
+	 * @return array<string, string>
 	 */
-	protected function display_tablenav( $which ): void {
+	protected function get_bulk_actions(): array {
+		return current_user_can( Capabilities::MANAGE ) ? array( 'delete' => __( 'Delete', 'easyq' ) ) : array();
+	}
+
+	/**
+	 * Renders the check box of a row. A category with subcategories gets none, as core gives
+	 * none to a term that cannot be deleted (`WP_Terms_List_Table::column_cb()`).
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array{0: Category, 1: int} $item Category and depth.
+	 * @return string
+	 */
+	public function column_cb( $item ): string {
+		$category = $item[0];
+		if ( isset( $this->parents[ $category->id ] ) ) {
+			return '&nbsp;';
+		}
+
+		return sprintf(
+			'<input type="checkbox" name="categories[]" value="%1$d" id="cb-select-%1$d" /><label for="cb-select-%1$d"><span class="screen-reader-text">%2$s</span></label>',
+			(int) $category->id,
+			/* translators: Hidden accessibility text. %s: name of the item, e.g. a category or a field. */
+			esc_html( sprintf( __( 'Select %s', 'easyq' ), $category->title ) )
+		);
 	}
 
 	/**
@@ -135,9 +197,10 @@ final class Categories_List_Table extends WP_List_Table {
 	public function column_name( array $item ): string {
 		[ $category, $depth ] = $item;
 
+		// A search lists the matches without their tree, as core does (`WP_Terms_List_Table::_rows()`).
 		$name = sprintf(
 			'<strong>%1$s<a class="row-title" href="%2$s">%3$s</a></strong>',
-			esc_html( str_repeat( '— ', $depth ) ),
+			esc_html( str_repeat( '— ', '' === $this->search ? $depth : 0 ) ),
 			esc_url( Categories_Screen::edit_url( $category->id ) ),
 			esc_html( $category->title )
 		);

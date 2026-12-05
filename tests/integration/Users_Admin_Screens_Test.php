@@ -31,8 +31,10 @@ final class Users_Admin_Screens_Test extends Test_Case {
 
 	public function tear_down(): void {
 		global $title;
-		$title = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Admin screen context.
-		$_GET  = array();
+		$title    = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Admin screen context.
+		$_GET     = array();
+		$_POST    = array();
+		$_REQUEST = array();
 
 		parent::tear_down();
 	}
@@ -316,5 +318,99 @@ final class Users_Admin_Screens_Test extends Test_Case {
 				'label'        => 'Sneaky',
 			)
 		);
+	}
+
+	public function test_the_list_of_fields_has_the_search_and_the_bulk_action_delete_of_core(): void {
+		$fields = Services::user_fields();
+		$shoe   = $fields->find( (int) $fields->create( 'shoe-size', 'Shoe Size', 0, Permits::ALL ) );
+		$pet    = $fields->find( (int) $fields->create( 'pet', 'Pet', 0, Permits::ALL ) );
+		$this->assertNotNull( $shoe );
+		$this->assertNotNull( $pet );
+		$screen = new User_Fields_Screen();
+
+		// As wp-admin/edit-tags.php: the search form and the list in a form with the bulk action Delete.
+		$html = $this->render( array( $screen, 'render' ), array(), 'User Fields' );
+		$this->assertMatchesRegularExpression( '/<form class="search-form wp-clearfix" method="get">\s*<input type="hidden" name="page" value="easyq-user-fields" \/>/', $html );
+		$this->assertStringContainsString( 'Search User Fields', $html );
+		$this->assertStringContainsString( '<form id="posts-filter" method="post"', $html );
+		$this->assertStringContainsString( '<option value="delete">Delete</option>', $html );
+		$this->assertMatchesRegularExpression( '/name="_wpnonce" value="' . wp_create_nonce( 'bulk-easyq-user-fields' ) . '"/', $html );
+		$this->assertStringContainsString( 'name="fields[]" value="' . $shoe->id . '"', $html );
+		$this->assertStringContainsString( '<span class="screen-reader-text">Select Shoe Size</span>', $html );
+
+		// The label or the name contains the terms.
+		$_REQUEST['s'] = 'SHOE';
+		$html          = $this->render( array( $screen, 'render' ), array( 's' => 'SHOE' ), 'User Fields' );
+		$this->assertStringContainsString( '<span class="subtitle">Search results for: <strong>SHOE</strong></span>', $html );
+		$this->assertStringContainsString( '>Shoe Size</a>', $html );
+		$this->assertStringNotContainsString( '>Pet</a>', $html );
+	}
+
+	public function test_the_bulk_action_delete_asks_to_confirm_and_deletes_the_values_too(): void {
+		$fields = Services::user_fields();
+		$shoe   = $fields->find( (int) $fields->create( 'shoe-size', 'Shoe Size', 0, Permits::ALL ) );
+		$pet    = $fields->find( (int) $fields->create( 'pet', 'Pet', 0, Permits::ALL ) );
+		$kept   = $fields->find( (int) $fields->create( 'kept', 'Kept', 0, Permits::ALL ) );
+		$this->assertNotNull( $shoe );
+		$this->assertNotNull( $pet );
+		$this->assertNotNull( $kept );
+		$user = self::factory()->user->create();
+		$this->assertIsInt( update_user_meta( $user, $shoe->meta_key(), '44' ) );
+		$screen = new User_Fields_Screen();
+
+		$screen->choose( array( (string) $shoe->id, (string) $pet->id, 'x' ) );
+		$html = $this->render( array( $screen, 'render' ), array(), 'User Fields' );
+		$this->assertStringContainsString( '<h1>Delete User Fields</h1>', $html );
+		$this->assertStringContainsString( 'You have chosen these fields for deletion:', $html );
+		$this->assertStringContainsString( '<input type="hidden" name="fields[]" value="' . $shoe->id . '" />Shoe Size', $html );
+		$this->assertStringContainsString( '<input type="hidden" name="fields[]" value="' . $pet->id . '" />Pet', $html );
+		$this->assertStringNotContainsString( 'value="' . $kept->id . '" />Kept', $html );
+		$this->assertStringContainsString( 'Deleting the fields also deletes what users entered in them.', $html );
+		$this->assertStringContainsString( 'name="confirm" value="1" required', $html );
+		$this->assertStringContainsString( 'value="Confirm Deletion"', $html );
+
+		$post = array(
+			'easyq_action' => 'bulk_delete',
+			'fields'       => array( (string) $shoe->id, (string) $pet->id ),
+		);
+		// Only with the check box, as deleting one field.
+		$this->assertNull( $screen->handle( $post ) );
+		$this->assertNotNull( $fields->find( $shoe->id ) );
+		$this->assertStringContainsString( 'id="easyq-user-field-confirm-error"', $this->render( array( $screen, 'render' ), array(), 'User Fields' ) );
+
+		$this->assertSame( User_Fields_Screen::url( array( 'message' => 'bulk_deleted' ) ), $screen->handle( array( 'confirm' => '1' ) + $post ) );
+		$this->assertNull( $fields->find( $shoe->id ) );
+		$this->assertNull( $fields->find( $pet->id ) );
+		$this->assertNotNull( $fields->find( $kept->id ) );
+		$this->assertSame( '', get_user_meta( $user, $shoe->meta_key(), true ) );
+		$this->assertStringContainsString( '<div class="notice notice-success is-dismissible"><p>User fields deleted.</p>', $this->render( array( new User_Fields_Screen(), 'render' ), array( 'message' => 'bulk_deleted' ), 'User Fields' ) );
+	}
+
+	public function test_the_bulk_action_of_the_fields_list_needs_its_nonce_and_the_right_to_manage(): void {
+		$fields = Services::user_fields();
+		$field  = $fields->find( (int) $fields->create( 'chosen', 'Chosen', 0, Permits::ALL ) );
+		$this->assertNotNull( $field );
+		set_current_screen( 'easyq_page_' . User_Fields_Screen::PAGE );
+		$nonce                = wp_create_nonce( 'bulk-easyq-user-fields' );
+		$_POST['action']      = 'delete';
+		$_REQUEST['action']   = 'delete';
+		$_POST['fields']      = array( (string) $field->id );
+		$_POST['_wpnonce']    = $nonce;
+		$_REQUEST['_wpnonce'] = $nonce;
+		$screen               = new User_Fields_Screen();
+		$screen->load();
+		$this->assertStringContainsString( '<h1>Delete User Fields</h1>', $this->render( array( $screen, 'render' ), array(), 'User Fields' ) );
+
+		$_REQUEST['_wpnonce'] = wp_create_nonce( 'easyq-user-fields' );
+		try {
+			( new User_Fields_Screen() )->load();
+			$this->fail( 'The bulk action ran without the nonce of the list.' );
+		} catch ( \WPDieException $e ) {
+			$this->assertNotNull( $fields->find( $field->id ) );
+		}
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->expectException( \WPDieException::class );
+		( new User_Fields_Screen() )->choose( array( (string) $field->id ) );
 	}
 }

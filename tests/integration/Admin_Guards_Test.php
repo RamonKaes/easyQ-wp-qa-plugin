@@ -82,6 +82,26 @@ final class Admin_Guards_Test extends Test_Case {
 			'class-email-templates-screen.php: self::NONCE' => array( $form( Email_Templates_Screen::class, 'easyq_action', array() ) ),
 			'class-tools-screen.php: self::NONCE'          => array( $form( Tools_Screen::class, 'easyq_tool', array() ) ),
 			'class-user-fields-screen.php: self::NONCE'    => array( $form( User_Fields_Screen::class, 'easyq_action', array( 'label' => 'Added without a nonce' ) ) ),
+			'class-categories-screen.php: \'bulk-easyq-categories\'' => array(
+				static function (): void {
+					$_POST    = array(
+						'action'     => 'delete',
+						'categories' => array( '1' ),
+					);
+					$_REQUEST = $_POST;
+					( new Categories_Screen() )->load();
+				},
+			),
+			'class-user-fields-screen.php: \'bulk-easyq-user-fields\'' => array(
+				static function (): void {
+					$_POST    = array(
+						'action' => 'delete',
+						'fields' => array( '1' ),
+					);
+					$_REQUEST = $_POST;
+					( new User_Fields_Screen() )->load();
+				},
+			),
 			'class-network-removal-screen.php: self::NONCE' => array(
 				static function (): void {
 					$_REQUEST = array( 'action' => 'stop' );
