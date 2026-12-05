@@ -91,7 +91,7 @@ final class User_Fields_List_Table extends WP_List_Table {
 	 * @since 1.0.0
 	 */
 	public function no_items(): void {
-		esc_html_e( 'No profile fields yet.', 'easyq' );
+		esc_html_e( 'No user fields found.', 'easyq' );
 	}
 
 	/**

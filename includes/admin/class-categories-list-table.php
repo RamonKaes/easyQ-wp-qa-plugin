@@ -86,7 +86,7 @@ final class Categories_List_Table extends WP_List_Table {
 	 * @since 1.0.0
 	 */
 	public function no_items(): void {
-		esc_html_e( 'No categories yet. To get started, add the first category.', 'easyq' );
+		esc_html_e( 'No categories found.', 'easyq' );
 	}
 
 	/**

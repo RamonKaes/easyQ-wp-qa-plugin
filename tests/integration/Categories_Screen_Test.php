@@ -449,7 +449,7 @@ final class Categories_Screen_Test extends Test_Case {
 
 	public function test_the_list_says_when_there_is_no_category_and_the_move_page_names_questions_without_one(): void {
 		$screen = new Categories_Screen();
-		$this->assertStringContainsString( 'No categories yet. To get started, add the first category.', $this->render( $screen ) );
+		$this->assertStringContainsString( 'No categories found.', $this->render( $screen ) );
 
 		$this->create( null, 'Only' );
 		$this->ask( $this->user(), 'Question without a category', 'x' );

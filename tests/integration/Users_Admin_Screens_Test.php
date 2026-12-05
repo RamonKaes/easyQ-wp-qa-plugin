@@ -303,7 +303,7 @@ final class Users_Admin_Screens_Test extends Test_Case {
 			Services::user_fields()->delete( $field->id );
 		}
 
-		$this->assertStringContainsString( 'No profile fields yet.', $this->render( array( new User_Fields_Screen(), 'render' ), array(), 'User Fields' ) );
+		$this->assertStringContainsString( 'No user fields found.', $this->render( array( new User_Fields_Screen(), 'render' ), array(), 'User Fields' ) );
 	}
 
 	public function test_only_users_who_manage_easyq_may_change_fields(): void {
