@@ -43,31 +43,31 @@ msgid "https://github.com/RamonKaes"
 msgstr "https://github.com/RamonKaes"
 
 #: includes/admin/class-categories-list-table.php:114
-#: includes/admin/class-categories-screen.php:415
-#: includes/admin/class-categories-screen.php:534
+#: includes/admin/class-categories-screen.php:407
+#: includes/admin/class-categories-screen.php:526
 #: includes/admin/class-user-fields-list-table.php:92
-#: includes/admin/class-user-fields-screen.php:344
-#: includes/admin/class-user-fields-screen.php:425
+#: includes/admin/class-user-fields-screen.php:336
+#: includes/admin/class-user-fields-screen.php:417
 #: includes/privacy/class-post-data.php:108
 msgid "Name"
 msgstr "名称"
 
 #: includes/admin/class-categories-list-table.php:115
-#: includes/admin/class-categories-screen.php:425
-#: includes/admin/class-categories-screen.php:560
+#: includes/admin/class-categories-screen.php:417
+#: includes/admin/class-categories-screen.php:552
 msgid "Description"
 msgstr "描述"
 
 #: includes/admin/class-categories-list-table.php:116
-#: includes/admin/class-categories-screen.php:416
-#: includes/admin/class-categories-screen.php:537
+#: includes/admin/class-categories-screen.php:408
+#: includes/admin/class-categories-screen.php:529
 msgid "Slug"
 msgstr "别名"
 
 #: includes/admin/class-categories-list-table.php:117
-#: includes/admin/class-categories-screen.php:571
-#: includes/admin/class-dashboard-screen.php:117
-#: includes/admin/class-points-screen.php:158
+#: includes/admin/class-categories-screen.php:563
+#: includes/admin/class-dashboard-screen.php:110
+#: includes/admin/class-points-screen.php:144
 #: includes/admin/class-posts-list-table.php:296
 #: includes/admin/class-settings-layout.php:286
 #: includes/blocks/class-layouts.php:304
@@ -99,22 +99,28 @@ msgstr "未找到分类。"
 msgid "Delete"
 msgstr "删除"
 
+#: includes/admin/class-categories-list-table.php:156
+#: includes/admin/class-categories-screen.php:451
+#: includes/admin/class-categories-screen.php:591
+msgid "This category cannot be deleted because it has subcategories."
+msgstr "此分类包含子分类，因此无法删除。"
+
 #. translators: Hidden accessibility text. %s: name of the item, e.g. a category or a field.
-#: includes/admin/class-categories-list-table.php:160
+#: includes/admin/class-categories-list-table.php:163
 #: includes/admin/class-user-fields-list-table.php:132
 #, php-format
 msgid "Select %s"
 msgstr "选择%s"
 
 #. translators: %s: name of the item, e.g. a category, an email or a field.
-#: includes/admin/class-categories-list-table.php:262
+#: includes/admin/class-categories-list-table.php:265
 #: includes/admin/class-email-templates-list-table.php:114
 #: includes/admin/class-user-fields-list-table.php:166
 #, php-format
 msgid "Edit “%s”"
 msgstr "编辑“%s”"
 
-#: includes/admin/class-categories-list-table.php:263
+#: includes/admin/class-categories-list-table.php:266
 #: includes/admin/class-email-templates-list-table.php:115
 #: includes/admin/class-user-fields-list-table.php:167
 #: includes/blocks/render/class-post-fields.php:613
@@ -122,29 +128,29 @@ msgid "Edit"
 msgstr "编辑"
 
 #. translators: %s: category name.
-#: includes/admin/class-categories-list-table.php:272
+#: includes/admin/class-categories-list-table.php:275
 #, php-format
 msgid "Add a subcategory to “%s”"
 msgstr "为“%s”添加子分类"
 
-#: includes/admin/class-categories-list-table.php:273
-#: includes/admin/class-categories-screen.php:589
+#: includes/admin/class-categories-list-table.php:276
+#: includes/admin/class-categories-screen.php:581
 msgid "Add subcategory"
 msgstr "添加子分类"
 
 #. translators: %s: category name.
-#: includes/admin/class-categories-list-table.php:281
+#: includes/admin/class-categories-list-table.php:284
 #, php-format
 msgid "View “%s”"
 msgstr "查看“%s”"
 
-#: includes/admin/class-categories-list-table.php:282
+#: includes/admin/class-categories-list-table.php:285
 #: includes/admin/class-posts-list-table.php:565
 msgid "View"
 msgstr "查看"
 
 #: includes/admin/class-categories-screen.php:110
-#: includes/admin/class-categories-screen.php:378
+#: includes/admin/class-categories-screen.php:370
 #: includes/admin/class-q2a-guide.php:921
 #: includes/admin/class-settings-layout.php:188
 #: includes/blocks/class-layouts.php:310
@@ -156,180 +162,156 @@ msgstr "查看"
 msgid "Categories"
 msgstr "分类"
 
-#: includes/admin/class-categories-screen.php:155
-#: includes/admin/class-dashboard-screen.php:76
-#: includes/admin/class-email-templates-screen.php:109
-#: includes/admin/class-network-removal-screen.php:149
-#: includes/admin/class-points-screen.php:122
-#: includes/admin/class-points-screen.php:139
-#: includes/admin/class-posts-screen.php:213
-#: includes/admin/class-settings-screen.php:83
-#: includes/admin/class-tools-screen.php:133
-#: includes/admin/class-user-fields-screen.php:145
-#: includes/admin/class-user-levels-screen.php:161
-msgid "Overview"
-msgstr "概览"
-
 #: includes/admin/class-categories-screen.php:156
-msgid ""
-"Categories sort the questions. Each has a slug for its address and may have subcategories; deleting a category moves its questions to the category you choose."
-msgstr "分类用于整理问题。每个分类都有一个用于其网址的别名，并可包含子分类；删除分类时，其中的问题会移至您选择的分类。"
-
-#: includes/admin/class-categories-screen.php:164
 msgid "Filter categories list"
 msgstr "筛选分类列表"
 
-#: includes/admin/class-categories-screen.php:165
+#: includes/admin/class-categories-screen.php:157
 msgid "Categories list navigation"
 msgstr "分类列表导航"
 
-#: includes/admin/class-categories-screen.php:166
+#: includes/admin/class-categories-screen.php:158
 msgid "Categories list"
 msgstr "分类列表"
 
-#: includes/admin/class-categories-screen.php:201
-#: includes/admin/class-categories-screen.php:217
+#: includes/admin/class-categories-screen.php:193
+#: includes/admin/class-categories-screen.php:209
 msgid "Sorry, you are not allowed to manage categories."
 msgstr "抱歉，您不能管理分类。"
 
-#: includes/admin/class-categories-screen.php:273
-#: includes/admin/class-categories-screen.php:287
-#: includes/admin/class-tools-screen.php:297
-#: includes/admin/class-user-fields-screen.php:255
-#: includes/admin/class-user-fields-screen.php:268
+#: includes/admin/class-categories-screen.php:265
+#: includes/admin/class-categories-screen.php:279
+#: includes/admin/class-tools-screen.php:289
+#: includes/admin/class-user-fields-screen.php:247
+#: includes/admin/class-user-fields-screen.php:260
 msgid "Please confirm first."
 msgstr "请先确认。"
 
-#: includes/admin/class-categories-screen.php:292
+#: includes/admin/class-categories-screen.php:284
 #: includes/categories/class-categories.php:485
 #: includes/categories/class-categories.php:522
 msgid "The posts cannot be moved to this category."
 msgstr "帖子无法移至此分类。"
 
-#: includes/admin/class-categories-screen.php:324
-#: includes/admin/class-user-fields-screen.php:272
+#: includes/admin/class-categories-screen.php:316
+#: includes/admin/class-user-fields-screen.php:264
 msgid "Unknown action."
 msgstr "未知操作。"
 
 #. translators: %s: Search query.
 #. translators: %s: search terms.
-#: includes/admin/class-categories-screen.php:381
-#: includes/admin/class-posts-screen.php:375
-#: includes/admin/class-user-fields-screen.php:323
+#: includes/admin/class-categories-screen.php:373
+#: includes/admin/class-posts-screen.php:367
+#: includes/admin/class-user-fields-screen.php:315
 #, php-format
 msgid "Search results for: %s"
 msgstr "搜索结果：%s"
 
-#: includes/admin/class-categories-screen.php:388
+#: includes/admin/class-categories-screen.php:380
 msgid "Search Categories"
 msgstr "搜索分类"
 
 #. translators: %s: number of questions.
-#: includes/admin/class-categories-screen.php:395
-#: includes/admin/class-categories-screen.php:637
+#: includes/admin/class-categories-screen.php:387
+#: includes/admin/class-categories-screen.php:629
 #, php-format
 msgid "%s question has no category."
 msgid_plural "%s questions have no category."
 msgstr[0] "%s 个问题没有分类。"
 
-#: includes/admin/class-categories-screen.php:402
+#: includes/admin/class-categories-screen.php:394
 msgid "Move them to a category"
 msgstr "将它们移至某个分类"
 
-#: includes/admin/class-categories-screen.php:410
-#: includes/admin/class-categories-screen.php:426
+#: includes/admin/class-categories-screen.php:402
+#: includes/admin/class-categories-screen.php:418
 msgid "Add Category"
 msgstr "添加分类"
 
-#: includes/admin/class-categories-screen.php:416
-#: includes/admin/class-categories-screen.php:538
+#: includes/admin/class-categories-screen.php:408
+#: includes/admin/class-categories-screen.php:530
 msgid ""
 "The address part of the category page. Derived from the name if left empty."
 msgstr "分类页面网址中的一部分。如留空，将根据名称生成。"
 
-#: includes/admin/class-categories-screen.php:419
-#: includes/admin/class-categories-screen.php:542
+#: includes/admin/class-categories-screen.php:411
+#: includes/admin/class-categories-screen.php:534
 msgid "Parent Category"
 msgstr "父级分类"
 
-#: includes/admin/class-categories-screen.php:420
-#: includes/admin/class-categories-screen.php:544
+#: includes/admin/class-categories-screen.php:412
+#: includes/admin/class-categories-screen.php:536
 msgid "None (top level)"
 msgstr "无（顶级）"
 
 #. translators: %d: maximum depth.
-#: includes/admin/class-categories-screen.php:422
+#: includes/admin/class-categories-screen.php:414
 #, php-format
 msgid "Categories can be nested up to %d levels deep."
 msgstr "分类最多可嵌套 %d 层。"
 
-#: includes/admin/class-categories-screen.php:448
+#: includes/admin/class-categories-screen.php:440
 msgid "Delete Categories"
 msgstr "删除分类"
 
-#: includes/admin/class-categories-screen.php:450
+#: includes/admin/class-categories-screen.php:442
 msgid "You have chosen this category for deletion:"
 msgid_plural "You have chosen these categories for deletion:"
 msgstr[0] "您已选择删除以下分类："
 
-#: includes/admin/class-categories-screen.php:459
-#: includes/admin/class-categories-screen.php:599
-msgid "This category cannot be deleted because it has subcategories."
-msgstr "此分类包含子分类，因此无法删除。"
-
-#: includes/admin/class-categories-screen.php:473
-#: includes/admin/class-categories-screen.php:609
+#: includes/admin/class-categories-screen.php:465
+#: includes/admin/class-categories-screen.php:601
 msgid "Move its questions to"
 msgid_plural "Move their questions to"
 msgstr[0] "将其中的问题移至"
 
-#: includes/admin/class-categories-screen.php:476
-#: includes/admin/class-categories-screen.php:612
+#: includes/admin/class-categories-screen.php:468
+#: includes/admin/class-categories-screen.php:604
 #: includes/admin/class-posts-list-table.php:502
 msgid "No category"
 msgstr "无分类"
 
-#: includes/admin/class-categories-screen.php:479
-#: includes/admin/class-categories-screen.php:615
+#: includes/admin/class-categories-screen.php:471
+#: includes/admin/class-categories-screen.php:607
 msgid "I understand that the category is deleted for good."
 msgid_plural "I understand that the categories are deleted for good."
 msgstr[0] "我了解该分类将被永久删除。"
 
-#: includes/admin/class-categories-screen.php:485
-#: includes/admin/class-user-fields-screen.php:393
+#: includes/admin/class-categories-screen.php:477
+#: includes/admin/class-user-fields-screen.php:385
 msgid "Confirm Deletion"
 msgstr "确认删除"
 
-#: includes/admin/class-categories-screen.php:488
-#: includes/admin/class-categories-screen.php:669
-#: includes/admin/class-points-screen.php:239
-#: includes/admin/class-user-fields-screen.php:394
+#: includes/admin/class-categories-screen.php:480
+#: includes/admin/class-categories-screen.php:661
+#: includes/admin/class-points-screen.php:225
+#: includes/admin/class-user-fields-screen.php:386
 #: includes/blocks/render/class-forms.php:706
 #: includes/blocks/render/class-forms.php:742
 msgid "Cancel"
 msgstr "取消"
 
-#: includes/admin/class-categories-screen.php:506
+#: includes/admin/class-categories-screen.php:498
 msgid "Edit Category"
 msgstr "编辑分类"
 
 #. translators: %s: number of questions.
-#: includes/admin/class-categories-screen.php:514
+#: includes/admin/class-categories-screen.php:506
 #, php-format
 msgid "%s question in this category has no subcategory."
 msgid_plural "%s questions in this category have no subcategory."
 msgstr[0] "此分类中有 %s 个问题没有子分类。"
 
-#: includes/admin/class-categories-screen.php:521
+#: includes/admin/class-categories-screen.php:513
 msgid "Move them to a subcategory"
 msgstr "将它们移至某个子分类"
 
-#: includes/admin/class-categories-screen.php:526
+#: includes/admin/class-categories-screen.php:518
 msgid "← Back to Categories"
 msgstr "← 返回分类"
 
 #. translators: %d: maximum depth.
-#: includes/admin/class-categories-screen.php:547
+#: includes/admin/class-categories-screen.php:539
 #, php-format
 msgid ""
 "Categories can be nested up to %d level deep, so some categories are not offered. A moved category goes to the end of its new siblings."
@@ -337,86 +319,86 @@ msgid_plural ""
 "Categories can be nested up to %d levels deep, so some categories are not offered. A moved category goes to the end of its new siblings."
 msgstr[0] "分类最多可嵌套 %d 层，因此部分分类不可选。被移动的分类将排在新同级分类的末尾。"
 
-#: includes/admin/class-categories-screen.php:553
-#: includes/admin/class-user-fields-screen.php:436
+#: includes/admin/class-categories-screen.php:545
+#: includes/admin/class-user-fields-screen.php:428
 msgid "Position"
 msgstr "位置"
 
 #. translators: %s: number of questions.
-#: includes/admin/class-categories-screen.php:576
+#: includes/admin/class-categories-screen.php:568
 #, php-format
 msgid "%s question, including subcategories"
 msgid_plural "%s questions, including subcategories"
 msgstr[0] "%s 个问题（含子分类）"
 
-#: includes/admin/class-categories-screen.php:580
+#: includes/admin/class-categories-screen.php:572
 msgid "Subcategories"
 msgstr "子分类"
 
 #. translators: %d: maximum depth.
-#: includes/admin/class-categories-screen.php:582
+#: includes/admin/class-categories-screen.php:574
 #, php-format
 msgid ""
 "This category cannot have subcategories because it is already %d levels down."
 msgstr "此分类已位于第 %d 层，因此不能再有子分类。"
 
-#: includes/admin/class-categories-screen.php:588
+#: includes/admin/class-categories-screen.php:580
 msgid "None"
 msgstr "无"
 
-#: includes/admin/class-categories-screen.php:594
-#: includes/admin/class-user-fields-screen.php:442
+#: includes/admin/class-categories-screen.php:586
+#: includes/admin/class-user-fields-screen.php:434
 msgid "Update"
 msgstr "更新"
 
-#: includes/admin/class-categories-screen.php:597
-#: includes/admin/class-categories-screen.php:617
+#: includes/admin/class-categories-screen.php:589
+#: includes/admin/class-categories-screen.php:609
 msgid "Delete Category"
 msgstr "删除分类"
 
-#: includes/admin/class-categories-screen.php:631
-#: includes/admin/class-categories-screen.php:668
+#: includes/admin/class-categories-screen.php:623
+#: includes/admin/class-categories-screen.php:660
 msgid "Move Questions"
 msgstr "移动问题"
 
-#: includes/admin/class-categories-screen.php:638
+#: includes/admin/class-categories-screen.php:630
 msgid "Move questions without a category to"
 msgstr "将没有分类的问题移至"
 
 #. translators: 1: number of questions, 2: category name.
-#: includes/admin/class-categories-screen.php:643
+#: includes/admin/class-categories-screen.php:635
 #, php-format
 msgid "%1$s question in “%2$s” has no subcategory."
 msgid_plural "%1$s questions in “%2$s” have no subcategory."
 msgstr[0] "“%2$s”中有 %1$s 个问题没有子分类。"
 
 #. translators: %s: category name.
-#: includes/admin/class-categories-screen.php:645
+#: includes/admin/class-categories-screen.php:637
 #, php-format
 msgid "Move questions in “%s” without a subcategory to"
 msgstr "将“%s”中没有子分类的问题移至"
 
-#: includes/admin/class-categories-screen.php:682
+#: includes/admin/class-categories-screen.php:674
 msgid "Category added."
 msgstr "分类已添加。"
 
-#: includes/admin/class-categories-screen.php:683
+#: includes/admin/class-categories-screen.php:675
 msgid "Category saved."
 msgstr "分类已保存。"
 
-#: includes/admin/class-categories-screen.php:684
+#: includes/admin/class-categories-screen.php:676
 msgid "Category deleted."
 msgstr "分类已删除。"
 
-#: includes/admin/class-categories-screen.php:686
+#: includes/admin/class-categories-screen.php:678
 msgid "Categories deleted."
 msgstr "分类已被删除。"
 
-#: includes/admin/class-categories-screen.php:687
+#: includes/admin/class-categories-screen.php:679
 msgid "Questions moved."
 msgstr "问题已移动。"
 
-#: includes/admin/class-categories-screen.php:688
+#: includes/admin/class-categories-screen.php:680
 #: includes/categories/class-categories.php:354
 #: includes/categories/class-categories.php:372
 #: includes/categories/class-categories.php:399
@@ -426,18 +408,18 @@ msgstr "问题已移动。"
 msgid "The category does not exist."
 msgstr "该分类不存在。"
 
-#: includes/admin/class-categories-screen.php:702
+#: includes/admin/class-categories-screen.php:694
 msgid "The category could not be saved. Please correct the marked fields."
 msgstr "无法保存分类。请更正标记的字段。"
 
-#: includes/admin/class-categories-screen.php:862
-#: includes/admin/class-user-fields-screen.php:485
+#: includes/admin/class-categories-screen.php:854
+#: includes/admin/class-user-fields-screen.php:477
 msgid "First"
 msgstr "最前"
 
 #. translators: %s: name of the item it comes after, e.g. a category or a field.
-#: includes/admin/class-categories-screen.php:869
-#: includes/admin/class-user-fields-screen.php:489
+#: includes/admin/class-categories-screen.php:861
+#: includes/admin/class-user-fields-screen.php:481
 #, php-format
 msgid "After “%s”"
 msgstr "在“%s”之后"
@@ -452,16 +434,12 @@ msgstr "问答仪表盘"
 msgid "Dashboard"
 msgstr "仪表盘"
 
-#: includes/admin/class-dashboard-screen.php:77
-msgid ""
-"The dashboard counts the questions, answers and comments, and lists what waits for approval or was flagged, with links to the posts screen where you handle them."
-msgstr "仪表盘统计问题、回答和评论的数量，并列出等待批准或被举报的内容，附有前往帖子页面进行处理的链接。"
-
-#: includes/admin/class-dashboard-screen.php:91
+#: includes/admin/class-dashboard-screen.php:84
+#: includes/admin/class-help.php:72
 msgid "Questions and Answers"
 msgstr "问题和回答"
 
-#: includes/admin/class-dashboard-screen.php:113
+#: includes/admin/class-dashboard-screen.php:106
 #: includes/admin/class-posts-screen.php:120
 #: includes/admin/class-q2a-guide.php:919
 #: includes/admin/class-settings-layout.php:144
@@ -469,20 +447,20 @@ msgstr "问题和回答"
 msgid "Posts"
 msgstr "帖子"
 
-#: includes/admin/class-dashboard-screen.php:118
+#: includes/admin/class-dashboard-screen.php:111
 msgid "Unanswered questions"
 msgstr "未回答的问题"
 
-#: includes/admin/class-dashboard-screen.php:119
+#: includes/admin/class-dashboard-screen.php:112
 msgid "Questions by users"
 msgstr "用户提出的问题"
 
-#: includes/admin/class-dashboard-screen.php:120
+#: includes/admin/class-dashboard-screen.php:113
 msgid "Questions by visitors without account"
 msgstr "无账户访客提出的问题"
 
-#: includes/admin/class-dashboard-screen.php:121
-#: includes/admin/class-points-screen.php:165
+#: includes/admin/class-dashboard-screen.php:114
+#: includes/admin/class-points-screen.php:151
 #: includes/admin/class-posts-list-table.php:297
 #: includes/admin/class-settings-layout.php:185
 #: includes/admin/class-settings-layout.php:243
@@ -496,16 +474,16 @@ msgstr "无账户访客提出的问题"
 msgid "Answers"
 msgstr "回答"
 
-#: includes/admin/class-dashboard-screen.php:122
+#: includes/admin/class-dashboard-screen.php:115
 msgid "Answers by users"
 msgstr "用户的回答"
 
-#: includes/admin/class-dashboard-screen.php:123
+#: includes/admin/class-dashboard-screen.php:116
 msgid "Answers by visitors without account"
 msgstr "无账户访客的回答"
 
-#: includes/admin/class-dashboard-screen.php:124
-#: includes/admin/class-points-screen.php:172
+#: includes/admin/class-dashboard-screen.php:117
+#: includes/admin/class-points-screen.php:158
 #: includes/admin/class-posts-list-table.php:298
 #: includes/admin/class-settings-layout.php:186
 #: includes/admin/class-settings-layout.php:244
@@ -518,15 +496,15 @@ msgstr "无账户访客的回答"
 msgid "Comments"
 msgstr "评论"
 
-#: includes/admin/class-dashboard-screen.php:125
+#: includes/admin/class-dashboard-screen.php:118
 msgid "Comments by users"
 msgstr "用户的评论"
 
-#: includes/admin/class-dashboard-screen.php:126
+#: includes/admin/class-dashboard-screen.php:119
 msgid "Comments by visitors without account"
 msgstr "无账户访客的评论"
 
-#: includes/admin/class-dashboard-screen.php:135
+#: includes/admin/class-dashboard-screen.php:128
 #: includes/admin/class-settings-layout.php:132
 #: includes/admin/class-settings-layout.php:146
 #: includes/admin/class-settings-layout.php:268
@@ -540,90 +518,90 @@ msgstr "无账户访客的评论"
 msgid "Users"
 msgstr "用户"
 
-#: includes/admin/class-dashboard-screen.php:140
+#: includes/admin/class-dashboard-screen.php:133
 #: includes/users/class-permits.php:142
 msgid "Registered users"
 msgstr "注册用户"
 
-#: includes/admin/class-dashboard-screen.php:145
+#: includes/admin/class-dashboard-screen.php:138
 #: includes/health/class-site-health.php:281
 msgid "Users with points"
 msgstr "有积分的用户"
 
-#: includes/admin/class-dashboard-screen.php:146
+#: includes/admin/class-dashboard-screen.php:139
 msgid "Users who posted"
 msgstr "发过帖的用户"
 
-#: includes/admin/class-dashboard-screen.php:147
+#: includes/admin/class-dashboard-screen.php:140
 msgid "Users who voted"
 msgstr "投过票的用户"
 
-#: includes/admin/class-dashboard-screen.php:151
+#: includes/admin/class-dashboard-screen.php:144
 msgid "System"
 msgstr "系统"
 
-#: includes/admin/class-dashboard-screen.php:153
+#: includes/admin/class-dashboard-screen.php:146
 msgid "easyQ version"
 msgstr "easyQ 版本"
 
-#: includes/admin/class-dashboard-screen.php:154
+#: includes/admin/class-dashboard-screen.php:147
 #: includes/health/class-site-health.php:258
 msgid "Database version"
 msgstr "数据库版本"
 
-#: includes/admin/class-dashboard-screen.php:155
+#: includes/admin/class-dashboard-screen.php:148
 #: includes/health/class-site-health.php:264
 msgid "Size of the Q&A tables"
 msgstr "问答数据表大小"
 
-#: includes/admin/class-dashboard-screen.php:159
+#: includes/admin/class-dashboard-screen.php:152
 msgid "The PHP and database versions are in Site Health."
 msgstr "PHP 和数据库版本可在站点健康中查看。"
 
-#: includes/admin/class-dashboard-screen.php:161
+#: includes/admin/class-dashboard-screen.php:154
 msgid "Open Site Health"
 msgstr "打开站点健康"
 
-#: includes/admin/class-dashboard-screen.php:167
+#: includes/admin/class-dashboard-screen.php:160
 #: includes/admin/class-settings-screen.php:67
 #: includes/privacy/class-profile-data.php:119
 #: src/editor/inspector.js:680
 msgid "Settings"
 msgstr "设置"
 
-#: includes/admin/class-dashboard-screen.php:169
+#: includes/admin/class-dashboard-screen.php:162
 #: includes/admin/class-q2a-guide.php:926
 #: includes/admin/class-tools-screen.php:117
 msgid "Tools"
 msgstr "工具"
 
-#: includes/admin/class-dashboard-screen.php:173
+#: includes/admin/class-dashboard-screen.php:166
 #: includes/admin/class-q2a-guide.php:1072
 msgid "Coming from Question2Answer"
 msgstr "从 Question2Answer 迁移"
 
-#: includes/admin/class-dashboard-screen.php:176
+#: includes/admin/class-dashboard-screen.php:169
 msgid ""
 "The Q&A pages are part of your theme: a block theme shows them with its header, footer and styles, and Appearance → Editor changes their templates like any other."
 msgstr "问答页面是主题的一部分：区块主题会用它的页眉、页脚和样式来显示这些页面，在“外观 → 编辑”中可以像修改其他模板一样修改它们的模板。"
 
-#: includes/admin/class-dashboard-screen.php:178
+#: includes/admin/class-dashboard-screen.php:171
 msgid "View the Q&A pages"
 msgstr "查看问答页面"
 
-#: includes/admin/class-dashboard-screen.php:180
+#: includes/admin/class-dashboard-screen.php:173
 msgid ""
 "The options of the Question2Answer admin are under easyQ → Settings and on the screens beside it; some moved into WordPress itself. The help tab “Coming from Question2Answer” at the top of each screen lists where each option went."
 msgstr ""
 "Question2Answer 管理后台的选项位于“easyQ → 设置”及其旁边的页面中；部分选项已移入 WordPress 本身。每个页面顶部的帮助选项卡“从 Question2Answer 迁移”列出了每个选项的去向。"
 
-#: includes/admin/class-dashboard-screen.php:181
+#: includes/admin/class-dashboard-screen.php:174
 msgid ""
 "Importing the questions, answers and users of a Question2Answer site is planned as a separate add-on plugin."
 msgstr "导入 Question2Answer 站点的问题、回答和用户的功能计划作为单独的附加插件提供。"
 
 #. translators: %s: number of questions.
-#: includes/admin/class-dashboard-screen.php:197
+#: includes/admin/class-dashboard-screen.php:190
 #: includes/blocks/render/class-widgets.php:486
 #, php-format
 msgid "%s question"
@@ -631,7 +609,7 @@ msgid_plural "%s questions"
 msgstr[0] "%s 个问题"
 
 #. translators: %s: number of answers.
-#: includes/admin/class-dashboard-screen.php:199
+#: includes/admin/class-dashboard-screen.php:192
 #: includes/blocks/render/class-lists-render.php:247
 #: includes/blocks/render/class-post-fields.php:253
 #: includes/blocks/render/class-widgets.php:488
@@ -642,19 +620,19 @@ msgid_plural "%s answers"
 msgstr[0] "%s 个回答"
 
 #. translators: %s: number of comments.
-#: includes/admin/class-dashboard-screen.php:201
+#: includes/admin/class-dashboard-screen.php:194
 #: includes/blocks/render/class-widgets.php:490
 #, php-format
 msgid "%s comment"
 msgid_plural "%s comments"
 msgstr[0] "%s 条评论"
 
-#: includes/admin/class-dashboard-screen.php:220
+#: includes/admin/class-dashboard-screen.php:213
 msgid "No posts are waiting for moderators."
 msgstr "没有等待版主处理的帖子。"
 
 #. translators: %s: number of posts.
-#: includes/admin/class-dashboard-screen.php:231
+#: includes/admin/class-dashboard-screen.php:224
 #: includes/admin/class-posts-screen.php:127
 #, php-format
 msgid "%s post awaiting approval"
@@ -662,7 +640,7 @@ msgid_plural "%s posts awaiting approval"
 msgstr[0] "%s 个帖子等待批准"
 
 #. translators: %s: number of posts.
-#: includes/admin/class-dashboard-screen.php:239
+#: includes/admin/class-dashboard-screen.php:232
 #, php-format
 msgid "%s flagged post"
 msgid_plural "%s flagged posts"
@@ -678,15 +656,15 @@ msgid "Goes to"
 msgstr "收件人"
 
 #: includes/admin/class-email-templates-list-table.php:69
-#: includes/admin/class-email-templates-screen.php:241
-#: includes/admin/class-email-templates-screen.php:269
+#: includes/admin/class-email-templates-screen.php:233
+#: includes/admin/class-email-templates-screen.php:261
 #: includes/settings/class-fields.php:837
 msgid "Subject"
 msgstr "主题"
 
 #: includes/admin/class-email-templates-list-table.php:70
-#: includes/admin/class-email-templates-screen.php:247
-#: includes/admin/class-email-templates-screen.php:274
+#: includes/admin/class-email-templates-screen.php:239
+#: includes/admin/class-email-templates-screen.php:266
 #: includes/admin/class-settings-layout.php:195
 #: includes/privacy/class-post-data.php:99
 #: includes/privacy/class-privacy.php:251
@@ -704,167 +682,743 @@ msgid "Default"
 msgstr "默认"
 
 #: includes/admin/class-email-templates-screen.php:69
-#: includes/admin/class-email-templates-screen.php:207
+#: includes/admin/class-email-templates-screen.php:199
 #: includes/admin/class-q2a-guide.php:925
 msgid "Email Templates"
 msgstr "邮件模板"
 
 #: includes/admin/class-email-templates-screen.php:110
-msgid ""
-"The texts of the emails easyQ sends. Placeholders such as ###TITLE### take the details of each email; a test sends the text to you."
-msgstr "easyQ 发送的邮件文本。###TITLE### 等占位符会填入每封邮件的具体信息；测试邮件会将文本发送给您。"
-
-#: includes/admin/class-email-templates-screen.php:118
 msgid "Filter email templates list"
 msgstr "筛选邮件模板列表"
 
-#: includes/admin/class-email-templates-screen.php:119
+#: includes/admin/class-email-templates-screen.php:111
 msgid "Email templates list navigation"
 msgstr "邮件模板列表导航"
 
-#: includes/admin/class-email-templates-screen.php:120
+#: includes/admin/class-email-templates-screen.php:112
 msgid "Email templates list"
 msgstr "邮件模板列表"
 
-#: includes/admin/class-email-templates-screen.php:144
+#: includes/admin/class-email-templates-screen.php:136
 msgid "Sorry, you are not allowed to manage the email templates."
 msgstr "抱歉，您不能管理邮件模板。"
 
-#: includes/admin/class-email-templates-screen.php:208
+#: includes/admin/class-email-templates-screen.php:200
 msgid ""
 "The texts of the emails easyQ sends. Edited texts are used in every language, unless a translation plugin provides others."
 msgstr "easyQ 发送的邮件文本。编辑后的文本将用于所有语言，除非翻译插件提供了其他文本。"
 
-#: includes/admin/class-email-templates-screen.php:234
+#: includes/admin/class-email-templates-screen.php:226
 msgid "Back to all email templates"
 msgstr "返回所有邮件模板"
 
-#: includes/admin/class-email-templates-screen.php:251
+#: includes/admin/class-email-templates-screen.php:243
 msgid "Placeholders"
 msgstr "占位符"
 
-#: includes/admin/class-email-templates-screen.php:264
+#: includes/admin/class-email-templates-screen.php:256
 msgid "Preview"
 msgstr "预览"
 
-#: includes/admin/class-email-templates-screen.php:265
+#: includes/admin/class-email-templates-screen.php:257
 msgid ""
 "The saved text with sample values. Emails about a post also get links to stop them, which cannot be edited."
 msgstr "已保存的文本，填入了示例值。有关帖子的邮件还会附带用于停止接收的链接，这些链接无法编辑。"
 
 #. translators: %s: email address.
-#: includes/admin/class-email-templates-screen.php:280
+#: includes/admin/class-email-templates-screen.php:272
 #, php-format
 msgid "A test email goes to your address, %s."
 msgstr "测试邮件将发送到您的地址 %s。"
 
 #. translators: %s: email address.
-#: includes/admin/class-email-templates-screen.php:281
+#: includes/admin/class-email-templates-screen.php:273
 msgid "Send a Test Email"
 msgstr "发送测试邮件"
 
-#: includes/admin/class-email-templates-screen.php:283
+#: includes/admin/class-email-templates-screen.php:275
 msgid "Reset to the Default Text"
 msgstr "恢复为默认文本"
 
-#: includes/admin/class-email-templates-screen.php:335
+#: includes/admin/class-email-templates-screen.php:327
 msgid "The default text is back."
 msgstr "已恢复默认文本。"
 
-#: includes/admin/class-email-templates-screen.php:336
+#: includes/admin/class-email-templates-screen.php:328
 msgid "The test email has been sent."
 msgstr "测试邮件已发送。"
 
-#: includes/admin/class-email-templates-screen.php:337
+#: includes/admin/class-email-templates-screen.php:329
 #: includes/rest/class-newsletter-controller.php:197
 msgid "The test email could not be sent."
 msgstr "无法发送测试邮件。"
 
-#: includes/admin/class-help.php:36
+#: includes/admin/class-help.php:128
 msgid "For more information:"
 msgstr "更多信息："
 
-#: includes/admin/class-help.php:37
+#: includes/admin/class-help.php:144
 msgid "Documentation of easyQ"
 msgstr "easyQ 文档"
 
-#: includes/admin/class-help.php:38
+#: includes/admin/class-help.php:146
+msgid "Documentation on the WP-CLI command"
+msgstr "WP-CLI 命令文档"
+
+#: includes/admin/class-help.php:149
+msgid "Documentation on the data of easyQ"
+msgstr "easyQ 数据文档"
+
+#: includes/admin/class-help.php:152
+msgid "What easyQ took from Question2Answer"
+msgstr "easyQ 从 Question2Answer 中沿用的功能"
+
+#: includes/admin/class-help.php:154
 msgid "Questions and problems"
 msgstr "问题与故障"
 
-#: includes/admin/class-network-removal-screen.php:94
-#: includes/admin/class-network-removal-screen.php:189
-#: includes/admin/class-network-removal-screen.php:244
-msgid "Remove Q&A Data"
-msgstr "移除问答数据"
+#: includes/admin/class-help.php:177
+#: includes/admin/class-help.php:195
+#: includes/admin/class-help.php:247
+#: includes/admin/class-help.php:289
+#: includes/admin/class-help.php:308
+#: includes/admin/class-help.php:326
+#: includes/admin/class-help.php:367
+#: includes/admin/class-help.php:399
+#: includes/admin/class-help.php:418
+#: includes/admin/class-help.php:437
+#: includes/admin/class-help.php:472
+msgid "Overview"
+msgstr "概览"
 
-#: includes/admin/class-network-removal-screen.php:150
+#: includes/admin/class-help.php:179
+msgid ""
+"The dashboard counts the questions, answers and comments, and lists what waits for approval or was flagged, with links to the posts screen where you handle them."
+msgstr "仪表盘统计问题、回答和评论的数量，并列出等待批准或被举报的内容，附有前往帖子页面进行处理的链接。"
+
+#: includes/admin/class-help.php:180
+msgid ""
+"Each count of posts is split into posts by users and posts by visitors without an account. Administrators of easyQ also see the counts of users, the version and the size of the tables of easyQ with a link to Site Health, and buttons to the settings and the tools."
+msgstr ""
+"每项帖子数量都分为用户发布的帖子和无账户访客发布的帖子。easyQ 的管理员还能看到用户数量、版本以及 easyQ 数据表的大小（附有前往“站点健康”的链接），以及前往设置和工具的按钮。"
+
+#: includes/admin/class-help.php:181
+msgid ""
+"Moderators find the same counts in the box “Questions and Answers” on the dashboard of WordPress, and the number of posts awaiting approval beside the menu item Posts and in the toolbar."
+msgstr "版主可在 WordPress 仪表盘的“问题和回答”框中看到相同的数量，并可在“帖子”菜单项旁和工具栏中看到等待批准的帖子数量。"
+
+#: includes/admin/class-help.php:197
+msgid ""
+"Moderate the questions, answers and comments of the Q&A area: approve or reject what waits, look at flagged posts, hide, show again or delete. The views filter by status, the search finds words in titles and texts."
+msgstr "审核问答区的问题、回答和评论：批准或拒绝待审内容，查看被举报的帖子，隐藏、重新显示或删除帖子。视图按状态筛选，搜索可在标题和正文中查找词语。"
+
+#: includes/admin/class-help.php:198
+msgid ""
+"The list holds the visible posts and, in the categories where your permissions allow it, the posts awaiting approval and the hidden posts. Who may approve, hide or delete posts is set on the Permissions tab of the settings."
+msgstr "列表包含可见的帖子，以及在您的权限允许的分类中等待批准的帖子和已隐藏的帖子。谁可以批准、隐藏或删除帖子，在设置的“权限”选项卡中设置。"
+
+#: includes/admin/class-help.php:199
+msgid ""
+"Rejecting or hiding a post does not delete it: the post is hidden and can be shown again. Only hidden posts can be deleted permanently."
+msgstr "拒绝或隐藏帖子并不会删除它：帖子会被隐藏，并可重新显示。只有已隐藏的帖子才能被永久删除。"
+
+#: includes/admin/class-help.php:203
+#: includes/admin/class-help.php:255
+#: includes/admin/class-help.php:334
+#: includes/admin/class-help.php:375
+msgid "Screen Content"
+msgstr "页面内容"
+
+#: includes/admin/class-help.php:205
+msgid ""
+"The views above the list show all posts, the posts awaiting approval, the flagged posts, sorted by their number of flags, the hidden posts and the closed questions."
+msgstr "列表上方的视图可显示所有帖子、等待批准的帖子、被举报的帖子（按举报次数排序）、已隐藏的帖子和已关闭的问题。"
+
+#: includes/admin/class-help.php:206
+msgid ""
+"You can filter the list by the type of post, by category, with its subcategories, and by month. The link “All posts by this user” below an author lists the posts of that user. Screen Options sets how many posts a page lists."
+msgstr ""
+"您可以按帖子类型、分类（含其子分类）和月份筛选列表。作者下方的“此用户的所有帖子”链接会列出该用户的帖子。“显示选项”可设置每页列出的帖子数量。"
+
+#: includes/admin/class-help.php:207
+msgid ""
+"The column Post shows the type and the state of each post, such as Pending, Hidden, Closed or its number of flags, and the beginning of its text; if you may see who flagged a post, they are named. For posts by visitors, users who may view IP addresses see the address, which lists all posts from it."
+msgstr ""
+"“帖子”列显示每个帖子的类型和状态（如“待审”、“已隐藏”、“已关闭”或举报次数）以及正文的开头；如果您有权查看谁举报了帖子，还会列出举报者。对于访客的帖子，有权查看 IP 地址的用户可以看到该地址，点击即可列出来自该地址的所有帖子。"
+
+#: includes/admin/class-help.php:211
+#: includes/admin/class-help.php:262
+#: includes/admin/class-help.php:340
+msgid "Available Actions"
+msgstr "可进行的操作"
+
+#: includes/admin/class-help.php:213
+msgid ""
+"Hovering over a row shows the actions you may take on that post: View; Approve and Reject while it awaits approval; Clear flags; Hide or Show again; Reopen for a closed question; and Delete permanently for a hidden post without answers or comments."
+msgstr ""
+"将鼠标光标悬停在某一行上，会显示您可以对该帖子执行的操作：“查看”；等待批准时的“批准”和“拒绝”；“清除举报”；“隐藏”或“重新显示”；已关闭问题的“重新开放”；以及没有回答或评论的已隐藏帖子的“永久删除”。"
+
+#: includes/admin/class-help.php:214
+msgid ""
+"Approving makes a post visible. While “Date approved posts at the time of approval” is on (Settings → Spam), the post gets the time of its approval. A hidden question that other questions are closed as duplicates of cannot be deleted."
+msgstr ""
+"批准会使帖子可见。当“将已批准帖子的日期设为批准时间”开启时（设置 → 垃圾内容），帖子将使用其批准时间。如果有其他问题作为某个已隐藏问题的重复问题被关闭，则该问题无法删除。"
+
+#: includes/admin/class-help.php:215
+msgid ""
+"The bulk actions depend on the view: Approve and Reject for posts awaiting approval, Clear flags and Hide for flagged posts, Show again and Delete permanently for hidden posts, Reopen and Hide for closed questions."
+msgstr ""
+"批量操作取决于视图：等待批准的帖子可“批准”和“拒绝”，被举报的帖子可“清除举报”和“隐藏”，已隐藏的帖子可“重新显示”和“永久删除”，已关闭的问题可“重新开放”和“隐藏”。"
+
+#: includes/admin/class-help.php:229
+msgid "IP Address"
+msgstr "IP 地址"
+
+#: includes/admin/class-help.php:231
+msgid ""
+"Opened from an IP address, the screen lists the posts from that address and says whether it is blocked, and by which rules."
+msgstr "从某个 IP 地址打开时，此页面会列出来自该地址的帖子，并说明该地址是否被屏蔽以及被哪些规则屏蔽。"
+
+#: includes/admin/class-help.php:232
+msgid ""
+"Moderators and administrators who may view IP addresses can block the address: it is added to the blocked IP addresses on the Spam tab of the settings, and visitors from it can read but not post or vote. Unblocking removes every rule that matches the address, also a range or wildcard that covers other addresses."
+msgstr ""
+"有权查看 IP 地址的版主和管理员可以屏蔽该地址：它会被添加到设置“垃圾内容”选项卡中已屏蔽的 IP 地址，来自该地址的访客可以阅读，但不能发帖或投票。解除屏蔽会移除与该地址匹配的所有规则，包括同时覆盖其他地址的范围或通配符。"
+
+#: includes/admin/class-help.php:233
+msgid ""
+"While the address is blocked, “Hide all posts from this IP address” hides its visible posts at once."
+msgstr "地址被屏蔽期间，“隐藏来自此 IP 地址的所有帖子”会立即隐藏其所有可见帖子。"
+
+#: includes/admin/class-help.php:249
+msgid ""
+"Categories sort the questions. Each has a slug for its address and may have subcategories; deleting a category moves its questions to the category you choose."
+msgstr "分类用于整理问题。每个分类都有一个用于其网址的别名，并可包含子分类；删除分类时，其中的问题会移至您选择的分类。"
+
+#: includes/admin/class-help.php:250
+msgid ""
+"Categories can be nested up to four levels deep. The Posting tab of the settings decides whether a question needs a category, and whether it may be asked in a category that has subcategories. If questions lack a category that the settings require, a notice links to a page that moves them."
+msgstr ""
+"分类最多可嵌套四级。设置的“发帖”选项卡决定问题是否必须选择分类，以及是否可以在含有子分类的分类中提问。如果有问题缺少设置所要求的分类，会显示一条提示，并链接到用于移动这些问题的页面。"
+
+#: includes/admin/class-help.php:251
+msgid ""
+"The screen is in the menu while questions are organized by categories (Settings → General)."
+msgstr "只有当问题按分类组织时（设置 → 常规），此页面才会出现在菜单中。"
+
+#: includes/admin/class-help.php:257
+msgid ""
+"The list shows the categories as a tree, each subcategory below its parent with a dash. The number of questions links to the category on the site."
+msgstr "列表以树状显示分类，每个子分类以短横线标示，位于其父级分类下方。问题数量链接到站点上的该分类。"
+
+#: includes/admin/class-help.php:258
+msgid ""
+"The search finds categories by name or slug and lists them without the tree."
+msgstr "搜索可按名称或别名查找分类，结果不以树状显示。"
+
+#: includes/admin/class-help.php:264
+msgid ""
+"Hovering over a row shows Edit, Add subcategory, while the category is not on the fourth level, and View."
+msgstr "将鼠标光标悬停在某一行上，会显示“编辑”、“添加子分类”（分类不在第四级时）和“查看”。"
+
+#: includes/admin/class-help.php:265
+msgid ""
+"On its edit page, a category also gets its position among its siblings; a category moved to another parent goes to the end of its new siblings."
+msgstr "在分类的编辑页面上，还可以设置分类在同级分类中的位置；移至其他父级分类的分类会排在新同级分类的末尾。"
+
+#: includes/admin/class-help.php:266
+msgid ""
+"A category can be deleted once it has no subcategories. Its questions move to the category you choose, by default its parent, or to no category. The bulk action Delete asks once where the questions of all chosen categories go; categories with subcategories have no checkbox."
+msgstr ""
+"分类没有子分类后才能删除。其中的问题会移至您选择的分类（默认为其父级分类），或不属于任何分类。批量操作“删除”只询问一次所有所选分类的问题移至何处；含有子分类的分类没有复选框。"
+
+#: includes/admin/class-help.php:270
+msgid "Adding Categories"
+msgstr "添加分类"
+
+#: includes/admin/class-help.php:272
+msgid "Name is how the category appears on the site, up to 80 characters."
+msgstr "“名称”是分类在站点上的显示名称，最多 80 个字符。"
+
+#: includes/admin/class-help.php:273
+msgid ""
+"Slug is the part of the address of the category. It is made from the name if you leave it empty."
+msgstr "“别名”是分类网址的一部分。如果留空，将根据名称生成。"
+
+#: includes/admin/class-help.php:274
+msgid "Parent Category puts the category below another one."
+msgstr "“父级分类”可将该分类置于另一个分类之下。"
+
+#: includes/admin/class-help.php:275
+msgid "Description is optional and is shown in the list of categories."
+msgstr "“描述”是可选的，会显示在分类列表中。"
+
+#: includes/admin/class-help.php:291
+msgid ""
+"Users earn points for posting, for votes on their posts and for selected answers. Saving changed values recalculates the points of all users."
+msgstr "用户可通过发帖、帖子获得投票以及回答被选为最佳回答来获得积分。保存更改后的数值将重新计算所有用户的积分。"
+
+#: includes/admin/class-help.php:292
+msgid ""
+"The points of a user are the values on this screen, each times how often the user did it, multiplied by “Multiply all points by”, plus “Add for all users” and the bonus points set in their profile. The limits from votes cap what the votes on one post can add or take away."
+msgstr ""
+"用户的积分计算方式为：此页面上的每项数值乘以用户执行该操作的次数，再乘以“所有积分乘以”，然后加上“为所有用户增加”和其个人资料中设置的奖励积分。投票积分上限决定单个帖子上的投票最多能增加或扣除多少积分。"
+
+#: includes/admin/class-help.php:293
+msgid ""
+"Show Default Values fills in the values easyQ starts with; they apply once you save them."
+msgstr "“显示默认值”会填入 easyQ 的初始数值；保存后才会生效。"
+
+#: includes/admin/class-help.php:294
+msgid ""
+"Points can open permissions to users who have enough of them (Settings → Permissions), spare their posts from moderation (Settings → Spam) and earn them user titles."
+msgstr "积分可以为积分足够的用户开放权限（设置 → 权限），使其帖子免于审核（设置 → 垃圾内容），并为其赢得用户头衔。"
+
+#: includes/admin/class-help.php:310
+msgid ""
+"A user title is shown with the name of a user who reached its number of points, up to the next title."
+msgstr "用户达到某个头衔所需的积分后（直至下一个头衔），其名称旁会显示该头衔。"
+
+#: includes/admin/class-help.php:311
+msgid ""
+"Enter the points needed and the title; three empty rows take new titles. To remove a title, clear it. Of two titles with the same points, the first is kept."
+msgstr "输入所需积分和头衔；三个空行可用于添加新头衔。要移除头衔，请将其清空。如果两个头衔的积分相同，则保留第一个。"
+
+#: includes/admin/class-help.php:312
+msgid ""
+"Titles are shown with the authors of posts while “Show the titles of authors” is on (Settings → Viewing), and wherever a block shows them, such as on profiles."
+msgstr "当“显示作者的头衔”开启时（设置 → 浏览），头衔会显示在帖子作者旁，以及任何显示头衔的区块中，例如个人资料。"
+
+#: includes/admin/class-help.php:328
+msgid ""
+"Fields that users fill in on their profile, and optionally when they register. Who sees a field is set for each field."
+msgstr "用户在个人资料中填写的字段，也可在注册时填写。每个字段可单独设置谁能看到。"
+
+#: includes/admin/class-help.php:329
+msgid ""
+"Users fill in the fields in the section “Questions and answers” of their profile. A field is shown on the public profile when it is filled in and the visitor is among those it is visible to."
+msgstr "用户在其个人资料的“问题和回答”部分填写这些字段。当字段已填写且访客在该字段的可见范围内时，该字段会显示在公开个人资料中。"
+
+#: includes/admin/class-help.php:330
+msgid ""
+"Name, email address, website and biography come from the profile of WordPress and need no field here."
+msgstr "名称、邮箱地址、网站和个人说明来自 WordPress 个人资料，无需在此添加字段。"
+
+#: includes/admin/class-help.php:336
+msgid ""
+"The list shows each field with its label, name and type, who may see it and whether it is on the registration form. The search finds fields by label or name."
+msgstr "列表显示每个字段的标签、名称和类型、谁能看到它以及它是否在注册表单中。搜索可按标签或名称查找字段。"
+
+#: includes/admin/class-help.php:342
+msgid ""
+"Hovering over a row shows Edit. On the edit page you can change everything but the name, and set the position of the field."
+msgstr "将鼠标光标悬停在某一行上，会显示“编辑”。在编辑页面上，您可以更改除名称以外的所有内容，并设置字段的位置。"
+
+#: includes/admin/class-help.php:343
+msgid ""
+"Deleting a field, on its edit page or with the bulk action Delete, also deletes what users entered in it, once you confirm it."
+msgstr "删除字段（在其编辑页面上或通过批量操作“删除”）时，用户在其中填写的内容也会在您确认后一并删除。"
+
+#: includes/admin/class-help.php:347
+msgid "Adding User Fields"
+msgstr "添加用户字段"
+
+#: includes/admin/class-help.php:349
+msgid "Label is what users see."
+msgstr "“标签”是用户看到的内容。"
+
+#: includes/admin/class-help.php:350
+msgid ""
+"Name identifies the field. It takes lowercase letters, digits, hyphens and underscores, is made from the label if you leave it empty, and cannot be changed later."
+msgstr "“名称”用于识别字段。它可包含小写字母、数字、连字符和下划线，留空时将根据标签生成，且以后无法更改。"
+
+#: includes/admin/class-help.php:351
+msgid "Type is one line of text, several lines of text or a web address."
+msgstr "“类型”可以是单行文本、多行文本或网址。"
+
+#: includes/admin/class-help.php:352
+msgid ""
+"Visible to sets who sees the field on the public profile, from anybody to administrators; approved users are a choice while new users need approval (Settings → Spam)."
+msgstr "“可见范围”设置谁能在公开个人资料中看到该字段，从任何人到管理员；当新用户需要批准时（设置 → 垃圾内容），还可选择已批准用户。"
+
+#: includes/admin/class-help.php:353
+msgid ""
+"Show on the registration form asks for the field when someone registers."
+msgstr "“在注册表单中显示”会在用户注册时要求填写该字段。"
+
+#: includes/admin/class-help.php:369
+msgid ""
+"The texts of the emails easyQ sends. Placeholders such as ###TITLE### take the details of each email; a test sends the text to you."
+msgstr "easyQ 发送的邮件文本。###TITLE### 等占位符会填入每封邮件的具体信息；测试邮件会将文本发送给您。"
+
+#: includes/admin/class-help.php:370
+msgid ""
+"Emails about a post also carry links to stop such emails, which cannot be edited. Edited texts are used in every language, unless a translation plugin supplies others."
+msgstr "关于帖子的邮件还附有停止接收此类邮件的链接，这些链接无法编辑。编辑后的文本将用于所有语言，除非翻译插件提供了其他文本。"
+
+#: includes/admin/class-help.php:371
+msgid ""
+"Which emails about posts and users go to the site owner is set on the Email tab of the settings."
+msgstr "哪些关于帖子和用户的邮件发送给站点所有者，在设置的“邮箱”选项卡中设置。"
+
+#: includes/admin/class-help.php:377
+msgid ""
+"The list shows each email, who it goes to (the author of a post, the site owner or a user), its subject and whether its text was edited. Hovering over a row shows Edit."
+msgstr "列表显示每封邮件、其收件人（帖子作者、站点所有者或用户）、主题以及其文本是否已编辑。将鼠标光标悬停在某一行上，会显示“编辑”。"
+
+#: includes/admin/class-help.php:381
+msgid "Editing a Template"
+msgstr "编辑模板"
+
+#: includes/admin/class-help.php:383
+msgid ""
+"Subject and text may not be empty. The list below them names the placeholders this email knows; an unknown placeholder is saved with a warning and stays as typed in the email."
+msgstr "主题和文本不能为空。其下方的列表列出此邮件可用的占位符；未知的占位符会在保存时给出警告，并在邮件中按原样保留。"
+
+#: includes/admin/class-help.php:384
+msgid ""
+"The preview shows the saved text with sample values. Send a Test Email sends it to your own address."
+msgstr "预览以示例值显示已保存的文本。“发送测试邮件”会将其发送到您自己的邮箱地址。"
+
+#: includes/admin/class-help.php:385
+msgid ""
+"Reset to the Default Text appears once the text was edited and brings back the text easyQ starts with. A text saved the same as that one counts as not edited."
+msgstr "“恢复为默认文本”在文本被编辑后出现，可恢复 easyQ 的初始文本。保存的文本若与初始文本相同，则视为未编辑。"
+
+#: includes/admin/class-help.php:401
+msgid ""
+"Recalculate counts, points and the search index after an import or a change of settings. Each tool runs in batches until it is done."
+msgstr "在导入或更改设置后，重新计算计数、积分和搜索索引。每个工具会分批运行直至完成。"
+
+#: includes/admin/class-help.php:402
+msgid ""
+"Only one tool runs at a time. While it runs, a bar shows its progress and the browser asks before you leave the page; a run that stopped is taken over after five minutes without a batch."
+msgstr "同一时间只能运行一个工具。工具运行时，进度条会显示其进度，离开页面前浏览器会先询问您；中断的运行如果五分钟内没有新的批次，将被接管。"
+
+#: includes/admin/class-help.php:403
+msgid ""
+"Without JavaScript, each click runs one batch; click Continue until the tool is done."
+msgstr "未启用 JavaScript 时，每次点击运行一个批次；请持续点击“继续”，直至工具完成。"
+
+#: includes/admin/class-help.php:404
+msgid ""
+"Delete hidden posts cannot be undone and asks you to confirm it first. The same tools run on the command line with WP-CLI."
+msgstr "“删除已隐藏的帖子”无法撤销，运行前会要求您确认。同样的工具也可以通过 WP-CLI 在命令行中运行。"
+
+#: includes/admin/class-help.php:420
+msgid ""
+"The level of a user in the Q&A area, their levels in categories and their bonus points. A level in a category also applies to its subcategories. You can give levels up to your own, not to yourself, as you change roles on the users list."
+msgstr ""
+"用户在问答区的等级、在各分类中的等级以及奖励积分。分类中的等级同样适用于其子分类。与在用户列表中更改角色一样，您可以授予不高于您自己的等级，但不能授予您自己。"
+
+#: includes/admin/class-help.php:421
+msgid ""
+"The level of a user is the highest of the level of their role (Settings → General), the level set here and, for approved users, Approved user. Super administrators of a network always have the highest level."
+msgstr ""
+"用户的等级取以下各项中的最高者：其角色的等级（设置 → 常规）、此处设置的等级，以及（对于已批准用户）“已批准用户”。站点网络的超级管理员始终拥有最高等级。"
+
+#: includes/admin/class-help.php:422
+msgid ""
+"What each level may do is set on the Permissions tab of the settings; from Expert on, posts need no approval. Blocked users can get at most the level Editor."
+msgstr "每个等级可以做什么在设置的“权限”选项卡中设置；从“专家”起，帖子无需批准。被禁止的用户最多只能获得“编辑”等级。"
+
+#: includes/admin/class-help.php:423
+msgid "Bonus points are added to the points the user earned."
+msgstr "奖励积分会加到用户获得的积分上。"
+
+#: includes/admin/class-help.php:439
 msgid ""
 "Before you delete easyQ from a network, this screen removes its data, five sites at a time, as the network is upgraded. Only the sites whose administrators chose to delete the data on uninstall lose it; the other sites keep it. Once the removal starts, the Q&A area is off on every site of the network until you delete the plugin. If the removal stops, open this screen again to go on."
 msgstr ""
 "在从站点网络中删除 easyQ 之前，此页面会随网络升级每次处理五个站点，移除其数据。只有管理员选择了卸载时删除数据的站点才会丢失数据；其他站点会保留。移除一旦开始，网络中所有站点的问答区都将关闭，直至您删除插件。如果移除中断，请再次打开此页面继续。"
 
-#: includes/admin/class-network-removal-screen.php:162
+#: includes/admin/class-help.php:440
+msgid ""
+"Stop turns the Q&A area on again. Once all sites are done, deactivate easyQ and delete it."
+msgstr "“停止移除”会重新开启问答区。所有站点处理完毕后，请停用并删除 easyQ。"
+
+#: includes/admin/class-help.php:453
+msgid ""
+"easyQ adds the columns Q&A level and Points to the list. The level says whether a user awaits approval or is blocked."
+msgstr "easyQ 在列表中添加了“问答等级”和“积分”列。等级会显示用户是否正在等待批准或已被禁止。"
+
+#: includes/admin/class-help.php:454
+msgid ""
+"Moderators find the views Awaiting approval and Blocked while there are such users, and the bulk actions Approve for Q&A, Block in Q&A and Unblock in Q&A. Moderators and users above them cannot be blocked."
+msgstr ""
+"当存在此类用户时，版主可看到“等待批准”和“已禁止”视图，以及批量操作“在问答中批准”、“在问答中禁止”和“在问答中解除禁止”。版主及更高等级的用户无法被禁止。"
+
+#: includes/admin/class-help.php:455
+msgid ""
+"The row action Q&A Level sets the level of a user, their levels in categories and their bonus points. The section “Questions and answers” of a profile also lets moderators confirm the email address of a user, approve or block them."
+msgstr ""
+"行操作“问答等级”可设置用户的等级、其在各分类中的等级以及奖励积分。在个人资料的“问题和回答”部分，版主还可以确认用户的邮箱地址、批准或禁止该用户。"
+
+#: includes/admin/class-help.php:474
+msgid ""
+"The settings of the Q&A area, grouped in tabs. Permissions say who may ask, answer, vote and moderate; the other tabs set how the pages look and how easyQ treats spam and data."
+msgstr "问答区的设置，按选项卡分组。权限决定谁可以提问、回答、投票和审核；其他选项卡设置页面的外观以及 easyQ 如何处理垃圾内容和数据。"
+
+#: includes/admin/class-help.php:475
+msgid ""
+"The levels of the roles and what happens to the data of users and of the plugin can be changed only by administrators of the site. A number outside its range is set to the nearest allowed value, with a notice; a setting someone else saved after you opened the page is overwritten, with a warning."
+msgstr ""
+"角色的等级以及用户数据和插件数据的处理方式只能由站点管理员更改。超出范围的数值会被设为最接近的允许值，并显示提示；如果在您打开页面后有其他人保存了设置，该设置会被覆盖，并显示警告。"
+
+#: includes/admin/class-help.php:476
+msgid ""
+"You must click the Save Changes button at the bottom of the screen for new settings to take effect."
+msgstr "调整完成后，记得点击页面下方“保存更改”按钮使设置生效。"
+
+#: includes/admin/class-help.php:483
+msgid ""
+"Address of the Q&A area is the part of the address below which all Q&A pages are. Organize questions by decides whether questions have tags, categories, both or neither."
+msgstr "“问答区的网址”是所有问答页面所在的网址部分。“问题的组织方式”决定问题使用标签、分类、两者兼有或都不使用。"
+
+#: includes/admin/class-help.php:484
+msgid ""
+"In read-only mode everybody can read, but only users who manage easyQ can post, vote or change anything."
+msgstr "在只读模式下，所有人都可以阅读，但只有管理 easyQ 的用户才能发帖、投票或更改任何内容。"
+
+#: includes/admin/class-help.php:485
+msgid ""
+"Q&A level of each role gives the users of a role a level; a higher level set for a user wins."
+msgstr "“各角色的问答等级”为某个角色的用户赋予一个等级；如果为用户单独设置了更高的等级，则以更高者为准。"
+
+#: includes/admin/class-help.php:486
+msgid ""
+"Data: when you erase the personal data of a user under Tools → Erase Personal Data, their posts are kept without their name, or deleted where nobody else replied. Deleting all Q&A data when the plugin is deleted removes the tables, settings and user data of easyQ."
+msgstr ""
+"数据：当您在“工具 → 抹除个人数据”中抹除某个用户的个人数据时，其帖子会被保留但不再显示其名称，或在无人回复时被删除。“删除插件时删除所有问答数据”会移除 easyQ 的数据表、设置和用户数据。"
+
+#: includes/admin/class-help.php:489
+msgid ""
+"Each permission says who may do something: anybody, registered users, users with a confirmed email address, approved users, or users from a level on, up to administrators. Each permission offers only the choices that fit it."
+msgstr ""
+"每项权限规定谁可以执行某项操作：任何人、注册用户、已确认邮箱地址的用户、已批准用户，或从某个等级起直至管理员的用户。每项权限只提供适用于它的选项。"
+
+#: includes/admin/class-help.php:490
+msgid ""
+"The choices with enough points need a number of points, which you enter beside them: users who have them count as registered, confirmed or approved users; users with fewer points need the level Expert."
+msgstr "带“积分足够”的选项需要一个积分数，在选项旁填写：拥有足够积分的用户视为注册用户、已确认用户或已批准用户；积分不足的用户需要“专家”等级。"
+
+#: includes/admin/class-help.php:491
+msgid ""
+"Levels count in the category of a post: a user who is an expert in a category is one for its questions. Blocked users and blocked IP addresses are refused, and so are users without a confirmed email address while one is required (Settings → Spam)."
+msgstr ""
+"等级按帖子所在分类计算：在某个分类中是专家的用户，对该分类的问题而言就是专家。被禁止的用户和已屏蔽的 IP 地址会被拒绝；当要求确认邮箱地址时（设置 → 垃圾内容），未确认邮箱地址的用户也会被拒绝。"
+
+#: includes/admin/class-help.php:492
+msgid ""
+"The permissions under Moderation decide who works on the Posts screen: who approves waiting posts, hides and shows posts, deletes hidden posts, and sees IP addresses and who voted or flagged."
+msgstr ""
+"“审核”下的权限决定谁在“帖子”页面上处理帖子：谁批准等待中的帖子、隐藏和重新显示帖子、删除已隐藏的帖子，以及查看 IP 地址和谁投票或举报。"
+
+#: includes/admin/class-help.php:495
+msgid ""
+"Sender address is the address the emails of easyQ come from. Address of the site owner gets the emails to the site owner; if it is empty, they go to the administration email address."
+msgstr "“发件人地址”是 easyQ 发送邮件所用的地址。“站点所有者的地址”接收发给站点所有者的邮件；如果留空，邮件将发送到管理员邮箱地址。"
+
+#: includes/admin/class-help.php:496
+msgid ""
+"Feedback turns on the feedback form. The note on privacy is shown below its field for the email address."
+msgstr "“反馈”开启反馈表单。隐私说明显示在其邮箱地址字段下方。"
+
+#: includes/admin/class-help.php:497
+msgid ""
+"Emails to the site owner tell about new questions, posts awaiting approval, flagged posts, from a number of flags and then again with every so many further flags, and new users. The texts of all emails are on the Email Templates screen."
+msgstr ""
+"发给站点所有者的邮件会通知新问题、等待批准的帖子、被举报的帖子（达到一定举报次数时通知，之后每增加一定次数再次通知）以及新用户。所有邮件的文本都在“邮件模板”页面上。"
+
+#: includes/admin/class-help.php:500
+msgid ""
+"Avatars: users may upload an avatar, which is stored at most at the size set here."
+msgstr "头像：用户可以上传头像，头像最大按此处设置的尺寸存储。"
+
+#: includes/admin/class-help.php:501
+msgid ""
+"Registration adds a text above the registration form of WordPress, a checkbox for the terms, whose consent is stored with its time and text, and usernames that cannot be registered."
+msgstr "“注册”可在 WordPress 注册表单上方添加一段文本、一个条款复选框（同意时会存储同意时间和条款文本），以及设置不能注册的用户名。"
+
+#: includes/admin/class-help.php:502
+msgid ""
+"The own text of the welcome email goes where its template has ###CUSTOM###."
+msgstr "欢迎邮件的自定义文本会插入其模板中 ###CUSTOM### 所在的位置。"
+
+#: includes/admin/class-help.php:503
+msgid ""
+"Walls and private messages: with the inbox, private messages are kept and users find them on their messages page; without it, they are only sent by email."
+msgstr "留言墙和私信：启用收件箱时，私信会被保存，用户可在其消息页面中找到；不启用时，私信只通过邮件发送。"
+
+#: includes/admin/class-help.php:504
+msgid ""
+"Notices show their text to visitors on their first visit until they close it, and to new users."
+msgstr "提示会向首次访问的访客显示其文本，直到访客将其关闭；也会向新用户显示。"
+
+#: includes/admin/class-help.php:507
+msgid ""
+"Questions, answers and comments: whether questions can be closed, whether users may answer their own questions or answer more than once, whether a related question can be asked from an answer, and on which posts comments are possible."
+msgstr "问题、回答和评论：问题是否可以关闭，用户是否可以回答自己的问题或多次回答，是否可以从回答中提出相关问题，以及哪些帖子可以评论。"
+
+#: includes/admin/class-help.php:508
+msgid ""
+"Authors: visitors may give a name with their posts, and the box for emails about replies can be ticked from the start. Categories: whether a question needs a category, and whether it may be asked in a category that has subcategories."
+msgstr "作者：访客可以在帖子中留下名称，接收回复邮件的复选框可以默认勾选。分类：问题是否必须选择分类，以及是否可以在含有子分类的分类中提问。"
+
+#: includes/admin/class-help.php:509
+msgid ""
+"Length and tags set the shortest and longest texts and the number of tags. While asking, similar questions and suggested tags help; their matching, from Widest to Narrowest, says how closely they must match."
+msgstr ""
+"“长度和标签”设置文本的最短和最长长度以及标签数量。提问时，相似问题和建议标签会提供帮助；其匹配程度从“最宽松”到“最严格”，决定需要多接近才算匹配。"
+
+#: includes/admin/class-help.php:510
+msgid ""
+"Texts above the forms are shown above the forms to ask, answer and comment. The extra field adds a field to the form to ask, and may show its answer on the question page."
+msgstr "“表单上方的文本”显示在提问、回答和评论表单的上方。“附加字段”在提问表单中添加一个字段，并可在问题页面上显示其填写内容。"
+
+#: includes/admin/class-help.php:513
+msgid ""
+"Addresses: how many characters of its title the address of a question takes. Views are counted without storing IP addresses; updating the hotness on views lets hot questions follow their views at once."
+msgstr "网址：问题的网址使用其标题的多少个字符。浏览次数的统计不会存储 IP 地址；浏览时更新热度可使热门问题立即反映其浏览次数。"
+
+#: includes/admin/class-help.php:514
+msgid ""
+"Voting: separate up and down votes show both numbers instead of their difference."
+msgstr "投票：分开显示赞成票和反对票时，会显示两个数字，而不是它们的差值。"
+
+#: includes/admin/class-help.php:515
+msgid ""
+"Answers and comments: the order of answers, when the answer form is shown, and from how many comments on only the last ones are shown, with a link to the earlier ones."
+msgstr "回答和评论：回答的排序、何时显示回答表单，以及评论达到多少条后只显示最后几条，并附有查看较早评论的链接。"
+
+#: includes/admin/class-help.php:516
+msgid ""
+"Search engines: the profiles of users can join the sitemaps of WordPress. Some blocks have options of their own that override these settings."
+msgstr "搜索引擎：用户的个人资料可以加入 WordPress 的站点地图。部分区块有自己的选项，会覆盖这些设置。"
+
+#: includes/admin/class-help.php:519
+msgid ""
+"Items per page sets the length of each list. Search with appears only when another search provider is installed."
+msgstr "“每页项目”设置每个列表的长度。“搜索方式”仅在安装了其他搜索提供程序时出现。"
+
+#: includes/admin/class-help.php:520
+msgid ""
+"Hot questions: the weights say how much the age of a question, the age of its last answer, its answers, votes and views count. Changed weights apply to a question the next time it is answered, voted on or viewed, and to all questions after Tools → Recount posts."
+msgstr ""
+"热门问题：权重决定问题的新旧程度、其最新回答的新旧程度、回答数、投票数和浏览次数各占多少比重。更改后的权重会在问题下次被回答、投票或浏览时生效，并在运行“工具 → 重新统计帖子”后应用于所有问题。"
+
+#: includes/admin/class-help.php:523
+msgid ""
+"Each switch turns one feed on or off; the pages of the Q&A area link to their feeds. Feed items sets how many items a feed has, at most 100, and whether they carry the full text."
+msgstr ""
+"每个开关开启或关闭一个 Feed；问答区的页面会链接到各自的 Feed。“Feed 条目”设置一个 Feed 包含的条目数（最多 100 条），以及是否包含全文。"
+
+#: includes/admin/class-help.php:526
+msgid ""
+"Users: new users can be asked to confirm their email address, and can be required to before they take part; permissions can then admit only confirmed users. New users can also need approval by a moderator, under Users → All Users."
+msgstr ""
+"用户：可以要求新用户确认邮箱地址，并可规定其必须确认后才能参与；这样权限就可以只允许已确认的用户。新用户也可以需要版主批准，批准在“用户 → 所有用户”中进行。"
+
+#: includes/admin/class-help.php:527
+msgid ""
+"Moderation: posts await approval when they come from visitors, from users awaiting approval, from users without a confirmed email address or from users with few points, as set here. Posts by experts and by users who may approve posts never wait. An edited post can wait again, and an approved post can get the time of its approval."
+msgstr ""
+"审核：根据此处的设置，来自访客、等待批准的用户、未确认邮箱地址的用户或积分较少的用户的帖子需要等待批准。专家和有权批准帖子的用户发布的帖子从不需要等待。编辑后的帖子可能需要再次等待批准，已批准的帖子可以使用其批准时间。"
+
+#: includes/admin/class-help.php:528
+msgid ""
+"Flags: a post is hidden on its own once it has the number of flags set here."
+msgstr "举报：帖子的举报次数达到此处设置的数量后会被自动隐藏。"
+
+#: includes/admin/class-help.php:529
+msgid ""
+"IP addresses: blocked addresses can read but not post or vote. Enter an address such as 192.0.2.1, a wildcard such as 192.0.2.*, or a range such as 192.0.2.1-192.0.2.50, separated by commas. Stored addresses can be shortened, and are deleted after the number of days set here."
+msgstr ""
+"IP 地址：已屏蔽的地址可以阅读，但不能发帖或投票。请输入地址（如 192.0.2.1）、通配符（如 192.0.2.*）或范围（如 192.0.2.1-192.0.2.50），以逗号分隔。存储的地址可以缩短，并会在此处设置的天数后删除。"
+
+#: includes/admin/class-help.php:530
+msgid ""
+"Rate limits: how often each IP address and each user may do something, per hour; the stricter of the two counts, and 0 blocks it. Posts on walls count as messages."
+msgstr "频率限制：每个 IP 地址和每位用户每小时可以执行某项操作的次数；以两者中更严格的为准，设为 0 则禁止该操作。留言墙上的留言计为消息。"
+
+#: includes/admin/class-help.php:533
+msgid ""
+"While the newsletter is on, users can subscribe on their account page and confirm it by email; the newsletter goes to confirmed subscribers only."
+msgstr "启用新闻通讯后，用户可以在其账户页面订阅并通过邮件确认；新闻通讯只发送给已确认的订阅者。"
+
+#: includes/admin/class-help.php:534
+msgid ""
+"Send a Test to Me sends the newsletter to your address. Start Sending sends it in batches, the number of emails per minute set here, until all subscribers have it; Cancel Sending stops it. Sending needs a subject and a text, below which a link to stop the newsletter is added."
+msgstr ""
+"“向我发送测试邮件”会将新闻通讯发送到您的地址。“开始发送”会按此处设置的每分钟邮件数分批发送，直至所有订阅者都收到；“取消发送”可停止发送。发送需要主题和正文，正文下方会添加退订新闻通讯的链接。"
+
+#: includes/admin/class-network-removal-screen.php:94
+#: includes/admin/class-network-removal-screen.php:183
+#: includes/admin/class-network-removal-screen.php:238
+msgid "Remove Q&A Data"
+msgstr "移除问答数据"
+
+#: includes/admin/class-network-removal-screen.php:156
 msgid "Sorry, you are not allowed to delete plugins for this site."
 msgstr "抱歉，您不能在此站点上删除插件。"
 
-#: includes/admin/class-network-removal-screen.php:197
+#: includes/admin/class-network-removal-screen.php:191
 msgid "All done! Now deactivate easyQ and delete it."
 msgstr "全部完成！现在请停用并删除 easyQ。"
 
-#: includes/admin/class-network-removal-screen.php:198
+#: includes/admin/class-network-removal-screen.php:192
 msgid "Go to Plugins"
 msgstr "前往插件"
 
-#: includes/admin/class-network-removal-screen.php:200
+#: includes/admin/class-network-removal-screen.php:194
 msgid ""
 "The removal has stopped before the last site. It goes on where it stopped."
 msgstr "移除在最后一个站点之前中断了。它将从中断处继续。"
 
-#: includes/admin/class-network-removal-screen.php:201
+#: includes/admin/class-network-removal-screen.php:195
 msgid "Go On"
 msgstr "继续"
 
-#: includes/admin/class-network-removal-screen.php:220
+#: includes/admin/class-network-removal-screen.php:214
 msgid "The removal has stopped. The Q&A area is on again."
 msgstr "移除已停止。问答区已重新开启。"
 
-#: includes/admin/class-network-removal-screen.php:228
+#: includes/admin/class-network-removal-screen.php:222
 msgid ""
 "Before you delete easyQ, remove its data here: the uninstall runs in one request, which a large network does not fit into. The removal goes through the sites five at a time, as the network is upgraded."
 msgstr "在删除 easyQ 之前，请在此移除其数据：卸载只在一次请求中运行，而大型网络无法在一次请求中完成。移除会随网络升级每次处理五个站点。"
 
-#: includes/admin/class-network-removal-screen.php:229
+#: includes/admin/class-network-removal-screen.php:223
 msgid ""
 "Only the sites whose administrators chose \"Delete data on uninstall\" lose their data; the other sites keep it. Once the removal starts, the Q&A area is off on every site of the network until you delete the plugin."
 msgstr "只有管理员选择了“卸载时删除数据”的站点才会丢失数据；其他站点会保留。移除一旦开始，网络中所有站点的问答区都将关闭，直至您删除插件。"
 
 #. translators: %s: number of sites.
-#: includes/admin/class-network-removal-screen.php:235
+#: includes/admin/class-network-removal-screen.php:229
 #, php-format
 msgid "Sites with tables of easyQ: %s."
 msgid_plural "Sites with tables of easyQ: %s."
 msgstr[0] "包含 easyQ 数据表的站点：%s。"
 
-#: includes/admin/class-network-removal-screen.php:263
+#: includes/admin/class-network-removal-screen.php:257
 msgid ""
 "If your browser does not start loading the next page automatically, click this link:"
 msgstr "若您的浏览器不自动加载下一页，请点击："
 
-#: includes/admin/class-network-removal-screen.php:265
+#: includes/admin/class-network-removal-screen.php:259
 msgid "Next Sites"
 msgstr "继续升级下一批站点"
 
-#: includes/admin/class-network-removal-screen.php:276
+#: includes/admin/class-network-removal-screen.php:270
 msgid "Keep easyQ"
 msgstr "保留 easyQ"
 
-#: includes/admin/class-network-removal-screen.php:277
+#: includes/admin/class-network-removal-screen.php:271
 msgid ""
 "Stopping turns the Q&A area on again. The sites whose data is removed start with an empty one."
 msgstr "停止后问答区将重新开启。数据已被移除的站点将从空的问答区重新开始。"
 
-#: includes/admin/class-network-removal-screen.php:281
+#: includes/admin/class-network-removal-screen.php:275
 msgid "Stop the Removal"
 msgstr "停止移除"
 
@@ -875,7 +1429,7 @@ msgstr "设置已保存。所有用户的积分已重新计算。"
 #: includes/admin/class-points-screen.php:103
 #: includes/admin/class-profile-screen.php:152
 #: includes/admin/class-q2a-guide.php:922
-#: includes/admin/class-users-screen.php:106
+#: includes/admin/class-users-screen.php:107
 #: includes/blocks/render/class-users-render.php:328
 #: includes/privacy/class-profile-data.php:76
 #: includes/settings/class-fields.php:117
@@ -889,95 +1443,85 @@ msgstr "积分"
 msgid "User Titles"
 msgstr "用户头衔"
 
-#: includes/admin/class-points-screen.php:123
-msgid ""
-"Users earn points for posting, for votes on their posts and for selected answers. Saving changed values recalculates the points of all users."
-msgstr "用户可通过发帖、帖子获得投票以及回答被选为最佳回答来获得积分。保存更改后的数值将重新计算所有用户的积分。"
-
-#: includes/admin/class-points-screen.php:140
-msgid ""
-"A user title is shown with the name of a user who reached its number of points, up to the next title. Users with a level of Expert or higher show their level instead."
-msgstr "用户达到某个头衔所需的积分后（直至下一个头衔），其名称旁会显示该头衔。等级为专家或更高的用户则显示其等级。"
-
-#: includes/admin/class-points-screen.php:160
-#: includes/admin/class-points-screen.php:167
+#: includes/admin/class-points-screen.php:146
+#: includes/admin/class-points-screen.php:153
 #: includes/settings/class-fields.php:99
 msgid "Posting"
 msgstr "发帖"
 
-#: includes/admin/class-points-screen.php:161
-#: includes/admin/class-points-screen.php:168
-#: includes/admin/class-points-screen.php:173
+#: includes/admin/class-points-screen.php:147
+#: includes/admin/class-points-screen.php:154
+#: includes/admin/class-points-screen.php:159
 #: includes/blocks/render/class-users-render.php:355
 #: src/editor/inspector.js:235
 msgid "Votes received"
 msgstr "获得的投票"
 
-#: includes/admin/class-points-screen.php:176
+#: includes/admin/class-points-screen.php:162
 #: includes/admin/class-settings-layout.php:239
 msgid "Voting"
 msgstr "投票"
 
-#: includes/admin/class-points-screen.php:177
+#: includes/admin/class-points-screen.php:163
 #: includes/blocks/render/class-users-render.php:352
 #: src/editor/inspector.js:234
 msgid "Votes given"
 msgstr "投出的投票"
 
-#: includes/admin/class-points-screen.php:180
+#: includes/admin/class-points-screen.php:166
 msgid "All users"
 msgstr "所有用户"
 
-#: includes/admin/class-points-screen.php:181
+#: includes/admin/class-points-screen.php:167
 msgid "Calculation"
 msgstr "计算"
 
-#: includes/admin/class-points-screen.php:229
+#: includes/admin/class-points-screen.php:215
 msgid "The default values are shown. Save the changes to use them."
 msgstr "当前显示的是默认值。保存更改后才会使用它们。"
 
-#: includes/admin/class-points-screen.php:231
+#: includes/admin/class-points-screen.php:217
 msgid ""
 "Users get these points for their activity. Saving recalculates the points of all users."
 msgstr "用户通过活动获得这些积分。保存后将重新计算所有用户的积分。"
 
-#: includes/admin/class-points-screen.php:237
+#: includes/admin/class-points-screen.php:223
 msgid "Save and Recalculate"
 msgstr "保存并重新计算"
 
-#: includes/admin/class-points-screen.php:241
+#: includes/admin/class-points-screen.php:227
 msgid "Show Default Values"
 msgstr "显示默认值"
 
-#: includes/admin/class-points-screen.php:266
+#: includes/admin/class-points-screen.php:252
 msgid ""
-"Users earn a title once they have the points needed. Users with a special level, such as Expert or Moderator, show their level instead. To remove a title, clear it."
-msgstr "用户获得所需积分后即可获得头衔。具有特殊等级（如专家或版主）的用户则显示其等级。要移除某个头衔，请将其清空。"
+"Users earn a title once they have the points needed. To remove a title, clear it."
+msgstr "用户获得所需积分后即可获得头衔。要移除头衔，请将其清空。"
 
-#: includes/admin/class-points-screen.php:273
-#: includes/admin/class-settings-screen.php:555
+#: includes/admin/class-points-screen.php:259
+#: includes/admin/class-settings-screen.php:547
 msgid "Points needed"
 msgstr "所需积分"
 
-#: includes/admin/class-points-screen.php:274
+#: includes/admin/class-points-screen.php:260
 #: includes/blocks/render/class-forms.php:679
 #: includes/privacy/class-post-data.php:91
 msgid "Title"
 msgstr "标题"
 
 #. translators: %d: row number.
-#: includes/admin/class-points-screen.php:283
+#: includes/admin/class-points-screen.php:269
 #, php-format
 msgid "Points needed for title %d"
 msgstr "头衔 %d 所需积分"
 
 #. translators: %d: row number.
-#: includes/admin/class-points-screen.php:287
+#: includes/admin/class-points-screen.php:273
 #, php-format
 msgid "Title %d"
 msgstr "头衔 %d"
 
-#: includes/admin/class-points-screen.php:293
+#: includes/admin/class-points-screen.php:279
 msgid "Save Titles"
 msgstr "保存头衔"
 
@@ -1178,7 +1722,7 @@ msgstr "评论"
 #. translators: 1: type of post, 2: start of its text.
 #. translators: 1: screen of easyQ, 2: name of the setting there.
 #: includes/admin/class-posts-list-table.php:373
-#: includes/admin/class-q2a-guide.php:1171
+#: includes/admin/class-q2a-guide.php:1172
 #, php-format
 msgid "%1$s: %2$s"
 msgstr "%1$s: %2$s"
@@ -1255,7 +1799,7 @@ msgid "View post %d"
 msgstr "查看帖子 %d"
 
 #: includes/admin/class-posts-screen.php:131
-#: includes/admin/class-posts-screen.php:372
+#: includes/admin/class-posts-screen.php:364
 msgid "Q&A Posts"
 msgstr "问答帖子"
 
@@ -1273,96 +1817,91 @@ msgid_plural "%s Q&A posts awaiting approval"
 msgstr[0] "%s 个问答帖子等待批准"
 
 #: includes/admin/class-posts-screen.php:214
-msgid ""
-"Moderate the questions, answers and comments of the Q&A area: approve or reject what waits, look at flagged posts, hide, show again or delete. The views filter by status, the search finds words in titles and texts."
-msgstr "审核问答区的问题、回答和评论：批准或拒绝待审内容，查看被举报的帖子，隐藏、重新显示或删除帖子。视图按状态筛选，搜索可在标题和正文中查找词语。"
-
-#: includes/admin/class-posts-screen.php:222
 msgid "Filter posts list"
 msgstr "筛选帖子列表"
 
-#: includes/admin/class-posts-screen.php:223
+#: includes/admin/class-posts-screen.php:215
 msgid "Posts list navigation"
 msgstr "帖子列表导航"
 
-#: includes/admin/class-posts-screen.php:224
+#: includes/admin/class-posts-screen.php:216
 msgid "Posts list"
 msgstr "帖子列表"
 
-#: includes/admin/class-posts-screen.php:392
+#: includes/admin/class-posts-screen.php:384
 msgid "Search Posts"
 msgstr "搜索帖子"
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:411
+#: includes/admin/class-posts-screen.php:403
 #, php-format
 msgid "%s post approved."
 msgid_plural "%s posts approved."
 msgstr[0] "已批准 %s 个帖子。"
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:413
+#: includes/admin/class-posts-screen.php:405
 #, php-format
 msgid "%s post rejected."
 msgid_plural "%s posts rejected."
 msgstr[0] "已拒绝 %s 个帖子。"
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:415
+#: includes/admin/class-posts-screen.php:407
 #, php-format
 msgid "Flags cleared from %s post."
 msgid_plural "Flags cleared from %s posts."
 msgstr[0] "已清除 %s 个帖子的举报。"
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:417
+#: includes/admin/class-posts-screen.php:409
 #, php-format
 msgid "%s post hidden."
 msgid_plural "%s posts hidden."
 msgstr[0] "已隐藏 %s 个帖子。"
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:419
+#: includes/admin/class-posts-screen.php:411
 #, php-format
 msgid "%s post shown again."
 msgid_plural "%s posts shown again."
 msgstr[0] "已重新显示 %s 个帖子。"
 
 #. translators: %s: number of questions.
-#: includes/admin/class-posts-screen.php:421
+#: includes/admin/class-posts-screen.php:413
 #, php-format
 msgid "%s question reopened."
 msgid_plural "%s questions reopened."
 msgstr[0] "已重新开放 %s 个问题。"
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:423
+#: includes/admin/class-posts-screen.php:415
 #, php-format
 msgid "%s post deleted permanently."
 msgid_plural "%s posts deleted permanently."
 msgstr[0] "已永久删除 %s 个帖子。"
 
-#: includes/admin/class-posts-screen.php:424
+#: includes/admin/class-posts-screen.php:416
 msgid "The IP address is blocked."
 msgstr "该 IP 地址已被屏蔽。"
 
-#: includes/admin/class-posts-screen.php:425
+#: includes/admin/class-posts-screen.php:417
 msgid "The IP address is no longer blocked."
 msgstr "该 IP 地址已解除屏蔽。"
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:427
+#: includes/admin/class-posts-screen.php:419
 #, php-format
 msgid "%s post from this IP address hidden."
 msgid_plural "%s posts from this IP address hidden."
 msgstr[0] "已隐藏来自此 IP 地址的 %s 个帖子。"
 
-#: includes/admin/class-posts-screen.php:428
+#: includes/admin/class-posts-screen.php:420
 msgid "The action could not be carried out."
 msgstr "无法执行该操作。"
 
 #. translators: %s: number of posts.
-#: includes/admin/class-posts-screen.php:448
+#: includes/admin/class-posts-screen.php:440
 #, php-format
 msgid ""
 "%s post could not be changed, for example because it changed in the meantime or you may not do this there."
@@ -1371,30 +1910,30 @@ msgid_plural ""
 msgstr[0] "有 %s 个帖子无法更改，例如因为它们在此期间已被更改，或者您无权在此执行该操作。"
 
 #. translators: %s: IP address.
-#: includes/admin/class-posts-screen.php:479
+#: includes/admin/class-posts-screen.php:471
 #, php-format
 msgid "IP address %s"
 msgstr "IP 地址 %s"
 
-#: includes/admin/class-posts-screen.php:483
+#: includes/admin/class-posts-screen.php:475
 msgid "This address is not blocked."
 msgstr "此地址未被屏蔽。"
 
 #. translators: %s: blocking rules.
-#: includes/admin/class-posts-screen.php:485
+#: includes/admin/class-posts-screen.php:477
 #, php-format
 msgid "This address is blocked by: %s"
 msgstr "此地址被以下规则屏蔽：%s"
 
-#: includes/admin/class-posts-screen.php:495
+#: includes/admin/class-posts-screen.php:487
 msgid "Block this IP address"
 msgstr "屏蔽此 IP 地址"
 
-#: includes/admin/class-posts-screen.php:497
+#: includes/admin/class-posts-screen.php:489
 msgid "Unblock this IP address"
 msgstr "解除屏蔽此 IP 地址"
 
-#: includes/admin/class-posts-screen.php:499
+#: includes/admin/class-posts-screen.php:491
 msgid "Hide all posts from this IP address"
 msgstr "隐藏来自此 IP 地址的所有帖子"
 
@@ -3084,7 +3623,7 @@ msgstr "easyQ → 帖子（从某个 IP 地址打开）"
 
 #: includes/admin/class-q2a-guide.php:924
 #: includes/admin/class-user-fields-screen.php:100
-#: includes/admin/class-user-fields-screen.php:320
+#: includes/admin/class-user-fields-screen.php:312
 msgid "User Fields"
 msgstr "用户字段"
 
@@ -3262,22 +3801,22 @@ msgstr "Question2Answer 的管理页面在 WordPress 中的位置："
 msgid "The admin of Question2Answer had this here: %s."
 msgstr "在 Question2Answer 管理后台中，这些内容位于：%s。"
 
-#: includes/admin/class-q2a-guide.php:1128
+#: includes/admin/class-q2a-guide.php:1129
 msgid "Question2Answer had no admin page for this."
 msgstr "Question2Answer 没有对应的管理页面。"
 
 #. translators: 1: name in Question2Answer, 2: where it is now.
-#: includes/admin/class-q2a-guide.php:1146
+#: includes/admin/class-q2a-guide.php:1147
 #, php-format
 msgid "%1$s → %2$s"
 msgstr "%1$s → %2$s"
 
-#: includes/admin/class-q2a-guide.php:1167
+#: includes/admin/class-q2a-guide.php:1168
 msgid "Search with, once a plugin adds another search provider"
 msgstr "搜索方式（在插件添加其他搜索提供程序后显示）"
 
 #. translators: 1: name of a block, 2: name of its setting.
-#: includes/admin/class-q2a-guide.php:1178
+#: includes/admin/class-q2a-guide.php:1179
 #, php-format
 msgid "Block “%1$s” in Appearance → Editor: %2$s"
 msgstr "外观 → 编辑中的“%1$s”区块：%2$s"
@@ -3592,52 +4131,47 @@ msgstr "每个 IP 地址或用户每小时可执行某项操作的次数；0 表
 msgid "Q&A Settings"
 msgstr "问答设置"
 
-#: includes/admin/class-settings-screen.php:84
-msgid ""
-"The settings of the Q&A area, grouped in tabs. Permissions say who may ask, answer, vote and moderate; the other tabs set how the pages look and how easyQ treats spam and data."
-msgstr "问答区的设置，按选项卡分组。权限决定谁可以提问、回答、投票和审核；其他选项卡设置页面的外观以及 easyQ 如何处理垃圾内容和数据。"
-
-#: includes/admin/class-settings-screen.php:213
+#: includes/admin/class-settings-screen.php:205
 msgid "Settings sections"
 msgstr "设置分区"
 
-#: includes/admin/class-settings-screen.php:258
+#: includes/admin/class-settings-screen.php:250
 msgid "The newsletter is being sent."
 msgstr "新闻通讯正在发送。"
 
-#: includes/admin/class-settings-screen.php:259
+#: includes/admin/class-settings-screen.php:251
 msgid "Sending was cancelled."
 msgstr "发送已取消。"
 
-#: includes/admin/class-settings-screen.php:260
+#: includes/admin/class-settings-screen.php:252
 msgid "The test email was sent to you."
 msgstr "测试邮件已发送给您。"
 
-#: includes/admin/class-settings-screen.php:266
+#: includes/admin/class-settings-screen.php:258
 msgid "Send the newsletter"
 msgstr "发送新闻通讯"
 
 #. translators: 1: users handled, 2: all users who get it.
-#: includes/admin/class-settings-screen.php:279
+#: includes/admin/class-settings-screen.php:271
 #, php-format
 msgid "Sending: %1$s of %2$s user."
 msgid_plural "Sending: %1$s of %2$s users."
 msgstr[0] "正在发送：已完成 %1$s / 共 %2$s 位用户。"
 
-#: includes/admin/class-settings-screen.php:280
+#: includes/admin/class-settings-screen.php:272
 msgid ""
 "The newsletter goes to the users who subscribed on their account page and confirmed it by email."
 msgstr "新闻通讯将发送给在账户页面订阅并已通过邮件确认的用户。"
 
-#: includes/admin/class-settings-screen.php:292
+#: includes/admin/class-settings-screen.php:284
 msgid "Send a Test to Me"
 msgstr "向我发送测试邮件"
 
-#: includes/admin/class-settings-screen.php:294
+#: includes/admin/class-settings-screen.php:286
 msgid "Cancel Sending"
 msgstr "取消发送"
 
-#: includes/admin/class-settings-screen.php:296
+#: includes/admin/class-settings-screen.php:288
 msgid "Start Sending"
 msgstr "开始发送"
 
@@ -3645,40 +4179,35 @@ msgstr "开始发送"
 msgid "Q&A Tools"
 msgstr "问答工具"
 
-#: includes/admin/class-tools-screen.php:134
-msgid ""
-"Recalculate counts, points and the search index after an import or a change of settings. Each tool runs in batches until it is done."
-msgstr "在导入或更改设置后，重新计算计数、积分和搜索索引。每个工具会分批运行直至完成。"
-
-#: includes/admin/class-tools-screen.php:184
+#: includes/admin/class-tools-screen.php:176
 msgid "Sorry, you are not allowed to run the tools."
 msgstr "抱歉，您不能运行这些工具。"
 
 #. translators: %s: name of a tool.
-#: includes/admin/class-tools-screen.php:238
+#: includes/admin/class-tools-screen.php:230
 #, php-format
 msgid "Finished: %s."
 msgstr "已完成：%s。"
 
-#: includes/admin/class-tools-screen.php:248
+#: includes/admin/class-tools-screen.php:240
 msgid ""
 "These tools recalculate stored values and clean up the database. They can take a while on large sites; keep this page open until they are done."
 msgstr "这些工具会重新计算存储的数值并清理数据库。在大型站点上可能需要一些时间；请保持此页面打开，直到完成。"
 
-#: includes/admin/class-tools-screen.php:293
+#: includes/admin/class-tools-screen.php:285
 msgid "I understand that the posts are deleted for good."
 msgstr "我了解这些帖子将被永久删除。"
 
-#: includes/admin/class-tools-screen.php:304
+#: includes/admin/class-tools-screen.php:296
 msgid "Run"
 msgstr "运行"
 
-#: includes/admin/class-tools-screen.php:304
+#: includes/admin/class-tools-screen.php:296
 msgid "Continue"
 msgstr "继续"
 
 #. translators: 1: number of the step, 2: number of steps, 3: items done, 4: items in the step.
-#: includes/admin/class-tools-screen.php:321
+#: includes/admin/class-tools-screen.php:313
 #: src/tools/index.js:35
 #, php-format, js-format
 msgid "Step %1$d of %2$d: %3$s of %4$s done."
@@ -3697,26 +4226,26 @@ msgid "Web address"
 msgstr "网址"
 
 #: includes/admin/class-user-fields-list-table.php:91
-#: includes/admin/class-user-fields-screen.php:341
-#: includes/admin/class-user-fields-screen.php:420
+#: includes/admin/class-user-fields-screen.php:333
+#: includes/admin/class-user-fields-screen.php:412
 #: src/editor/inspector.js:72
 msgid "Label"
 msgstr "标签"
 
 #: includes/admin/class-user-fields-list-table.php:93
-#: includes/admin/class-user-fields-screen.php:347
-#: includes/admin/class-user-fields-screen.php:428
+#: includes/admin/class-user-fields-screen.php:339
+#: includes/admin/class-user-fields-screen.php:420
 msgid "Type"
 msgstr "类型"
 
 #: includes/admin/class-user-fields-list-table.php:94
-#: includes/admin/class-user-fields-screen.php:350
-#: includes/admin/class-user-fields-screen.php:432
+#: includes/admin/class-user-fields-screen.php:342
+#: includes/admin/class-user-fields-screen.php:424
 msgid "Visible to"
 msgstr "可见范围"
 
 #: includes/admin/class-user-fields-list-table.php:95
-#: includes/admin/class-user-fields-screen.php:439
+#: includes/admin/class-user-fields-screen.php:431
 msgid "Registration form"
 msgstr "注册表单"
 
@@ -3737,112 +4266,107 @@ msgid "No"
 msgstr "否"
 
 #: includes/admin/class-user-fields-screen.php:146
-msgid ""
-"Fields that users fill in on their profile, and optionally when they register. Who sees a field is set for each field."
-msgstr "用户在个人资料中填写的字段，也可在注册时填写。每个字段可单独设置谁能看到。"
-
-#: includes/admin/class-user-fields-screen.php:154
 msgid "Filter user fields list"
 msgstr "筛选用户字段列表"
 
-#: includes/admin/class-user-fields-screen.php:155
+#: includes/admin/class-user-fields-screen.php:147
 msgid "User fields list navigation"
 msgstr "用户字段列表导航"
 
-#: includes/admin/class-user-fields-screen.php:156
+#: includes/admin/class-user-fields-screen.php:148
 msgid "User fields list"
 msgstr "用户字段列表"
 
-#: includes/admin/class-user-fields-screen.php:191
-#: includes/admin/class-user-fields-screen.php:207
+#: includes/admin/class-user-fields-screen.php:183
+#: includes/admin/class-user-fields-screen.php:199
 msgid "Sorry, you are not allowed to manage the user fields."
 msgstr "抱歉，您不能管理用户字段。"
 
-#: includes/admin/class-user-fields-screen.php:327
+#: includes/admin/class-user-fields-screen.php:319
 msgid ""
 "Users fill in these fields in their profile. Name, email address, website and biography come from the WordPress profile."
 msgstr "用户在个人资料中填写这些字段。名称、邮箱地址、网站和个人说明来自 WordPress 个人资料。"
 
-#: includes/admin/class-user-fields-screen.php:331
+#: includes/admin/class-user-fields-screen.php:323
 msgid "Search User Fields"
 msgstr "搜索用户字段"
 
-#: includes/admin/class-user-fields-screen.php:335
-#: includes/admin/class-user-fields-screen.php:355
+#: includes/admin/class-user-fields-screen.php:327
+#: includes/admin/class-user-fields-screen.php:347
 msgid "Add User Field"
 msgstr "添加用户字段"
 
-#: includes/admin/class-user-fields-screen.php:345
+#: includes/admin/class-user-fields-screen.php:337
 msgid ""
 "Lowercase letters, digits, hyphens and underscores; derived from the label if left empty. It cannot change later."
 msgstr "小写字母、数字、连字符和下划线；如留空，将根据标签生成。之后无法更改。"
 
-#: includes/admin/class-user-fields-screen.php:377
+#: includes/admin/class-user-fields-screen.php:369
 msgid "Delete User Fields"
 msgstr "删除用户字段"
 
-#: includes/admin/class-user-fields-screen.php:379
+#: includes/admin/class-user-fields-screen.php:371
 msgid "You have chosen this field for deletion:"
 msgid_plural "You have chosen these fields for deletion:"
 msgstr[0] "您已选择删除以下字段："
 
-#: includes/admin/class-user-fields-screen.php:389
-#: includes/admin/class-user-fields-screen.php:446
+#: includes/admin/class-user-fields-screen.php:381
+#: includes/admin/class-user-fields-screen.php:438
 msgid "Deleting the field also deletes what users entered in it."
 msgid_plural "Deleting the fields also deletes what users entered in them."
 msgstr[0] "删除字段也会删除用户在其中填写的内容。"
 
-#: includes/admin/class-user-fields-screen.php:390
-#: includes/admin/class-user-fields-screen.php:451
+#: includes/admin/class-user-fields-screen.php:382
+#: includes/admin/class-user-fields-screen.php:443
 msgid "I understand that the field and its values are deleted for good."
 msgid_plural "I understand that the fields and their values are deleted for good."
 msgstr[0] "我了解该字段及其值将被永久删除。"
 
-#: includes/admin/class-user-fields-screen.php:409
+#: includes/admin/class-user-fields-screen.php:401
 msgid "Edit User Field"
 msgstr "编辑用户字段"
 
-#: includes/admin/class-user-fields-screen.php:411
+#: includes/admin/class-user-fields-screen.php:403
 msgid "← Back to User Fields"
 msgstr "← 返回用户字段"
 
+#: includes/admin/class-user-fields-screen.php:437
 #: includes/admin/class-user-fields-screen.php:445
-#: includes/admin/class-user-fields-screen.php:453
 msgid "Delete User Field"
 msgstr "删除用户字段"
 
-#: includes/admin/class-user-fields-screen.php:504
+#: includes/admin/class-user-fields-screen.php:496
 msgid "User field added."
 msgstr "用户字段已添加。"
 
-#: includes/admin/class-user-fields-screen.php:505
+#: includes/admin/class-user-fields-screen.php:497
 msgid "User field saved."
 msgstr "用户字段已保存。"
 
-#: includes/admin/class-user-fields-screen.php:506
+#: includes/admin/class-user-fields-screen.php:498
 msgid "User field deleted."
 msgstr "用户字段已删除。"
 
-#: includes/admin/class-user-fields-screen.php:508
+#: includes/admin/class-user-fields-screen.php:500
 msgid "User fields deleted."
 msgstr "用户字段已删除。"
 
-#: includes/admin/class-user-fields-screen.php:509
+#: includes/admin/class-user-fields-screen.php:501
 #: includes/users/class-user-fields.php:159
 msgid "The field does not exist."
 msgstr "该字段不存在。"
 
-#: includes/admin/class-user-fields-screen.php:523
+#: includes/admin/class-user-fields-screen.php:515
 msgid "The field could not be saved. Please correct the marked fields."
 msgstr "无法保存字段。请更正标记的字段。"
 
-#: includes/admin/class-user-fields-screen.php:609
+#: includes/admin/class-user-fields-screen.php:601
 msgid "Show on the registration form"
 msgstr "在注册表单中显示"
 
 #: includes/admin/class-user-levels-screen.php:68
 #: includes/admin/class-user-levels-screen.php:133
-#: includes/admin/class-user-levels-screen.php:178
+#: includes/admin/class-user-levels-screen.php:170
 msgid "Q&A Level"
 msgstr "问答等级"
 
@@ -3853,12 +4377,6 @@ msgid "Change the Q&A level of %s"
 msgstr "更改 %s 的问答等级"
 
 #: includes/admin/class-user-levels-screen.php:162
-msgid ""
-"The level of a user in the Q&A area, their levels in categories and their bonus points. A level in a category also applies to its subcategories. You can give levels up to your own, not to yourself, as you change roles on the users list."
-msgstr ""
-"用户在问答区的等级、在各分类中的等级以及奖励积分。分类中的等级同样适用于其子分类。与在用户列表中更改角色一样，您可以授予不高于您自己的等级，但不能授予您自己。"
-
-#: includes/admin/class-user-levels-screen.php:170
 #: includes/rest/class-rest-errors.php:91
 #: includes/rest/class-rest-errors.php:92
 #: includes/rest/class-users-controller.php:355
@@ -3866,78 +4384,78 @@ msgid "Sorry, you are not allowed to edit this user."
 msgstr "抱歉，您不能编辑此用户。"
 
 #. translators: %s: user name.
-#: includes/admin/class-user-levels-screen.php:233
+#: includes/admin/class-user-levels-screen.php:225
 #, php-format
 msgid "Q&A Level of %s"
 msgstr "%s 的问答等级"
 
-#: includes/admin/class-user-levels-screen.php:239
+#: includes/admin/class-user-levels-screen.php:231
 msgid "User updated."
 msgstr "已更新用户。"
 
-#: includes/admin/class-user-levels-screen.php:247
+#: includes/admin/class-user-levels-screen.php:239
 msgid "← Go to Users"
 msgstr "← 前往用户"
 
-#: includes/admin/class-user-levels-screen.php:253
+#: includes/admin/class-user-levels-screen.php:245
 msgid "Update User"
 msgstr "更新用户"
 
-#: includes/admin/class-users-screen.php:105
+#: includes/admin/class-users-screen.php:106
 #: includes/privacy/class-profile-data.php:83
 msgid "Q&A level"
 msgstr "问答等级"
 
-#: includes/admin/class-users-screen.php:140
+#: includes/admin/class-users-screen.php:141
 msgid "awaiting approval"
 msgstr "等待批准"
 
-#: includes/admin/class-users-screen.php:143
+#: includes/admin/class-users-screen.php:144
 msgid "blocked"
 msgstr "已禁止"
 
-#: includes/admin/class-users-screen.php:188
+#: includes/admin/class-users-screen.php:189
 #: includes/privacy/class-profile-data.php:99
 msgid "Awaiting approval"
 msgstr "等待批准"
 
-#: includes/admin/class-users-screen.php:189
+#: includes/admin/class-users-screen.php:190
 #: includes/privacy/class-profile-data.php:98
 msgid "Blocked"
 msgstr "已禁止"
 
-#: includes/admin/class-users-screen.php:270
+#: includes/admin/class-users-screen.php:271
 msgid "Approve for Q&A"
 msgstr "在问答中批准"
 
-#: includes/admin/class-users-screen.php:271
+#: includes/admin/class-users-screen.php:272
 msgid "Block in Q&A"
 msgstr "在问答中禁止"
 
-#: includes/admin/class-users-screen.php:272
+#: includes/admin/class-users-screen.php:273
 msgid "Unblock in Q&A"
 msgstr "在问答中解除禁止"
 
-#: includes/admin/class-users-screen.php:302
+#: includes/admin/class-users-screen.php:303
 msgid "Sorry, you are not allowed to moderate users."
 msgstr "抱歉，您不能审核用户。"
 
 #. translators: %s: number of users.
-#: includes/admin/class-users-screen.php:366
+#: includes/admin/class-users-screen.php:367
 #, php-format
 msgid "%s user approved."
 msgid_plural "%s users approved."
 msgstr[0] "已批准 %s 位用户。"
 
 #. translators: %s: number of users.
-#: includes/admin/class-users-screen.php:368
+#: includes/admin/class-users-screen.php:369
 #, php-format
 msgid "%s user blocked."
 msgid_plural "%s users blocked."
 msgstr[0] "已禁止 %s 位用户。"
 
 #. translators: %s: number of users.
-#: includes/admin/class-users-screen.php:370
+#: includes/admin/class-users-screen.php:371
 #, php-format
 msgid "%s user unblocked."
 msgid_plural "%s users unblocked."
