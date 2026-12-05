@@ -19,6 +19,7 @@
 			"text": true,
 			"background": true,
 			"link": true,
+			"heading": true,
 			"gradients": true,
 			"__experimentalDefaultControls": {
 				"background": true,
@@ -34,6 +35,7 @@
 		"typography": {
 			"fontSize": true,
 			"lineHeight": true,
+			"textAlign": true,
 			"__experimentalFontFamily": true,
 			"__experimentalFontWeight": true,
 			"__experimentalFontStyle": true,

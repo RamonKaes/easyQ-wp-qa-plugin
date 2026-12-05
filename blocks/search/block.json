@@ -43,6 +43,11 @@
 	"supports": {
 		"anchor": true,
 		"html": false,
+		"align": [
+			"left",
+			"center",
+			"right"
+		],
 		"color": {
 			"text": true,
 			"background": true,

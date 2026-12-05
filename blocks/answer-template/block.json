@@ -24,10 +24,7 @@
 	"supports": {
 		"anchor": true,
 		"html": false,
-		"align": [
-			"wide",
-			"full"
-		],
+		"align": true,
 		"color": {
 			"text": true,
 			"background": true,

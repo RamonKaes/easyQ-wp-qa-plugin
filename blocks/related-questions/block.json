@@ -35,6 +35,7 @@
 	"supports": {
 		"anchor": true,
 		"html": false,
+		"align": true,
 		"color": {
 			"text": true,
 			"background": true,

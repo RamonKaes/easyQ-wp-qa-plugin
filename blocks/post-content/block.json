@@ -25,6 +25,7 @@
 			"text": true,
 			"background": true,
 			"link": true,
+			"heading": true,
 			"gradients": true,
 			"__experimentalDefaultControls": {
 				"background": true,
@@ -59,7 +60,19 @@
 		},
 		"spacing": {
 			"margin": true,
-			"padding": true
+			"padding": true,
+			"blockGap": true
+		},
+		"dimensions": {
+			"minHeight": true
+		},
+		"background": {
+			"backgroundImage": true,
+			"backgroundSize": true,
+			"gradient": true,
+			"__experimentalDefaultControls": {
+				"backgroundImage": true
+			}
 		},
 		"layout": true,
 		"interactivity": true

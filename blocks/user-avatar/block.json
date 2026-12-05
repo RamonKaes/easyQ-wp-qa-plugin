@@ -35,6 +35,11 @@
 	"usesContext": [
 		"easyq/userId"
 	],
+	"selectors": {
+		"filter": {
+			"duotone": ".wp-block-easyq-user-avatar img"
+		}
+	},
 	"supports": {
 		"anchor": true,
 		"html": false,
@@ -76,6 +81,9 @@
 		"spacing": {
 			"margin": true,
 			"padding": true
+		},
+		"filter": {
+			"duotone": true
 		},
 		"interactivity": {
 			"clientNavigation": true

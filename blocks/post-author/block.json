@@ -39,6 +39,11 @@
 	"usesContext": [
 		"easyq/postId"
 	],
+	"selectors": {
+		"filter": {
+			"duotone": ".wp-block-easyq-post-author .wp-block-avatar img"
+		}
+	},
 	"supports": {
 		"anchor": true,
 		"html": false,
@@ -82,6 +87,9 @@
 			"margin": true,
 			"padding": true,
 			"blockGap": true
+		},
+		"filter": {
+			"duotone": true
 		},
 		"layout": {
 			"default": {

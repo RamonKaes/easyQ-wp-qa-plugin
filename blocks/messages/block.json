@@ -27,10 +27,15 @@
 	"supports": {
 		"anchor": true,
 		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
 		"color": {
 			"text": true,
 			"background": true,
 			"link": true,
+			"heading": true,
 			"gradients": true,
 			"__experimentalDefaultControls": {
 				"background": true,

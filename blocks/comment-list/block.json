@@ -43,6 +43,7 @@
 			"text": true,
 			"background": true,
 			"link": true,
+			"heading": true,
 			"gradients": true,
 			"__experimentalDefaultControls": {
 				"background": true,
