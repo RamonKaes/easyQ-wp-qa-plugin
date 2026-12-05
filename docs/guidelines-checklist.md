@@ -299,3 +299,31 @@ What the rows marked **Met** in the chapter above rest on. Core is WordPress 7.1
 
 Not checked against a source in this round: the editor with a screen reader, right to
 left, and the rule sets for widgets of classic themes.
+
+
+## Admin design (2026-12-05)
+
+Checked on 2026-12-05 against the core screens of WordPress 7.1.4 (`wp-admin/*.php`,
+`common.css`, `forms.css`, `list-tables.css`), the Plugin Handbook (Administration Menus,
+Settings API, Admin Notices), the Button guidelines of `@wordpress/components`, the
+Accessibility Coding Standards and the Detailed Plugin Guidelines, on every screen of
+easyQ, each settings tab, the users list and the profile screen, at 1280 and 600 pixels
+(screenshots before and after in the notes of the session, outside the repository).
+
+| Rule | Status | Where and evidence |
+| --- | --- | --- |
+| Top-level menu: position, icon, capability | Met | Position 26 after Comments (25), `dashicons-format-chat`, `easyq_moderate`/`easyq_manage` (`Admin_Capabilities_Test::test_every_menu_entry_asks_for_a_capability_of_easyq`); the icon row above stays Kept |
+| Page header: `<h1>` in `wrap`; list screens `h1.wp-heading-inline` and `hr.wp-header-end` | Met (F-280) | As `edit-tags.php`, `edit-comments.php`, `options-general.php`; `Admin_Capabilities_Test::test_every_list_screen_has_the_header_of_core_and_marks_required_fields_as_core` |
+| One primary button per screen | Met (F-330; `Admin_Design_Test::test_each_screen_has_at_most_one_primary_button`) | "Each layout should contain a single prominently-placed primary button" (Button, `@wordpress/components`); core's settings screens have one, `submit_button()`. The newsletter buttons are secondary beside "Save Changes" |
+| Button labels in title case | Met (F-331; `Admin_Design_Test::test_every_button_of_the_screens_is_labeled_in_title_case_as_core_labels_its_buttons`) | As core's buttons: "Save Changes" (`submit_button()`), "Update User" (`user-edit.php`), "Download Export File" (`export.php`), "Send Request" (`erase-personal-data.php`) |
+| Empty lists worded as core's | Met (F-332; `Categories_Screen_Test::test_the_list_says_when_there_is_no_category_and_the_move_page_names_questions_without_one`, `Users_Admin_Screens_Test::test_the_list_of_fields_says_when_there_is_none`) | "No categories found." as the label `not_found` of core's categories (`wp-includes/class-wp-taxonomy.php`, `get_default_labels()`), "No user fields found." and "No posts found." in the same words |
+| Result notices: success or error, dismissible; persistent warnings not | Met (F-333; `Admin_Design_Test::test_the_result_of_a_newsletter_action_is_a_dismissible_notice_of_its_kind`) | `wp_admin_notice()` with `dismissible` as `edit-comments.php` (line 425) and `edit-tags.php` (line 361); the warning about questions without a category stays until they are moved |
+| Settings: `form-table`, `nav-tab-wrapper` with `aria-current`, fieldsets with hidden legends, `p.description` tied with `aria-describedby`, widths `small-text`/`regular-text`/`large-text` | Met | `Admin\Settings_Screen`; `Settings_Test`, axe in `settings.spec.js` |
+| Help tabs and help sidebar as core's screens | Met | Overview and "Coming from Question2Answer" on every screen and settings tab (`Admin\Q2A_Guide`), sidebar of core (`Admin\Help`); `Admin_Capabilities_Test`, `Q2A_Guide_Test` |
+| Confirmation of what cannot be undone | Met | A required checkbox beside the button, as core's `ms-delete-site.php` ("I'm sure I want to permanently delete my site"): deleting a category, a user field and the hidden posts |
+| Responsive at 782 pixels, colors of the admin color scheme, Dashicons | Met | Only core classes and no stylesheet of easyQ (`Admin_Capabilities_Test::test_the_admin_markup_brings_no_style_of_its_own`, `test_no_rendered_admin_screen_brings_a_style_of_its_own`); the screenshots at 600 pixels show core's mobile list tables and forms |
+| No hijacking of the admin, no ads, notices limited | Met | Detailed Plugin Guidelines 11: no notice outside the screens of easyQ, no upsell, no dashboard notice; the dashboard widget only for moderators |
+| List screens: search and bulk actions as core's | Open (F-334) | The categories and user fields lists have neither, unlike `edit-tags.php` (`search_box()`, bulk action Delete) |
+
+Not checked in this round: the screens right to left and with a screen reader; the
+screenshots show the left-to-right layout only.

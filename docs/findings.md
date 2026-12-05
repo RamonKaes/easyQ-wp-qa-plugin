@@ -21,7 +21,7 @@ for good. The rules of the reviews and the matrix the findings refer to are in
   measurement or a reading that shows the opposite, never because an attempt to
   reproduce it failed.
 
-The next free number is F-334.
+The next free number is F-336.
 
 ## Open
 
@@ -36,8 +36,8 @@ with a reason.
 
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
-
-None since 2026-12-03: F-315 went to the ledger on the owner's word.
+| F-335 | should | `docs/feature-mapping.md` marks the editor and captcha modules of Question2Answer as ported (**P**, sections 5.8, 5.11 and 9), but easyQ 1.0.0 has no registry for either; the options `editor_for_*` and `captcha_*` have no field. The guide says "Not in this version"; the mapping needs the owner's word whether they become **X** (deferred) | G × Docs | Guide "Coming from Question2Answer", 2026-12-05 | `Docs_Test` checks paths and class names of the documents, not whether a **P** row has code; `Q2A_Guide_Test` now names both as dropped |
+| F-334 | low | The lists of categories and user fields have no search box and no bulk actions, unlike core's terms screen (`wp-admin/edit-tags.php` line 374 `search_box()`, `WP_Terms_List_Table::get_bulk_actions()` with Delete); deleting a category also asks where its questions go, which a bulk action would have to ask once for all | F × Guidelines | Admin design review of 2026-12-05 | No guard compares the list screens with core's controls; Question2Answer has neither, and the earlier reviews measured against it |
 
 ## Open suspicions
 
