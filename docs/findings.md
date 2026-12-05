@@ -21,7 +21,7 @@ for good. The rules of the reviews and the matrix the findings refer to are in
   measurement or a reading that shows the opposite, never because an attempt to
   reproduce it failed.
 
-The next free number is F-336.
+The next free number is F-337.
 
 ## Open
 
@@ -36,8 +36,7 @@ with a reason.
 
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
-
-None since 2026-12-05: F-334 and F-335 were fixed on the owner's word.
+| F-336 | should | The help of every easyQ screen is one "Overview" sentence and the guide, while core's comparable screens explain themselves: lists have "Screen Content" and "Available Actions" (`wp-admin/users.php`, `wp-admin/edit-comments.php` with "Moderating Comments"), forms a tab for adding (`wp-admin/edit-tags.php`, "Adding Categories"), settings an overview of several paragraphs and tabs for options that need words (`wp-admin/options-reading.php`, "Search engine visibility"); the settings tabs do not explain permissions, spam, points or levels, and the sidebar links only the readme | F × Guidelines | Owner on localhost, 2026-12-05 | `Admin_Capabilities_Test` checks that each screen has the tab `easyq-overview`, not what it says or which tabs core's comparable screen has; the design review of 2026-12-05 measured controls and notices, not help |
 
 ## Open suspicions
 
