@@ -114,6 +114,12 @@ final class Layout_Typography_Test extends Test_Case {
 						if ( 'var:preset|spacing|20' !== ( $inner['attrs']['style']['spacing']['blockGap'] ?? null ) ) {
 							$wrong[] = "a column of the rows in $name";
 						}
+						// The lines of tags and activity, which wrap, as close as the parts of the row.
+						foreach ( $column['innerBlocks'] as $part ) {
+							if ( 'core/group' === $part['blockName'] && $part !== $inner && 'var:preset|spacing|20' !== ( $part['attrs']['style']['spacing']['blockGap']['top'] ?? null ) ) {
+								$wrong[] = "the lines of a row in $name";
+							}
+						}
 					}
 				}
 			);

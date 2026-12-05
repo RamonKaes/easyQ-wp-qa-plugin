@@ -16,7 +16,11 @@ const gap = 'var:preset|spacing|20';
 
 const meta = [
 	'core/group',
-	{ layout: { type: 'flex', flexWrap: 'wrap' }, ...small },
+	{
+		style: { spacing: { blockGap: { top: gap } } },
+		layout: { type: 'flex', flexWrap: 'wrap' },
+		...small,
+	},
 	[
 		[ 'easyq/post-tags' ],
 		[ 'easyq/post-category' ],

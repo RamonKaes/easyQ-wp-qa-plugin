@@ -48,7 +48,8 @@ final class Layouts {
 	 * Each question is one compact row, as Question2Answer, Stack Exchange and easyq.info list
 	 * them: the counts of votes and answers in small text beside the title, and below it a short
 	 * excerpt, as Stack Exchange and easyq.info show it, with the small gap of the theme between
-	 * the parts of a row (spacing preset 20, which every core theme defines). The buttons to vote
+	 * the parts of a row and between the lines of its tags and activity (spacing preset 20, which
+	 * every core theme defines; the gap between tags and activity stays the theme's). The buttons to vote
 	 * belong to the question page (Q2A `voting_on_q_page_only`); the buttons of a theme are made
 	 * for calls to action and would make each row several times as high.
 	 *
@@ -76,7 +77,7 @@ final class Layouts {
 <!-- wp:column {"style":{"spacing":{"blockGap":"var:preset|spacing|20"}}} -->
 <div class="wp-block-column"><!-- wp:easyq/post-title {"isLink":true,"fontSize":"medium"} /-->
 <!-- wp:easyq/post-excerpt {"fontSize":"small"} /-->
-<!-- wp:group {"layout":{"type":"flex","flexWrap":"wrap"},"fontSize":"small"} -->
+<!-- wp:group {"style":{"spacing":{"blockGap":{"top":"var:preset|spacing|20"}}},"layout":{"type":"flex","flexWrap":"wrap"},"fontSize":"small"} -->
 <div class="wp-block-group has-small-font-size"><!-- wp:easyq/post-tags /-->
 <!-- wp:easyq/post-category /-->
 <!-- wp:easyq/post-activity /--></div>
