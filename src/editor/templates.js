@@ -11,6 +11,9 @@
 
 const small = { fontSize: 'small' };
 
+// The small gap of the theme between the parts of a list row (spacing preset 20).
+const gap = 'var:preset|spacing|20';
+
 const meta = [
 	'core/group',
 	{ layout: { type: 'flex', flexWrap: 'wrap' }, ...small },
@@ -33,24 +36,12 @@ export const QUESTION_ITEM = [
 					[
 						'core/group',
 						{
-							layout: {
-								type: 'flex',
-								flexWrap: 'wrap',
-								verticalAlignment: 'top',
-							},
+							style: { spacing: { blockGap: gap } },
+							layout: { type: 'flex', orientation: 'vertical' },
 							...small,
 						},
 						[
-							[
-								'easyq/post-votes',
-								{
-									layout: {
-										type: 'flex',
-										orientation: 'vertical',
-									},
-									...small,
-								},
-							],
+							[ 'easyq/post-votes', { showButtons: false } ],
 							[ 'easyq/post-answer-count' ],
 						],
 					],
@@ -58,12 +49,13 @@ export const QUESTION_ITEM = [
 			],
 			[
 				'core/column',
-				{},
+				{ style: { spacing: { blockGap: gap } } },
 				[
 					[
 						'easyq/post-title',
 						{ isLink: true, fontSize: 'medium' },
 					],
+					[ 'easyq/post-excerpt', small ],
 					meta,
 				],
 			],
@@ -97,7 +89,11 @@ const postBody = ( isQuestion ) => [
 					[
 						'easyq/post-votes',
 						{
-							layout: { type: 'flex', orientation: 'vertical' },
+							layout: {
+								type: 'flex',
+								orientation: 'vertical',
+								justifyContent: 'center',
+							},
 							...small,
 						},
 					],

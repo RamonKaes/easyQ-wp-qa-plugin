@@ -300,6 +300,62 @@ test.describe( 'Block editor', () => {
 			.toEqual( [ 'questions', 'answers', 'comments' ] );
 	} );
 
+	test( 'starts a new question list as compact as the lists of the templates', async ( {
+		admin,
+		editor,
+		page,
+	} ) => {
+		await admin.createNewPost();
+		await editor.insertBlock( { name: 'easyq/question-query' } );
+
+		// The default inner blocks follow `Layouts::question_list()`: the count of votes without
+		// buttons and an excerpt under the title (F-325).
+		const inner = () =>
+			page.evaluate( () => {
+				const names = [];
+				const walk = ( blocks ) =>
+					blocks.forEach( ( block ) => {
+						names.push(
+							block.name +
+								( block.attributes.showButtons === false
+									? ':count'
+									: '' )
+						);
+						walk( block.innerBlocks );
+					} );
+				walk(
+					window.wp.data.select( 'core/block-editor' ).getBlocks()
+				);
+				return names;
+			} );
+		await expect
+			.poll( inner )
+			.toEqual(
+				expect.arrayContaining( [
+					'easyq/post-votes:count',
+					'easyq/post-excerpt',
+				] )
+			);
+
+		// The count alone is a setting of the Votes block (F-324).
+		await editor.insertBlock( { name: 'easyq/post-votes' } );
+		await editor.openDocumentSettingsSidebar();
+		await page
+			.getByRole( 'region', { name: 'Editor settings' } )
+			.getByRole( 'checkbox', { name: 'Show vote buttons' } )
+			.uncheck();
+		await expect
+			.poll( () =>
+				page.evaluate(
+					() =>
+						window.wp.data
+							.select( 'core/block-editor' )
+							.getSelectedBlock()?.attributes.showButtons
+				)
+			)
+			.toBe( false );
+	} );
+
 	test( 'applies block supports once to a server-rendered preview', async ( {
 		admin,
 		editor,

@@ -99,6 +99,29 @@ final class Layout_Typography_Test extends Test_Case {
 		$this->assertSame( array(), $wrong );
 	}
 
+	public function test_the_parts_of_a_question_row_stand_close_together(): void {
+		$wrong = array();
+		foreach ( self::layouts() as $name => $markup ) {
+			self::walk(
+				parse_blocks( $markup ),
+				static function ( array $block ) use ( $name, &$wrong ): void {
+					if ( 'easyq/question-template' !== $block['blockName'] || 'core/columns' !== ( $block['innerBlocks'][0]['blockName'] ?? '' ) ) {
+						return;
+					}
+					// Each column of a row of counts and title keeps the small gap of the theme.
+					foreach ( $block['innerBlocks'][0]['innerBlocks'] as $column ) {
+						$inner = 'core/column' === $column['blockName'] && 'core/group' === ( $column['innerBlocks'][0]['blockName'] ?? '' ) && 1 === count( $column['innerBlocks'] ) ? $column['innerBlocks'][0] : $column;
+						if ( 'var:preset|spacing|20' !== ( $inner['attrs']['style']['spacing']['blockGap'] ?? null ) ) {
+							$wrong[] = "a column of the rows in $name";
+						}
+					}
+				}
+			);
+		}
+
+		$this->assertSame( array(), $wrong );
+	}
+
 	public function test_titles_follow_the_hierarchy_of_the_page(): void {
 		$wrong = array();
 		foreach ( self::layouts() as $name => $markup ) {

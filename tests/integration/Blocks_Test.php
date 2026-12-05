@@ -253,8 +253,12 @@ final class Blocks_Test extends Test_Case {
 		$this->assertStringContainsString( 'wp-block-query-pagination', $html );
 		$this->assertStringContainsString( 'easyq_page=2', $html );
 		$this->assertStringContainsString( 'Recent questions', $html );
-		// The count of votes stands in the middle under the button above it (F-320).
-		$this->assertMatchesRegularExpression( '/class="(?=[^"]*wp-block-easyq-post-votes)(?=[^"]*is-content-justification-center)/', $html );
+		// Each question is a compact row, as Q2A, Stack Exchange and easyq.info list them: the
+		// count of votes in words without the buttons of the theme, which the question page
+		// keeps (F-325, F-320 there), and a short excerpt under the title.
+		$this->assertMatchesRegularExpression( '/class="[^"]*wp-block-easyq-post-votes[^"]*"[^>]*>0 votes<\/div>/', $html );
+		$this->assertStringNotContainsString( 'aria-label="Vote up"', $html );
+		$this->assertStringContainsString( 'wp-block-easyq-post-excerpt', $html );
 	}
 
 	public function test_start_page_lists_recent_questions_and_answers_as_in_q2a(): void {
