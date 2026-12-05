@@ -11,6 +11,8 @@ test.describe( 'Pickers of the editor on a larger site', () => {
 	const stamp = Date.now();
 	const created = [];
 	let category;
+	let earliestQuestion;
+	let earliestUser;
 
 	test.beforeAll( async ( { requestUtils } ) => {
 		test.setTimeout( 600_000 );
@@ -34,7 +36,7 @@ test.describe( 'Pickers of the editor on a larger site', () => {
 		created.push( category );
 
 		// The first question and user are created first, so they are the last of every list.
-		await requestUtils.rest( {
+		earliestQuestion = await requestUtils.rest( {
 			method: 'POST',
 			path: '/easyq/v1/questions',
 			data: {
@@ -43,7 +45,7 @@ test.describe( 'Pickers of the editor on a larger site', () => {
 				category: category.id,
 			},
 		} );
-		await requestUtils.createUser( {
+		earliestUser = await requestUtils.createUser( {
 			username: `aaearliest${ stamp }`,
 			email: `aaearliest${ stamp }@example.org`,
 			first_name: 'Earliest',
@@ -91,6 +93,11 @@ test.describe( 'Pickers of the editor on a larger site', () => {
 				name: `Earliest haystack question ${ stamp }`,
 			} )
 			.click();
+		// The block shows the question that was chosen, not only an option to click.
+		expect( earliestQuestion.id ).toBeGreaterThan( 0 );
+		await expect
+			.poll( async () => ( await editor.getBlocks() )[ 0 ].attributes )
+			.toMatchObject( { questionId: earliestQuestion.id } );
 	} );
 
 	test( 'finds a user behind a hundred others', async ( {
@@ -110,6 +117,10 @@ test.describe( 'Pickers of the editor on a larger site', () => {
 				name: new RegExp( `aaearliest${ stamp }|Picker${ stamp }` ),
 			} )
 			.click();
+		expect( earliestUser.id ).toBeGreaterThan( 0 );
+		await expect
+			.poll( async () => ( await editor.getBlocks() )[ 0 ].attributes )
+			.toMatchObject( { userId: earliestUser.id } );
 	} );
 
 	test( 'shows names as they are written', async ( {
@@ -167,6 +178,12 @@ test.describe( 'Pickers of the editor on a larger site', () => {
 			.poll( offered, { timeout: 15_000 } )
 			.toContain( `Category 0 ${ stamp }` );
 		expect( await offered() ).toContain( `Latest category ${ stamp }` );
-		expect( category.id ).toBeGreaterThan( 0 );
+		// Choosing it limits the list to that category.
+		await select.selectOption( { label: `Latest category ${ stamp }` } );
+		await expect
+			.poll(
+				async () => ( await editor.getBlocks() )[ 0 ].attributes.query
+			)
+			.toMatchObject( { category: category.id } );
 	} );
 } );
