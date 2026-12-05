@@ -303,8 +303,8 @@ left, and the rule sets for widgets of classic themes.
 
 ## Admin design (2026-12-05)
 
-Checked on 2026-12-05 against the core screens of WordPress 7.1.4 (`wp-admin/*.php`,
-`common.css`, `forms.css`, `list-tables.css`), the Plugin Handbook (Administration Menus,
+Checked on 2026-12-05 against the core screens of WordPress (source 7.1.4: `wp-admin/*.php`,
+`common.css`, `forms.css`, `list-tables.css`; screens on 7.1.5), the Plugin Handbook (Administration Menus,
 Settings API, Admin Notices), the Button guidelines of `@wordpress/components`, the
 Accessibility Coding Standards and the Detailed Plugin Guidelines, on every screen of
 easyQ, each settings tab, the users list and the profile screen, at 1280 and 600 pixels
