@@ -681,9 +681,9 @@ msgstr[1] "%s zgłoszone wpisy"
 msgstr[2] "%s zgłoszonych wpisów"
 
 #: includes/admin/class-email-templates-list-table.php:67
-#: includes/settings/class-fields.php:97
+msgctxt "email message"
 msgid "Email"
-msgstr "Adres email"
+msgstr "Wiadomość"
 
 #: includes/admin/class-email-templates-list-table.php:68
 msgid "Goes to"
@@ -1129,7 +1129,7 @@ msgstr ""
 msgid ""
 "Which emails about posts and users go to the site owner is set on the Email tab of the settings."
 msgstr ""
-"To, które wiadomości email o wpisach i użytkownikach trafiają do właściciela witryny, ustala się w zakładce Adres email w ustawieniach."
+"To, które wiadomości email o wpisach i użytkownikach trafiają do właściciela witryny, ustala się w zakładce Email w ustawieniach."
 
 #: includes/admin/class-help.php:377
 msgid ""
@@ -1227,7 +1227,7 @@ msgstr ""
 msgid ""
 "Moderators find the views Awaiting approval and Blocked while there are such users, and the bulk actions Approve for Q&A, Block in Q&A and Unblock in Q&A. Moderators and users above them cannot be blocked."
 msgstr ""
-"Moderatorzy widzą widoki Oczekuje na zatwierdzenie i Zablokowany, gdy są tacy użytkownicy, oraz działania masowe Zatwierdź w Q&A, Zablokuj w Q&A i Odblokuj w Q&A. Moderatorów i użytkowników o wyższym poziomie nie można zablokować."
+"Moderatorzy widzą widoki Oczekujący na zatwierdzenie i Zablokowani, gdy są tacy użytkownicy, oraz działania masowe Zatwierdź w Q&A, Zablokuj w Q&A i Odblokuj w Q&A. Moderatorów i użytkowników o wyższym poziomie nie można zablokować."
 
 #: includes/admin/class-help.php:455
 msgid ""
@@ -1619,8 +1619,7 @@ msgid "Points needed"
 msgstr "Potrzebne punkty"
 
 #: includes/admin/class-points-screen.php:260
-#: includes/blocks/render/class-forms.php:679
-#: includes/privacy/class-post-data.php:91
+msgctxt "user title"
 msgid "Title"
 msgstr "Tytuł"
 
@@ -3888,7 +3887,7 @@ msgstr "W WordPressie: Wtyczki"
 #: includes/admin/class-q2a-guide.php:964
 msgid "In WordPress: Users → All Users, view “Awaiting approval”"
 msgstr ""
-"W WordPressie: Użytkownicy → Wszyscy użytkownicy, widok „Oczekuje na zatwierdzenie”"
+"W WordPressie: Użytkownicy → Wszyscy użytkownicy, widok „Oczekujący na zatwierdzenie”"
 
 #: includes/admin/class-q2a-guide.php:965
 #: includes/admin/class-q2a-guide.php:978
@@ -4603,14 +4602,14 @@ msgid "blocked"
 msgstr "zablokowany"
 
 #: includes/admin/class-users-screen.php:189
-#: includes/privacy/class-profile-data.php:99
+msgctxt "users view"
 msgid "Awaiting approval"
-msgstr "Oczekuje na zatwierdzenie"
+msgstr "Oczekujący na zatwierdzenie"
 
 #: includes/admin/class-users-screen.php:190
-#: includes/privacy/class-profile-data.php:98
+msgctxt "users view"
 msgid "Blocked"
-msgstr "Zablokowany"
+msgstr "Zablokowani"
 
 #: includes/admin/class-users-screen.php:271
 msgid "Approve for Q&A"
@@ -4981,6 +4980,11 @@ msgstr "Szukaj pytań"
 msgctxt "submit button"
 msgid "Search"
 msgstr "Szukaj"
+
+#: includes/blocks/render/class-forms.php:679
+#: includes/privacy/class-post-data.php:91
+msgid "Title"
+msgstr "Tytuł"
 
 #: includes/blocks/render/class-forms.php:701
 msgid "Do not show that the post was edited"
@@ -8417,6 +8421,14 @@ msgstr "Przesłany awatar"
 msgid "Q&A level in %s"
 msgstr "Poziom Q&A w kategorii %s"
 
+#: includes/privacy/class-profile-data.php:98
+msgid "Blocked"
+msgstr "Zablokowany"
+
+#: includes/privacy/class-profile-data.php:99
+msgid "Awaiting approval"
+msgstr "Oczekuje na zatwierdzenie"
+
 #: includes/privacy/class-profile-data.php:100
 msgid "Email address not confirmed"
 msgstr "Adres email niepotwierdzony"
@@ -9716,6 +9728,11 @@ msgstr "Ogólne"
 #: includes/settings/class-fields.php:96
 msgid "Permissions"
 msgstr "Uprawnienia"
+
+#: includes/settings/class-fields.php:97
+msgctxt "settings screen"
+msgid "Email"
+msgstr "Email"
 
 #: includes/settings/class-fields.php:100
 msgid "Viewing"

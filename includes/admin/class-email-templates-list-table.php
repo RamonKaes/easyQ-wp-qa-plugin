@@ -64,7 +64,7 @@ final class Email_Templates_List_Table extends WP_List_Table {
 	 */
 	public function get_columns(): array {
 		return array(
-			'label'    => __( 'Email', 'easyq' ),
+			'label'    => _x( 'Email', 'email message', 'easyq' ),
 			'audience' => __( 'Goes to', 'easyq' ),
 			'subject'  => __( 'Subject', 'easyq' ),
 			'status'   => __( 'Text', 'easyq' ),

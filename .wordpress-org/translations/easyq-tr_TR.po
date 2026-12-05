@@ -667,7 +667,7 @@ msgstr[0] "İşaretlenmiş %s gönderi"
 msgstr[1] "İşaretlenmiş %s gönderi"
 
 #: includes/admin/class-email-templates-list-table.php:67
-#: includes/settings/class-fields.php:97
+msgctxt "email message"
 msgid "Email"
 msgstr "E-posta"
 
@@ -1212,7 +1212,7 @@ msgstr ""
 msgid ""
 "Moderators find the views Awaiting approval and Blocked while there are such users, and the bulk actions Approve for Q&A, Block in Q&A and Unblock in Q&A. Moderators and users above them cannot be blocked."
 msgstr ""
-"Moderatörler, bu tür kullanıcılar olduğu sürece Onay bekliyor ve Engellenmiş görünümlerini, ayrıca Soru-Yanıt için onayla, Soru-Yanıt alanında engelle ve Soru-Yanıt alanındaki engeli kaldır toplu işlemlerini bulur. Moderatörler ve onların üzerindeki kullanıcılar engellenemez."
+"Moderatörler, bu tür kullanıcılar olduğu sürece Onay bekleyenler ve Engellenenler görünümlerini, ayrıca Soru-Yanıt için onayla, Soru-Yanıt alanında engelle ve Soru-Yanıt alanındaki engeli kaldır toplu işlemlerini bulur. Moderatörler ve onların üzerindeki kullanıcılar engellenemez."
 
 #: includes/admin/class-help.php:455
 msgid ""
@@ -1602,10 +1602,9 @@ msgid "Points needed"
 msgstr "Gereken puan"
 
 #: includes/admin/class-points-screen.php:260
-#: includes/blocks/render/class-forms.php:679
-#: includes/privacy/class-post-data.php:91
+msgctxt "user title"
 msgid "Title"
-msgstr "Başlık"
+msgstr "Unvan"
 
 #. translators: %d: row number.
 #: includes/admin/class-points-screen.php:269
@@ -3854,7 +3853,7 @@ msgstr "WordPress'te: Eklentiler"
 #: includes/admin/class-q2a-guide.php:964
 msgid "In WordPress: Users → All Users, view “Awaiting approval”"
 msgstr ""
-"WordPress'te: Kullanıcılar → Tüm kullanıcılar, “Onay bekliyor” görünümü"
+"WordPress'te: Kullanıcılar → Tüm kullanıcılar, “Onay bekleyenler” görünümü"
 
 #: includes/admin/class-q2a-guide.php:965
 #: includes/admin/class-q2a-guide.php:978
@@ -4566,14 +4565,14 @@ msgid "blocked"
 msgstr "engellenmiş"
 
 #: includes/admin/class-users-screen.php:189
-#: includes/privacy/class-profile-data.php:99
+msgctxt "users view"
 msgid "Awaiting approval"
-msgstr "Onay bekliyor"
+msgstr "Onay bekleyenler"
 
 #: includes/admin/class-users-screen.php:190
-#: includes/privacy/class-profile-data.php:98
+msgctxt "users view"
 msgid "Blocked"
-msgstr "Engellenmiş"
+msgstr "Engellenenler"
 
 #: includes/admin/class-users-screen.php:271
 msgid "Approve for Q&A"
@@ -4937,6 +4936,11 @@ msgstr "Sorularda ara"
 msgctxt "submit button"
 msgid "Search"
 msgstr "Ara"
+
+#: includes/blocks/render/class-forms.php:679
+#: includes/privacy/class-post-data.php:91
+msgid "Title"
+msgstr "Başlık"
 
 #: includes/blocks/render/class-forms.php:701
 msgid "Do not show that the post was edited"
@@ -8354,6 +8358,14 @@ msgstr "Yüklenen avatar"
 msgid "Q&A level in %s"
 msgstr "%s kategorisindeki Soru-Yanıt düzeyi"
 
+#: includes/privacy/class-profile-data.php:98
+msgid "Blocked"
+msgstr "Engellenmiş"
+
+#: includes/privacy/class-profile-data.php:99
+msgid "Awaiting approval"
+msgstr "Onay bekliyor"
+
 #: includes/privacy/class-profile-data.php:100
 msgid "Email address not confirmed"
 msgstr "E-posta adresi doğrulanmadı"
@@ -9652,6 +9664,11 @@ msgstr "Genel"
 #: includes/settings/class-fields.php:96
 msgid "Permissions"
 msgstr "İzinler"
+
+#: includes/settings/class-fields.php:97
+msgctxt "settings screen"
+msgid "Email"
+msgstr "E-posta"
 
 #: includes/settings/class-fields.php:100
 msgid "Viewing"

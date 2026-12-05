@@ -668,7 +668,7 @@ msgstr[0] "%s publicación denunciada"
 msgstr[1] "%s publicaciones denunciadas"
 
 #: includes/admin/class-email-templates-list-table.php:67
-#: includes/settings/class-fields.php:97
+msgctxt "email message"
 msgid "Email"
 msgstr "Correo electrónico"
 
@@ -1216,7 +1216,7 @@ msgstr ""
 msgid ""
 "Moderators find the views Awaiting approval and Blocked while there are such users, and the bulk actions Approve for Q&A, Block in Q&A and Unblock in Q&A. Moderators and users above them cannot be blocked."
 msgstr ""
-"Los moderadores encuentran las vistas Pendiente de aprobación y Bloqueado mientras haya usuarios así, y las acciones en lote Aprobar para preguntas y respuestas, Bloquear en preguntas y respuestas y Desbloquear en preguntas y respuestas. Los moderadores y los usuarios por encima de ellos no se pueden bloquear."
+"Los moderadores encuentran las vistas Pendientes de aprobación y Bloqueados mientras haya usuarios así, y las acciones en lote Aprobar para preguntas y respuestas, Bloquear en preguntas y respuestas y Desbloquear en preguntas y respuestas. Los moderadores y los usuarios por encima de ellos no se pueden bloquear."
 
 #: includes/admin/class-help.php:455
 msgid ""
@@ -1608,8 +1608,7 @@ msgid "Points needed"
 msgstr "Puntos necesarios"
 
 #: includes/admin/class-points-screen.php:260
-#: includes/blocks/render/class-forms.php:679
-#: includes/privacy/class-post-data.php:91
+msgctxt "user title"
 msgid "Title"
 msgstr "Título"
 
@@ -3883,7 +3882,7 @@ msgstr "En WordPress: Plugins"
 #: includes/admin/class-q2a-guide.php:964
 msgid "In WordPress: Users → All Users, view “Awaiting approval”"
 msgstr ""
-"En WordPress: Usuarios → Todos los usuarios, vista «Pendiente de aprobación»"
+"En WordPress: Usuarios → Todos los usuarios, vista «Pendientes de aprobación»"
 
 #: includes/admin/class-q2a-guide.php:965
 #: includes/admin/class-q2a-guide.php:978
@@ -4601,14 +4600,14 @@ msgid "blocked"
 msgstr "bloqueado"
 
 #: includes/admin/class-users-screen.php:189
-#: includes/privacy/class-profile-data.php:99
+msgctxt "users view"
 msgid "Awaiting approval"
-msgstr "Pendiente de aprobación"
+msgstr "Pendientes de aprobación"
 
 #: includes/admin/class-users-screen.php:190
-#: includes/privacy/class-profile-data.php:98
+msgctxt "users view"
 msgid "Blocked"
-msgstr "Bloqueado"
+msgstr "Bloqueados"
 
 #: includes/admin/class-users-screen.php:271
 msgid "Approve for Q&A"
@@ -4979,6 +4978,11 @@ msgstr "Buscar preguntas"
 msgctxt "submit button"
 msgid "Search"
 msgstr "Buscar"
+
+#: includes/blocks/render/class-forms.php:679
+#: includes/privacy/class-post-data.php:91
+msgid "Title"
+msgstr "Título"
 
 #: includes/blocks/render/class-forms.php:701
 msgid "Do not show that the post was edited"
@@ -8416,6 +8420,14 @@ msgstr "Avatar subido"
 msgid "Q&A level in %s"
 msgstr "Nivel de preguntas y respuestas en %s"
 
+#: includes/privacy/class-profile-data.php:98
+msgid "Blocked"
+msgstr "Bloqueado"
+
+#: includes/privacy/class-profile-data.php:99
+msgid "Awaiting approval"
+msgstr "Pendiente de aprobación"
+
 #: includes/privacy/class-profile-data.php:100
 msgid "Email address not confirmed"
 msgstr "Dirección de correo electrónico sin confirmar"
@@ -9728,6 +9740,11 @@ msgstr "Generales"
 #: includes/settings/class-fields.php:96
 msgid "Permissions"
 msgstr "Permisos"
+
+#: includes/settings/class-fields.php:97
+msgctxt "settings screen"
+msgid "Email"
+msgstr "Correo electrónico"
 
 #: includes/settings/class-fields.php:100
 msgid "Viewing"

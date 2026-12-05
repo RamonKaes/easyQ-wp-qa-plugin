@@ -94,7 +94,7 @@ final class Fields {
 		return array(
 			'general'     => __( 'General', 'easyq' ),
 			'permissions' => __( 'Permissions', 'easyq' ),
-			'emails'      => __( 'Email', 'easyq' ),
+			'emails'      => _x( 'Email', 'settings screen', 'easyq' ),
 			'users'       => __( 'Users', 'easyq' ),
 			'posting'     => __( 'Posting', 'easyq' ),
 			'viewing'     => __( 'Viewing', 'easyq' ),

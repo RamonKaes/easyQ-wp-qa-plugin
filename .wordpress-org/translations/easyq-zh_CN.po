@@ -647,9 +647,9 @@ msgid_plural "%s flagged posts"
 msgstr[0] "%s 个被举报的帖子"
 
 #: includes/admin/class-email-templates-list-table.php:67
-#: includes/settings/class-fields.php:97
+msgctxt "email message"
 msgid "Email"
-msgstr "邮箱"
+msgstr "邮件"
 
 #: includes/admin/class-email-templates-list-table.php:68
 msgid "Goes to"
@@ -1059,7 +1059,7 @@ msgstr "关于帖子的邮件还附有停止接收此类邮件的链接，这些
 #: includes/admin/class-help.php:371
 msgid ""
 "Which emails about posts and users go to the site owner is set on the Email tab of the settings."
-msgstr "哪些关于帖子和用户的邮件发送给站点所有者，在设置的“邮箱”选项卡中设置。"
+msgstr "哪些关于帖子和用户的邮件发送给站点所有者，在设置的“邮件”选项卡中设置。"
 
 #: includes/admin/class-help.php:377
 msgid ""
@@ -1504,10 +1504,9 @@ msgid "Points needed"
 msgstr "所需积分"
 
 #: includes/admin/class-points-screen.php:260
-#: includes/blocks/render/class-forms.php:679
-#: includes/privacy/class-post-data.php:91
+msgctxt "user title"
 msgid "Title"
-msgstr "标题"
+msgstr "头衔"
 
 #. translators: %d: row number.
 #: includes/admin/class-points-screen.php:269
@@ -4415,12 +4414,12 @@ msgid "blocked"
 msgstr "已禁止"
 
 #: includes/admin/class-users-screen.php:189
-#: includes/privacy/class-profile-data.php:99
+msgctxt "users view"
 msgid "Awaiting approval"
 msgstr "等待批准"
 
 #: includes/admin/class-users-screen.php:190
-#: includes/privacy/class-profile-data.php:98
+msgctxt "users view"
 msgid "Blocked"
 msgstr "已禁止"
 
@@ -4778,6 +4777,11 @@ msgstr "搜索问题"
 msgctxt "submit button"
 msgid "Search"
 msgstr "搜索"
+
+#: includes/blocks/render/class-forms.php:679
+#: includes/privacy/class-post-data.php:91
+msgid "Title"
+msgstr "标题"
 
 #: includes/blocks/render/class-forms.php:701
 msgid "Do not show that the post was edited"
@@ -8138,6 +8142,14 @@ msgstr "上传的头像"
 msgid "Q&A level in %s"
 msgstr "在 %s 中的问答等级"
 
+#: includes/privacy/class-profile-data.php:98
+msgid "Blocked"
+msgstr "已禁止"
+
+#: includes/privacy/class-profile-data.php:99
+msgid "Awaiting approval"
+msgstr "等待批准"
+
 #: includes/privacy/class-profile-data.php:100
 msgid "Email address not confirmed"
 msgstr "邮箱地址未确认"
@@ -9395,6 +9407,11 @@ msgstr "常规"
 #: includes/settings/class-fields.php:96
 msgid "Permissions"
 msgstr "权限"
+
+#: includes/settings/class-fields.php:97
+msgctxt "settings screen"
+msgid "Email"
+msgstr "邮件"
 
 #: includes/settings/class-fields.php:100
 msgid "Viewing"

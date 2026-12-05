@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-05T16:12:13+00:00\n"
+"POT-Creation-Date: 2026-12-05T16:24:15+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: easyq\n"
@@ -651,7 +651,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/admin/class-email-templates-list-table.php:67
-#: includes/settings/class-fields.php:97
+msgctxt "email message"
 msgid "Email"
 msgstr ""
 
@@ -1376,8 +1376,7 @@ msgid "Points needed"
 msgstr ""
 
 #: includes/admin/class-points-screen.php:260
-#: includes/blocks/render/class-forms.php:679
-#: includes/privacy/class-post-data.php:91
+msgctxt "user title"
 msgid "Title"
 msgstr ""
 
@@ -4284,12 +4283,12 @@ msgid "blocked"
 msgstr ""
 
 #: includes/admin/class-users-screen.php:189
-#: includes/privacy/class-profile-data.php:99
+msgctxt "users view"
 msgid "Awaiting approval"
 msgstr ""
 
 #: includes/admin/class-users-screen.php:190
-#: includes/privacy/class-profile-data.php:98
+msgctxt "users view"
 msgid "Blocked"
 msgstr ""
 
@@ -4645,6 +4644,11 @@ msgstr ""
 #: includes/blocks/render/class-forms.php:662
 msgctxt "submit button"
 msgid "Search"
+msgstr ""
+
+#: includes/blocks/render/class-forms.php:679
+#: includes/privacy/class-post-data.php:91
+msgid "Title"
 msgstr ""
 
 #: includes/blocks/render/class-forms.php:701
@@ -7717,6 +7721,14 @@ msgstr ""
 msgid "Q&A level in %s"
 msgstr ""
 
+#: includes/privacy/class-profile-data.php:98
+msgid "Blocked"
+msgstr ""
+
+#: includes/privacy/class-profile-data.php:99
+msgid "Awaiting approval"
+msgstr ""
+
 #: includes/privacy/class-profile-data.php:100
 msgid "Email address not confirmed"
 msgstr ""
@@ -8937,6 +8949,11 @@ msgstr ""
 
 #: includes/settings/class-fields.php:96
 msgid "Permissions"
+msgstr ""
+
+#: includes/settings/class-fields.php:97
+msgctxt "settings screen"
+msgid "Email"
 msgstr ""
 
 #: includes/settings/class-fields.php:100

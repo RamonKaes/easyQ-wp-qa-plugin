@@ -186,8 +186,8 @@ final class Users_Screen {
 
 		$current = $this->current_view();
 		$items   = array(
-			'unapproved' => array( __( 'Awaiting approval', 'easyq' ), Site_Meta::key( User_Status::UNAPPROVED_META ) ),
-			'blocked'    => array( __( 'Blocked', 'easyq' ), Site_Meta::key( User_Status::BLOCKED_META ) ),
+			'unapproved' => array( _x( 'Awaiting approval', 'users view', 'easyq' ), Site_Meta::key( User_Status::UNAPPROVED_META ) ),
+			'blocked'    => array( _x( 'Blocked', 'users view', 'easyq' ), Site_Meta::key( User_Status::BLOCKED_META ) ),
 		);
 
 		foreach ( $items as $view => [ $label, $meta_key ] ) {

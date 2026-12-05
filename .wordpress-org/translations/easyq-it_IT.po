@@ -669,7 +669,7 @@ msgstr[0] "%s post segnalato"
 msgstr[1] "%s post segnalati"
 
 #: includes/admin/class-email-templates-list-table.php:67
-#: includes/settings/class-fields.php:97
+msgctxt "email message"
 msgid "Email"
 msgstr "Email"
 
@@ -1215,7 +1215,7 @@ msgstr ""
 msgid ""
 "Moderators find the views Awaiting approval and Blocked while there are such users, and the bulk actions Approve for Q&A, Block in Q&A and Unblock in Q&A. Moderators and users above them cannot be blocked."
 msgstr ""
-"I moderatori trovano le viste In attesa di approvazione e Bloccato finché esistono tali utenti, e le azioni di gruppo Approva per Q&A, Blocca in Q&A e Sblocca in Q&A. I moderatori e gli utenti di livello superiore non possono essere bloccati."
+"I moderatori trovano le viste In attesa di approvazione e Bloccati finché esistono tali utenti, e le azioni di gruppo Approva per Q&A, Blocca in Q&A e Sblocca in Q&A. I moderatori e gli utenti di livello superiore non possono essere bloccati."
 
 #: includes/admin/class-help.php:455
 msgid ""
@@ -1606,8 +1606,7 @@ msgid "Points needed"
 msgstr "Punti necessari"
 
 #: includes/admin/class-points-screen.php:260
-#: includes/blocks/render/class-forms.php:679
-#: includes/privacy/class-post-data.php:91
+msgctxt "user title"
 msgid "Title"
 msgstr "Titolo"
 
@@ -4588,14 +4587,14 @@ msgid "blocked"
 msgstr "bloccato"
 
 #: includes/admin/class-users-screen.php:189
-#: includes/privacy/class-profile-data.php:99
+msgctxt "users view"
 msgid "Awaiting approval"
 msgstr "In attesa di approvazione"
 
 #: includes/admin/class-users-screen.php:190
-#: includes/privacy/class-profile-data.php:98
+msgctxt "users view"
 msgid "Blocked"
-msgstr "Bloccato"
+msgstr "Bloccati"
 
 #: includes/admin/class-users-screen.php:271
 msgid "Approve for Q&A"
@@ -4958,6 +4957,11 @@ msgstr "Cerca domande"
 msgctxt "submit button"
 msgid "Search"
 msgstr "Cerca"
+
+#: includes/blocks/render/class-forms.php:679
+#: includes/privacy/class-post-data.php:91
+msgid "Title"
+msgstr "Titolo"
 
 #: includes/blocks/render/class-forms.php:701
 msgid "Do not show that the post was edited"
@@ -8381,6 +8385,14 @@ msgstr "Avatar caricato"
 msgid "Q&A level in %s"
 msgstr "Livello Q&A in %s"
 
+#: includes/privacy/class-profile-data.php:98
+msgid "Blocked"
+msgstr "Bloccato"
+
+#: includes/privacy/class-profile-data.php:99
+msgid "Awaiting approval"
+msgstr "In attesa di approvazione"
+
 #: includes/privacy/class-profile-data.php:100
 msgid "Email address not confirmed"
 msgstr "Indirizzo email non confermato"
@@ -9680,6 +9692,11 @@ msgstr "Generale"
 #: includes/settings/class-fields.php:96
 msgid "Permissions"
 msgstr "Permessi"
+
+#: includes/settings/class-fields.php:97
+msgctxt "settings screen"
+msgid "Email"
+msgstr "Email"
 
 #: includes/settings/class-fields.php:100
 msgid "Viewing"

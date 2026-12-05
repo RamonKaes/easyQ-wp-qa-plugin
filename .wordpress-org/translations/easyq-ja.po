@@ -649,7 +649,7 @@ msgid_plural "%s flagged posts"
 msgstr[0] "%s件の通報された投稿"
 
 #: includes/admin/class-email-templates-list-table.php:67
-#: includes/settings/class-fields.php:97
+msgctxt "email message"
 msgid "Email"
 msgstr "メール"
 
@@ -1543,10 +1543,9 @@ msgid "Points needed"
 msgstr "必要なポイント"
 
 #: includes/admin/class-points-screen.php:260
-#: includes/blocks/render/class-forms.php:679
-#: includes/privacy/class-post-data.php:91
+msgctxt "user title"
 msgid "Title"
-msgstr "タイトル"
+msgstr "称号"
 
 #. translators: %d: row number.
 #: includes/admin/class-points-screen.php:269
@@ -4457,12 +4456,12 @@ msgid "blocked"
 msgstr "ブロック中"
 
 #: includes/admin/class-users-screen.php:189
-#: includes/privacy/class-profile-data.php:99
+msgctxt "users view"
 msgid "Awaiting approval"
 msgstr "承認待ち"
 
 #: includes/admin/class-users-screen.php:190
-#: includes/privacy/class-profile-data.php:98
+msgctxt "users view"
 msgid "Blocked"
 msgstr "ブロック中"
 
@@ -4820,6 +4819,11 @@ msgstr "質問を検索"
 msgctxt "submit button"
 msgid "Search"
 msgstr "検索"
+
+#: includes/blocks/render/class-forms.php:679
+#: includes/privacy/class-post-data.php:91
+msgid "Title"
+msgstr "タイトル"
 
 #: includes/blocks/render/class-forms.php:701
 msgid "Do not show that the post was edited"
@@ -8193,6 +8197,14 @@ msgstr "アップロードしたアバター"
 msgid "Q&A level in %s"
 msgstr "%s での Q&A レベル"
 
+#: includes/privacy/class-profile-data.php:98
+msgid "Blocked"
+msgstr "ブロック中"
+
+#: includes/privacy/class-profile-data.php:99
+msgid "Awaiting approval"
+msgstr "承認待ち"
+
 #: includes/privacy/class-profile-data.php:100
 msgid "Email address not confirmed"
 msgstr "メールアドレス未確認"
@@ -9451,6 +9463,11 @@ msgstr "一般"
 #: includes/settings/class-fields.php:96
 msgid "Permissions"
 msgstr "権限"
+
+#: includes/settings/class-fields.php:97
+msgctxt "settings screen"
+msgid "Email"
+msgstr "メール"
 
 #: includes/settings/class-fields.php:100
 msgid "Viewing"

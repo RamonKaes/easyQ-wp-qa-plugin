@@ -257,7 +257,7 @@ final class Points_Screen {
 		printf(
 			'<table class="widefat fixed striped" aria-describedby="easyq-titles-description"><thead><tr><th scope="col">%1$s</th><th scope="col">%2$s</th></tr></thead><tbody>',
 			esc_html__( 'Points needed', 'easyq' ),
-			esc_html__( 'Title', 'easyq' )
+			esc_html_x( 'Title', 'user title', 'easyq' )
 		);
 		foreach ( $rows as $index => [ $points, $title ] ) {
 			$row = $index + 1;
