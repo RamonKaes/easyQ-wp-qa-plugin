@@ -502,7 +502,7 @@ final class Templates {
 			'easyq-user'           => array(
 				'title'       => __( 'Q&A: User profile', 'easyq' ),
 				'description' => __( 'The profile of a user.', 'easyq' ),
-				'content'     => Layouts::user_page( '<!-- wp:easyq/user-fields /-->' . "\n" . '<!-- wp:easyq/user-stats /-->' ),
+				'content'     => Layouts::user_page( '<!-- wp:easyq/user-fields /-->' . "\n" . '<!-- wp:easyq/user-stats {"fontSize":"small"} /-->' ),
 			),
 			'easyq-user-questions' => array(
 				'title'       => __( 'Q&A: Questions of a user', 'easyq' ),

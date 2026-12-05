@@ -87,7 +87,7 @@ final class Patterns {
 				'description'   => __( 'Avatar, name, points, profile sections, profile fields and statistics of a user.', 'easyq' ),
 				'templateTypes' => array( 'easyq-user' ),
 				'inserter'      => false,
-				'content'       => Layouts::user_page( '<!-- wp:easyq/user-fields /-->' . "\n" . '<!-- wp:easyq/user-stats /-->' ),
+				'content'       => Layouts::user_page( '<!-- wp:easyq/user-fields /-->' . "\n" . '<!-- wp:easyq/user-stats {"fontSize":"small"} /-->' ),
 			),
 			'recent-questions' => array(
 				'title'       => __( 'Recent questions (compact)', 'easyq' ),

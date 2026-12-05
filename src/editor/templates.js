@@ -264,5 +264,5 @@ export const USER_PAGE = [
 	],
 	[ 'easyq/user-navigation', small ],
 	[ 'easyq/user-fields' ],
-	[ 'easyq/user-stats' ],
+	[ 'easyq/user-stats', small ],
 ];
