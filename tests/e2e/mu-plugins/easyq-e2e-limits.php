@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: easyQ end-to-end test limits
- * Description: Raises the easyQ rate limits on the end-to-end test site, where one administrator creates all test content. Loaded by wp-env for the tests environment only.
+ * Description: Raises the easyQ rate limits on the end-to-end test site, where one administrator creates all test content, and turns a request right to left on demand. Loaded by wp-env for the tests environment only.
  *
  * @package easyQ
  */
@@ -44,4 +44,20 @@ function easyq_e2e_raise_limits( $settings ) {
 	}
 
 	return $settings;
+}
+
+// Before init, where core registers the styles of its blocks and picks their files for the direction.
+add_action( 'after_setup_theme', 'easyq_e2e_right_to_left', 0 );
+
+/**
+ * Turns the site right to left for a request with `easyq_e2e_rtl`, as a language pack of a
+ * right-to-left language does (`WP_Locale::$text_direction`), without installing one.
+ */
+function easyq_e2e_right_to_left() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- A switch of the test site, no action.
+	if ( isset( $_GET['easyq_e2e_rtl'] ) ) {
+		$GLOBALS['wp_locale']->text_direction = 'rtl';
+		// The styles took the direction when they were set up (`wp_default_styles()`).
+		wp_styles()->text_direction = 'rtl';
+	}
 }
