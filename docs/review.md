@@ -491,6 +491,46 @@ State of the release gate:
 
 Open below blocker: none. F-324 to F-329 are fixed.
 
+## Translations and readmes on 2026-12-05
+
+On the owner's choice of the most used WordPress locales: Spanish (Spain), French,
+Portuguese (Brazil), Italian, Japanese, Dutch, Russian, Simplified Chinese, Polish and
+Turkish, beside the two German files, in `.wordpress-org/translations/` as suggestions
+for translate.wordpress.org (f51fad3). Each is complete against `languages/easyq.pot`
+(2,044 strings), with the plural forms of the core language pack of WordPress 7.1.4 and
+its form of address; terms follow the core translation of the locale (188 strings
+word for word from core, some overridden where core's sense does not fit a Q&A post,
+e.g. "Post" as a WordPress article). Uncertain terms per locale are noted for the
+reviewers outside the repository; native speakers approve them there.
+
+- **Guards** (row I18n, 31eb878): `Translations_Test` holds every file to the template,
+  the header and plural forms of its locale (compared number by number), every plural
+  form translated and the placeholders, tags and mail tokens of each original;
+  `translations.spec.js` installs Japanese and Russian beside German, the pages and
+  screens without violations and the answer count in the one Japanese and three Russian
+  forms; `npm run lint:po` (`msgfmt --check`) runs in the lint job, as WordPress's PO
+  reader cannot see a string defined twice. Counter-checks: seven mutations of the PHP
+  guard and three of the end-to-end guard red; a string defined twice green in PHP and
+  a fatal error of `msgfmt` (the reason for the CI step).
+- **Delivery**: the release archive built as `release.yml` builds it holds no `.po` and
+  no `.wordpress-org/`, only `languages/easyq.pot`; `git archive` and Plugin Check
+  leave `.wordpress-org/` out as before.
+- **Readmes** (00ac97c): `README.md` names the testing phase, the release asset
+  `easyq-<version>.zip` to upload (not GitHub's source archives, which lack `build/`),
+  feedback through issues and security reports as `SECURITY.md` says, and the
+  languages; `readme.txt` and its German translations name the languages and the
+  results of the review of the blocks (F-324 to F-326, F-328, right to left), within
+  10k (9,937 bytes). The changelog stays 1.0.0.
+
+Closing run on 00ac97c, in a checkout that also held the uncommitted work of a parallel
+session on the admin screens (WordPress 7.1.5, PHP 8.4): build, PHPCS, PHPStan (max),
+ESLint, Markdown and `package.json` lint, `lint:po`, unit 102, end-to-end 185 with axe
+and Plugin Check ("No errors found") green. PHP single site 1,236 (6 skipped) and
+multisite 1,268 (1 skipped) with two failures, both in that parallel work and not in
+these commits: `Categories_Screen_Test::test_menu_entry_needs_categories_in_use` and
+`Docs_Test::test_void_elements_close_themselves` (`<meta>` in `class-q2a-guide.php`).
+Not run: the suites on WordPress 6.7 with PHP 8.2 (the CI runs them). No new finding.
+
 ## Cross-cutting standards
 
 | Standard | Held by | Not covered |
