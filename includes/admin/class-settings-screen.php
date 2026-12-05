@@ -279,14 +279,15 @@ final class Settings_Screen {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><p class="submit">';
 		echo '<input type="hidden" name="action" value="easyq_newsletter" />';
 		wp_nonce_field( 'easyq_newsletter' );
-		$button = static function ( string $action, string $label, bool $primary = false ): void {
-			printf( '<button type="submit" name="do" value="%1$s" class="button%2$s">%3$s</button> ', esc_attr( $action ), $primary ? ' button-primary' : '', esc_html( $label ) );
+		// Secondary buttons: the primary button of the tab is the one that saves (one per screen).
+		$button = static function ( string $action, string $label ): void {
+			printf( '<button type="submit" name="do" value="%1$s" class="button">%2$s</button> ', esc_attr( $action ), esc_html( $label ) );
 		};
 		$button( 'test', __( 'Send a test to me', 'easyq' ) );
 		if ( $progress['running'] ) {
 			$button( 'cancel', __( 'Cancel sending', 'easyq' ) );
 		} else {
-			$button( 'start', __( 'Start sending', 'easyq' ), true );
+			$button( 'start', __( 'Start sending', 'easyq' ) );
 		}
 		echo '</p></form>';
 	}
