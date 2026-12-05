@@ -175,7 +175,7 @@ final class Settings_Test extends Test_Case {
 		$this->assertSame( 'started', $this->press_newsletter_button( 'start' ) );
 		$html = $this->render( 'newsletter' );
 		$this->assertStringContainsString( 'Sending: 0 of 0 users.', $html );
-		$this->assertStringContainsString( 'name="do" value="cancel" class="button">Cancel sending</button>', $html );
+		$this->assertStringContainsString( 'name="do" value="cancel" class="button">Cancel Sending</button>', $html );
 
 		$this->assertSame( 'cancelled', $this->press_newsletter_button( 'cancel' ) );
 		$this->assertFalse( \EasyQ\Newsletter\Newsletter::progress()['running'] );

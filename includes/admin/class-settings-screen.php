@@ -283,11 +283,11 @@ final class Settings_Screen {
 		$button = static function ( string $action, string $label ): void {
 			printf( '<button type="submit" name="do" value="%1$s" class="button">%2$s</button> ', esc_attr( $action ), esc_html( $label ) );
 		};
-		$button( 'test', __( 'Send a test to me', 'easyq' ) );
+		$button( 'test', __( 'Send a Test to Me', 'easyq' ) );
 		if ( $progress['running'] ) {
-			$button( 'cancel', __( 'Cancel sending', 'easyq' ) );
+			$button( 'cancel', __( 'Cancel Sending', 'easyq' ) );
 		} else {
-			$button( 'start', __( 'Start sending', 'easyq' ) );
+			$button( 'start', __( 'Start Sending', 'easyq' ) );
 		}
 		echo '</p></form>';
 	}

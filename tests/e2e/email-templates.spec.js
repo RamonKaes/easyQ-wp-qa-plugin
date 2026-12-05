@@ -55,7 +55,7 @@ test.describe( 'Email templates', () => {
 		);
 
 		await page
-			.getByRole( 'button', { name: 'Reset to the default text' } )
+			.getByRole( 'button', { name: 'Reset to the Default Text' } )
 			.click();
 		await expect(
 			page.getByText( 'The default text is back.' )
@@ -64,7 +64,7 @@ test.describe( 'Email templates', () => {
 			'A flag on ###SITENAME###'
 		);
 		await expect(
-			page.getByRole( 'button', { name: 'Reset to the default text' } )
+			page.getByRole( 'button', { name: 'Reset to the Default Text' } )
 		).toHaveCount( 0 );
 	} );
 
@@ -74,7 +74,7 @@ test.describe( 'Email templates', () => {
 			'page=easyq-email-templates&template=flagged'
 		);
 		await page
-			.getByRole( 'button', { name: 'Send a test email', exact: true } )
+			.getByRole( 'button', { name: 'Send a Test Email', exact: true } )
 			.click();
 
 		// Whether the container can send mail depends on the machine; the tests of the PHP code check the email itself.

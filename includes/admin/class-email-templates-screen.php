@@ -278,9 +278,9 @@ final class Email_Templates_Screen {
 
 		// The address goes in the text: a button does not wrap, and a long address would not fit a narrow screen.
 		printf( '<p>%s</p>', esc_html( sprintf( /* translators: %s: email address. */ __( 'A test email goes to your address, %s.', 'easyq' ), wp_get_current_user()->user_email ) ) );
-		$this->render_action( $name, 'test', __( 'Send a test email', 'easyq' ), 'secondary' );
+		$this->render_action( $name, 'test', __( 'Send a Test Email', 'easyq' ), 'secondary' );
 		if ( Templates::is_edited( $name ) ) {
-			$this->render_action( $name, 'reset', __( 'Reset to the default text', 'easyq' ), 'delete' );
+			$this->render_action( $name, 'reset', __( 'Reset to the Default Text', 'easyq' ), 'delete' );
 		}
 	}
 

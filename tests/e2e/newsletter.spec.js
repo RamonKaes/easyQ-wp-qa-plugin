@@ -68,11 +68,11 @@ test.describe( 'Newsletter', () => {
 			'admin.php',
 			'page=easyq-settings&tab=newsletter'
 		);
-		await page.getByRole( 'button', { name: 'Send a test to me' } ).click();
+		await page.getByRole( 'button', { name: 'Send a Test to Me' } ).click();
 		await expect(
 			page.getByText( 'The test email was sent to you.' )
 		).toBeVisible();
-		await page.getByRole( 'button', { name: 'Start sending' } ).click();
+		await page.getByRole( 'button', { name: 'Start Sending' } ).click();
 		// WP-Cron may send the few emails of the test site at once, so the button to cancel can be gone already.
 		await expect(
 			page.getByText( 'The newsletter is being sent.' )

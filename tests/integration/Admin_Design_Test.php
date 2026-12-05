@@ -87,4 +87,33 @@ final class Admin_Design_Test extends Test_Case {
 
 		$this->assertSame( array(), $crowded );
 	}
+
+	public function test_every_button_of_the_screens_is_labeled_in_title_case_as_core_labels_its_buttons(): void {
+		// Core's buttons: "Save Changes" (submit_button()), "Update User" (wp-admin/user-edit.php),
+		// "Download Export File" (export.php), "Send Request" (erase-personal-data.php).
+		$small  = array( 'a', 'an', 'and', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to' );
+		$labels = array();
+		foreach ( (array) glob( dirname( __DIR__, 2 ) . '/includes/admin/*.php' ) as $file ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file in a test.
+			$source = (string) file_get_contents( (string) $file );
+			preg_match_all( "/(?:submit_button\\(\\s*|\\\$button\\(\\s*'[a-z]+',\\s*|render_action\\(\\s*\\\$name,\\s*'[a-z]+',\\s*)__\\(\\s*'([^']+)'/", $source, $matches );
+			preg_match_all( "/class=\"button[^\"]*\"[^>]*>%\\d\\\$s<\\/a>',[^;]*?esc_html__\\(\\s*'([^']+)'/", $source, $links );
+			foreach ( array_merge( $matches[1], $links[1] ) as $label ) {
+				$labels[ $label ] = basename( (string) $file );
+			}
+		}
+		$this->assertGreaterThanOrEqual( 18, count( $labels ) );
+
+		$lower = array();
+		foreach ( $labels as $label => $file ) {
+			foreach ( explode( ' ', $label ) as $position => $word ) {
+				if ( ( 0 === $position || ! in_array( $word, $small, true ) ) && 1 === preg_match( '/^[a-z]/', $word ) ) {
+					$lower[] = $file . ': ' . $label;
+					break;
+				}
+			}
+		}
+
+		$this->assertSame( array(), $lower );
+	}
 }
