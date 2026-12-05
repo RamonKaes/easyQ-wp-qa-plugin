@@ -162,6 +162,7 @@ final class User_Levels_Screen {
 				'content' => '<p>' . esc_html__( 'The level of a user in the Q&A area, their levels in categories and their bonus points. A level in a category also applies to its subcategories. You can give levels up to your own, not to yourself, as you change roles on the users list.', 'easyq' ) . '</p>',
 			)
 		);
+		Q2A_Guide::add_help_tab( 'user-level' );
 		Help::sidebar();
 
 		$user_id = self::requested_user();

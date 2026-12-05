@@ -105,7 +105,7 @@ the sites left (`Admin\Network_Removal_Screen`, `Uninstaller::remove_next_sites(
 | --- | --- |
 | Register, log in, log out, forgot/reset password | **WP** `wp-login.php` / core login block; Q2A pages `login`, `register`, `forgot`, `reset`, `logout` are dropped |
 | Email confirmation (`confirm`) | **WP/P** WP confirms the address when the password is set; status stored as user meta `easyq_confirmed`. An own confirmation link only where the WP flow does not apply |
-| User approval (`moderate_users`) | **P** user meta `easyq_approved`; "Pending approval" view and bulk action in the WP users list |
+| User approval (`moderate_users`) | **P** user meta `easyq_approved`; "Awaiting approval" view and bulk action in the WP users list |
 | Blocking users | **P** user meta `easyq_blocked`; view and bulk action in the WP users list |
 | Change username (`allow_change_usernames`) | **–** WP logins are immutable; the public name is `display_name`, profile URLs use `user_nicename` |
 | Log in with email (`allow_login_email_only`) | **WP** core feature |
@@ -357,7 +357,7 @@ Integration into core screens:
 
 - **Users → Profile:** "easyQ" section with level (global and per category), points,
   states (confirmed, approved, blocked), profile fields, avatar.
-- **Users → List:** columns for points and level, views "Pending approval" and
+- **Users → List:** columns for points and level, views "Awaiting approval" and
   "Blocked", bulk actions.
 - **Site Health (N):** tests of the database tables, the permalinks and the read-only
   mode, and an easyQ section on the Info tab (decision 80).
@@ -366,6 +366,21 @@ Integration into core screens:
 
 Dropped Q2A screens: `admin/approve` (→ users list), `admin/pages` (→ WP pages and
 navigation), `admin/layoutwidgets` (→ blocks), `admin/plugins` (→ WP plugins).
+
+Guide for switchers **(N)**: every screen of easyQ (each settings tab, the IP screen and the
+Q&A level screen included) has the help tab "Coming from Question2Answer", next to
+"Overview" and with core's help sidebar (`WP_Screen::add_help_tab()`, as
+`wp-admin/options-reading.php`). It names the Q2A admin pages that open on the screen and,
+for each option of those pages and each option that moved to the screen, its new place:
+the easyQ setting (label read from `EasyQ\Settings\Fields`), the place in WordPress, the
+block setting (title read from the block registry) or why it is gone. The dashboard tab
+lists every Q2A admin page with its new place, and the dashboard says in three paragraphs
+how the Q&A pages appear in a block theme, where the settings are, and that an import from
+Q2A is planned as a separate add-on plugin, without a date. The single source is
+`EasyQ\Admin\Q2A_Guide`; `Q2A_Guide_Test` checks it against `tests/fixtures/q2a-options.php`,
+a snapshot of the 312 options of Q2A 1.8.8 (`qa_default_option()`, the admin pages,
+`qa_db_points_option_names()`), written by `tests/fixtures/extract-q2a-options.php`, and
+checks that every setting, block attribute, place and reason it names exists.
 
 ### 5.2 Settings → General (`admin/general`)
 

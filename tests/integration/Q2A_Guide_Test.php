@@ -1,0 +1,197 @@
+<?php
+/**
+ * Tests for the guide "Coming from Question2Answer".
+ *
+ * @package easyQ
+ */
+
+namespace EasyQ\Tests\Integration;
+
+use EasyQ\Admin\Dashboard_Screen;
+use EasyQ\Admin\Q2A_Guide;
+use EasyQ\Search\Indexed_Post;
+use EasyQ\Search\Search_Provider;
+use EasyQ\Services;
+use EasyQ\Settings\Fields;
+
+/**
+ * @covers \EasyQ\Admin\Q2A_Guide
+ */
+final class Q2A_Guide_Test extends Test_Case {
+
+	/**
+	 * Returns the snapshot of the options of Question2Answer 1.8.8.
+	 *
+	 * @return array<string, array{0: string, 1: string}> Name => [ admin page, label ].
+	 */
+	private static function snapshot(): array {
+		return require dirname( __DIR__ ) . '/fixtures/q2a-options.php';
+	}
+
+	public function test_every_option_of_question2answer_has_its_place_with_its_label(): void {
+		$snapshot = self::snapshot();
+		$this->assertGreaterThanOrEqual( 300, count( $snapshot ) );
+
+		$pages  = Q2A_Guide::option_pages();
+		$labels = Q2A_Guide::labels();
+		foreach ( $snapshot as $option => [ $page, $label ] ) {
+			if ( '' === $page ) {
+				// No admin page shows it: the map says why nobody needs it.
+				$this->assertSame( 'internal', Q2A_Guide::MAP[ $option ][0] ?? null, $option );
+				$this->assertArrayNotHasKey( $option, $pages, $option );
+				continue;
+			}
+			$this->assertSame( $page, $pages[ $option ] ?? null, $option );
+			$this->assertSame( $label, $labels[ $option ] ?? null, $option );
+			$this->assertNotNull( Q2A_Guide::target( $option, $page ), $option );
+			$this->assertNotSame( 'internal', Q2A_Guide::target( $option, $page )[0] ?? null, $option );
+			$this->assertArrayHasKey( $page, Q2A_Guide::PAGES, $option );
+		}
+
+		// Nothing in the map that Question2Answer does not have.
+		$this->assertSame( array(), array_diff( array_keys( $pages ), array_keys( $snapshot ) ) );
+		$this->assertSame( array(), array_diff( array_keys( $labels ), array_keys( $pages ) ) );
+		$this->assertSame( array(), array_diff( array_keys( Q2A_Guide::MAP ), array_keys( $snapshot ) ) );
+	}
+
+	public function test_every_target_of_the_guide_exists_in_easyq(): void {
+		// The choice of search provider appears once a plugin adds another one.
+		add_filter( 'easyq_search_providers', static fn ( array $providers ): array => array_merge( $providers, array( self::provider() ) ) );
+		Services::reset();
+
+		$screens = Q2A_Guide::screens();
+		$checked = array();
+		foreach ( Q2A_Guide::option_pages() as $option => $page ) {
+			[ $kind, $target ] = (array) Q2A_Guide::target( $option, $page );
+			$checked[ $kind ]  = true;
+			switch ( $kind ) {
+				case 'field':
+					[ $section, $key ] = explode( '.', $target, 2 );
+					$this->assertArrayHasKey( $key, Fields::section( $section ), $option );
+					$this->assertArrayHasKey( Q2A_Guide::field_screen( $target ), $screens, $option );
+					break;
+				case 'block':
+					[ $block, $setting, $name ] = explode( '.', $target );
+					$type                       = \WP_Block_Type_Registry::get_instance()->get_registered( $block );
+					$this->assertNotNull( $type, $option );
+					if ( '' !== $setting ) {
+						$this->assertTrue( isset( $type->attributes[ $setting ] ) || isset( $type->supports[ $setting ] ), $option );
+					}
+					$this->assertArrayHasKey( $name, Q2A_Guide::block_settings(), $option );
+					break;
+				case 'wp':
+					$this->assertArrayHasKey( $target, Q2A_Guide::places(), $option );
+					break;
+				default:
+					$this->assertSame( 'dropped', $kind, $option );
+					$this->assertArrayHasKey( $target, Q2A_Guide::reasons(), $option );
+			}
+		}
+		$this->assertCount( 4, $checked );
+
+		foreach ( Q2A_Guide::PAGES as $page => [ $screen, $place ] ) {
+			$this->assertArrayHasKey( $page, Q2A_Guide::page_names(), $page );
+			$this->assertTrue( '' === $screen ? isset( Q2A_Guide::places()[ $place ] ) : isset( $screens[ $screen ] ), $page );
+		}
+	}
+
+	public function test_every_screen_of_easyq_shows_the_guide_in_its_help(): void {
+		global $submenu, $menu, $_registered_pages;
+
+		wp_set_current_user( $this->administrator() );
+		set_current_screen( 'dashboard' );
+		// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited -- A fresh admin menu for the test.
+		$submenu           = array();
+		$menu              = array();
+		$_registered_pages = array();
+		// phpcs:enable WordPress.WP.GlobalVariablesOverride.Prohibited
+		foreach ( array( 'Dashboard', 'Posts', 'Categories', 'Points', 'User_Fields', 'Email_Templates', 'Settings', 'Tools', 'User_Levels' ) as $name ) {
+			$class = 'EasyQ\\Admin\\' . $name . '_Screen';
+			( new $class() )->register();
+		}
+		do_action( 'admin_menu' );
+
+		$_REQUEST['user_id'] = (string) self::factory()->user->create();
+		$requests            = array();
+		foreach ( (array) $submenu as $parent => $entries ) {
+			foreach ( (array) $entries as $entry ) {
+				$requests[] = array( (string) $entry[2], (string) $parent, array() );
+			}
+		}
+		// Each tab of the settings, and the posts of an IP address.
+		foreach ( array_keys( Fields::tabs() ) as $tab ) {
+			$requests[] = array( 'easyq-settings', 'easyq', array( 'tab' => $tab ) );
+		}
+		$requests[] = array( 'easyq-posts', 'easyq', array( 'ip' => '192.0.2.1' ) );
+		$this->assertGreaterThanOrEqual( 20, count( $requests ) );
+
+		$contents = array();
+		foreach ( $requests as [ $page, $parent, $get ] ) {
+			$_GET = $get;
+			$hook = (string) get_plugin_page_hookname( $page, $parent );
+			set_current_screen( $hook );
+			do_action( 'load-' . $hook ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- The hook of core's admin screens (wp-admin/admin.php).
+			$tab = get_current_screen()?->get_help_tab( Q2A_Guide::TAB );
+			$this->assertIsArray( $tab, $page . wp_json_encode( $get ) );
+			$this->assertSame( 'Coming from Question2Answer', $tab['title'] );
+			// After the overview, as core lists its help tabs.
+			$this->assertSame( array( 'easyq-overview', Q2A_Guide::TAB ), array_slice( array_keys( (array) get_current_screen()?->get_help_tabs() ), 0, 2 ), $page );
+			$contents[ $page . wp_json_encode( $get ) ] = (string) $tab['content'];
+		}
+		$_GET = array();
+		unset( $_REQUEST['user_id'] );
+
+		// Every Question2Answer option is listed on the screen its page opens on or the dashboard.
+		$labels = Q2A_Guide::labels();
+		foreach ( Q2A_Guide::option_pages() as $option => $page ) {
+			$screen = Q2A_Guide::PAGES[ $page ][0];
+			$key    = str_starts_with( $screen, 'settings-' ) ? 'easyq-settings' . wp_json_encode( array( 'tab' => substr( $screen, 9 ) ) ) : ( '' === $screen ? Dashboard_Screen::PAGE : ( 'titles' === $screen ? 'easyq-user-titles' : 'easyq-' . $screen ) ) . '[]';
+			$this->assertArrayHasKey( $key, $contents, $option );
+			$this->assertStringContainsString( '<strong>' . esc_html( $labels[ $option ] ) . '</strong>', $contents[ $key ], $option );
+		}
+		// The dashboard names every admin page of Question2Answer.
+		foreach ( Q2A_Guide::page_names() as $name ) {
+			$this->assertStringContainsString( esc_html( $name ), $contents[ Dashboard_Screen::PAGE . '[]' ] );
+		}
+		// Options that moved to another screen of easyQ are listed where they are now, too.
+		$this->assertStringContainsString( 'Email the site owner about new users', $contents[ 'easyq-settings' . wp_json_encode( array( 'tab' => 'emails' ) ) ] );
+	}
+
+	public function test_the_dashboard_tells_those_who_switch_where_things_are(): void {
+		wp_set_current_user( $this->administrator() );
+		ob_start();
+		( new Dashboard_Screen() )->render();
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( '<h2>Coming from Question2Answer</h2>', $html );
+		$this->assertStringContainsString( 'separate add-on plugin', $html );
+		$this->assertStringNotContainsString( '202', substr( $html, (int) strpos( $html, 'Coming from Question2Answer' ) ) );
+	}
+
+	/**
+	 * Returns a second search provider.
+	 *
+	 * @return Search_Provider
+	 */
+	private static function provider(): Search_Provider {
+		return new class() implements Search_Provider {
+			public function id(): string {
+				return 'other';
+			}
+
+			public function label(): string {
+				return 'Other';
+			}
+
+			public function index_post( Indexed_Post $post ): void {}
+
+			public function unindex_post( int $post_id ): void {}
+
+			public function move_post( int $post_id, ?int $category_id ): void {}
+
+			public function search( string $query, int $start, int $count, ?int $user_id ): array {
+				return array();
+			}
+		};
+	}
+}

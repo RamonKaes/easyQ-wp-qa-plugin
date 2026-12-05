@@ -10,6 +10,7 @@ namespace EasyQ\Admin;
 
 use EasyQ\Capabilities;
 use EasyQ\Database\Installer;
+use EasyQ\Frontend\Routes;
 use EasyQ\Stats\Counts;
 use EasyQ\Stats\Site_Stats;
 
@@ -76,6 +77,7 @@ final class Dashboard_Screen {
 				'content' => '<p>' . esc_html__( 'The dashboard counts the questions, answers and comments, and lists what waits for approval or was flagged, with links to the posts screen where you handle them.', 'easyq' ) . '</p>',
 			)
 		);
+		Q2A_Guide::add_help_tab( 'dashboard' );
 		Help::sidebar();
 	}
 
@@ -166,6 +168,17 @@ final class Dashboard_Screen {
 			esc_url( add_query_arg( 'page', Tools_Screen::PAGE, admin_url( 'admin.php' ) ) ),
 			esc_html__( 'Tools', 'easyq' )
 		);
+
+		// For sites that switch from Question2Answer: where things are now.
+		printf( '<h2>%s</h2>', esc_html__( 'Coming from Question2Answer', 'easyq' ) );
+		printf(
+			'<p>%1$s <a href="%2$s">%3$s</a></p>',
+			esc_html__( 'The Q&A pages are part of your theme: a block theme shows them with its header, footer and styles, and Appearance → Editor changes their templates like any other.', 'easyq' ),
+			esc_url( Routes::url( 'home' ) ),
+			esc_html__( 'View the Q&A pages', 'easyq' )
+		);
+		echo '<p>' . esc_html__( 'The options of the Question2Answer admin are under easyQ → Settings and on the screens beside it; some moved into WordPress itself. The help tab “Coming from Question2Answer” at the top of each screen lists where each option went.', 'easyq' ) . '</p>';
+		echo '<p>' . esc_html__( 'Importing the questions, answers and users of a Question2Answer site is planned as a separate add-on plugin.', 'easyq' ) . '</p>';
 		echo '</div>';
 	}
 
