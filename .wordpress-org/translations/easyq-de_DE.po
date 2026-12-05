@@ -537,6 +537,13 @@ msgid_plural "%s answers"
 msgstr[0] "%s Antwort"
 msgstr[1] "%s Antworten"
 
+#. translators: %s: number of votes.
+#: includes/blocks/render/class-post-fields.php src/editor/edit.js
+msgid "%s vote"
+msgid_plural "%s votes"
+msgstr[0] "%s Stimme"
+msgstr[1] "%s Stimmen"
+
 #. translators: %s: number of comments.
 #: includes/admin/class-dashboard-screen.php:188
 #: includes/blocks/render/class-widgets.php:490
@@ -8285,6 +8292,14 @@ msgstr "Anzeigen, wann der Beitrag bearbeitet wurde"
 msgid "Show avatar"
 msgstr "Avatar anzeigen"
 
+#: src/editor/inspector.js
+msgid "Show vote buttons"
+msgstr "Buttons zum Abstimmen anzeigen"
+
+#: src/editor/inspector.js
+msgid "Without buttons only the count is shown, e.g. in question lists."
+msgstr "Ohne Buttons wird nur die Anzahl angezeigt, z. B. in Fragenlisten."
+
 #: src/editor/inspector.js:42
 msgid "Avatar size"
 msgstr "Avatar-Größe"
@@ -9204,8 +9219,8 @@ msgstr "Stimmen"
 
 #: blocks/post-votes/block.json
 msgctxt "block description"
-msgid "Vote count with buttons to vote up and down."
-msgstr "Stimmenanzahl mit Buttons zum positiven und negativen Bewerten."
+msgid "Vote count with buttons to vote up and down, or the count alone."
+msgstr "Stimmenanzahl mit Buttons zum positiven und negativen Bewerten, oder nur die Anzahl."
 
 #: blocks/post-votes/block.json
 msgctxt "block keyword"

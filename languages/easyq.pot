@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T22:12:00+00:00\n"
+"POT-Creation-Date: 2026-12-05T08:27:36+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: easyq\n"
@@ -69,7 +69,7 @@ msgstr ""
 #: includes/admin/class-points-screen.php:156
 #: includes/admin/class-posts-list-table.php:296
 #: includes/admin/class-settings-layout.php:286
-#: includes/blocks/class-layouts.php:295
+#: includes/blocks/class-layouts.php:304
 #: includes/blocks/render/class-users-render.php:331
 #: includes/blocks/render/class-widgets.php:76
 #: includes/blocks/render/class-widgets.php:113
@@ -77,12 +77,12 @@ msgstr ""
 #: includes/frontend/class-navigation.php:70
 #: includes/health/class-site-health.php:269
 #: includes/settings/class-fields.php:1022
-#: src/editor/edit.js:347
-#: src/editor/edit.js:364
-#: src/editor/edit.js:544
-#: src/editor/edit.js:560
-#: src/editor/inspector.js:216
-#: src/editor/inspector.js:225
+#: src/editor/edit.js:371
+#: src/editor/edit.js:388
+#: src/editor/edit.js:568
+#: src/editor/edit.js:584
+#: src/editor/inspector.js:221
+#: src/editor/inspector.js:230
 msgid "Questions"
 msgstr ""
 
@@ -101,7 +101,7 @@ msgstr ""
 #: includes/admin/class-categories-list-table.php:200
 #: includes/admin/class-email-templates-list-table.php:115
 #: includes/admin/class-user-fields-list-table.php:138
-#: includes/blocks/render/class-post-fields.php:601
+#: includes/blocks/render/class-post-fields.php:613
 msgid "Edit"
 msgstr ""
 
@@ -130,7 +130,7 @@ msgstr ""
 #: includes/admin/class-categories-screen.php:99
 #: includes/admin/class-categories-screen.php:310
 #: includes/admin/class-settings-layout.php:188
-#: includes/blocks/class-layouts.php:301
+#: includes/blocks/class-layouts.php:310
 #: includes/blocks/render/class-widgets.php:98
 #: includes/blocks/render/class-widgets.php:260
 #: includes/blocks/render/class-widgets.php:324
@@ -275,7 +275,7 @@ msgid "This category cannot have subcategories because it is already %d levels d
 msgstr ""
 
 #: includes/admin/class-categories-screen.php:454
-#: src/editor/inspector.js:285
+#: src/editor/inspector.js:290
 msgid "None"
 msgstr ""
 
@@ -422,10 +422,10 @@ msgstr ""
 #: includes/admin/class-settings-layout.php:287
 #: includes/blocks/render/class-users-render.php:335
 #: includes/health/class-site-health.php:273
-#: src/editor/edit.js:351
-#: src/editor/edit.js:365
-#: src/editor/inspector.js:217
-#: src/editor/inspector.js:226
+#: src/editor/edit.js:375
+#: src/editor/edit.js:389
+#: src/editor/inspector.js:222
+#: src/editor/inspector.js:231
 msgid "Answers"
 msgstr ""
 
@@ -445,9 +445,9 @@ msgstr ""
 #: includes/admin/class-settings-layout.php:288
 #: includes/blocks/render/class-users-render.php:347
 #: includes/health/class-site-health.php:277
-#: src/editor/edit.js:354
-#: src/editor/inspector.js:218
-#: src/editor/inspector.js:227
+#: src/editor/edit.js:378
+#: src/editor/inspector.js:223
+#: src/editor/inspector.js:232
 msgid "Comments"
 msgstr ""
 
@@ -463,13 +463,13 @@ msgstr ""
 #: includes/admin/class-settings-layout.php:132
 #: includes/admin/class-settings-layout.php:146
 #: includes/admin/class-settings-layout.php:268
-#: includes/blocks/class-layouts.php:297
+#: includes/blocks/class-layouts.php:306
 #: includes/frontend/class-navigation.php:77
 #: includes/settings/class-fields.php:98
 #: includes/settings/class-fields.php:1029
-#: src/editor/edit.js:695
-#: src/editor/edit.js:710
-#: src/editor/inspector.js:219
+#: src/editor/edit.js:719
+#: src/editor/edit.js:734
+#: src/editor/inspector.js:224
 msgid "Users"
 msgstr ""
 
@@ -520,7 +520,7 @@ msgstr ""
 #: includes/admin/class-dashboard-screen.php:165
 #: includes/admin/class-settings-screen.php:67
 #: includes/privacy/class-profile-data.php:119
-#: src/editor/inspector.js:656
+#: src/editor/inspector.js:661
 msgid "Settings"
 msgstr ""
 
@@ -541,9 +541,9 @@ msgstr[1] ""
 #. translators: %s: number of answers.
 #: includes/admin/class-dashboard-screen.php:186
 #: includes/blocks/render/class-lists-render.php:247
-#: includes/blocks/render/class-post-fields.php:241
+#: includes/blocks/render/class-post-fields.php:253
 #: includes/blocks/render/class-widgets.php:488
-#: src/editor/edit.js:142
+#: src/editor/edit.js:166
 #, php-format,js-format
 msgid "%s answer"
 msgid_plural "%s answers"
@@ -780,8 +780,8 @@ msgstr ""
 #: includes/blocks/render/class-users-render.php:328
 #: includes/privacy/class-profile-data.php:76
 #: includes/settings/class-fields.php:117
-#: src/editor/edit.js:344
-#: src/editor/inspector.js:224
+#: src/editor/edit.js:368
+#: src/editor/inspector.js:229
 msgid "Points"
 msgstr ""
 
@@ -807,7 +807,7 @@ msgstr ""
 #: includes/admin/class-points-screen.php:166
 #: includes/admin/class-points-screen.php:171
 #: includes/blocks/render/class-users-render.php:355
-#: src/editor/inspector.js:229
+#: src/editor/inspector.js:234
 msgid "Votes received"
 msgstr ""
 
@@ -818,7 +818,7 @@ msgstr ""
 
 #: includes/admin/class-points-screen.php:175
 #: includes/blocks/render/class-users-render.php:352
-#: src/editor/inspector.js:228
+#: src/editor/inspector.js:233
 msgid "Votes given"
 msgstr ""
 
@@ -906,32 +906,32 @@ msgid "Delete this post permanently"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:118
-#: includes/blocks/render/class-post-fields.php:626
+#: includes/blocks/render/class-post-fields.php:638
 msgid "Approve"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:119
-#: includes/blocks/render/class-post-fields.php:627
+#: includes/blocks/render/class-post-fields.php:639
 msgid "Reject"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:120
-#: includes/blocks/render/class-post-fields.php:630
+#: includes/blocks/render/class-post-fields.php:642
 msgid "Clear flags"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:121
-#: includes/blocks/render/class-post-fields.php:632
+#: includes/blocks/render/class-post-fields.php:644
 msgid "Hide"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:122
-#: includes/blocks/render/class-post-fields.php:633
+#: includes/blocks/render/class-post-fields.php:645
 msgid "Show again"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:123
-#: includes/blocks/render/class-post-fields.php:631
+#: includes/blocks/render/class-post-fields.php:643
 msgid "Reopen"
 msgstr ""
 
@@ -940,7 +940,7 @@ msgid "Delete permanently"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:190
-#: src/editor/edit.js:644
+#: src/editor/edit.js:668
 msgid "Author"
 msgstr ""
 
@@ -956,7 +956,7 @@ msgstr ""
 #: includes/admin/class-posts-list-table.php:193
 #: includes/blocks/render/class-forms.php:974
 #: includes/privacy/class-privacy.php:475
-#: src/editor/edit.js:630
+#: src/editor/edit.js:654
 msgid "Category"
 msgstr ""
 
@@ -964,8 +964,8 @@ msgstr ""
 #: includes/privacy/class-post-data.php:103
 #: includes/privacy/class-privacy.php:255
 #: includes/privacy/class-privacy.php:384
-#: src/editor/inspector.js:114
-#: src/editor/inspector.js:263
+#: src/editor/inspector.js:115
+#: src/editor/inspector.js:268
 msgid "Date"
 msgstr ""
 
@@ -1043,7 +1043,7 @@ msgid "Filter by category"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:308
-#: src/editor/edit.js:635
+#: src/editor/edit.js:659
 msgid "All categories"
 msgstr ""
 
@@ -1103,12 +1103,12 @@ msgid "Pending"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:438
-#: includes/blocks/render/class-post-fields.php:539
+#: includes/blocks/render/class-post-fields.php:551
 msgid "Hidden"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:441
-#: includes/blocks/render/class-post-fields.php:556
+#: includes/blocks/render/class-post-fields.php:568
 msgid "Closed"
 msgstr ""
 
@@ -1351,8 +1351,8 @@ msgstr ""
 #: includes/admin/class-profile-screen.php:167
 #: includes/admin/class-profile-screen.php:169
 #: includes/blocks/render/class-users-render.php:320
-#: src/editor/edit.js:342
-#: src/editor/inspector.js:223
+#: src/editor/edit.js:366
+#: src/editor/inspector.js:228
 msgid "Level"
 msgstr ""
 
@@ -1530,7 +1530,7 @@ msgid "Question titles"
 msgstr ""
 
 #: includes/admin/class-settings-layout.php:196
-#: includes/blocks/class-layouts.php:299
+#: includes/blocks/class-layouts.php:308
 #: includes/blocks/render/class-forms.php:906
 #: includes/blocks/render/class-forms.php:914
 #: includes/blocks/render/class-widgets.php:97
@@ -1601,7 +1601,7 @@ msgstr ""
 #: includes/admin/class-settings-layout.php:239
 #: includes/admin/class-settings-layout.php:289
 #: includes/settings/class-fields.php:988
-#: src/editor/inspector.js:117
+#: src/editor/inspector.js:118
 msgid "Votes"
 msgstr ""
 
@@ -1822,13 +1822,13 @@ msgstr ""
 
 #: includes/admin/class-user-fields-list-table.php:189
 #: includes/health/class-site-health.php:352
-#: src/editor/inspector.js:254
+#: src/editor/inspector.js:259
 msgid "Yes"
 msgstr ""
 
 #: includes/admin/class-user-fields-list-table.php:189
 #: includes/health/class-site-health.php:352
-#: src/editor/inspector.js:255
+#: src/editor/inspector.js:260
 msgid "No"
 msgstr ""
 
@@ -2032,16 +2032,16 @@ msgstr ""
 msgid "Questions & Answers"
 msgstr ""
 
-#: includes/blocks/class-layouts.php:224
-#: includes/blocks/class-layouts.php:254
+#: includes/blocks/class-layouts.php:233
+#: includes/blocks/class-layouts.php:263
 msgid "No users found."
 msgstr ""
 
-#: includes/blocks/class-layouts.php:327
+#: includes/blocks/class-layouts.php:336
 msgid "No recent updates"
 msgstr ""
 
-#: includes/blocks/class-layouts.php:330
+#: includes/blocks/class-layouts.php:339
 msgid "For more updates, add items to your favorites."
 msgstr ""
 
@@ -2467,7 +2467,7 @@ msgstr ""
 
 #: includes/blocks/render/class-messages-render.php:90
 #: includes/blocks/render/class-messages-render.php:205
-#: includes/blocks/render/class-post-fields.php:634
+#: includes/blocks/render/class-post-fields.php:646
 msgid "Delete"
 msgstr ""
 
@@ -2534,55 +2534,72 @@ msgstr ""
 msgid "To %s"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:167
+#. translators: 1: number of upvotes, 2: number of downvotes.
+#: includes/blocks/render/class-post-fields.php:156
+#: includes/blocks/render/class-users-render.php:517
+#: src/editor/edit.js:130
+#, php-format,js-format
+msgid "%1$s up, %2$s down"
+msgstr ""
+
+#. translators: %s: number of votes.
+#: includes/blocks/render/class-post-fields.php:158
+#: src/editor/edit.js:136
+#, php-format,js-format
+msgid "%s vote"
+msgid_plural "%s votes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/blocks/render/class-post-fields.php:183
 msgid "Vote up"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:168
+#: includes/blocks/render/class-post-fields.php:184
 msgid "Vote down"
 msgstr ""
 
 #. translators: 1: number of upvotes, 2: number of downvotes.
-#: includes/blocks/render/class-post-fields.php:178
+#: includes/blocks/render/class-post-fields.php:190
 #, php-format
 msgid "Upvotes: %1$s, downvotes: %2$s."
 msgstr ""
 
 #. translators: %s: number of votes.
-#: includes/blocks/render/class-post-fields.php:180
+#: includes/blocks/render/class-post-fields.php:192
 #, php-format
 msgid "Votes: %s."
 msgstr ""
 
 #. translators: %l: list of names.
-#: includes/blocks/render/class-post-fields.php:194
+#: includes/blocks/render/class-post-fields.php:206
 msgid "Voted up by %l."
 msgstr ""
 
 #. translators: %l: list of names.
-#: includes/blocks/render/class-post-fields.php:196
+#: includes/blocks/render/class-post-fields.php:208
 msgid "Voted down by %l."
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:211
+#: includes/blocks/render/class-post-fields.php:223
 msgid "Upvotes:"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:211
+#: includes/blocks/render/class-post-fields.php:223
 msgid "Downvotes:"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:212
+#: includes/blocks/render/class-post-fields.php:224
 msgid "Votes:"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:245
+#: includes/blocks/render/class-post-fields.php:257
 msgid "(solved)"
 msgstr ""
 
 #. translators: %s: number of views.
-#: includes/blocks/render/class-post-fields.php:269
-#: src/editor/edit.js:165
+#: includes/blocks/render/class-post-fields.php:281
+#: src/editor/edit.js:189
 #, php-format,js-format
 msgid "%s view"
 msgid_plural "%s views"
@@ -2590,23 +2607,23 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it.
-#: includes/blocks/render/class-post-fields.php:340
+#: includes/blocks/render/class-post-fields.php:352
 #: includes/posts/class-activity-item.php:372
 #, php-format
 msgid "edited %1$s by %2$s"
 msgstr ""
 
 #. translators: %s: when it happened, e.g. "5 minutes ago".
-#: includes/blocks/render/class-post-fields.php:342
+#: includes/blocks/render/class-post-fields.php:354
 #: includes/posts/class-activity-item.php:374
 #, php-format
 msgid "edited %s"
 msgstr ""
 
 #. translators: %s: number of points.
-#: includes/blocks/render/class-post-fields.php:387
+#: includes/blocks/render/class-post-fields.php:399
 #: includes/blocks/render/class-users-render.php:209
-#: src/editor/edit.js:300
+#: src/editor/edit.js:324
 #, php-format,js-format
 msgid "%s point"
 msgid_plural "%s points"
@@ -2614,58 +2631,58 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of points.
-#: includes/blocks/render/class-post-fields.php:459
+#: includes/blocks/render/class-post-fields.php:471
 #, php-format
 msgid "(%s point)"
 msgid_plural "(%s points)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/blocks/render/class-post-fields.php:541
+#: includes/blocks/render/class-post-fields.php:553
 msgid "Waiting for approval"
 msgstr ""
 
 #. translators: %s: link to the original question.
-#: includes/blocks/render/class-post-fields.php:549
+#: includes/blocks/render/class-post-fields.php:561
 #, php-format
 msgid "Closed as a duplicate of %s"
 msgstr ""
 
 #. translators: %s: reason the question was closed.
-#: includes/blocks/render/class-post-fields.php:554
+#: includes/blocks/render/class-post-fields.php:566
 #, php-format
 msgid "Closed: %s"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:563
+#: includes/blocks/render/class-post-fields.php:575
 msgid "Best answer"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:609
+#: includes/blocks/render/class-post-fields.php:621
 msgid "Unselect"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:613
+#: includes/blocks/render/class-post-fields.php:625
 msgid "Select as best answer"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:622
+#: includes/blocks/render/class-post-fields.php:634
 msgid "Ask a related question"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:628
+#: includes/blocks/render/class-post-fields.php:640
 msgid "Flag"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:629
+#: includes/blocks/render/class-post-fields.php:641
 msgid "Unflag"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:635
+#: includes/blocks/render/class-post-fields.php:647
 msgid "Claim as mine"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:652
+#: includes/blocks/render/class-post-fields.php:664
 msgid "Close"
 msgstr ""
 
@@ -2678,23 +2695,23 @@ msgstr ""
 #. translators: %s: rank of the user by points.
 #: includes/blocks/render/class-users-render.php:214
 #: includes/blocks/render/class-users-render.php:326
-#: src/editor/edit.js:308
+#: src/editor/edit.js:332
 #, php-format,js-format
 msgid "(ranked #%s)"
 msgstr ""
 
 #: includes/blocks/render/class-users-render.php:259
-#: src/editor/inspector.js:232
+#: src/editor/inspector.js:237
 msgid "Website"
 msgstr ""
 
 #: includes/blocks/render/class-users-render.php:262
-#: src/editor/inspector.js:233
+#: src/editor/inspector.js:238
 msgid "About"
 msgstr ""
 
 #: includes/blocks/render/class-users-render.php:314
-#: src/editor/inspector.js:222
+#: src/editor/inspector.js:227
 msgid "Member for"
 msgstr ""
 
@@ -2705,7 +2722,7 @@ msgid "%1$s (%2$s selected as best)"
 msgstr ""
 
 #: includes/blocks/render/class-users-render.php:382
-#: src/editor/edit.js:363
+#: src/editor/edit.js:387
 msgid "Profile"
 msgstr ""
 
@@ -2725,8 +2742,8 @@ msgstr ""
 #: includes/blocks/render/class-widgets.php:100
 #: includes/feeds/class-feeds.php:498
 #: includes/frontend/class-navigation.php:74
-#: src/editor/edit.js:367
-#: src/editor/edit.js:606
+#: src/editor/edit.js:391
+#: src/editor/edit.js:630
 msgid "Recent activity"
 msgstr ""
 
@@ -2770,15 +2787,9 @@ msgstr ""
 msgid "Block user"
 msgstr ""
 
-#. translators: 1: number of upvotes, 2: number of downvotes.
-#: includes/blocks/render/class-users-render.php:517
-#, php-format
-msgid "%1$s up, %2$s down"
-msgstr ""
-
 #: includes/blocks/render/class-widgets.php:87
 #: includes/feeds/class-feeds.php:497
-#: src/editor/edit.js:599
+#: src/editor/edit.js:623
 msgid "Recent questions and answers"
 msgstr ""
 
@@ -2908,22 +2919,22 @@ msgid "What you wrote, which was not sent:"
 msgstr ""
 
 #: includes/blocks/render/class-widgets.php:699
-#: src/editor/edit.js:567
+#: src/editor/edit.js:591
 msgid "Hot"
 msgstr ""
 
 #: includes/blocks/render/class-widgets.php:700
-#: src/editor/edit.js:569
+#: src/editor/edit.js:593
 msgid "Most votes"
 msgstr ""
 
 #: includes/blocks/render/class-widgets.php:701
-#: src/editor/edit.js:573
+#: src/editor/edit.js:597
 msgid "Most answers"
 msgstr ""
 
 #: includes/blocks/render/class-widgets.php:702
-#: src/editor/edit.js:577
+#: src/editor/edit.js:601
 msgid "Most views"
 msgstr ""
 
@@ -2940,12 +2951,12 @@ msgid "Most viewed questions"
 msgstr ""
 
 #: includes/blocks/render/class-widgets.php:733
-#: src/editor/edit.js:718
+#: src/editor/edit.js:742
 msgid "Newest users"
 msgstr ""
 
 #: includes/blocks/render/class-widgets.php:734
-#: src/editor/edit.js:722
+#: src/editor/edit.js:746
 msgid "Special users"
 msgstr ""
 
@@ -4418,14 +4429,14 @@ msgstr ""
 
 #. translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it.
 #: includes/posts/class-activity-item.php:156
-#: src/editor/edit.js:228
+#: src/editor/edit.js:252
 #, php-format,js-format
 msgid "asked %1$s by %2$s"
 msgstr ""
 
 #. translators: %s: when it happened, e.g. "5 minutes ago".
 #: includes/posts/class-activity-item.php:158
-#: src/editor/edit.js:234
+#: src/editor/edit.js:258
 #, php-format,js-format
 msgid "asked %s"
 msgstr ""
@@ -5382,7 +5393,7 @@ msgid "User"
 msgstr ""
 
 #: includes/privacy/class-privacy.php:470
-#: src/editor/edit.js:655
+#: src/editor/edit.js:679
 msgid "Tag"
 msgstr ""
 
@@ -7415,7 +7426,7 @@ msgid "Show the selected answer first"
 msgstr ""
 
 #: includes/settings/class-fields.php:992
-#: src/editor/inspector.js:120
+#: src/editor/inspector.js:121
 msgid "Answers per page"
 msgstr ""
 
@@ -8014,64 +8025,64 @@ msgstr ""
 msgid "Flagging is not available on this post."
 msgstr ""
 
-#: src/editor/edit.js:547
+#: src/editor/edit.js:571
 msgid "Questions of the current page"
 msgstr ""
 
-#: src/editor/edit.js:548
+#: src/editor/edit.js:572
 msgid "Shows the questions of the Q&A page, e.g. of the tag or category."
 msgstr ""
 
-#: src/editor/edit.js:564
+#: src/editor/edit.js:588
 msgid "Recent"
 msgstr ""
 
-#: src/editor/edit.js:581
+#: src/editor/edit.js:605
 msgid "Without answers"
 msgstr ""
 
-#: src/editor/edit.js:585
+#: src/editor/edit.js:609
 msgid "Without selected answer"
 msgstr ""
 
-#: src/editor/edit.js:592
+#: src/editor/edit.js:616
 msgid "Without upvoted answers"
 msgstr ""
 
-#: src/editor/edit.js:610
+#: src/editor/edit.js:634
 msgid "Recently answered"
 msgstr ""
 
-#: src/editor/edit.js:614
+#: src/editor/edit.js:638
 msgid "Recently commented"
 msgstr ""
 
-#: src/editor/edit.js:618
-#: src/editor/edit.js:726
+#: src/editor/edit.js:642
+#: src/editor/edit.js:750
 msgid "Favorites of the visitor"
 msgstr ""
 
-#: src/editor/edit.js:645
+#: src/editor/edit.js:669
 msgid "Empty shows the questions of everyone."
 msgstr ""
 
-#: src/editor/edit.js:664
+#: src/editor/edit.js:688
 msgid "Questions per page (0 for the default)"
 msgstr ""
 
-#: src/editor/edit.js:698
+#: src/editor/edit.js:722
 msgid "Sort order of the current page"
 msgstr ""
 
-#: src/editor/edit.js:699
+#: src/editor/edit.js:723
 msgid "Lets visitors switch between top, newest and special users on the users page."
 msgstr ""
 
-#: src/editor/edit.js:714
+#: src/editor/edit.js:738
 msgid "Top users by points"
 msgstr ""
 
-#: src/editor/edit.js:739
+#: src/editor/edit.js:763
 msgid "Users per page (0 for the default)"
 msgstr ""
 
@@ -8223,97 +8234,105 @@ msgstr ""
 msgid "Shown rows"
 msgstr ""
 
-#: src/editor/inspector.js:91
+#: src/editor/inspector.js:81
+msgid "Show vote buttons"
+msgstr ""
+
+#: src/editor/inspector.js:92
 msgid "Show heading"
 msgstr ""
 
-#: src/editor/inspector.js:102
+#: src/editor/inspector.js:103
 msgid "Show label"
 msgstr ""
 
-#: src/editor/inspector.js:130
-#: src/editor/inspector.js:487
+#: src/editor/inspector.js:131
+#: src/editor/inspector.js:492
 msgid "Link to the profile"
 msgstr ""
 
-#: src/editor/inspector.js:142
-#: src/editor/inspector.js:147
+#: src/editor/inspector.js:143
+#: src/editor/inspector.js:148
 msgid "0 uses the site setting."
 msgstr ""
 
-#: src/editor/inspector.js:143
+#: src/editor/inspector.js:144
 msgid "Number of comments from which only the latest are shown. 0 uses the site setting."
 msgstr ""
 
-#: src/editor/inspector.js:148
+#: src/editor/inspector.js:149
 msgid "Empty shows the question of the page."
 msgstr ""
 
-#: src/editor/inspector.js:149
+#: src/editor/inspector.js:150
 msgid "Empty shows the user of the page."
 msgstr ""
 
-#: src/editor/inspector.js:150
+#: src/editor/inspector.js:151
 msgid "Without labels the arrows are shown; screen readers still read the labels."
 msgstr ""
 
-#: src/editor/inspector.js:154
+#: src/editor/inspector.js:155
 msgid "Specify how many links can appear before and after the current page number. Links to the first, current and last page are always visible."
 msgstr ""
 
-#: src/editor/inspector.js:158
+#: src/editor/inspector.js:159
 msgid "Shows what the visitor follows instead of all; visitors who are not signed in see a hint."
 msgstr ""
 
-#: src/editor/inspector.js:162
+#: src/editor/inspector.js:163
 msgid "Empty uses the default label."
 msgstr ""
 
-#: src/editor/inspector.js:163
+#: src/editor/inspector.js:164
 msgid "Empty uses the default text."
 msgstr ""
 
-#: src/editor/inspector.js:164
+#: src/editor/inspector.js:165
 msgid "A select with a button that opens the chosen category; works without JavaScript."
 msgstr ""
 
-#: src/editor/inspector.js:181
+#: src/editor/inspector.js:169
+msgid "Without buttons only the count is shown, e.g. in question lists."
+msgstr ""
+
+#: src/editor/inspector.js:186
 msgid "The heading of the conversation with a user."
 msgstr ""
 
-#: src/editor/inspector.js:237
+#: src/editor/inspector.js:242
 msgid "Site default"
 msgstr ""
 
-#: src/editor/inspector.js:249
+#: src/editor/inspector.js:254
 msgid "Most votes first"
 msgstr ""
 
-#: src/editor/inspector.js:250
+#: src/editor/inspector.js:255
 msgid "Oldest first"
 msgstr ""
 
-#: src/editor/inspector.js:261
+#: src/editor/inspector.js:266
 msgid "Relative, e.g. “5 minutes ago”"
 msgstr ""
 
-#: src/editor/inspector.js:269
+#: src/editor/inspector.js:274
 msgid "Difference of up and down votes"
 msgstr ""
 
-#: src/editor/inspector.js:273
+#: src/editor/inspector.js:278
 msgid "Up and down votes separately"
 msgstr ""
 
-#: src/editor/inspector.js:279
+#: src/editor/inspector.js:284
 msgid "Button outside"
 msgstr ""
 
-#: src/editor/inspector.js:281
+#: src/editor/inspector.js:286
 msgid "Button inside"
 msgstr ""
 
-#: src/editor/inspector.js:282
+#: src/editor/inspector.js:287
 msgid "No button"
 msgstr ""
 
@@ -9042,7 +9061,7 @@ msgstr ""
 
 #: blocks/post-votes/block.json
 msgctxt "block description"
-msgid "Vote count with buttons to vote up and down."
+msgid "Vote count with buttons to vote up and down, or the count alone."
 msgstr ""
 
 #: blocks/post-votes/block.json
