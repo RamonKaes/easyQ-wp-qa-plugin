@@ -814,4 +814,179 @@ final class Form_Handler_Test extends REST_Test_Case {
 		$this->assertInstanceOf( \WP_Error::class, $typed );
 		$this->assertArrayHasKey( 'content', (array) ( $typed->get_error_data()['params'] ?? array() ) );
 	}
+
+	/**
+	 * Adds what a captcha plugin adds, as it hooks into core's comment form: a field before the
+	 * button of each form, and a check before each post is saved.
+	 *
+	 * @return \ArrayObject<int, array{0: string, 1: mixed}> The calls of the actions and filters, filled as they come.
+	 */
+	private function add_captcha(): \ArrayObject {
+		$calls = new \ArrayObject();
+		// Comments on the question, which Question2Answer and easyQ allow on answers only by default.
+		Options::update( 'posting', array( 'comment_on_qs' => true ) );
+		foreach ( array( 'question', 'answer', 'comment' ) as $type ) {
+			add_action(
+				"easyq_{$type}_form",
+				static function ( int $post_id ) use ( $calls, $type ): void {
+					$calls[] = array( "{$type}_form", $post_id );
+					printf( '<p><label for="easyq-test-captcha-%1$s">Two plus two</label><input type="text" id="easyq-test-captcha-%1$s" name="easyq_test_captcha" /></p>', esc_attr( $type . $post_id ) );
+				}
+			);
+			add_filter(
+				"easyq_{$type}_errors",
+				static function ( \WP_Error $errors, array $data, \WP_REST_Request $request ) use ( $calls, $type ): \WP_Error {
+					$calls[] = array( "{$type}_errors", $data );
+					if ( '4' !== $request->get_param( 'easyq_test_captcha' ) ) {
+						$errors->add( 'easyq_test_captcha', 'The sum is wrong.' );
+					}
+
+					return $errors;
+				},
+				10,
+				3
+			);
+		}
+
+		return $calls;
+	}
+
+	/**
+	 * Counts the posts of every type.
+	 *
+	 * @return int
+	 */
+	private function count_posts(): int {
+		global $wpdb;
+
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', \EasyQ\Database\Schema::table( 'posts' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Counts the posts, in a test.
+	}
+
+	public function test_a_plugin_adds_a_field_before_the_button_of_the_forms_to_ask_answer_and_comment(): void {
+		$this->login();
+		$question = $this->ask( $this->user() );
+		$calls    = $this->add_captcha();
+
+		\EasyQ\Blocks\Block_Context::router()->set_current( new \EasyQ\Frontend\Route( 'ask' ) );
+		$html = do_blocks( '<!-- wp:easyq/ask-form /-->' );
+		$this->assertMatchesRegularExpression( '/name="easyq_test_captcha" \/><\/p>.*<p class="form-submit/s', $html );
+
+		\EasyQ\Blocks\Block_Context::router()->set_current( new \EasyQ\Frontend\Route( 'question', $question ) );
+		\EasyQ\Blocks\Render::reset_ids();
+		$html = do_blocks( '<!-- wp:easyq/question --><!-- wp:easyq/answer-form /--><!-- wp:easyq/comment-form /--><!-- /wp:easyq/question -->' );
+		$this->assertMatchesRegularExpression( '/id="easyq-test-captcha-answer' . $question->id . '" name="easyq_test_captcha" \/><\/p>.*<p class="form-submit/s', $html );
+		$this->assertMatchesRegularExpression( '/id="easyq-test-captcha-comment' . $question->id . '" name="easyq_test_captcha" \/><\/p>.*<p class="form-submit/s', $html );
+		\EasyQ\Blocks\Block_Context::router()->set_current( null );
+
+		// With the post the form is for, as core's `comment_form` action gets the post.
+		$this->assertSame( array( array( 'question_form', 0 ), array( 'answer_form', $question->id ), array( 'comment_form', $question->id ) ), $calls->getArrayCopy() );
+	}
+
+	public function test_a_plugin_refuses_a_question_answer_or_comment_of_the_rest_api(): void {
+		$this->login();
+		$question = $this->ask( $this->user() );
+		$calls    = $this->add_captcha();
+		$requests = array(
+			'question' => array(
+				'/questions',
+				array(
+					'title'   => 'A question a captcha checks first',
+					'content' => 'Its text.',
+				),
+			),
+			'answer'   => array( '/questions/' . $question->id . '/answers', array( 'content' => 'An answer a captcha checks first.' ) ),
+			'comment'  => array( '/posts/' . $question->id . '/comments', array( 'content' => 'A comment a captcha checks first.' ) ),
+		);
+
+		foreach ( $requests as $type => [ $route, $params ] ) {
+			$before   = $this->count_posts();
+			$response = $this->request( 'POST', $route, $params );
+			// The error of the plugin as it is, with 400 where it gives no status, as core refuses a comment.
+			$this->assertSame( 400, $response->get_status(), $type );
+			$this->assertSame( 'easyq_test_captcha', $response->as_error()?->get_error_code(), $type );
+			$this->assertSame( 'The sum is wrong.', $response->as_error()?->get_error_message(), $type );
+			$this->assertSame( $before, $this->count_posts(), $type );
+
+			$this->assertSame( 201, $this->request( 'POST', $route, $params + array( 'easyq_test_captcha' => '4' ) )->get_status(), $type );
+		}
+
+		$checked = array_values( array_filter( $calls->getArrayCopy(), static fn ( array $call ): bool => str_ends_with( $call[0], '_errors' ) ) );
+		$this->assertSame( 'A question a captcha checks first', $checked[0][1]['title'] );
+		$this->assertSame( $question->id, $checked[2][1]['question_id'] );
+		$this->assertSame( $question->id, $checked[4][1]['parent_id'] );
+
+		// A status of the plugin's own is kept.
+		add_filter(
+			'easyq_answer_errors',
+			static function ( \WP_Error $errors ): \WP_Error {
+				$errors->add( 'easyq_test_busy', 'Try again later.', array( 'status' => 429 ) );
+
+				return $errors;
+			},
+			20
+		);
+		$this->assertSame(
+			429,
+			$this->request(
+				'POST',
+				$requests['answer'][0],
+				array(
+					'content'            => 'Another answer.',
+					'easyq_test_captcha' => '4',
+				)
+			)->get_status()
+		);
+	}
+
+	public function test_a_plugin_refuses_a_question_answer_or_comment_of_the_forms_and_gets_its_field(): void {
+		$this->login();
+		$question = $this->ask( $this->user() );
+		$other    = $this->ask( $this->user(), 'Another question the answer must not move to' );
+		$this->add_captcha();
+		$from  = URLs::question( $question );
+		$forms = array(
+			'ask'     => array(
+				'title'   => 'A question from the form a captcha checks',
+				'content' => 'Its text.',
+			),
+			'answer'  => array(
+				'easyq_post' => (string) $question->id,
+				'content'    => 'An answer from the form a captcha checks.',
+			),
+			'comment' => array(
+				'easyq_post' => (string) $question->id,
+				'content'    => 'A comment from the form a captcha checks.',
+			),
+		);
+
+		foreach ( $forms as $form => $fields ) {
+			$before = $this->count_posts();
+			$this->assertSame( '', $this->submit( $form, $fields, true, 'ask' === $form ? '' : $from ), $form );
+			$this->assertSame( 'The sum is wrong.', Flash::current()['message'] ?? '', $form );
+			$this->assertSame( $before, $this->count_posts(), $form );
+
+			// The field the plugin added reaches its check; a parameter of the endpoint, of its path or
+			// its arguments, stays as the form sends it: the route's question, the format of plain text.
+			$this->assertNotSame(
+				'',
+				$this->submit(
+					$form,
+					$fields + array(
+						'easyq_test_captcha' => '4',
+						'question'           => (string) $other->id,
+						'format'             => 'html',
+					),
+					true,
+					'ask' === $form ? '' : $from
+				),
+				$form
+			);
+		}
+
+		$this->assertSame( 1, $this->post( $question->id )->answer_count );
+		$this->assertSame( 0, $this->post( $other->id )->answer_count );
+		global $wpdb;
+		$this->assertSame( array( null, null ), $wpdb->get_col( $wpdb->prepare( 'SELECT format FROM %i WHERE type IN (%s, %s)', \EasyQ\Database\Schema::table( 'posts' ), Post::ANSWER, Post::COMMENT ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The posts just sent, in a test.
+		$this->assertSame( 3, Services::question_query()->find( array() )['total'] );
+	}
 }

@@ -146,7 +146,6 @@ in and out (`wp_login`, `wp_logout`), setting and resetting a password
 | `easyq_client_ip` | `string $ip` | IP address of the current request; easyQ trusts only `REMOTE_ADDR` by default. Sites behind a proxy return the client address from a trusted header here; of a list such as `X-Forwarded-For` only the last address counts, the one your proxy appended, since the client writes the others. Behind several proxies, return the address yourself |
 | `easyq_rest_prepare_{object}` | `WP_REST_Response $response`, `mixed $item`, `WP_REST_Request $request` | The response of an item of the REST API, as core's `rest_prepare_{$post_type}`; `{object}` is the object type without `easyq-`, e.g. `question` or `user`, and `$item` the item, such as an `EasyQ\Posts\Post`, or its data where it is no object |
 
-
 ### Filters of others easyQ applies
 
 easyQ applies these filters of core and of string translation plugins where it does the same as they do; callbacks get the same arguments as there.
@@ -158,6 +157,42 @@ easyQ applies these filters of core and of string translation plugins where it d
 | `wpml_translate_single_string` | Edited email templates, in the language of the recipient (WPML and Polylang) | `string $text`, `string $domain` (`easyq`), `string $name` |
 
 easyQ registers the edited email templates with `wpml_register_single_string` (domain `easyq`, names `email_{name}_subject` and `email_{name}_body`), which WPML and Polylang read, and fires the hooks of the feeds of core: `rss_tag_pre`, `rss2_ns`, `rss2_head`, `rss2_item`.
+
+## Fields and checks of plugins, such as a captcha
+
+easyQ has no captcha of its own. A captcha plugin hooks into the forms to ask, answer and
+comment as it hooks into core's comment and registration forms: an action adds its field
+before the button (`easyq_{type}_form`), a filter checks it before the post is saved
+(`easyq_{type}_errors`); `{type}` is `question`, `answer` or `comment`.
+
+| Hook | Kind | Arguments | Like core's |
+| --- | --- | --- | --- |
+| `easyq_question_form`, `easyq_answer_form`, `easyq_comment_form` | Action | `int $post_id`: the question an answer is for, the post a comment is for, 0 for a question | `register_form`, `comment_form` |
+| `easyq_question_errors`, `easyq_answer_errors`, `easyq_comment_errors` | Filter | `WP_Error $errors` (empty), `array $data` (the checked values: `title`, `content`, `format`, `tags`, `category_id` of a question; `question_id`, `content`, `format` of an answer; `parent_id`, `question_id`, `content`, `format` of a comment), `WP_REST_Request $request` | `registration_errors`; `pre_comment_approved`, which may return a `WP_Error` |
+
+The check runs for every new question, answer and comment, from the forms and from the REST
+API alike: the forms send their request to the REST API, and hand on the text fields a
+plugin added, so that `$request->get_param()` reads them in both cases. It runs after the
+checks of easyQ and before the post is saved. When the filter returns errors, nothing is
+saved: the REST API answers with them (status 400 unless the error carries one, as core
+answers a comment it refuses), and the form shows the first message and keeps what was
+typed. Editing a post runs no check, as core's comment form has none for edits.
+
+```php
+add_action( 'easyq_answer_form', static function ( int $question_id ): void {
+	echo '<p><label for="my-captcha">Two plus two</label> <input type="text" id="my-captcha" name="my_captcha" /></p>';
+} );
+add_filter( 'easyq_answer_errors', static function ( WP_Error $errors, array $data, WP_REST_Request $request ): WP_Error {
+	if ( '4' !== $request->get_param( 'my_captcha' ) ) {
+		$errors->add( 'my_captcha', __( 'Please solve the sum.', 'my-plugin' ) );
+	}
+	return $errors;
+}, 10, 3 );
+```
+
+Registration is core's own form (`wp-login.php?action=register`), to which easyQ adds its
+fields through `register_form` and checks through `registration_errors`; a captcha plugin
+for core's registration form works there unchanged.
 
 ## Capabilities
 

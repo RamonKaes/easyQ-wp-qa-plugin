@@ -142,7 +142,8 @@ final class Forms {
 			$fields .= self::tag_field( 'ask', Flash::value( 'ask', 'tags' ), $hint );
 		}
 
-		$fields .= self::author_fields( 'ask', __( 'Email me if my question is answered or commented on', 'easyq' ) );
+		$fields .= self::author_fields( 'ask', __( 'Email me if my question is answered or commented on', 'easyq' ) )
+			. self::added_fields( 'question', 0 );
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The answer a new question follows on from.
 		$follow = Number::id( isset( $_GET['follow'] ) && is_string( $_GET['follow'] ) ? sanitize_text_field( wp_unslash( $_GET['follow'] ) ) : null );
@@ -426,7 +427,8 @@ final class Forms {
 				$question->id,
 				self::custom_text( 'answer' )
 				. self::field( 'answer', 'content', __( 'Your answer', 'easyq' ), 'textarea', Flash::value( 'answer', 'content' ), array( 'required' => 'required' ) )
-				. self::author_fields( 'answer', __( 'Email me if my answer is selected or commented on', 'easyq' ) ),
+				. self::author_fields( 'answer', __( 'Email me if my answer is selected or commented on', 'easyq' ) )
+				. self::added_fields( 'answer', $question->id ),
 				_x( 'Answer', 'verb', 'easyq' ),
 				array()
 			)
@@ -526,7 +528,8 @@ final class Forms {
 				$post->id,
 				self::custom_text( 'comment' )
 				. self::field( 'comment', 'content', __( 'Your comment', 'easyq' ), 'textarea', Flash::value( 'comment', 'content', $post->id ), array( 'required' => 'required' ), '', 'easyq-comment-' . $post->id, $post->id )
-				. self::author_fields( 'comment', __( 'Email me if a comment is added after mine', 'easyq' ), 'easyq-comment-' . $post->id, $post->id ),
+				. self::author_fields( 'comment', __( 'Email me if a comment is added after mine', 'easyq' ), 'easyq-comment-' . $post->id, $post->id )
+				. self::added_fields( 'comment', $post->id ),
 				__( 'Add comment', 'easyq' ),
 				array()
 			)
@@ -552,6 +555,35 @@ final class Forms {
 			esc_attr( $key ),
 			sprintf( '<summary>%s</summary>%s', esc_html__( 'Add a comment', 'easyq' ), $body )
 		);
+	}
+
+	/**
+	 * Returns what plugins add to a form before its button, such as a captcha, as core lets them
+	 * add to its registration form (`register_form`) and its comment form (`comment_form`).
+	 *
+	 * The filter `easyq_{$type}_errors` checks what they add before the post is saved
+	 * (`Controller::insert_errors()`).
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $type    `question`, `answer` or `comment`.
+	 * @param int    $post_id Question the answer is for, post the comment is for; 0 for a question.
+	 * @return string HTML.
+	 */
+	private static function added_fields( string $type, int $post_id ): string {
+		ob_start();
+		/**
+		 * Fires in the form to ask a question, answer or comment, before its button.
+		 *
+		 * The dynamic portion of the hook name, `$type`, is `question`, `answer` or `comment`.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param int $post_id Question the answer is for, post the comment is for; 0 for a question.
+		 */
+		do_action( "easyq_{$type}_form", $post_id );
+
+		return (string) ob_get_clean();
 	}
 
 	/**

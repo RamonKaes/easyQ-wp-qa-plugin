@@ -205,6 +205,20 @@ final class Comments_Controller extends Post_Item_Controller {
 			return REST_Errors::invalid( $errors );
 		}
 
+		$refused = self::insert_errors(
+			'comment',
+			array(
+				'parent_id'   => $parent->id,
+				'question_id' => $question->id,
+				'content'     => $input['content'],
+				'format'      => $input['format'],
+			),
+			$request
+		);
+		if ( null !== $refused ) {
+			return $refused;
+		}
+
 		$actor  = $this->actor();
 		$queued = null !== Services::permissions()->moderation_reason( $actor, $parent );
 		$author = Post_Input::author( $actor, $request );

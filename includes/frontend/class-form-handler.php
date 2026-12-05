@@ -86,6 +86,25 @@ final class Form_Handler {
 	private const PARAMS = array( 'easyq_author' => 'name' );
 
 	/**
+	 * Forms to which plugins may add fields through an action (`easyq_{$type}_form`), such as a
+	 * captcha, which the filter `easyq_{$type}_errors` then checks.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @var string[]
+	 */
+	private const EXTENSIBLE = array( 'ask', 'answer', 'comment' );
+
+	/**
+	 * Fields of the handler itself, which no plugin adds.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @var string[]
+	 */
+	private const OWN = array( self::FIELD, '_easyq_nonce', '_wp_http_referer', 'easyq_post', 'easyq_action' );
+
+	/**
 	 * Forms a visitor sends without the key of the browser: the links of emails carry a token
 	 * of their own, and dismissing a notice stores nothing but a cookie. Visitors see the vote
 	 * buttons on every question but never vote (the least permission is a user): the REST API
@@ -328,6 +347,9 @@ final class Form_Handler {
 		if ( 'account' === $form ) {
 			$values += $this->add_account_input( $request );
 		}
+		if ( in_array( $form, self::EXTENSIBLE, true ) ) {
+			$this->add_added_fields( $form, $request );
+		}
 
 		$response = rest_do_request( $request );
 		$data     = $response->get_data();
@@ -415,6 +437,43 @@ final class Form_Handler {
 		}
 
 		return $values;
+	}
+
+	/**
+	 * Adds the fields a plugin added to a form, such as a captcha, to its request, as a client of
+	 * the REST API sends them as further parameters: text fields only, not the fields of the form
+	 * itself, and no parameter of the endpoint, of its path (such as the question an answer is
+	 * for) or of its arguments, which the parameters of the request would otherwise replace.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string          $form    Form name.
+	 * @param WP_REST_Request $request Request to the REST API.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 */
+	private function add_added_fields( string $form, WP_REST_Request $request ): void {
+		$own = array_merge( self::OWN, self::FIELDS[ $form ], array_keys( self::PARAMS ) );
+		// The endpoint the request goes to, matched as core matches it (`WP_REST_Server::match_request_to_handler()`);
+		// the arguments of its handlers include the parameters of its path.
+		foreach ( rest_get_server()->get_routes( Controller::NAMESPACE ) as $route => $handlers ) {
+			if ( 1 !== preg_match( '@^' . $route . '$@i', $request->get_route() ) ) {
+				continue;
+			}
+			foreach ( is_array( $handlers ) ? $handlers : array() as $handler ) {
+				if ( is_array( $handler ) && is_array( $handler['args'] ?? null ) ) {
+					$own = array_merge( $own, array_keys( $handler['args'] ) );
+				}
+			}
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Called after the nonce of the form was verified.
+		foreach ( $_POST as $key => $value ) {
+			if ( ! is_string( $key ) || ! is_string( $value ) || in_array( $key, $own, true ) ) {
+				continue;
+			}
+			// What the plugin that added the field checks, as it would check it in core's forms.
+			$request->set_param( $key, wp_unslash( $value ) );
+		}
 	}
 
 	/**

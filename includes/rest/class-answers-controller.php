@@ -237,6 +237,19 @@ final class Answers_Controller extends Post_Item_Controller {
 			return REST_Errors::invalid( $errors );
 		}
 
+		$refused = self::insert_errors(
+			'answer',
+			array(
+				'question_id' => $question->id,
+				'content'     => $input['content'],
+				'format'      => $input['format'],
+			),
+			$request
+		);
+		if ( null !== $refused ) {
+			return $refused;
+		}
+
 		$actor  = $this->actor();
 		$queued = null !== Services::permissions()->moderation_reason( $actor, $question );
 		$author = Post_Input::author( $actor, $request );

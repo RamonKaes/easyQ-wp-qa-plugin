@@ -244,6 +244,21 @@ final class Questions_Controller extends Post_Item_Controller {
 			}
 		}
 
+		$refused = self::insert_errors(
+			'question',
+			array(
+				'title'       => $title,
+				'content'     => $input['content'],
+				'format'      => $input['format'],
+				'tags'        => $tags,
+				'category_id' => $category_id,
+			),
+			$request
+		);
+		if ( null !== $refused ) {
+			return $refused;
+		}
+
 		$queued = null !== Services::permissions()->moderation_reason( $actor, category_ids: Services::categories()->path_ids( $category_id ) );
 		$author = Post_Input::author( $actor, $request );
 		$extra  = Post_Input::extra( $request );
