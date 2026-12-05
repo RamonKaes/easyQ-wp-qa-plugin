@@ -155,10 +155,13 @@ final class Block_Supports_Test extends Test_Case {
 				$paths = array_merge( $paths, array() === $inner && ! $off ? array( $prefix . $key ) : $inner );
 				continue;
 			}
-			$paths[] = $prefix . $key;
+			// Core up to 6.x declares duotone as color.__experimentalDuotone, its selector, and
+			// copies it to filter.duotone on registration
+			// (WP_Duotone::migrate_experimental_duotone_support_flag()): the same tool.
+			$paths[] = 'color.' === $prefix && '__experimentalDuotone' === $key ? 'filter.duotone' : $prefix . $key;
 		}
 
-		return $paths;
+		return array_values( array_unique( $paths ) );
 	}
 
 	public function test_each_block_offers_the_design_tools_of_its_core_counterpart(): void {
@@ -182,6 +185,20 @@ final class Block_Supports_Test extends Test_Case {
 		}
 
 		$this->assertSame( array(), $missing );
+	}
+
+	public function test_reads_the_duotone_of_older_cores_as_the_same_tool(): void {
+		// core/avatar of WordPress 6.7 as registered: block.json and core's migrated flag.
+		$avatar = array(
+			'color'  => array(
+				'text'                  => false,
+				'background'            => false,
+				'__experimentalDuotone' => 'img',
+			),
+			'filter' => array( 'duotone' => true ),
+		);
+
+		$this->assertSame( array( 'filter.duotone' ), self::tools( $avatar ) );
 	}
 
 	public function test_every_omitted_support_is_one_that_core_offers(): void {
