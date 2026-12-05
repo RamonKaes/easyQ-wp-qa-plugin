@@ -21,7 +21,7 @@ for good. The rules of the reviews and the matrix the findings refer to are in
   measurement or a reading that shows the opposite, never because an attempt to
   reproduce it failed.
 
-The next free number is F-339.
+The next free number is F-340.
 
 ## Open
 
@@ -37,7 +37,7 @@ with a reason.
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
 
-None since 2026-12-05: F-336 was fixed on the owner's word. F-338 (should, F × Docs) came up while writing that help: the user titles screen and its help said that users from the level Expert on show their level instead of their title, which neither easyQ (`User_Titles::title()`) nor Question2Answer (`qa-include/pages/user-profile.php`) does; no guard compared the texts of the screens with the code. Both were fixed together; `Help_Test` now holds that every label the help quotes is one the plugin shows, and that the titles screen names no level.
+None since 2026-12-05: F-336 was fixed on the owner's word. F-338 (should, F × Docs) came up while writing that help: the user titles screen and its help said that users from the level Expert on show their level instead of their title, which neither easyQ (`User_Titles::title()`) nor Question2Answer (`qa-include/pages/user-profile.php`) does; no guard compared the texts of the screens with the code. Both were fixed together; `Help_Test` now holds that every label the help quotes is one the plugin shows, and that the titles screen names no level. F-339 (should, F × Accessibility), from the CI of 66eb305: the row of a category with subcategories, which has no check box since F-334, left the check box cell empty, as core leaves it for a term it cannot delete (`WP_Terms_List_Table::column_cb()`); WordPress 6.7 renders that cell as a row header (`<th scope="row" class="check-column">`, later versions a `<td>`), so axe reported an empty table header on 6.7 only. The cell now says why it has no check box, for screen readers; `Categories_Screen_Test` holds it on every version, the E2E run with axe on 6.7 in CI.
 
 ## Open suspicions
 

@@ -513,6 +513,10 @@ final class Categories_Screen_Test extends Test_Case {
 		$this->assertStringContainsString( 'name="categories[]" value="' . $other . '"', $html );
 		$this->assertStringNotContainsString( 'name="categories[]" value="' . $parent . '"', $html );
 		$this->assertStringContainsString( '<span class="screen-reader-text">Select Child</span>', $html );
+		// The cell without a check box says why, so that it is not an empty row header where
+		// WordPress 6.7 renders it as one (`<th scope="row" class="check-column">`; axe: empty-table-header).
+		$this->assertMatchesRegularExpression( '/<(th scope="row"|td) class="check-column"><span class="screen-reader-text">This category cannot be deleted because it has subcategories\.<\/span><\/(th|td)>/', $html );
+		$this->assertDoesNotMatchRegularExpression( '/class="check-column">(&nbsp;)?<\/(th|td)>/', $html );
 
 		// A search keeps the names or slugs that contain the terms, without their tree, as core's search of terms.
 		$_GET['s']     = 'CHI';
@@ -582,6 +586,32 @@ final class Categories_Screen_Test extends Test_Case {
 		$this->assertSame( $target, $this->post( $one->id )->category_id );
 		$this->assertSame( $target, $this->post( $two->id )->category_id );
 		$this->assertStringContainsString( '<div class="notice notice-success is-dismissible"><p>Categories deleted.</p>', $this->render( new Categories_Screen(), array( 'message' => 'bulk_deleted' ) ) );
+	}
+
+	public function test_the_bulk_action_delete_stops_at_a_category_that_cannot_go(): void {
+		// A subcategory added after the page was opened: the category is sent, but cannot be deleted.
+		$first  = $this->create( null, 'First' );
+		$parent = $this->create( null, 'Parent' );
+		$last   = $this->create( null, 'Last' );
+		$screen = new Categories_Screen();
+		$screen->choose( array( (string) $first, (string) $parent, (string) $last ) );
+		$this->create( $parent, 'Added later' );
+
+		$this->assertNull(
+			$screen->handle(
+				array(
+					'easyq_action' => 'bulk_delete',
+					'categories'   => array( (string) $first, (string) $parent, (string) $last ),
+					'reassign'     => '0',
+					'confirm'      => '1',
+				)
+			)
+		);
+		// The categories before it are gone, it and the ones after it stay, and the screen says why.
+		$this->assertNull( Services::categories()->find( $first ) );
+		$this->assertNotNull( Services::categories()->find( $parent ) );
+		$this->assertNotNull( Services::categories()->find( $last ) );
+		$this->assertStringContainsString( 'Delete or move the subcategories first.', $this->render( $screen ) );
 	}
 
 	public function test_the_bulk_action_of_the_list_needs_its_nonce_and_the_right_to_manage(): void {

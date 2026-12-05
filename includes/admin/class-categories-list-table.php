@@ -150,7 +150,10 @@ final class Categories_List_Table extends WP_List_Table {
 	public function column_cb( $item ): string {
 		$category = $item[0];
 		if ( isset( $this->parents[ $category->id ] ) ) {
-			return '&nbsp;';
+			// Says why there is no checkbox. Core leaves the cell empty (WP_Terms_List_Table::column_cb()),
+			// which WordPress 6.7 renders as an empty row header (`<th scope="row" class="check-column">`
+			// in WP_List_Table::single_row_columns()) that has no text for screen readers.
+			return '<span class="screen-reader-text">' . esc_html__( 'This category cannot be deleted because it has subcategories.', 'easyq' ) . '</span>';
 		}
 
 		return sprintf(

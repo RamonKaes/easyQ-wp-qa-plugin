@@ -159,6 +159,15 @@ final class Q2A_Guide_Test extends Test_Case {
 		$this->assertStringContainsString( 'Email the site owner about new users', $contents[ 'easyq-settings' . wp_json_encode( array( 'tab' => 'emails' ) ) ] );
 	}
 
+	public function test_a_screen_without_anything_from_question2answer_says_so(): void {
+		// A screen of easyQ that no admin page or option of Question2Answer leads to.
+		set_current_screen( 'easyq-guide-empty' );
+		Q2A_Guide::add_help_tab( 'a-screen-without-options' );
+		$tab = get_current_screen()?->get_help_tab( Q2A_Guide::TAB );
+		$this->assertIsArray( $tab );
+		$this->assertSame( '<p>Question2Answer had no admin page for this.</p>', $tab['content'] );
+	}
+
 	public function test_the_dashboard_tells_those_who_switch_where_things_are(): void {
 		wp_set_current_user( $this->administrator() );
 		ob_start();

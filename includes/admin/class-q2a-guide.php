@@ -1112,6 +1112,7 @@ final class Q2A_Guide {
 		foreach ( self::option_pages() as $option => $page ) {
 			$target = self::target( $option, $page );
 			if ( null === $target ) {
+				// Not reachable: every option of OPTIONS has a target (Q2A_Guide_Test::test_every_option_of_question2answer_has_its_place_with_its_label()).
 				continue;
 			}
 			$target_screen = 'field' === $target[0] ? self::field_screen( $target[1] ) : '';
