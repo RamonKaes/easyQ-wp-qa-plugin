@@ -134,8 +134,10 @@ final class Q2A_Guide_Test extends Test_Case {
 			$tab = get_current_screen()?->get_help_tab( Q2A_Guide::TAB );
 			$this->assertIsArray( $tab, $page . wp_json_encode( $get ) );
 			$this->assertSame( 'Coming from Question2Answer', $tab['title'] );
-			// After the overview, as core lists its help tabs.
-			$this->assertSame( array( 'easyq-overview', Q2A_Guide::TAB ), array_slice( array_keys( (array) get_current_screen()?->get_help_tabs() ), 0, 2 ), $page );
+			// After the overview and the other tabs of the screen, as core lists its help tabs (Help_Test).
+			$ids = array_keys( (array) get_current_screen()?->get_help_tabs() );
+			$this->assertSame( 'easyq-overview', $ids[0] ?? null, $page );
+			$this->assertSame( Q2A_Guide::TAB, end( $ids ), $page );
 			$contents[ $page . wp_json_encode( $get ) ] = (string) $tab['content'];
 		}
 		$_GET = array();

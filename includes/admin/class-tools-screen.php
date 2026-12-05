@@ -127,15 +127,7 @@ final class Tools_Screen {
 	 */
 	public function load(): void {
 		// Help as core's screens give it.
-		get_current_screen()?->add_help_tab(
-			array(
-				'id'      => 'easyq-overview',
-				'title'   => __( 'Overview', 'easyq' ),
-				'content' => '<p>' . esc_html__( 'Recalculate counts, points and the search index after an import or a change of settings. Each tool runs in batches until it is done.', 'easyq' ) . '</p>',
-			)
-		);
-		Q2A_Guide::add_help_tab( 'tools' );
-		Help::sidebar();
+		Help::add( 'tools' );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
 
 		if ( ! isset( $_POST['easyq_tool'] ) ) {

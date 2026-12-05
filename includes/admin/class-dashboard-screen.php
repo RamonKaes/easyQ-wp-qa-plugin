@@ -70,15 +70,8 @@ final class Dashboard_Screen {
 	 * @since 1.0.0
 	 */
 	public function load(): void {
-		get_current_screen()?->add_help_tab(
-			array(
-				'id'      => 'easyq-overview',
-				'title'   => __( 'Overview', 'easyq' ),
-				'content' => '<p>' . esc_html__( 'The dashboard counts the questions, answers and comments, and lists what waits for approval or was flagged, with links to the posts screen where you handle them.', 'easyq' ) . '</p>',
-			)
-		);
-		Q2A_Guide::add_help_tab( 'dashboard' );
-		Help::sidebar();
+		// Help as core's screens give it.
+		Help::add( 'dashboard' );
 	}
 
 	/**

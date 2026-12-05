@@ -139,15 +139,7 @@ final class User_Fields_Screen {
 	 */
 	public function load(): void {
 		// Help as core's screens give it.
-		get_current_screen()?->add_help_tab(
-			array(
-				'id'      => 'easyq-overview',
-				'title'   => __( 'Overview', 'easyq' ),
-				'content' => '<p>' . esc_html__( 'Fields that users fill in on their profile, and optionally when they register. Who sees a field is set for each field.', 'easyq' ) . '</p>',
-			)
-		);
-		Q2A_Guide::add_help_tab( 'user-fields' );
-		Help::sidebar();
+		Help::add( 'user-fields' );
 		$this->table = new User_Fields_List_Table();
 		get_current_screen()?->set_screen_reader_content(
 			array(

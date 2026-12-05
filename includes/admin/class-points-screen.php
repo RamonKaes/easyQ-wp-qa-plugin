@@ -116,15 +116,8 @@ final class Points_Screen {
 	 * @since 1.0.0
 	 */
 	public function load(): void {
-		get_current_screen()?->add_help_tab(
-			array(
-				'id'      => 'easyq-overview',
-				'title'   => __( 'Overview', 'easyq' ),
-				'content' => '<p>' . esc_html__( 'Users earn points for posting, for votes on their posts and for selected answers. Saving changed values recalculates the points of all users.', 'easyq' ) . '</p>',
-			)
-		);
-		Q2A_Guide::add_help_tab( 'points' );
-		Help::sidebar();
+		// Help as core's screens give it.
+		Help::add( 'points' );
 	}
 
 	/**
@@ -133,15 +126,8 @@ final class Points_Screen {
 	 * @since 1.0.0
 	 */
 	public function load_titles(): void {
-		get_current_screen()?->add_help_tab(
-			array(
-				'id'      => 'easyq-overview',
-				'title'   => __( 'Overview', 'easyq' ),
-				'content' => '<p>' . esc_html__( 'A user title is shown with the name of a user who reached its number of points, up to the next title. Users with a level of Expert or higher show their level instead.', 'easyq' ) . '</p>',
-			)
-		);
-		Q2A_Guide::add_help_tab( 'titles' );
-		Help::sidebar();
+		// Help as core's screens give it.
+		Help::add( 'titles' );
 	}
 
 	/**
@@ -263,7 +249,7 @@ final class Points_Screen {
 		settings_errors();
 		printf(
 			'<p id="easyq-titles-description">%s</p>',
-			esc_html__( 'Users earn a title once they have the points needed. Users with a special level, such as Expert or Moderator, show their level instead. To remove a title, clear it.', 'easyq' )
+			esc_html__( 'Users earn a title once they have the points needed. To remove a title, clear it.', 'easyq' )
 		);
 
 		echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';

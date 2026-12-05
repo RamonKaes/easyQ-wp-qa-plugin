@@ -368,8 +368,8 @@ Dropped Q2A screens: `admin/approve` (→ users list), `admin/pages` (→ WP pag
 navigation), `admin/layoutwidgets` (→ blocks), `admin/plugins` (→ WP plugins).
 
 Guide for switchers **(N)**: every screen of easyQ (each settings tab, the IP screen and the
-Q&A level screen included) has the help tab "Coming from Question2Answer", next to
-"Overview" and with core's help sidebar (`WP_Screen::add_help_tab()`, as
+Q&A level screen included) has the help tab "Coming from Question2Answer", after the
+help tabs of the screen (`EasyQ\Admin\Help`) and with core's help sidebar (`WP_Screen::add_help_tab()`, as
 `wp-admin/options-reading.php`). It names the Q2A admin pages that open on the screen and,
 for each option of those pages and each option that moved to the screen, its new place:
 the easyQ setting (label read from `EasyQ\Settings\Fields`), the place in WordPress, the

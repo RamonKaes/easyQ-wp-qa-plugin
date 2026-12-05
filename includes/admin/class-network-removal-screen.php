@@ -143,14 +143,8 @@ final class Network_Removal_Screen {
 	 * @since 1.0.0
 	 */
 	public function load(): void {
-		get_current_screen()?->add_help_tab(
-			array(
-				'id'      => 'easyq-overview',
-				'title'   => __( 'Overview', 'easyq' ),
-				'content' => '<p>' . esc_html__( 'Before you delete easyQ from a network, this screen removes its data, five sites at a time, as the network is upgraded. Only the sites whose administrators chose to delete the data on uninstall lose it; the other sites keep it. Once the removal starts, the Q&A area is off on every site of the network until you delete the plugin. If the removal stops, open this screen again to go on.', 'easyq' ) . '</p>',
-			)
-		);
-		Help::sidebar();
+		// Help as core's screens give it.
+		Help::add( 'network-removal' );
 
 		$action = self::action();
 		if ( '' === $action ) {

@@ -66,6 +66,7 @@ final class Users_Screen {
 		add_filter( 'users_list_table_query_args', array( $this, 'list_query_args' ) );
 		add_filter( 'bulk_actions-users', array( $this, 'bulk_actions' ) );
 		add_action( 'load-users.php', array( $this, 'handle_bulk_request' ) );
+		add_action( 'load-users.php', array( Help::class, 'add_to_users_list' ) );
 		add_action( 'admin_notices', array( $this, 'notice' ) );
 		add_filter( 'removable_query_args', array( $this, 'removable_query_args' ) );
 	}

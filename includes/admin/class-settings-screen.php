@@ -77,15 +77,7 @@ final class Settings_Screen {
 	 */
 	public function load(): void {
 		// Help as core's screens give it.
-		get_current_screen()?->add_help_tab(
-			array(
-				'id'      => 'easyq-overview',
-				'title'   => __( 'Overview', 'easyq' ),
-				'content' => '<p>' . esc_html__( 'The settings of the Q&A area, grouped in tabs. Permissions say who may ask, answer, vote and moderate; the other tabs set how the pages look and how easyQ treats spam and data.', 'easyq' ) . '</p>',
-			)
-		);
-		Q2A_Guide::add_help_tab( 'settings-' . $this->current_tab() );
-		Help::sidebar();
+		Help::add( 'settings-' . $this->current_tab() );
 		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue' ) );
 	}
 

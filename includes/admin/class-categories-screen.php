@@ -149,15 +149,7 @@ final class Categories_Screen {
 	 */
 	public function load(): void {
 		// Help as core's screens give it.
-		get_current_screen()?->add_help_tab(
-			array(
-				'id'      => 'easyq-overview',
-				'title'   => __( 'Overview', 'easyq' ),
-				'content' => '<p>' . esc_html__( 'Categories sort the questions. Each has a slug for its address and may have subcategories; deleting a category moves its questions to the category you choose.', 'easyq' ) . '</p>',
-			)
-		);
-		Q2A_Guide::add_help_tab( 'categories' );
-		Help::sidebar();
+		Help::add( 'categories' );
 		$this->table = new Categories_List_Table( Services::categories() );
 		get_current_screen()?->set_screen_reader_content(
 			array(

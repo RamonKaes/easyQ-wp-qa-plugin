@@ -207,15 +207,7 @@ final class Posts_Screen {
 	 */
 	public function load(): void {
 		// Help as core's screens give it.
-		get_current_screen()?->add_help_tab(
-			array(
-				'id'      => 'easyq-overview',
-				'title'   => __( 'Overview', 'easyq' ),
-				'content' => '<p>' . esc_html__( 'Moderate the questions, answers and comments of the Q&A area: approve or reject what waits, look at flagged posts, hide, show again or delete. The views filter by status, the search finds words in titles and texts.', 'easyq' ) . '</p>',
-			)
-		);
-		Q2A_Guide::add_help_tab( null === self::filters()['ip'] ? 'posts' : 'ip' );
-		Help::sidebar();
+		Help::add( null === self::filters()['ip'] ? 'posts' : 'ip' );
 		$this->table = new Posts_List_Table( self::filters() );
 		get_current_screen()?->set_screen_reader_content(
 			array(
