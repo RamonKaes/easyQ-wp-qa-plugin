@@ -1,13 +1,15 @@
 /**
  * The translations installed as the language packs of translate.wordpress.org would install
  * them: the Q&A pages and admin screens speak the language and stay free of accessibility
- * violations, with the longer German texts, the Japanese script and the three plural forms
- * of Russian.
+ * violations, in every locale the plugin ships, with the longer German texts, the Japanese
+ * script and the three plural forms of Russian.
  */
 const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
 const { activatePlugin } = require( './plugin' );
 const { wpEnvRun } = require( './wp-env' );
 const AxeBuilder = require( '@axe-core/playwright' ).default;
+const fs = require( 'fs' );
+const path = require( 'path' );
 
 const route = ( name, arg ) =>
 	`/?easyq_route=${ name }${ arg ? `&easyq_arg=${ arg }` : '' }`;
@@ -34,11 +36,37 @@ const MAP = JSON.stringify( {
 	'src/tools/index.js': 'build/tools.js',
 } );
 
-// Per locale: what the question list, a question, the ask form, the settings and the posts
-// screen show; the form of address of the ask form, where the locale has two.
-const LOCALES = [
-	{
-		locale: 'de_DE',
+// What the question list, a question, the ask form, the settings and the posts screen show,
+// by the string of the plugin: each locale is asked for its own translation of it.
+const SHOWN = [
+	'Recent questions',
+	'Your answer',
+	'Ask the question',
+	'Settings',
+	'Q&A Posts',
+];
+
+/**
+ * Reads the translation of a string without context from a PO file.
+ *
+ * @param {string} po    Content of the PO file.
+ * @param {string} msgid String.
+ * @return {string} Translation.
+ */
+function translation( po, msgid ) {
+	const found = po.match(
+		new RegExp(
+			`(?<!msgctxt "[^\\n]*"\\n)msgid "${ msgid }"\\nmsgstr "(.+)"`
+		)
+	);
+	expect( found, msgid ).not.toBeNull();
+	return found[ 1 ];
+}
+
+// The same pages in words written here for four locales, and the form of address of the ask
+// form, where the locale has two.
+const WRITTEN = {
+	de_DE: {
 		texts: [
 			'Neueste Fragen',
 			'Antworten',
@@ -48,8 +76,7 @@ const LOCALES = [
 		],
 		address: /\b([Dd]u|[Dd]ein\w*)\b/,
 	},
-	{
-		locale: 'de_DE_formal',
+	de_DE_formal: {
 		texts: [
 			'Neueste Fragen',
 			'Antworten',
@@ -59,12 +86,8 @@ const LOCALES = [
 		],
 		address: /\b(Sie|Ihre?\w*)\b/,
 	},
-	{
-		locale: 'ja',
-		texts: [ '最近の質問', '回答', '質問', '設定', '投稿' ],
-	},
-	{
-		locale: 'ru_RU',
+	ja: { texts: [ '最近の質問', '回答', '質問', '設定', '投稿' ] },
+	ru_RU: {
 		texts: [
 			'Последние вопросы',
 			'0 ответов',
@@ -73,7 +96,34 @@ const LOCALES = [
 			'Публикации',
 		],
 	},
-];
+};
+
+// Every locale the plugin ships a translation for, read from the folder.
+const TRANSLATIONS = path.join(
+	__dirname,
+	'../../.wordpress-org/translations'
+);
+const LOCALES = fs
+	.readdirSync( TRANSLATIONS )
+	.map( ( file ) => file.match( /^easyq-(.+)\.po$/ ) )
+	.filter( Boolean )
+	.map( ( [ file, locale ] ) => {
+		const po = fs.readFileSync( path.join( TRANSLATIONS, file ), 'utf8' );
+		return {
+			locale,
+			own: SHOWN.map( ( msgid ) => translation( po, msgid ) ),
+			texts: WRITTEN[ locale ]?.texts,
+			address: WRITTEN[ locale ]?.address,
+		};
+	} );
+if ( LOCALES.length < 12 ) {
+	throw new Error( `Only ${ LOCALES.length } translations found.` );
+}
+for ( const locale of Object.keys( WRITTEN ) ) {
+	if ( ! LOCALES.some( ( found ) => found.locale === locale ) ) {
+		throw new Error( `No translation for ${ locale }.` );
+	}
+}
 const INSTALLED = LOCALES.map( ( { locale } ) => locale ).join( ' ' );
 
 // The heading of the answers of a question with 1, 3 and 5 answers: one form for every
@@ -107,7 +157,7 @@ test.describe( 'Translations', () => {
 		);
 	} );
 
-	for ( const { locale, texts, address } of LOCALES ) {
+	for ( const { locale, own, texts, address } of LOCALES ) {
 		test( `pages and screens speak ${ locale } without violations`, async ( {
 			page,
 			requestUtils,
@@ -123,23 +173,30 @@ test.describe( 'Translations', () => {
 				},
 			} );
 
-			for ( const [ path, text, region ] of [
-				[ route( 'questions' ), texts[ 0 ], 'main' ],
-				[ route( 'question', question.id ), texts[ 1 ], 'main' ],
-				[ route( 'ask' ), texts[ 2 ], 'main' ],
+			for ( const [ index, url, region ] of [
+				[ 0, route( 'questions' ), 'main' ],
+				[ 1, route( 'question', question.id ), 'main' ],
+				[ 2, route( 'ask' ), 'main' ],
 				[
+					3,
 					'/wp-admin/admin.php?page=easyq-settings',
-					texts[ 3 ],
 					'#wpbody-content',
 				],
 				[
+					4,
 					'/wp-admin/admin.php?page=easyq-posts',
-					texts[ 4 ],
 					'#wpbody-content',
 				],
 			] ) {
-				await page.goto( path );
-				await expect( page.locator( region ) ).toContainText( text );
+				await page.goto( url );
+				await expect( page.locator( region ) ).toContainText(
+					own[ index ]
+				);
+				if ( texts ) {
+					await expect( page.locator( region ) ).toContainText(
+						texts[ index ]
+					);
+				}
 				const body = await page.locator( 'body' ).innerText();
 				expect( body ).not.toMatch(
 					/(Warning|Notice|Deprecated|Fatal error):/
@@ -149,7 +206,7 @@ test.describe( 'Translations', () => {
 					.include( region )
 					.exclude( '.update-nag' )
 					.analyze();
-				expect( results.violations, path ).toEqual( [] );
+				expect( results.violations, url ).toEqual( [] );
 			}
 
 			// The ask form addresses the visitor in the form of the locale.
