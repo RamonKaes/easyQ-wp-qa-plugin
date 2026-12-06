@@ -5,13 +5,15 @@
 
 A=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 P=$(cd "$A/../.." && pwd)
-: "${L:=$P/artifacts/abuse}"
+# The folder of a run holds the saved database of the site and the application passwords of the accounts of the run:
+# outside of what a web server serves, and for the user alone.
+: "${L:=${XDG_STATE_HOME:-$HOME/.local/state}/easyq-abuse}"
 B=http://localhost:8888
 API=$B/index.php?rest_route=/easyq/v1
 LOG=$L/abuse.log
 BODY=$L/body.json
 HELPER=wp-content/plugins/easyq/tests/abuse/helper.php
-mkdir -p "$L"
+mkdir -p -m 700 "$L"
 source "$A/check.sh"
 
 log() { printf '%s %s\n' "$(date +%H:%M:%S)" "$*" | tee -a "$LOG"; }

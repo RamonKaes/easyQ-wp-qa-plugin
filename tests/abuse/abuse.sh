@@ -3,7 +3,8 @@
 # several levels, from several addresses, at the same moment and over a simulated year.
 #
 # Runs against the development site of wp-env (port 8888) only. It saves the database of that site, makes the site new,
-# runs, and puts the database back (setup.sh). Logs under artifacts/abuse/, findings in findings.txt there.
+# runs, and puts the database back (setup.sh). Logs in the folder of the run, ~/.local/state/easyq-abuse/ unless L names
+# another, findings in findings.txt there.
 # Every expectation is a `check` (check.sh): a deviation is a finding, and the run ends with exit 1.
 # The expectations follow Question2Answer 1.8.8, named by file under qa-include/, and the settings as easyQ ships them.
 #
