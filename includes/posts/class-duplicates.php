@@ -11,6 +11,8 @@ namespace EasyQ\Posts;
 use EasyQ\Actor;
 use EasyQ\Database\DB;
 use EasyQ\Database\Schema;
+use EasyQ\Limits\Limits;
+use EasyQ\REST\REST_Errors;
 use EasyQ\Services;
 use EasyQ\Util\Text;
 use WP_Error;
@@ -24,7 +26,8 @@ defined( 'ABSPATH' ) || exit;
  * five newest questions by the words of their title and content. Answers and comments
  * are compared, as core compares comments (`wp_allow_comment()`), with those of the
  * same author on the same post. One lock per site makes the check and the insert one
- * step, so that a double submission does not pass twice; it also keeps posts created at
+ * step, so that a double submission does not pass twice and posts sent at the same moment
+ * do not pass the limit of the hour together; it also keeps posts created at
  * once from locking the shared counts of words and the hotness in opposite orders.
  *
  * @since 1.0.0
@@ -39,6 +42,19 @@ final class Duplicates {
 	 * @var int
 	 */
 	public const RECENT_QUESTIONS = 5;
+
+	/**
+	 * The limit of an hour each type of post counts for.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @var array<string, string>
+	 */
+	private const LIMITS = array(
+		Post::QUESTION => Limits::QUESTIONS,
+		Post::ANSWER   => Limits::ANSWERS,
+		Post::COMMENT  => Limits::COMMENTS,
+	);
 
 	/**
 	 * Seconds to wait for a post in progress.
@@ -69,6 +85,11 @@ final class Duplicates {
 		$locked = '1' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, self::LOCK_WAIT ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A lock, not data.
 
 		try {
+			// Under the lock the posts of an hour are counted one after the other: posts sent at the
+			// same moment all passed the check of the permissions before any of them was counted (F-350).
+			if ( $locked && Services::limits()->remaining( self::LIMITS[ $type ] ?? '', $actor ) <= 0 ) {
+				return REST_Errors::permission( 'limit' );
+			}
 			if ( self::exists( $actor, $type, $parent_id, $title, Text::content_to_text( $content, $format ) ) ) {
 				return new WP_Error(
 					'easyq_duplicate',

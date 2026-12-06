@@ -95,4 +95,42 @@ final class Limits_Test extends Test_Case {
 		$this->assertSame( 2, $limits->remaining( Limits::FLAGS, new Actor( null, null, '192.0.2.99' ) ) );
 		$this->assertSame( 3, $limits->remaining( Limits::FLAGS, new Actor( null, null, '198.51.100.99' ) ) );
 	}
+
+	public function test_posts_sent_at_the_same_moment_do_not_pass_the_limit_together(): void {
+		// F-350: fourteen questions sent at once all passed the check of the permissions before
+		// one of them was counted, and thirteen were stored with a limit of ten. The posts are
+		// created one after the other, under one lock; there the limit is asked again.
+		Options::update( 'spam', array( 'max_rate_user_qs' => 1 ) );
+		$author = $this->user();
+		$this->assertSame( 1, Services::limits()->remaining( Limits::QUESTIONS, $author ) );
+		// The request that came first is counted while this one waits for the lock.
+		$this->ask( $author, 'The question that was counted first' );
+		$created = false;
+
+		$result = \EasyQ\Posts\Duplicates::create(
+			$author,
+			\EasyQ\Posts\Post::QUESTION,
+			null,
+			'A question that passed the check a moment ago',
+			'With a text of its own.',
+			'',
+			static function () use ( &$created ): int {
+				$created = true;
+				return 0;
+			}
+		);
+
+		$this->assertFalse( $created );
+		$this->assertInstanceOf( \WP_Error::class, $result );
+		$this->assertSame( 'easyq_limit', $result->get_error_code() );
+		$this->assertSame( array( 'status' => 429 ), $result->get_error_data() );
+
+		// And one that has its hour left goes through, also for answers and comments.
+		Options::update( 'spam', array( 'max_rate_user_qs' => 2 ) );
+		$this->assertSame( 7, \EasyQ\Posts\Duplicates::create( $author, \EasyQ\Posts\Post::QUESTION, null, 'Another question with an hour left', 'Text.', '', static fn (): int => 7 ) );
+		Options::update( 'spam', array( 'max_rate_user_as' => 0 ) );
+		$this->assertInstanceOf( \WP_Error::class, \EasyQ\Posts\Duplicates::create( $author, \EasyQ\Posts\Post::ANSWER, 1, '', 'An answer over the limit.', '', static fn (): int => 8 ) );
+		Options::update( 'spam', array( 'max_rate_user_cs' => 0 ) );
+		$this->assertInstanceOf( \WP_Error::class, \EasyQ\Posts\Duplicates::create( $author, \EasyQ\Posts\Post::COMMENT, 1, '', 'A comment over the limit.', '', static fn (): int => 9 ) );
+	}
 }
