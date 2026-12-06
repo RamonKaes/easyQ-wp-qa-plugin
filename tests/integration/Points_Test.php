@@ -7,6 +7,8 @@
 
 namespace EasyQ\Tests\Integration;
 
+use EasyQ\Database\DB;
+use EasyQ\Database\Schema;
 use EasyQ\Points\Points;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
@@ -116,5 +118,46 @@ final class Points_Test extends Test_Case {
 		$this->assertSame( array(), Points::changed_settings( array( 'user_titles' => array() ), array( 'user_titles' => array( 10 => 'New' ) ) ) );
 		$this->assertSame( array(), Points::changed_settings( array( 'points_post_q' => '2' ), array( 'points_post_q' => 2 ) ) );
 		$this->assertSame( array( 'points_base' ), Points::changed_settings( array(), array( 'points_base' => 0 ) ) );
+	}
+
+	public function test_two_first_actions_of_a_user_at_once_are_both_counted(): void {
+		// F-349: the first two actions of a new user arrive at the same moment. Both find no row
+		// of points; the second insert failed, and each stored a total without the other's part.
+		$wpdb    = DB::wpdb();
+		$table   = Schema::table( 'userpoints' );
+		$author  = $this->user();
+		$user_id = (int) $author->user_id;
+		$this->ask( $author );
+		$wpdb->delete( $table, array( 'user_id' => $user_id ) );
+
+		// The other request, between the moment this one looked for the row and its own insert:
+		// it made the row, with a statistic of its own.
+		$errors = array();
+		$other  = function ( string $query ) use ( $wpdb, $table, $user_id, &$errors ): string {
+			static $done = false;
+			// What the statement before this one left: the database keeps an error until the next statement.
+			$errors[] = $wpdb->last_error;
+			if ( ! $done && str_contains( $query, 'INSERT INTO' ) && str_contains( $query, $table ) ) {
+				$done = true;
+				$wpdb->query( $wpdb->prepare( 'INSERT INTO %i (user_id, points, answers) VALUES (%d, 0, 3)', $table, $user_id ) );
+			}
+
+			return $query;
+		};
+		add_filter( 'query', $other );
+		$wpdb->suppress_errors( true );
+		Services::points()->update( $user_id, array( Points::QUESTIONS ) );
+		$errors[] = $wpdb->last_error;
+		$wpdb->suppress_errors( false );
+		remove_filter( 'query', $other );
+
+		$this->assertGreaterThanOrEqual( 3, count( $errors ) );
+		$this->assertSame( array(), array_values( array_filter( $errors ) ), 'No statement of the database fails.' );
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT questions, answers, points FROM %i WHERE user_id = %d', $table, $user_id ) );
+		$this->assertIsObject( $row );
+		$this->assertSame( array( 1, 3 ), array( (int) $row->questions, (int) $row->answers ) );
+		// Base 100, question 2 × 10, three answers 4 × 10: the total of both requests.
+		$this->assertSame( 240, (int) $row->points );
+		$this->assertSame( 240, Services::points()->get( $user_id ) );
 	}
 }

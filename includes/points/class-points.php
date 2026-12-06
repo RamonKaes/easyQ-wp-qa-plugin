@@ -365,6 +365,24 @@ final class Points {
 	 * @since 1.0.0
 	 */
 	public function recalculate_totals(): void {
+		$this->store_totals( null );
+		$this->loaded  = array();
+		$this->has_row = array();
+	}
+
+	/**
+	 * Stores the total points from the statistics as they are stored at that moment, in one
+	 * statement of the database.
+	 *
+	 * A total calculated in PHP from a row read before would be the total of that reading:
+	 * two requests that change two statistics of one user at once would each store a total
+	 * without the change of the other.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @param int|null $user_id User ID, or null for all users.
+	 */
+	private function store_totals( ?int $user_id ): void {
 		$wpdb = DB::wpdb();
 		$m    = $this->multipliers();
 
@@ -376,7 +394,8 @@ final class Points {
 					+ %d * question_upvotes + %d * question_downvotes + %d * answer_upvotes + %d * answer_downvotes
 					+ %d * comment_upvotes + %d * comment_downvotes
 					+ %d * question_vote_points + %d * answer_vote_points + %d * comment_vote_points
-					+ %d * upvotes_received + %d * downvotes_received',
+					+ %d * upvotes_received + %d * downvotes_received
+					WHERE user_id = %d OR 0 = %d',
 				Schema::table( 'userpoints' ),
 				Options::get_int( 'points', 'points_base' ),
 				$m[ self::QUESTIONS ],
@@ -394,11 +413,11 @@ final class Points {
 				$m[ self::ANSWER_VOTE_POINTS ],
 				$m[ self::COMMENT_VOTE_POINTS ],
 				$m[ self::UPVOTES_RECEIVED ],
-				$m[ self::DOWNVOTES_RECEIVED ]
+				$m[ self::DOWNVOTES_RECEIVED ],
+				(int) $user_id,
+				(int) $user_id
 			)
 		);
-		$this->loaded  = array();
-		$this->has_row = array();
 	}
 
 	/**
@@ -424,31 +443,19 @@ final class Points {
 			$values[ $column ] = $this->calculate( $user_id, $column );
 		}
 
+		// The row first, in a statement that two requests may send at once: the first two actions
+		// of a new user can arrive together, and both find no row (F-349).
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
-		$row     = DB::row( $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE user_id = %d', $table, $user_id ) ) );
-		$current = null === $row ? array() : get_object_vars( $row );
-		$merged  = array_merge( $current, $values );
-
-		$total = $this->total( $merged );
-
-		if ( null === $row ) {
-			DB::insert(
-				$table,
-				array_merge(
-					$values,
-					array(
-						'user_id' => $user_id,
-						'points'  => $total,
-					)
-				),
-				array()
-			);
+		$inserted = $wpdb->query( $wpdb->prepare( 'INSERT INTO %i (user_id, points) VALUES (%d, %d) ON DUPLICATE KEY UPDATE user_id = user_id', $table, $user_id, Options::get_int( 'points', 'points_base' ) ) );
+		if ( 1 === $inserted ) {
 			Counts::invalidate( Counts::USERS_WITH_POINTS );
-			return;
 		}
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table.
-		$wpdb->update( $table, array_merge( $values, array( 'points' => $total ) ), array( 'user_id' => $user_id ) );
+		if ( array() !== $values ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table.
+			$wpdb->update( $table, $values, array( 'user_id' => $user_id ) );
+		}
+		$this->store_totals( $user_id );
 	}
 
 	/**
