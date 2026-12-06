@@ -421,6 +421,9 @@ final class Docs_Test extends Test_Case {
 		$this->assertSame( \EasyQ\VERSION, $header );
 		$this->assertSame( \EasyQ\VERSION, $stable[1] ?? null, 'The directory offers the version the plugin says it is.' );
 		$this->assertSame( \EasyQ\VERSION, is_array( $package ) ? ( $package['version'] ?? null ) : null );
+		// The constant static analysis reads in place of the one of easyq.php.
+		$this->assertSame( 1, preg_match( "/^const VERSION\\s*= '([^']+)';$/m", $this->read( self::root() . 'tests/phpstan-bootstrap.php' ), $analysed ) );
+		$this->assertSame( \EasyQ\VERSION, $analysed[1] ?? null );
 		$this->assertMatchesRegularExpression( '/^== Changelog ==\s+= ' . preg_quote( \EasyQ\VERSION, '/' ) . ' =$/m', $readme, 'The changelog starts with the version.' );
 		$this->assertMatchesRegularExpression( '/^== Upgrade Notice ==\s+= ' . preg_quote( \EasyQ\VERSION, '/' ) . ' =\n.{1,300}$/m', $readme, 'The upgrade notice of the version has at most 300 characters.' );
 	}
