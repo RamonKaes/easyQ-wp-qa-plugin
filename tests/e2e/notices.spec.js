@@ -71,7 +71,7 @@ test.describe( 'Notices', () => {
 		} );
 		const page = await context.newPage();
 		await page.goto( '/?easyq_route=questions' );
-		// The request of the store fails: the form takes over (F-134 for the favorites).
+		// The request of the store fails: the form takes over (F-190; F-134 holds the same for the favorites).
 		await page.route( /notices/, ( request ) =>
 			request.request().method() === 'DELETE'
 				? request.fulfill( { status: 500, body: 'Server error' } )
