@@ -440,7 +440,7 @@ msgstr "“%s” sonrasında"
 #: includes/admin/class-dashboard-screen.php:62
 #: includes/admin/class-dashboard-screen.php:63
 msgid "Q&A Dashboard"
-msgstr "Soru-Yanıt panosu"
+msgstr "Soru-Yanıt başlangıcı"
 
 #: includes/admin/class-dashboard-screen.php:63
 #: includes/admin/class-q2a-guide.php:918

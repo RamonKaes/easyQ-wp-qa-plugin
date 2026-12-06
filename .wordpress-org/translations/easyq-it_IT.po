@@ -460,7 +460,7 @@ msgstr "Domande e risposte"
 #: includes/admin/class-settings-layout.php:144
 #: includes/admin/class-settings-layout.php:230
 msgid "Posts"
-msgstr "Articoli"
+msgstr "Post"
 
 #: includes/admin/class-dashboard-screen.php:111
 msgid "Unanswered questions"
@@ -3760,7 +3760,7 @@ msgstr "easyQ → %s"
 
 #: includes/admin/class-q2a-guide.php:920
 msgid "easyQ → Posts, opened from an IP address"
-msgstr "easyQ → Articoli, aperto da un indirizzo IP"
+msgstr "easyQ → Post, aperto da un indirizzo IP"
 
 #: includes/admin/class-q2a-guide.php:924
 #: includes/admin/class-user-fields-screen.php:100

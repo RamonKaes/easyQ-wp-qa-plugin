@@ -203,6 +203,53 @@ final class Translations_Test extends Test_Case {
 		$this->assertSame( array(), $wrong );
 	}
 
+	public function test_the_menu_names_a_screen_with_the_word_of_its_title(): void {
+		global $submenu, $menu, $_registered_pages;
+
+		// The entries of the menu, read from the plugin: where the title of a screen is the word
+		// of the menu with more around it ("Posts", "Q&A Posts"), a translation keeps that word.
+		wp_set_current_user( $this->administrator() );
+		$saved = array( $submenu, $menu, $_registered_pages );
+		// phpcs:disable WordPress.WP.GlobalVariablesOverride.Prohibited -- A fresh admin menu for the test.
+		$submenu           = array();
+		$menu              = array();
+		$_registered_pages = array();
+		// phpcs:enable WordPress.WP.GlobalVariablesOverride.Prohibited
+		foreach ( self::admin_classes() as $class ) {
+			( new $class() )->register();
+		}
+		do_action( 'admin_menu' );
+		$pairs = array();
+		foreach ( (array) ( $submenu['easyq'] ?? array() ) as $entry ) {
+			$word  = trim( (string) preg_replace( '/<span.*$/s', '', (string) $entry[0] ) );
+			$title = (string) $entry[3];
+			if ( '' !== $word && $word !== $title && str_contains( $title, $word ) ) {
+				$pairs[ $word ] = $title;
+			}
+		}
+		[ $submenu, $menu, $_registered_pages ] = $saved; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restored as it was, for the tests after this one.
+		$this->assertGreaterThanOrEqual( 4, count( $pairs ) );
+		$this->assertSame( 'Q&A Posts', $pairs['Posts'] ?? null );
+
+		$other = array();
+		foreach ( array_keys( self::PLURAL_FORMS ) as $locale ) {
+			$entries = self::po( $locale )->entries;
+			foreach ( $pairs as $word => $title ) {
+				$this->assertArrayHasKey( $word, $entries, $locale );
+				$this->assertArrayHasKey( $title, $entries, $locale );
+				$menu_word  = (string) $entries[ $word ]->translations[0];
+				$page_title = (string) $entries[ $title ]->translations[0];
+				// As far as the first letters: a language may inflect the end of the word in the title.
+				$stem = mb_substr( $menu_word, 0, max( 2, mb_strlen( $menu_word ) - 2 ) );
+				if ( false === mb_stripos( $page_title, $stem ) ) {
+					$other[] = "$locale: $menu_word / $page_title";
+				}
+			}
+		}
+
+		$this->assertSame( array(), $other );
+	}
+
 	public function test_the_informal_german_translation_says_du_and_the_formal_one_sie(): void {
 		$informal = array();
 		foreach ( self::entries( 'de_DE_formal' ) as $entry ) {
