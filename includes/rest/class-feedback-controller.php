@@ -9,6 +9,7 @@
 namespace EasyQ\REST;
 
 use EasyQ\Feedback\Feedback;
+use EasyQ\Limits\Limits;
 use EasyQ\Services;
 use EasyQ\Util\Text;
 use WP_Error;
@@ -126,7 +127,8 @@ final class Feedback_Controller extends Controller {
 			return $refused;
 		}
 
-		$sent = Services::feedback()->send( $this->actor(), $message, $name, $email, $previous );
+		$actor = $this->actor();
+		$sent  = Services::limits()->within( Limits::FEEDBACK, $actor, static fn () => Services::feedback()->send( $actor, $message, $name, $email, $previous ) );
 		if ( $sent instanceof WP_Error ) {
 			return $sent;
 		}

@@ -313,7 +313,11 @@ final class Posts_Controller extends Controller {
 			return REST_Errors::not_found();
 		}
 
-		$result = Services::votes()->vote( $actor, $post, self::int_param( $request, 'vote' ) ?? 0 );
+		$vote   = self::int_param( $request, 'vote' ) ?? 0;
+		$result = Services::limits()->within( Limits::VOTES, $actor, static fn () => Services::votes()->vote( $actor, $post, $vote ) );
+		if ( $result instanceof WP_Error && Limits::refused( $result ) ) {
+			return $result;
+		}
 		if ( $result instanceof WP_Error ) {
 			return REST_Errors::with_status( $result, 403 );
 		}
@@ -365,7 +369,10 @@ final class Posts_Controller extends Controller {
 		}
 
 		if ( self::bool_param( $request, 'flag' ) ) {
-			$result = Services::votes()->flag( $actor, $post, $question );
+			$result = Services::limits()->within( Limits::FLAGS, $actor, static fn () => Services::votes()->flag( $actor, $post, $question ) );
+			if ( $result instanceof WP_Error && Limits::refused( $result ) ) {
+				return $result;
+			}
 			if ( $result instanceof WP_Error ) {
 				return REST_Errors::with_status( $result, 403 );
 			}

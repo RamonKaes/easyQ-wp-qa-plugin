@@ -12,8 +12,10 @@ use EasyQ\Actor;
 use EasyQ\Database\DB;
 use EasyQ\Database\Row;
 use EasyQ\Database\Schema;
+use EasyQ\REST\REST_Errors;
 use EasyQ\Settings\Options;
 use EasyQ\Util\IP;
+use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -146,6 +148,15 @@ final class Limits {
 		self::WALL_POSTS    => array( 'max_rate_user_messages', 'max_rate_ip_messages' ),
 		self::FEEDBACK      => array( 'max_rate_user_feedback', 'max_rate_ip_feedback' ),
 	);
+
+	/**
+	 * Seconds to wait for an action of the same user or address in progress.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @var int
+	 */
+	private const LOCK_WAIT = 10;
 
 	/**
 	 * Events that count towards a limit.
@@ -291,7 +302,63 @@ final class Limits {
 	}
 
 	/**
-	 * Checks whether the IP address of an actor is blocked from writing.
+	 * Runs an action that counts towards a limit, one at a time per user and per address, and
+	 * asks the limit again before it.
+	 *
+	 * The check of the permissions and the count of the action are two steps of a request:
+	 * requests sent at the same moment all passed the check before one of them was counted
+	 * (F-352). Under the lock of the user and of the address the count is exact. Posts have
+	 * the lock of `Duplicates::create()` for it.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @template T
+	 * @param string        $action Action, one of the constants of this class.
+	 * @param Actor         $actor  The actor.
+	 * @param callable(): T $act    The action; it counts itself, through its event.
+	 * @return T|WP_Error What the action returns, or the error `easyq_limit` with status 429.
+	 */
+	public function within( string $action, Actor $actor, callable $act ): mixed {
+		$wpdb  = DB::wpdb();
+		$names = array( $wpdb->prefix . 'easyq_limit_' . md5( $action . '|ip|' . self::ip_key( $actor ) ) );
+		if ( null !== $actor->user_id ) {
+			array_unshift( $names, $wpdb->prefix . 'easyq_limit_' . md5( $action . '|user|' . $actor->user_id ) );
+		}
+		$held = array();
+		foreach ( $names as $name ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A lock, not data.
+			if ( '1' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $name, self::LOCK_WAIT ) ) ) {
+				$held[] = $name;
+			}
+		}
+
+		try {
+			if ( count( $held ) === count( $names ) && $this->remaining( $action, $actor ) <= 0 ) {
+				return REST_Errors::permission( 'limit' );
+			}
+
+			return $act();
+		} finally {
+			foreach ( array_reverse( $held ) as $name ) {
+				$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $name ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A lock, not data.
+			}
+		}
+	}
+
+	/**
+	 * Says whether an error from within() is the refusal of the limit.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @param WP_Error $result Error from within().
+	 * @return bool
+	 */
+	public static function refused( WP_Error $result ): bool {
+		return 'easyq_limit' === $result->get_error_code();
+	}
+
+	/**
+	 * Checks whether the IP address of the actor is blocked from writing.
 	 *
 	 * @since 1.0.0
 	 *

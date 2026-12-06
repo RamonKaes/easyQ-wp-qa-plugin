@@ -9,6 +9,7 @@
 namespace EasyQ\REST;
 
 use EasyQ\Frontend\URLs;
+use EasyQ\Limits\Limits;
 use EasyQ\Messages\Message;
 use EasyQ\Messages\Messages;
 use EasyQ\Services;
@@ -215,7 +216,12 @@ final class Messages_Controller extends Controller {
 			return $owner;
 		}
 
-		$id = Services::messages()->post_on_wall( $this->actor(), $owner, (string) self::string_param( $request, 'content' ) );
+		$actor   = $this->actor();
+		$content = (string) self::string_param( $request, 'content' );
+		$id      = Services::limits()->within( Limits::WALL_POSTS, $actor, static fn () => Services::messages()->post_on_wall( $actor, $owner, $content ) );
+		if ( $id instanceof WP_Error && Limits::refused( $id ) ) {
+			return $id;
+		}
 		if ( $id instanceof WP_Error ) {
 			return self::input_error( $id );
 		}
@@ -401,7 +407,12 @@ final class Messages_Controller extends Controller {
 			return REST_Errors::not_found( 'user' );
 		}
 
-		$id = Services::messages()->send( $this->actor(), $to, (string) self::string_param( $request, 'content' ) );
+		$actor   = $this->actor();
+		$content = (string) self::string_param( $request, 'content' );
+		$id      = Services::limits()->within( Limits::MESSAGES, $actor, static fn () => Services::messages()->send( $actor, $to, $content ) );
+		if ( $id instanceof WP_Error && Limits::refused( $id ) ) {
+			return $id;
+		}
 		if ( $id instanceof WP_Error ) {
 			return self::input_error( $id );
 		}

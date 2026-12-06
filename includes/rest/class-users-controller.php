@@ -456,7 +456,17 @@ final class Users_Controller extends Controller {
 		if ( null !== $file ) {
 			// Every attempt counts, also one that is refused, as `qa_limits_increment()` comes before
 			// the checks of the image in Question2Answer: decoding an image costs the server either way.
-			Services::limits()->increment( Limits::UPLOADS, $actor );
+			$counted = Services::limits()->within(
+				Limits::UPLOADS,
+				$actor,
+				static function () use ( $actor ): bool {
+					Services::limits()->increment( Limits::UPLOADS, $actor );
+					return true;
+				}
+			);
+			if ( $counted instanceof WP_Error && Limits::refused( $counted ) ) {
+				return $counted;
+			}
 			$uploaded = Avatars::upload( $user_id, $file );
 			if ( $uploaded instanceof WP_Error ) {
 				$errors = new WP_Error();
