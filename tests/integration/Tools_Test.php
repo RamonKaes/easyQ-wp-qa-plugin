@@ -332,4 +332,27 @@ final class Tools_Test extends Test_Case {
 		$this->assertSame( 0, $repaired, 'The site the tool runs on is repaired.' );
 		$this->assertSame( 7, (int) $wpdb->get_var( $wpdb->prepare( 'SELECT answer_count FROM %i WHERE id = %d', Schema::table( 'posts' ), $main->id ) ), 'Other sites keep their data.' );
 	}
+
+	public function test_recalculating_points_gives_no_row_to_a_user_who_only_flagged(): void {
+		// F-351: a flag gives no points and makes no row of points, and a user with a row counts
+		// as one who took part (a public profile, the number of users). The tool read its users
+		// from the table of votes, where a flag is a row too, and gave the flagger a row.
+		$wpdb     = \EasyQ\Database\DB::wpdb();
+		$table    = \EasyQ\Database\Schema::table( 'userpoints' );
+		$question = $this->ask( $this->user() );
+		$flagger  = $this->user();
+		$voter    = $this->user();
+		$this->assertNotInstanceOf( \WP_Error::class, Services::votes()->flag( $flagger, $question, $question ) );
+		$this->assertNotInstanceOf( \WP_Error::class, Services::votes()->vote( $voter, $question, 1 ) );
+		$rows   = static fn (): array => array_map( 'intval', $wpdb->get_col( $wpdb->prepare( 'SELECT user_id FROM %i ORDER BY user_id', $table ) ) );
+		$this->assertNotContains( (int) $flagger->user_id, $rows() );
+		$before = $rows();
+		$users  = \EasyQ\Stats\Counts::get( \EasyQ\Stats\Counts::USERS_WITH_POINTS );
+
+		$this->run_tool( 'recalc_points' );
+
+		$this->assertSame( $before, $rows(), 'The tool leaves the users it found.' );
+		$this->assertContains( (int) $voter->user_id, $rows() );
+		$this->assertSame( $users, \EasyQ\Stats\Counts::get( \EasyQ\Stats\Counts::USERS_WITH_POINTS ) );
+	}
 }

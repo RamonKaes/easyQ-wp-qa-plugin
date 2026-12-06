@@ -168,7 +168,7 @@ final class Tools {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
 				$wpdb->get_col(
 					$wpdb->prepare(
-						'SELECT user_id FROM (SELECT user_id FROM %i WHERE user_id IS NOT NULL UNION SELECT user_id FROM %i UNION SELECT user_id FROM %i) AS u WHERE user_id > %d ORDER BY user_id LIMIT %d',
+						'SELECT user_id FROM (SELECT user_id FROM %i WHERE user_id IS NOT NULL UNION SELECT user_id FROM %i WHERE vote <> 0 UNION SELECT user_id FROM %i) AS u WHERE user_id > %d ORDER BY user_id LIMIT %d',
 						Schema::table( 'posts' ),
 						Schema::table( 'uservotes' ),
 						Schema::table( 'userpoints' ),
@@ -211,7 +211,7 @@ final class Tools {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
 			return (int) $wpdb->get_var(
 				$wpdb->prepare(
-					'SELECT COUNT(*) FROM (SELECT user_id FROM %i WHERE user_id IS NOT NULL UNION SELECT user_id FROM %i UNION SELECT user_id FROM %i) AS u WHERE user_id > %d',
+					'SELECT COUNT(*) FROM (SELECT user_id FROM %i WHERE user_id IS NOT NULL UNION SELECT user_id FROM %i WHERE vote <> 0 UNION SELECT user_id FROM %i) AS u WHERE user_id > %d',
 					Schema::table( 'posts' ),
 					Schema::table( 'uservotes' ),
 					Schema::table( 'userpoints' ),
