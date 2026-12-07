@@ -300,11 +300,11 @@ final class Routing_Test extends Test_Case {
 				'theme'
 			)
 		);
-		\WP_Theme_JSON_Resolver::clean_cached_data();
+		wp_clean_theme_json_cache();
 
 		$this->assertSame( 'site-header', Templates::template_part( 'header' ) );
 		$this->assertSame( 'site-footer', Templates::template_part( 'footer' ) );
-		\WP_Theme_JSON_Resolver::clean_cached_data();
+		wp_clean_theme_json_cache();
 	}
 
 	public function test_the_chosen_template_parts_are_those_of_the_index_template_of_each_theme(): void {
@@ -330,14 +330,14 @@ final class Routing_Test extends Test_Case {
 			}
 
 			switch_theme( $stylesheet );
-			\WP_Theme_JSON_Resolver::clean_cached_data();
+			wp_clean_theme_json_cache();
 			// Some themes list variants of a part too, e.g. `vertical-header`; the main part must win.
 			$checked[ $stylesheet ] = array( Templates::template_part( 'header' ), Templates::template_part( 'footer' ) );
 			$this->assertSame( array( $used[0], $used[ count( $used ) - 1 ] ), $checked[ $stylesheet ], $stylesheet );
 		}
 
 		switch_theme( $original );
-		\WP_Theme_JSON_Resolver::clean_cached_data();
+		wp_clean_theme_json_cache();
 		$this->assertGreaterThanOrEqual( 4, count( $checked ), (string) wp_json_encode( $checked ) );
 	}
 

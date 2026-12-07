@@ -210,6 +210,37 @@ final class Render {
 	}
 
 	/**
+	 * Attributes of the easyQ blocks being rendered as written in the markup, the innermost last.
+	 *
+	 * Core keeps the block it renders in `WP_Block_Supports`, a class it marks as private.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @var array<int, array<mixed>>
+	 */
+	private static array $rendering = array();
+
+	/**
+	 * Notes the block whose rendering begins.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @param array<mixed> $attributes Attributes of the block as written in the markup.
+	 */
+	public static function enter( array $attributes ): void {
+		self::$rendering[] = $attributes;
+	}
+
+	/**
+	 * Forgets the block whose rendering ended.
+	 *
+	 * @since 1.0.1
+	 */
+	public static function leave(): void {
+		array_pop( self::$rendering );
+	}
+
+	/**
 	 * Returns the font size of the block being rendered as attributes of its buttons.
 	 *
 	 * Themes give buttons a font size of their own, so the size of the block does not reach its
@@ -221,8 +252,7 @@ final class Render {
 	 * @return array{0: string, 1: string} Class names and a style attribute, each escaped and with a leading space, or empty.
 	 */
 	public static function button_font_size(): array {
-		$block      = \WP_Block_Supports::$block_to_render;
-		$attributes = is_array( $block ) && is_array( $block['attrs'] ?? null ) ? $block['attrs'] : array();
+		$attributes = array() === self::$rendering ? array() : self::$rendering[ count( self::$rendering ) - 1 ];
 		$style      = is_array( $attributes['style'] ?? null ) && is_array( $attributes['style']['typography'] ?? null ) ? $attributes['style']['typography'] : array();
 		$custom     = $style['fontSize'] ?? null;
 		$preset     = $attributes['fontSize'] ?? null;

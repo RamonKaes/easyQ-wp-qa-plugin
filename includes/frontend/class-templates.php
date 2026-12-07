@@ -598,7 +598,7 @@ final class Templates {
 	 * @return string
 	 */
 	public static function template_part( string $area ): string {
-		foreach ( \WP_Theme_JSON_Resolver::get_theme_data( array(), array( 'with_supports' => false ) )->get_template_parts() as $slug => $part ) {
+		foreach ( wp_get_theme_data_template_parts() as $slug => $part ) {
 			if ( is_array( $part ) && ( $part['area'] ?? null ) === $area ) {
 				return (string) $slug;
 			}

@@ -55,7 +55,13 @@ final class Renderer {
 
 		foreach ( array( Lists_Render::class, Post_Fields::class, Users_Render::class, Forms::class, Widgets::class, Messages_Render::class ) as $class ) {
 			if ( method_exists( $class, $method ) ) {
-				$html = $class::$method( $attributes, $content, $block );
+				// The helpers that build buttons ask for the block they are built in.
+				Render::enter( is_array( $block->parsed_block['attrs'] ?? null ) ? $block->parsed_block['attrs'] : array() );
+				try {
+					$html = $class::$method( $attributes, $content, $block );
+				} finally {
+					Render::leave();
+				}
 
 				return is_string( $html ) ? $html : '';
 			}
