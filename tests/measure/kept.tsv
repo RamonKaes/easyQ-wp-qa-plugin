@@ -1,0 +1,43 @@
+# Requests of the measurement that may read more rows than MAX_ROWS, on the owner's word of 2026-12-07:
+# the name of the request, its own limit of rows, and the reason, separated by tabs. The limit is a quarter
+# over what was measured on 2026-12-07 with 200,000 questions, so a new outlier of the same request is a
+# finding again. report.py reads this file; an exception that is no longer needed is a finding too.
+
+admin easyq	112000	The dashboard counts the authors of the 9,000 posts that are not shown and reads the points of 20,000 members (F-360 removed the 1,080,000 rows it read before).
+admin easyq-posts	32000	The posts screen counts the hidden and waiting posts of the site for its views (9,000 in the stock) and reads the newest of each type; a little over the limit, 0.2 s.
+admin posts category	97000	The posts screen under a filter counts the posts the filter leaves, here of the largest category or of the heaviest member, through their index; 0.2 s.
+admin posts month	32000	The posts screen counts the hidden and waiting posts of the site for its views (9,000 in the stock) and reads the newest of each type; a little over the limit, 0.2 s.
+admin posts of a member	77000	The posts screen under a filter counts the posts the filter leaves, here of the largest category or of the heaviest member, through their index; 0.2 s.
+admin posts page 2	32000	The posts screen counts the hidden and waiting posts of the site for its views (9,000 in the stock) and reads the newest of each type; a little over the limit, 0.2 s.
+admin posts search	2772000	F-362 in the ledger: the search of the posts screen reads every post, as WP_Query::parse_search() does, and must find hidden and waiting posts.
+admin posts type=answer	29000	The posts screen counts the hidden and waiting posts of the site for its views (9,000 in the stock) and reads the newest of each type; a little over the limit, 0.2 s.
+admin posts view=hidden	32000	The posts screen counts the hidden and waiting posts of the site for its views (9,000 in the stock) and reads the newest of each type; a little over the limit, 0.2 s.
+admin users	26000	Core's own query of the users (WP_User_Query, count_users or the meta cache of the page) reads every user or their capabilities; easyQ adds no row to it.
+admin users search	26000	Core's own query of the users (WP_User_Query, count_users or the meta cache of the page) reads every user or their capabilities; easyQ adds no row to it.
+feed search	36000	The search is bounded as in Question2Answer: up to 10,000 rows for each word and index (Basic_Search::IGNORED_WORDS_FREQUENCY, QA_IGNORED_WORDS_FREQ); F-358 removed what went beyond.
+page favorites (member)	29000	The heaviest member of the stock, with 3,649 favorite questions, all of which are read to sort them; under half a second.
+page question, answers p2	42000	The related questions are bounded as in Question2Answer (qa_db_related_qs_selectspec): up to 10,000 rows for each shared word, tag and category; this is the question with the most answers.
+page question, most answers	42000	The related questions are bounded as in Question2Answer (qa_db_related_qs_selectspec): up to 10,000 rows for each shared word, tag and category; this is the question with the most answers.
+page question, most answers (admin)	43000	The related questions are bounded as in Question2Answer (qa_db_related_qs_selectspec): up to 10,000 rows for each shared word, tag and category; this is the question with the most answers.
+page question, most answers (member)	45000	The related questions are bounded as in Question2Answer (qa_db_related_qs_selectspec): up to 10,000 rows for each shared word, tag and category; this is the question with the most answers.
+page questions deep	124000	A page far behind the first reads the rows it skips (OFFSET), as the lists of core do; the cost follows the page asked, not the plugin.
+page search, common words	51000	The search is bounded as in Question2Answer: up to 10,000 rows for each word and index (Basic_Search::IGNORED_WORDS_FREQUENCY, QA_IGNORED_WORDS_FREQ); F-358 removed what went beyond.
+page search, common words p2	51000	The search is bounded as in Question2Answer: up to 10,000 rows for each word and index (Basic_Search::IGNORED_WORDS_FREQUENCY, QA_IGNORED_WORDS_FREQ); F-358 removed what went beyond.
+page updates (member)	72000	The heaviest member of the stock reads 458 streams of fifty events each (Updates::MAX_PER_QUESTION); the list itself ends at Updates::MAX_SHOWN.
+page updates show=favorites	72000	The heaviest member of the stock reads 458 streams of fifty events each (Updates::MAX_PER_QUESTION); the list itself ends at Updates::MAX_SHOWN.
+page users deep	26000	A page far behind the first reads the rows it skips (OFFSET), as the lists of core do; the cost follows the page asked, not the plugin.
+page users sort=newest (admin)	26000	Core's own query of the users (WP_User_Query, count_users or the meta cache of the page) reads every user or their capabilities; easyQ adds no row to it.
+page users sort=special (admin)	51000	Core's own query of the users (WP_User_Query, count_users or the meta cache of the page) reads every user or their capabilities; easyQ adds no row to it.
+rest /posts page=50	27000	A page far behind the first reads the rows it skips (OFFSET), as the lists of core do; the cost follows the page asked, not the plugin.
+rest /posts search	2752000	F-362 in the ledger: the search of the posts screen reads every post, as WP_Query::parse_search() does, and must find hidden and waiting posts.
+rest /questions search	36000	The search is bounded as in Question2Answer: up to 10,000 rows for each word and index (Basic_Search::IGNORED_WORDS_FREQUENCY, QA_IGNORED_WORDS_FREQ); F-358 removed what went beyond.
+rest /questions/similar (admin)	52000	The search is bounded as in Question2Answer: up to 10,000 rows for each word and index (Basic_Search::IGNORED_WORDS_FREQUENCY, QA_IGNORED_WORDS_FREQ); F-358 removed what went beyond.
+rest /questions/similar (guest)	51000	The search is bounded as in Question2Answer: up to 10,000 rows for each word and index (Basic_Search::IGNORED_WORDS_FREQUENCY, QA_IGNORED_WORDS_FREQ); F-358 removed what went beyond.
+rest /questions/similar (member)	52000	The search is bounded as in Question2Answer: up to 10,000 rows for each word and index (Basic_Search::IGNORED_WORDS_FREQUENCY, QA_IGNORED_WORDS_FREQ); F-358 removed what went beyond.
+rest /users search	26000	Core's own query of the users (WP_User_Query, count_users or the meta cache of the page) reads every user or their capabilities; easyQ adds no row to it.
+rest /users sort=newest	26000	Core's own query of the users (WP_User_Query, count_users or the meta cache of the page) reads every user or their capabilities; easyQ adds no row to it.
+rest /users sort=special	51000	Core's own query of the users (WP_User_Query, count_users or the meta cache of the page) reads every user or their capabilities; easyQ adds no row to it.
+sitemap index	31000	The index of the sitemaps counts the 20,000 members who wrote something from the points table, once for the number of pages; 0.1 s.
+sitemap questions, last page	249000	The last page of a sitemap reads the rows before it (OFFSET), as core's sitemaps of posts do.
+sitemap users	28000	Core's own query of the users (WP_User_Query, count_users or the meta cache of the page) reads every user or their capabilities; easyQ adds no row to it.
+sitemap users, last page	51000	The last page of a sitemap reads the rows before it (OFFSET), as core's sitemaps of posts do.

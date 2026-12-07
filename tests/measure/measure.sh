@@ -13,7 +13,9 @@
 # A request over a limit, an answer that is an error, and a route the list cannot fill are findings; a run with a
 # finding ends with exit 1. The limits say what a page of a list may cost whatever the size of the site: they are
 # set a little over what was measured on 2026-12-06 with 200,000 questions, and a page that reads the whole
-# table is over them by orders of magnitude. Local only, about ten minutes; not part of the CI.
+# table is over them by orders of magnitude. A request that may read more on the owner's word stands in
+# tests/measure/kept.tsv with a limit of its own and the reason: over that limit it is a finding again, and so is
+# an exception that is no longer needed. Local only, about ten minutes; not part of the CI.
 set -uo pipefail
 cd "$(dirname "$0")/../.." || exit 1
 
@@ -22,6 +24,7 @@ B=http://localhost:8890
 L=${L:-${XDG_STATE_HOME:-$HOME/.local/state}/easyq-measure}
 MAX_ROWS=${MAX_ROWS:-20000}
 MAX_QUERIES=${MAX_QUERIES:-150}
+KEPT=tests/measure/kept.tsv
 umask 077
 mkdir -p "$L"
 
@@ -48,7 +51,7 @@ login() {
 }
 
 measure() {
-	local first who name url n=0 nonce
+	local first who name url n=0 nonce scope=full
 	first=$(sed -n 's/.*first member \([0-9]*\)\..*/\1/p' "$L/fill.log")
 	[[ -n "$first" ]] || { echo 'No fill to measure.'; exit 1; }
 	login admin admin
@@ -81,7 +84,9 @@ measure() {
 	done < "$L/urls.tsv"
 	npx wp-env run cli --config="$CONFIG" cat wp-content/easyq-measure.jsonl 2>/dev/null > "$L/measured.jsonl"
 
-	python3 tests/measure/report.py "$L/answers.tsv" "$L/measured.jsonl" "$MAX_ROWS" "$MAX_QUERIES" | tee "$L/report.txt"
+	# The exceptions are checked against every request only when every request was measured.
+	[[ -n "${ONLY:-}" ]] && scope=some
+	python3 tests/measure/report.py "$L/answers.tsv" "$L/measured.jsonl" "$MAX_ROWS" "$MAX_QUERIES" "$KEPT" "$scope" | tee "$L/report.txt"
 	return "${PIPESTATUS[0]}"
 }
 

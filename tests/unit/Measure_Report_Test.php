@@ -24,9 +24,11 @@ final class Measure_Report_Test extends TestCase {
 	 *
 	 * @param string[]                         $answers  Lines of the requests sent: number, status, name.
 	 * @param array<int, array<string, mixed>> $measured What the probe saw, keyed by the number of the request.
+	 * @param string[]|null                    $kept     Lines of the exceptions: name, limit of rows, reason; null for no file.
+	 * @param bool                             $full     Whether the run measured every request.
 	 * @return array{int, string} Exit code and output.
 	 */
-	private function report( array $answers, array $measured ): array {
+	private function report( array $answers, array $measured, ?array $kept = null, bool $full = false ): array {
 		// phpcs:disable WordPress.WP.AlternativeFunctions -- Two files of the test in a folder of its own, removed below; this suite runs without WordPress.
 		$folder = sys_get_temp_dir() . '/easyq-measure-' . bin2hex( random_bytes( 6 ) );
 		mkdir( $folder );
@@ -45,11 +47,19 @@ final class Measure_Report_Test extends TestCase {
 			) . "\n";
 		}
 		file_put_contents( "$folder/measured.jsonl", $lines );
+		$more = '';
+		if ( null !== $kept ) {
+			file_put_contents( "$folder/kept.tsv", "# The requests that may read more.\n\n" . implode( "\n", $kept ) . "\n" );
+			$more = ' ' . escapeshellarg( "$folder/kept.tsv" ) . ( $full ? ' full' : '' );
+		}
 
 		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_exec -- The report of the measurement is a script.
-		exec( 'python3 ' . escapeshellarg( __DIR__ . '/../measure/report.py' ) . ' ' . escapeshellarg( "$folder/answers.tsv" ) . ' ' . escapeshellarg( "$folder/measured.jsonl" ) . ' 20000 150 2>&1', $output, $exit );
+		exec( 'python3 ' . escapeshellarg( __DIR__ . '/../measure/report.py' ) . ' ' . escapeshellarg( "$folder/answers.tsv" ) . ' ' . escapeshellarg( "$folder/measured.jsonl" ) . ' 20000 150' . $more . ' 2>&1', $output, $exit );
 
 		unlink( "$folder/answers.tsv" );
+		if ( null !== $kept ) {
+			unlink( "$folder/kept.tsv" );
+		}
 		unlink( "$folder/measured.jsonl" );
 		rmdir( $folder );
 		// phpcs:enable
@@ -67,7 +77,7 @@ final class Measure_Report_Test extends TestCase {
 		);
 
 		$this->assertSame( 0, $exit, $output );
-		$this->assertStringContainsString( '2 requests measured, findings: 0', $output );
+		$this->assertStringContainsString( '2 requests measured, 0 of them kept over the limit, findings: 0', $output );
 	}
 
 	/**
@@ -107,7 +117,106 @@ final class Measure_Report_Test extends TestCase {
 		list( $exit, $output ) = $this->report( array(), array() );
 
 		$this->assertSame( 1, $exit, $output );
-		$this->assertStringContainsString( '0 requests measured, findings: 0', $output );
+		$this->assertStringContainsString( '0 requests measured, 0 of them kept over the limit, findings: 0', $output );
+	}
+
+	public function test_a_kept_request_may_read_up_to_its_own_limit_and_no_other_request_more(): void {
+		$answers  = array( "1\t200\tpage questions deep", "2\t200\tpage questions" );
+		$kept     = array( "page questions deep\t30000\tAn offset reads the rows it skips, as in core." );
+		$measured = static fn ( int $deep, int $first ): array => array(
+			1 => array( 'rows' => $deep ),
+			2 => array( 'rows' => $first ),
+		);
+
+		list( $exit, $output ) = $this->report( $answers, $measured( 30000, 500 ), $kept, true );
+		$this->assertSame( 0, $exit, $output );
+		$this->assertStringContainsString( '2 requests measured, 1 of them kept over the limit, findings: 0', $output );
+
+		// A new outlier of the kept request is a finding, against its own limit.
+		list( $exit, $output ) = $this->report( $answers, $measured( 30001, 500 ), $kept, true );
+		$this->assertSame( 1, $exit, $output );
+		$this->assertStringContainsString( 'FINDING page questions deep: 30001 rows read, limit 30000; slowest', $output );
+
+		// The exception of one request is none for another.
+		list( $exit, $output ) = $this->report( $answers, $measured( 30000, 20001 ), $kept, true );
+		$this->assertSame( 1, $exit, $output );
+		$this->assertStringContainsString( 'FINDING page questions: 20001 rows read, limit 20000', $output );
+		$this->assertStringContainsString( 'findings: 1', $output );
+	}
+
+	/**
+	 * Data: an exception that is not in order, whether the run measured every request, and what the finding says.
+	 *
+	 * @return array<string, array{string[], bool, string}>
+	 */
+	public static function exceptions(): array {
+		return array(
+			'no longer needed'       => array( array( "page questions\t30000\tOnce it read more." ), false, 'page questions: kept with a limit of 30000 rows, but it reads 500, within the limit 20000 of every request' ),
+			'without a reason'       => array( array( "page questions deep\t30000\t " ), false, 'page questions deep: kept without a reason' ),
+			'without a reason field' => array( array( "page questions deep\t30000" ), false, 'page questions deep: kept without a reason' ),
+			'without a limit'        => array( array( "page questions deep\t\tAn offset." ), false, 'page questions deep: kept without a limit of its own above 20000' ),
+			'a limit that is none'   => array( array( "page questions deep\t20000\tAn offset." ), false, 'page questions deep: kept without a limit of its own above 20000' ),
+			'twice'                  => array( array( "page questions deep\t30000\tAn offset.", "page questions deep\t90000\tAn offset." ), false, 'page questions deep: kept twice' ),
+			'for no request'         => array( array( "page questions deep\t30000\tAn offset.", "page that is gone\t30000\tOnce there was one." ), true, 'page that is gone: kept, but no request has this name' ),
+		);
+	}
+
+	/**
+	 * @dataProvider exceptions
+	 *
+	 * @param string[] $kept    Lines of the exceptions.
+	 * @param bool     $full    Whether the run measured every request.
+	 * @param string   $finding What the report says.
+	 */
+	public function test_an_exception_that_is_not_in_order_is_a_finding( array $kept, bool $full, string $finding ): void {
+		list( $exit, $output ) = $this->report(
+			array( "1\t200\tpage questions deep", "2\t200\tpage questions" ),
+			array(
+				1 => array( 'rows' => 25000 ),
+				2 => array( 'rows' => 500 ),
+			),
+			$kept,
+			$full
+		);
+
+		$this->assertSame( 1, $exit, $output );
+		$this->assertStringContainsString( "FINDING $finding", $output );
+	}
+
+	public function test_a_run_of_some_requests_does_not_miss_the_exceptions_of_the_others(): void {
+		list( $exit, $output ) = $this->report(
+			array( "1\t200\tpage questions" ),
+			array( 1 => array() ),
+			array( "page questions deep\t30000\tAn offset reads the rows it skips, as in core." )
+		);
+
+		$this->assertSame( 0, $exit, $output );
+	}
+
+	public function test_the_exceptions_of_the_measurement_are_in_order_and_the_run_reads_them(): void {
+		$script = implode( '', (array) file( __DIR__ . '/../measure/measure.sh' ) );
+		$lines  = array_values( array_filter( (array) file( __DIR__ . '/../measure/kept.tsv', FILE_IGNORE_NEW_LINES ), static fn ( string $line ): bool => '' !== trim( $line ) && ! str_starts_with( $line, '#' ) ) );
+		$this->assertNotEmpty( $lines );
+
+		// Every exception as a request of a full run, at its limit: none is out of order, each has a reason of some length.
+		$answers  = array();
+		$measured = array();
+		foreach ( $lines as $number => $line ) {
+			$parts = explode( "\t", $line );
+			$this->assertCount( 3, $parts, $line );
+			$this->assertGreaterThan( 30, strlen( $parts[2] ), $line );
+			$answers[]               = ( $number + 1 ) . "\t200\t" . $parts[0];
+			$measured[ $number + 1 ] = array( 'rows' => (int) $parts[1] );
+		}
+		list( $exit, $output ) = $this->report( $answers, $measured, $lines, true );
+		$this->assertSame( 0, $exit, $output );
+		$this->assertStringContainsString( count( $lines ) . ' of them kept over the limit, findings: 0', $output );
+
+		// The run hands them to the report, and says when it measured every request.
+		$this->assertStringContainsString( 'tests/measure/kept.tsv', $script );
+		$this->assertSame( 1, preg_match( '/report\.py .*"\$KEPT" "\$scope"/', $script ) );
+		$this->assertStringContainsString( 'scope=full', $script );
+		$this->assertStringContainsString( '[[ -n "${ONLY:-}" ]] && scope=some', $script, 'The exceptions are checked against every request only when every request was measured.' );
 	}
 
 	public function test_the_measurement_keeps_away_from_the_other_sites(): void {
