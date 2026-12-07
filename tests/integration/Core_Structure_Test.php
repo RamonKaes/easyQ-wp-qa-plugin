@@ -213,8 +213,7 @@ final class Core_Structure_Test extends Test_Case {
 		$this->assertSame( 'defer', wp_scripts()->get_data( 'easyq-tools', 'strategy' ) );
 
 		$registered = new ReflectionProperty( wp_script_modules(), 'registered' );
-		$registered->setAccessible( true );
-		$modules = array_filter(
+		$modules    = array_filter(
 			(array) $registered->getValue( wp_script_modules() ),
 			static fn ( $module ): bool => is_array( $module ) && str_starts_with( (string) ( $module['src'] ?? '' ), $base . '/' )
 		);

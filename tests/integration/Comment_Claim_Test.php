@@ -52,6 +52,19 @@ final class Comment_Claim_Test extends Test_Case {
 	);
 
 	/**
+	 * Names of core newer than the minimum version of the plugin, with the version that
+	 * brought them. A comment may compare with them; on an older core they are not there,
+	 * so they count only while the running WordPress is older, and are checked from then on.
+	 *
+	 * @var array<string, string>
+	 */
+	private const NEWER_CORE = array(
+		'wp_print_speculation_rules()' => '6.8.0',
+		'wp_is_valid_utf8()'           => '6.9.0',
+		'WP_AI_Client_Cache::clear()'  => '7.0.0',
+	);
+
+	/**
 	 * Classes and functions of WordPress, read from its source: most of the admin and of
 	 * multisite is not loaded while the tests run.
 	 *
@@ -426,6 +439,9 @@ final class Comment_Claim_Test extends Test_Case {
 		if ( isset( self::NO_CLAIM[ $name ] ) || str_contains( $name, '{' ) || str_contains( $name, '…' ) || str_contains( $name, '*' ) || 1 === preg_match( '/^\\\\?qa[_-]/i', $name ) ) {
 			return '';
 		}
+		if ( isset( self::NEWER_CORE[ $name ] ) && version_compare( (string) get_bloginfo( 'version' ), self::NEWER_CORE[ $name ], '<' ) ) {
+			return '';
+		}
 
 		// A path of the plugin or of core.
 		if ( 1 === preg_match( '#^(includes|blocks|src|tests|docs|languages|\.github)/[\w./-]+$#', $name ) ) {
@@ -618,5 +634,18 @@ final class Comment_Claim_Test extends Test_Case {
 		}
 
 		$this->assertSame( array(), array_values( array_diff( array_keys( self::NO_CLAIM ), $names ) ) );
+	}
+
+	public function test_every_newer_name_of_core_is_newer_than_the_minimum_and_still_stands_in_a_comment(): void {
+		$header = (string) file_get_contents( self::root() . 'easyq.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$this->assertSame( 1, preg_match( '/^ \\* Requires at least:\\s*(\\S+)$/m', $header, $match ) );
+		$names = array();
+		foreach ( self::files( 'php' ) as $path ) {
+			$names = array_merge( $names, self::names( self::php_comments( self::read( $path ) ) ) );
+		}
+		foreach ( self::NEWER_CORE as $name => $version ) {
+			$this->assertTrue( version_compare( $version, $match[1], '>' ), "$name came with $version." );
+			$this->assertContains( $name, $names );
+		}
 	}
 }
