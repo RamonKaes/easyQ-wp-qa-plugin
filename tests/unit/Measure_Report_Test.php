@@ -1,0 +1,125 @@
+<?php
+/**
+ * Tests that the measurement of a large site can be red.
+ *
+ * @package easyQ
+ */
+
+namespace EasyQ\Tests\Unit;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The measurement (`tests/measure/measure.sh`) runs by hand in an instance of its own, not in this suite.
+ * What this suite holds is the half that decides between green and red: `tests/measure/report.py` reads what
+ * was sent and what the probe saw, and a request over a limit, an error of the server, a request the probe
+ * missed and a route without a sample each end the run with a finding.
+ *
+ * @coversNothing
+ */
+final class Measure_Report_Test extends TestCase {
+
+	/**
+	 * Runs the report over a measurement.
+	 *
+	 * @param string[]                         $answers  Lines of the requests sent: number, status, name.
+	 * @param array<int, array<string, mixed>> $measured What the probe saw, keyed by the number of the request.
+	 * @return array{int, string} Exit code and output.
+	 */
+	private function report( array $answers, array $measured ): array {
+		// phpcs:disable WordPress.WP.AlternativeFunctions -- Two files of the test in a folder of its own, removed below; this suite runs without WordPress.
+		$folder = sys_get_temp_dir() . '/easyq-measure-' . bin2hex( random_bytes( 6 ) );
+		mkdir( $folder );
+		file_put_contents( "$folder/answers.tsv", implode( "\n", $answers ) . "\n" );
+		$lines = '';
+		foreach ( $measured as $number => $row ) {
+			$lines .= json_encode(
+				$row + array(
+					'name'    => (string) $number,
+					'queries' => 20,
+					'rows'    => 500,
+					'scanned' => 100,
+					'seconds' => 0.1,
+					'slowest' => array( array( 12.5, 'SELECT 1' ) ),
+				)
+			) . "\n";
+		}
+		file_put_contents( "$folder/measured.jsonl", $lines );
+
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_exec -- The report of the measurement is a script.
+		exec( 'python3 ' . escapeshellarg( __DIR__ . '/../measure/report.py' ) . ' ' . escapeshellarg( "$folder/answers.tsv" ) . ' ' . escapeshellarg( "$folder/measured.jsonl" ) . ' 20000 150 2>&1', $output, $exit );
+
+		unlink( "$folder/answers.tsv" );
+		unlink( "$folder/measured.jsonl" );
+		rmdir( $folder );
+		// phpcs:enable
+
+		return array( $exit, implode( "\n", $output ) );
+	}
+
+	public function test_a_measurement_within_the_limits_is_green(): void {
+		list( $exit, $output ) = $this->report(
+			array( "1\t200\tpage questions", "2\t403\trest /posts (guest)" ),
+			array(
+				1 => array( 'rows' => 20000 ),
+				2 => array( 'queries' => 150 ),
+			)
+		);
+
+		$this->assertSame( 0, $exit, $output );
+		$this->assertStringContainsString( '2 requests measured, findings: 0', $output );
+	}
+
+	/**
+	 * Data: one thing wrong in a measurement, and what the finding says.
+	 *
+	 * @return array<string, array{string, array<string, mixed>|null, string}>
+	 */
+	public static function findings(): array {
+		return array(
+			'too many rows'              => array( '200', array( 'rows' => 20001 ), 'page questions: 20001 rows read, limit 20000; slowest 12.5 ms: SELECT 1' ),
+			'too many queries'           => array( '200', array( 'queries' => 151 ), 'page questions: 151 queries, limit 150' ),
+			'an error of the server'     => array( '500', array(), 'page questions: HTTP 500' ),
+			'a request the probe missed' => array( '200', null, 'page questions: the probe did not see the request (HTTP 200)' ),
+			'a route without a sample'   => array( '000', null, 'page questions: no sample for this route, it was not measured' ),
+		);
+	}
+
+	/**
+	 * @dataProvider findings
+	 *
+	 * @param string                    $status  HTTP status of the request.
+	 * @param array<string, mixed>|null $seen    What the probe saw of it, null for nothing.
+	 * @param string                    $finding What the report says.
+	 */
+	public function test_what_is_wrong_ends_the_run_with_a_finding( string $status, ?array $seen, string $finding ): void {
+		list( $exit, $output ) = $this->report(
+			array( "1\t200\tpage home", "2\t$status\tpage questions" ),
+			array( 1 => array() ) + ( null === $seen ? array() : array( 2 => $seen ) )
+		);
+
+		$this->assertSame( 1, $exit, $output );
+		$this->assertStringContainsString( "FINDING $finding", $output );
+		$this->assertStringContainsString( 'findings: 1', $output );
+	}
+
+	public function test_a_measurement_without_a_request_is_red(): void {
+		list( $exit, $output ) = $this->report( array(), array() );
+
+		$this->assertSame( 1, $exit, $output );
+		$this->assertStringContainsString( '0 requests measured, findings: 0', $output );
+	}
+
+	public function test_the_measurement_keeps_away_from_the_other_sites(): void {
+		$config = json_decode( implode( '', (array) file( __DIR__ . '/../measure/wp-env.json' ) ), true );
+		$script = implode( '', (array) file( __DIR__ . '/../measure/measure.sh' ) );
+
+		$this->assertIsArray( $config );
+		$this->assertSame( 8890, $config['port'], 'The development site is 8888 and the test site 8889.' );
+		$this->assertFalse( $config['testsEnvironment'] );
+		$this->assertSame( 0, preg_match( '/localhost:888[89]/', $script ), 'The measurement asks its own instance only.' );
+		$calls = preg_grep( '/npx wp-env/', explode( "\n", $script ) );
+		$this->assertNotEmpty( $calls );
+		$this->assertSame( $calls, preg_grep( '/--config="\$CONFIG"/', (array) $calls ), 'Every call of wp-env names the instance of the measurement.' );
+	}
+}
