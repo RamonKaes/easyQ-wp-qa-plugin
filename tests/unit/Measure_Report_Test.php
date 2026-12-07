@@ -29,6 +29,14 @@ final class Measure_Report_Test extends TestCase {
 	 * @return array{int, string} Exit code and output.
 	 */
 	private function report( array $answers, array $measured, ?array $kept = null, bool $full = false ): array {
+		// The report is a Python script. The container of wp-env, where the coverage job runs this suite a
+		// second time, has no Python; the host and the unit job of the CI have, and there these tests run.
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_exec -- Asks the shell whether the interpreter is there.
+		exec( 'command -v python3 2>/dev/null', $found, $missing );
+		if ( 0 !== $missing ) {
+			$this->markTestSkipped( 'There is no python3 here to run the report of the measurement.' );
+		}
+
 		// phpcs:disable WordPress.WP.AlternativeFunctions -- Two files of the test in a folder of its own, removed below; this suite runs without WordPress.
 		$folder = sys_get_temp_dir() . '/easyq-measure-' . bin2hex( random_bytes( 6 ) );
 		mkdir( $folder );
