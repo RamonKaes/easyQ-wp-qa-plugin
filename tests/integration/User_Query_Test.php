@@ -8,6 +8,7 @@
 namespace EasyQ\Tests\Integration;
 
 use EasyQ\Actor;
+use EasyQ\Database\Schema;
 use EasyQ\Points\Points;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
@@ -32,6 +33,44 @@ final class User_Query_Test extends Test_Case {
 		$this->assertSame( array( $top->user_id, $middle->user_id ), $found['ids'] );
 		$this->assertSame( 2, $found['total'] );
 		$this->assertSame( array( $middle->user_id ), Services::user_query()->find( 'points', 2, 1 )['ids'] );
+	}
+
+	public function test_the_list_by_points_is_read_along_the_index_and_its_total_from_the_kept_count(): void {
+		// F-361: with 20,000 members a page of thirty sorted every row of the points and counted every row.
+		$top = $this->user();
+		$this->ask( $top );
+		$this->ask( $top, 'Another question for more points' );
+		$first  = $this->user();
+		$second = $this->user();
+		$this->ask( $first, 'A question of the first of two with the same points' );
+		$this->ask( $second, 'A question of the second of two with the same points' );
+		// Once before: the first list after a new member stores the count the next ones read.
+		Services::user_query()->find( 'points', 1, 10 );
+
+		$log    = array();
+		$record = static function ( string $query ) use ( &$log ): string {
+			if ( str_contains( $query, Schema::table( 'userpoints' ) ) ) {
+				$log[] = $query;
+			}
+			return $query;
+		};
+		add_filter( 'query', $record );
+		$found = Services::user_query()->find( 'points', 1, 10 );
+		remove_filter( 'query', $record );
+
+		// Users with the same points: the later one first, the order in which the index is read backwards.
+		$this->assertSame( array( $top->user_id, $second->user_id, $first->user_id ), $found['ids'] );
+		$this->assertSame( 3, $found['total'] );
+		$this->assertCount( 1, $log, implode( "\n", $log ) );
+		$this->assertStringContainsString( 'ORDER BY points DESC, user_id DESC LIMIT 0, 10', $log[0] );
+
+		// The kept count follows who takes part and who leaves.
+		$late = $this->user();
+		$this->ask( $late, 'A question of somebody who came late' );
+		$this->assertSame( 4, Services::user_query()->find( 'points', 1, 10 )['total'] );
+		// A user belongs to the whole network: there only wpmu_delete_user() removes them.
+		is_multisite() ? wpmu_delete_user( (int) $late->user_id ) : wp_delete_user( (int) $late->user_id );
+		$this->assertSame( 3, Services::user_query()->find( 'points', 1, 10 )['total'] );
 	}
 
 	public function test_lists_the_newest_users(): void {

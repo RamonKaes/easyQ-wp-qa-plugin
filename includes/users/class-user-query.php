@@ -11,6 +11,7 @@ namespace EasyQ\Users;
 use EasyQ\Database\DB;
 use EasyQ\Database\Schema;
 use EasyQ\Services;
+use EasyQ\Stats\Counts;
 use WP_User;
 use WP_User_Query;
 
@@ -246,6 +247,9 @@ final class User_Query {
 	/**
 	 * Lists users by points.
 	 *
+	 * Both directions of the order are the same, so that the index of the points, which ends
+	 * with the user ID, serves it without sorting the table. The total is the kept count.
+	 *
 	 * @since 1.0.0
 	 *
 	 * @param int $offset Users to skip.
@@ -258,9 +262,8 @@ final class User_Query {
 
 		return array(
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
-			'ids'   => DB::int_col( $wpdb->get_col( $wpdb->prepare( 'SELECT user_id FROM %i ORDER BY points DESC, user_id ASC LIMIT %d, %d', $table, $offset, $limit ) ) ),
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
-			'total' => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table ) ),
+			'ids'   => DB::int_col( $wpdb->get_col( $wpdb->prepare( 'SELECT user_id FROM %i ORDER BY points DESC, user_id DESC LIMIT %d, %d', $table, $offset, $limit ) ) ),
+			'total' => Counts::get( Counts::USERS_WITH_POINTS ),
 		);
 	}
 
