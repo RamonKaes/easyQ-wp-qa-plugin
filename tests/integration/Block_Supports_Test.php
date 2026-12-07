@@ -59,6 +59,7 @@ final class Block_Supports_Test extends Test_Case {
 		'easyq/favorite-button'   => 'core/buttons',
 		'easyq/question'          => 'core/group',
 		'easyq/user'              => 'core/group',
+		'easyq/post-answer-count' => 'core/post-comments-count',
 	);
 
 	/**

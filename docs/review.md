@@ -54,7 +54,7 @@ the report of a review, whatever its row.
 | Error path | Which status, which message, which log entry, and does the typed text stay? |
 | Presentation | Block themes and classic themes, 320 pixels, keyboard, screen reader, right-to-left, extreme user content |
 | Multisite | Per-site tables and options, switched sites, network activation, super admins |
-| Guidelines | Does it follow the handbooks and do it the way core does, with the place in the handbook or in core? Every row of `docs/guidelines-checklist.md` that applies has its evidence |
+| Guidelines | Does it follow the handbooks and do it the way core does, with the place in the handbook or in core? Every row of `docs/guidelines-checklist.md` that applies has its evidence; `docs/core-counterparts.md` names the screen, controller or block of core to lay next to each part |
 
 ## Entry classes
 
