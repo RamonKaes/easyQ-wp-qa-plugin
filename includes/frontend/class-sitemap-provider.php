@@ -14,6 +14,7 @@ use EasyQ\Database\Schema;
 use EasyQ\Posts\Post;
 use EasyQ\Posts\Tags;
 use EasyQ\Services;
+use EasyQ\Stats\Counts;
 use EasyQ\Settings\Options;
 use WP_Sitemaps_Provider;
 
@@ -140,12 +141,12 @@ final class Sitemap_Provider extends WP_Sitemaps_Provider {
 
 		$wpdb  = DB::wpdb();
 		$total = match ( $object_subtype ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
-			'questions'  => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE type = %s', Schema::table( 'posts' ), Post::QUESTION ) ),
+			// The count the site keeps, as the lists of questions read it.
+			'questions'  => Counts::get( Counts::QUESTIONS ),
 			'tags'       => ( new Tags() )->popular( '', 1, 1 )['total'],
 			'categories' => count( self::listed_categories() ),
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
-			'users'      => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(DISTINCT user_id) FROM %i WHERE user_id IS NOT NULL AND type IN (%s, %s, %s)', Schema::table( 'posts' ), Post::QUESTION, Post::ANSWER, Post::COMMENT ) ),
+			'users'      => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE questions > 0 OR answers > 0 OR comments > 0', Schema::table( 'userpoints' ) ) ),
 			// Not reachable: only the four subtypes reach this; the arm keeps match() from throwing.
 			default      => 0,
 		};
@@ -232,9 +233,11 @@ final class Sitemap_Provider extends WP_Sitemaps_Provider {
 	 */
 	private function users( int $offset, int $limit ): array {
 		$wpdb = DB::wpdb();
-		// Authors of visible posts, as core lists the authors of published posts; not users who only voted.
+		// Authors of visible posts, as core lists the authors of published posts; not users who only
+		// voted. The points of a user count their visible questions, answers and comments, so the
+		// table of the points says who wrote one, without reading the posts.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
-		$ids = DB::int_col( $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT user_id FROM %i WHERE user_id IS NOT NULL AND type IN (%s, %s, %s) ORDER BY user_id LIMIT %d, %d', Schema::table( 'posts' ), Post::QUESTION, Post::ANSWER, Post::COMMENT, $offset, $limit ) ) );
+		$ids = DB::int_col( $wpdb->get_col( $wpdb->prepare( 'SELECT user_id FROM %i WHERE questions > 0 OR answers > 0 OR comments > 0 ORDER BY user_id LIMIT %d, %d', Schema::table( 'userpoints' ), $offset, $limit ) ) );
 		cache_users( $ids );
 
 		$entries = array();

@@ -7,8 +7,11 @@
 
 namespace EasyQ\Tests\Integration;
 
+use EasyQ\Actor;
+use EasyQ\Database\Schema;
 use EasyQ\Frontend\Sitemap_Provider;
 use EasyQ\Frontend\URLs;
+use EasyQ\Posts\Post;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
 use EasyQ\Users\Permits;
@@ -96,6 +99,57 @@ final class Sitemap_Provider_Test extends Test_Case {
 		$this->assertSame( 0, $provider->get_max_num_pages( 'tags' ), 'No tags, no page.' );
 		$this->ask( $author, 'A tagged question', 'Text.', array( 'sitemaps' ) );
 		$this->assertSame( 1, ( new Sitemap_Provider() )->get_max_num_pages( 'tags' ) );
+	}
+
+	public function test_the_authors_and_the_number_of_questions_are_read_without_reading_the_posts(): void {
+		// F-359: the index of the sitemaps and the sitemap of the users read every post of a site with 1,200,000 of them to find who wrote one.
+		$admin    = Actor::user( $this->administrator() );
+		$asker    = $this->user();
+		$answerer = $this->user();
+		$replier  = $this->user();
+		$hidden   = $this->user();
+		$voter    = $this->user();
+		foreach ( array( $asker, $answerer, $replier, $hidden, $voter ) as $member ) {
+			$this->take_part( (int) $member->user_id );
+		}
+		$question = $this->ask( $asker, 'A question for the sitemap of the users' );
+		$answer   = $this->answer( $answerer, $question );
+		$this->comment( $replier, $question, $answer );
+		Services::votes()->vote( $voter, $question, 1 );
+		Services::post_service()->set_question_status( $admin, $this->ask( $hidden, 'A question that is hidden at once' ), Post::STATUS_HIDDEN );
+		Options::update( 'viewing', array( 'sitemap_users' => true ) );
+		wp_cache_flush();
+		Services::reset();
+		$provider = new Sitemap_Provider();
+		// Once before: the first list after a new post stores the count the next ones read.
+		$provider->get_max_num_pages( 'questions' );
+
+		$log    = array();
+		$record = static function ( string $query ) use ( &$log ): string {
+			if ( str_contains( $query, Schema::table( 'posts' ) ) ) {
+				$log[] = $query;
+			}
+			return $query;
+		};
+		$one    = static fn (): int => 1;
+		add_filter( 'wp_sitemaps_max_urls', $one );
+		add_filter( 'query', $record );
+		$pages     = $provider->get_max_num_pages( 'users' );
+		$questions = $provider->get_max_num_pages( 'questions' );
+		remove_filter( 'wp_sitemaps_max_urls', $one );
+		$users = array_column( $provider->get_url_list( 1, 'users' ), 'loc' );
+		remove_filter( 'query', $record );
+
+		$this->assertSame( array(), $log, 'No statement reads the posts.' );
+		$this->assertSame( 1, $questions, 'The hidden question is not counted.' );
+		$this->assertSame( 3, $pages, 'One page per author with one address per page.' );
+		$expected = array();
+		foreach ( array( $asker, $answerer, $replier ) as $author ) {
+			$user = get_userdata( (int) $author->user_id );
+			$this->assertNotFalse( $user );
+			$expected[] = URLs::user( $user );
+		}
+		$this->assertSame( $expected, $users, 'Who asked, answered or commented, by ID; not who only voted, not the author of a hidden question alone.' );
 	}
 
 	public function test_applies_filters_as_the_core_providers(): void {
