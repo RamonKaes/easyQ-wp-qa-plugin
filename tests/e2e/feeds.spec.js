@@ -32,6 +32,14 @@ test.describe( 'Feeds and sitemaps', () => {
 		);
 		// As core sends its feeds: the time of the newest item, for readers that ask again.
 		expect( feed.headers()[ 'last-modified' ] ).toMatch( / GMT$/ );
+		// And a tag of the feed: a reader that sends it back gets no feed a second time.
+		const tag = feed.headers().etag;
+		expect( tag ).toMatch( /^(W\/)?"[0-9a-f]{32}"$/ );
+		const again = await request.get(
+			`${ requestUtils.baseURL }/?feed=easyq&easyq_route=feed&easyq_arg=questions`,
+			{ headers: { 'If-None-Match': tag.replace( /^W\//, '' ) } }
+		);
+		expect( again.status() ).toBe( 304 );
 		const xml = await feed.text();
 		expect( xml ).toContain( '<rss version="2.0"' );
 		expect( xml ).toContain( `<title>${ title }</title>` );
@@ -60,6 +68,8 @@ test.describe( 'Feeds and sitemaps', () => {
 		expect( feed.status() ).toBe( 404 );
 		// Not kept by caches, as core sends its not-found pages.
 		expect( feed.headers()[ 'cache-control' ] ).toContain( 'no-cache' );
+		// A sentence, not a feed: no reader takes it for one.
+		expect( feed.headers()[ 'content-type' ] ).toContain( 'text/plain' );
 		await visitor.dispose();
 	} );
 
