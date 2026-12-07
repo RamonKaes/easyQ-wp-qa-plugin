@@ -36,7 +36,6 @@ with a reason.
 
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
-| F-357 | should | `GET /posts?per_page=100` runs 339 queries: more per post the longer the page. | A × Volume | Since 1.0.0 | As F-353. |
 | F-358 | should | The search, the related questions of every question page and `GET /questions/similar` read 30,000 to 60,000 rows (0.4 to 1 s), and each search reads every user to match names. | C, A × Volume | Since 1.0.0 | As F-353. |
 | F-359 | should | The index of the sitemaps and the sitemap of the users read the posts table to find who posted (1,400,000 and 1,200,000 rows). | L × Volume | Since 1.0.0 | As F-353. |
 | F-360 | should | The dashboard of easyQ counts who posted and who voted by reading both tables (1,080,000 rows, 1.9 s). | F × Volume | Since 1.0.0 | As F-353. |

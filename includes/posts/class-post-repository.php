@@ -39,6 +39,15 @@ final class Post_Repository {
 	private array $children = array();
 
 	/**
+	 * Whether other questions are closed as duplicates of a question, by question ID, as far as asked.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @var array<int, bool>
+	 */
+	private array $duplicates = array();
+
+	/**
 	 * Object cache group for posts.
 	 *
 	 * @since 1.0.0
@@ -184,6 +193,41 @@ final class Post_Repository {
 	}
 
 	/**
+	 * Loads the children of several posts with one query, for a list that asks for the replies
+	 * of each of its posts.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @param int[] $parent_ids Post IDs.
+	 */
+	public function prime_children_of( array $parent_ids ): void {
+		$missing = array_values( array_filter( array_unique( array_map( 'intval', $parent_ids ) ), fn ( int $id ): bool => ! isset( $this->children[ $id ] ) ) );
+		if ( array() === $missing ) {
+			return;
+		}
+
+		$wpdb = DB::wpdb();
+		$rows = DB::rows(
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT * FROM %i WHERE parent_id IN (' . implode( ',', array_fill( 0, count( $missing ), '%d' ) ) . ') ORDER BY id',
+					array_merge( array( Schema::table( 'posts' ) ), $missing )
+				)
+			)
+		);
+
+		foreach ( $missing as $id ) {
+			$this->children[ $id ] = array();
+		}
+		foreach ( $this->to_posts( $rows ) as $post ) {
+			if ( null !== $post->parent_id ) {
+				$this->children[ $post->parent_id ][ $post->id ] = $post;
+			}
+		}
+	}
+
+	/**
 	 * Returns all answers of a question, whatever their status.
 	 *
 	 * @since 1.0.0
@@ -250,10 +294,39 @@ final class Post_Repository {
 	 * @return bool
 	 */
 	public function has_duplicates( int $question_id ): bool {
-		$wpdb = DB::wpdb();
+		$this->prime_duplicates( array( $question_id ) );
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
-		return null !== $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM %i WHERE closed_by_id = %d AND type IN ('Q', 'Q_HIDDEN', 'Q_QUEUED') LIMIT 1", Schema::table( 'posts' ), $question_id ) );
+		return $this->duplicates[ $question_id ];
+	}
+
+	/**
+	 * Asks with one query which of several questions other questions are closed as duplicates of,
+	 * for a list that asks for each of its questions.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @param int[] $question_ids Question IDs.
+	 */
+	public function prime_duplicates( array $question_ids ): void {
+		$missing = array_values( array_filter( array_unique( array_map( 'intval', $question_ids ) ), fn ( int $id ): bool => ! isset( $this->duplicates[ $id ] ) ) );
+		if ( array() === $missing ) {
+			return;
+		}
+
+		$wpdb  = DB::wpdb();
+		$found = DB::int_col(
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->get_col(
+				$wpdb->prepare(
+					'SELECT DISTINCT closed_by_id FROM %i WHERE closed_by_id IN (' . implode( ',', array_fill( 0, count( $missing ), '%d' ) ) . ") AND type IN ('Q', 'Q_HIDDEN', 'Q_QUEUED')",
+					array_merge( array( Schema::table( 'posts' ) ), $missing )
+				)
+			)
+		);
+
+		foreach ( $missing as $id ) {
+			$this->duplicates[ $id ] = in_array( $id, $found, true );
+		}
 	}
 
 	/**
@@ -762,7 +835,8 @@ final class Post_Repository {
 
 		if ( count( $ids ) > 100 && wp_cache_supports( 'flush_group' ) ) {
 			wp_cache_flush_group( self::CACHE_GROUP );
-			$this->children = array();
+			$this->children   = array();
+			$this->duplicates = array();
 		} else {
 			array_map( array( $this, 'forget' ), $ids );
 		}
@@ -793,7 +867,8 @@ final class Post_Repository {
 	 */
 	public function forget( int $id ): void {
 		wp_cache_delete( $id, self::CACHE_GROUP );
-		$this->children = array();
+		$this->children   = array();
+		$this->duplicates = array();
 	}
 
 	/**
@@ -805,7 +880,8 @@ final class Post_Repository {
 	 * @param int $last_id  Last post ID.
 	 */
 	private function forget_range( int $first_id, int $last_id ): void {
-		$this->children = array();
+		$this->children   = array();
+		$this->duplicates = array();
 
 		if ( $last_id - $first_id > 100 && wp_cache_supports( 'flush_group' ) ) {
 			wp_cache_flush_group( self::CACHE_GROUP );

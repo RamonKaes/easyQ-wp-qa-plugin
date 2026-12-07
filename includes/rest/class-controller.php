@@ -358,7 +358,34 @@ abstract class Controller extends WP_REST_Controller {
 			}
 		}
 		Services::user_query()->prime( $authors );
-		Services::votes()->prime_page( array_map( static fn ( Post $post ): int => $post->id, $posts ), $this->actor() );
+
+		// The parents of answers and comments and the questions of comments on answers, which the
+		// rules of each post read together with the viewer's vote on them.
+		$parents   = Services::posts()->find_many( array_values( array_filter( array_map( static fn ( Post $post ): ?int => $post->parent_id, $posts ) ) ) );
+		$questions = Services::posts()->find_many( array_values( array_filter( array_map( static fn ( Post $post ): ?int => $post->parent_id, $parents ) ) ) );
+		$shown     = array_map( static fn ( Post $post ): int => $post->id, $posts );
+		if ( null !== $this->actor()->user_id ) {
+			Services::votes()->prime( array_merge( $shown, array_keys( $parents ), array_keys( $questions ) ), $this->actor()->user_id );
+		}
+		Services::votes()->prime_page( $shown, $this->actor() );
+
+		// A hidden post may be deleted, unless it has replies or is the original of a duplicate:
+		// core asks the check of each item for the hints of its links (`rest_send_allow_header()`),
+		// and the rules of a post under a hidden question ask for that question.
+		$hidden = array_filter( $posts, static fn ( Post $post ): bool => $post->is_hidden() );
+		if ( array() !== $hidden ) {
+			Services::posts()->prime_children_of(
+				array_merge(
+					array_map( static fn ( Post $post ): int => $post->id, $hidden ),
+					array_filter( array_map( static fn ( Post $post ): ?int => $post->parent_id, $hidden ) )
+				)
+			);
+		}
+		$originals = array_filter(
+			array_merge( $posts, $parents, $questions ),
+			static fn ( Post $post ): bool => $post->is_hidden() && Post::QUESTION === $post->base_type()
+		);
+		Services::posts()->prime_duplicates( array_map( static fn ( Post $post ): int => $post->id, $originals ) );
 
 		$data = array();
 		foreach ( $items as $item ) {

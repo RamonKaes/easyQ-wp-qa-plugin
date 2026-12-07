@@ -9,6 +9,7 @@ namespace EasyQ\Tests\Integration;
 
 use EasyQ\Actor;
 use EasyQ\Capabilities;
+use EasyQ\Posts\Post;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
 use EasyQ\Users\Levels;
@@ -241,5 +242,46 @@ final class Moderation_REST_Test extends REST_Test_Case {
 		$data = $this->data( $this->request( 'GET', '/posts', array( 'ip' => '192.0.2.44' ) ) );
 		$this->assertSame( array( $from_ip->id ), array_column( $data, 'id' ) );
 		$this->assertSame( '192.0.2.44', $data[0]['ip'] );
+	}
+
+	public function test_the_list_says_which_hidden_posts_may_be_deleted(): void {
+		// F-357: the list loads the replies and the duplicates of its hidden posts at once; what it says about each post stays what the post itself says.
+		$admin    = Actor::user( $this->administrator() );
+		$service  = Services::post_service();
+		$alone    = $this->ask( $this->user(), 'A hidden question without an answer' );
+		$answered = $this->ask( $this->user(), 'A hidden question with an answer' );
+		$this->answer( $this->user(), $answered );
+		$original = $this->ask( $this->user(), 'A hidden question another one repeats' );
+		$repeat   = $this->ask( $this->user(), 'The question that repeats it' );
+		$this->assertTrue( $service->close_as_duplicate( $admin, $repeat, $original->id ) );
+		foreach ( array( $alone, $answered, $original ) as $question ) {
+			$this->assertTrue( $service->set_question_status( $admin, $this->post( $question->id ), Post::STATUS_HIDDEN ) );
+		}
+
+		wp_set_current_user( (int) $admin->user_id );
+		$response = $this->request( 'GET', '/posts', array( 'view' => 'hidden' ) );
+		$this->assertSame( 200, $response->get_status() );
+
+		$allowed = array();
+		foreach ( $this->data( $response ) as $item ) {
+			$this->assertIsArray( $item );
+			$hints = $item['_links']['self'][0]['targetHints']['allow'] ?? null;
+			if ( null === $hints ) {
+				$this->markTestSkipped( 'This WordPress sends no hints with the links of a list.' );
+			}
+			$allowed[ $item['id'] ] = in_array( 'DELETE', $hints, true );
+
+			$single = $this->request( 'DELETE', '/questions/' . $item['id'] );
+			$this->assertSame( $allowed[ $item['id'] ] ? 501 : 403, $single->get_status(), 'The list and the post say the same.' );
+		}
+
+		$this->assertSame(
+			array(
+				$original->id => false,
+				$answered->id => false,
+				$alone->id    => true,
+			),
+			$allowed
+		);
 	}
 }

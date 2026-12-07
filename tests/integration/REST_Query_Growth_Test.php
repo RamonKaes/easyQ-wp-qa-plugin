@@ -100,6 +100,19 @@ final class REST_Query_Growth_Test extends REST_Test_Case {
 			$answer = $this->answer( $author, $site['question'], "Answer $round $i of the list" );
 			$this->comment( $author, $site['question'], $site['answer'], "Comment $round $i of the list" );
 			Services::votes()->vote( $viewer, $answer, 1 );
+			// An answer and a comment under each new question as well: the list of all posts shows
+			// posts of many questions, and each of them has its own question to load (F-357).
+			$other = $this->user();
+			$this->take_part( (int) $other->user_id );
+			$reply = $this->answer( $other, $question, "Answer $round $i to the question of its round" );
+			$this->comment( $other, $question, $reply, "Comment $round $i on that answer" );
+			// A hidden question with an answer and a hidden answer: whether a hidden post may be
+			// deleted depends on its replies and on the questions closed as its duplicates (F-357).
+			$hidden = $this->ask( $other, "Hidden question $round $i with an answer" );
+			$this->answer( $author, $hidden, "Answer $round $i to the hidden question" );
+			Services::post_service()->set_question_status( $site['moderator'], $hidden, Post::STATUS_HIDDEN );
+			$gone = $this->answer( $other, $question, "Hidden answer $round $i" );
+			Services::post_service()->set_answer_status( $site['moderator'], $gone, $question, Post::STATUS_HIDDEN );
 			Services::messages()->post_on_wall( $author, $owner, "Wall post $round $i" );
 			Services::messages()->send( $author, get_userdata( (int) $viewer->user_id ), "Message $round $i" );
 			Services::notices()->add( (int) $viewer->user_id, "Notice $round $i" );
@@ -131,15 +144,16 @@ final class REST_Query_Growth_Test extends REST_Test_Case {
 		$this->take_part( (int) $viewer->user_id );
 		$owner = (int) $this->user()->user_id;
 		$this->take_part( $owner );
-		$question = $this->ask( $this->user(), 'The question with many answers' );
-		$answer   = $this->answer( $this->user(), $question, 'The answer with many comments' );
-		$site     = array(
+		$question          = $this->ask( $this->user(), 'The question with many answers' );
+		$answer            = $this->answer( $this->user(), $question, 'The answer with many comments' );
+		$site              = array(
 			'viewer'   => $viewer,
 			'owner'    => $owner,
 			'question' => $question,
 			'answer'   => $answer,
 		);
-		$admin    = $this->administrator();
+		$admin             = $this->administrator();
+		$site['moderator'] = Actor::user( $admin );
 
 		// Each list with the user who sees it; every list route of the server must be here.
 		$lists = array(
@@ -147,7 +161,34 @@ final class REST_Query_Growth_Test extends REST_Test_Case {
 			array( '/questions/similar', array( 'title' => 'Question about block themes' ), (int) $viewer->user_id ),
 			array( '/questions/' . $question->id . '/answers', array( 'per_page' => 50 ), (int) $viewer->user_id ),
 			array( '/posts/' . $answer->id . '/comments', array( 'per_page' => 50 ), (int) $viewer->user_id ),
-			array( '/posts', array( 'per_page' => 50 ), $admin ),
+			// The longest page: with every post of both runs on it, a page that ends in the middle of a
+			// question is no growth.
+			array( '/posts', array( 'per_page' => 100 ), $admin ),
+			array(
+				'/posts',
+				array(
+					'per_page' => 100,
+					'view'     => 'hidden',
+				),
+				$admin,
+			),
+			// A page of answers or of comments alone: their questions are not posts of the page (F-357).
+			array(
+				'/posts',
+				array(
+					'per_page' => 100,
+					'type'     => 'answer',
+				),
+				$admin,
+			),
+			array(
+				'/posts',
+				array(
+					'per_page' => 100,
+					'type'     => 'comment',
+				),
+				$admin,
+			),
 			array( '/user-fields', array(), $admin ),
 			array( '/categories', array(), (int) $viewer->user_id ),
 			array( '/tags', array( 'per_page' => 50 ), (int) $viewer->user_id ),
