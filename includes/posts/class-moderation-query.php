@@ -11,6 +11,7 @@ namespace EasyQ\Posts;
 use EasyQ\Actor;
 use EasyQ\Categories\Categories;
 use EasyQ\Database\DB;
+use EasyQ\Database\Row;
 use EasyQ\Database\Schema;
 use EasyQ\Stats\Counts;
 use EasyQ\Users\Permissions;
@@ -108,13 +109,36 @@ final class Moderation_Query {
 		$per_page = max( 1, min( self::MAX_PER_PAGE, is_int( $args['per_page'] ?? null ) ? $args['per_page'] : 20 ) );
 		$v        = $this->values( $actor, $view, $args );
 
-		[ $where, $args ] = $this->where( $v );
 		// The newest first, the most flagged first in the flagged view, as core lists its posts by date.
 		$order = 1 === $v['flagged'] ? 'flag_count DESC, created DESC, id DESC' : 'created DESC, id DESC';
-		$ids   = DB::int_col(
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- The conditions of where() and the order are fixed SQL with a placeholder for every value, assembled per query as core assembles the WHERE of WP_Query; custom tables without a WordPress API.
-			$wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE $where ORDER BY $order LIMIT %d, %d", array_merge( array( Schema::table( 'posts' ) ), $args, array( ( $page - 1 ) * $per_page, $per_page ) ) ) )
-		);
+		$table = Schema::table( 'posts' );
+		$start = ( $page - 1 ) * $per_page;
+
+		[ $filters, $filter_args ] = $this->filters( $v );
+		/**
+		 * The newest posts of each type.
+		 *
+		 * @var list<literal-string> $newest
+		 */
+		$newest = array();
+		$args   = array();
+		foreach ( $this->states( $v ) as $state ) {
+			foreach ( $state['types'] as $type ) {
+				// One type at a time: its index ends with the date, so the database reads the newest
+				// posts of the type and stops; of all types at once it would sort every post.
+				$newest[] = "(SELECT id, created, flag_count FROM %i WHERE type = %s{$state['sql']}$filters ORDER BY $order LIMIT %d)";
+				$args     = array_merge( $args, array( $table, $type ), $state['values'], $filter_args, array( $start + $per_page ) );
+			}
+		}
+
+		$ids = array();
+		if ( array() !== $newest ) {
+			$union = implode( ' UNION ALL ', $newest );
+			$ids   = DB::int_col(
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- The conditions of states() and filters() and the order are fixed SQL with a placeholder for every value, assembled per query as core assembles the WHERE of WP_Query; custom tables without a WordPress API.
+				$wpdb->get_col( $wpdb->prepare( "SELECT id FROM ( $union ) AS newest ORDER BY $order LIMIT %d, %d", array_merge( $args, array( $start, $per_page ) ) ) )
+			);
+		}
 
 		$found = $this->posts->find_many( $ids );
 		$posts = array();
@@ -177,10 +201,46 @@ final class Moderation_Query {
 	 * @return string[] Months as `YYYYMM`.
 	 */
 	public function months(): array {
-		$wpdb = DB::wpdb();
+		$wpdb  = DB::wpdb();
+		$table = Schema::table( 'posts' );
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
-		$months = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT DATE_FORMAT(created, '%%Y%%m') AS month FROM %i WHERE type <> %s ORDER BY month DESC", Schema::table( 'posts' ), Post::NOTE ) );
+		// The oldest and the newest post of each type are the two ends of its index.
+		$ends = DB::rows(
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->get_results( $wpdb->prepare( 'SELECT type, MIN(created) AS oldest, MAX(created) AS newest FROM %i WHERE type <> %s GROUP BY type', $table, Post::NOTE ) )
+		);
+		$oldest = '';
+		$newest = '';
+		$types  = array();
+		foreach ( $ends as $row ) {
+			$types[] = Row::string( $row, 'type' );
+			$oldest  = '' === $oldest ? Row::string( $row, 'oldest' ) : min( $oldest, Row::string( $row, 'oldest' ) );
+			$newest  = max( $newest, Row::string( $row, 'newest' ) );
+		}
+		if ( array() === $types ) {
+			return array();
+		}
+
+		// One look into the index per month between them: is there a post? Reading the month of
+		// every post, as the list of core does for its dropdown, reads every post.
+		$in = implode( ',', array_fill( 0, count( $types ), '%s' ) );
+		/**
+		 * One statement per month.
+		 *
+		 * @var list<literal-string> $looks
+		 */
+		$looks = array();
+		$args  = array();
+		$month = substr( $newest, 0, 7 ) . '-01 00:00:00';
+		$last  = substr( $oldest, 0, 7 ) . '-01 00:00:00';
+		while ( $month >= $last ) {
+			$looks[] = "(SELECT %s AS month FROM %i WHERE type IN ($in) AND created >= %s AND created < %s LIMIT 1)";
+			$args    = array_merge( $args, array( substr( $month, 0, 4 ) . substr( $month, 5, 2 ), $table ), $types, array( $month, gmdate( 'Y-m-d H:i:s', (int) strtotime( $month . ' UTC +1 month' ) ) ) );
+			$month   = gmdate( 'Y-m-d H:i:s', (int) strtotime( $month . ' UTC -1 month' ) );
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter -- One fixed statement per month with a placeholder for every value; custom tables without a WordPress API.
+		$months = $wpdb->get_col( $wpdb->prepare( implode( ' UNION ALL ', $looks ), $args ) );
 
 		return array_values( array_filter( $months, static fn ( mixed $month ): bool => is_string( $month ) ) );
 	}
@@ -200,135 +260,203 @@ final class Moderation_Query {
 	/**
 	 * Counts the posts that match the conditions.
 	 *
+	 * Without a filter, the posts of a state that the site keeps a count of are not counted
+	 * again: counting them reads each of them, and the views of the list ask on every page.
+	 *
 	 * @since 1.0.0
+	 * @since 1.0.1 Takes the kept counts where there are some.
 	 *
 	 * @param array<string, int|string> $v Values of the conditions, see values().
 	 * @return int
 	 */
 	private function total( array $v ): int {
-		$wpdb             = DB::wpdb();
-		[ $where, $args ] = $this->where( $v );
+		[ $filters, $filter_args ] = $this->filters( $v );
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- The conditions of where() and the order are fixed SQL with a placeholder for every value, assembled per query as core assembles the WHERE of WP_Query; custom tables without a WordPress API.
-		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE $where", array_merge( array( Schema::table( 'posts' ) ), $args ) ) );
-	}
+		$total   = 0;
+		$counted = array();
+		foreach ( $this->states( $v ) as $state ) {
+			$kept = '' === $filters ? self::kept( $state ) : null;
+			if ( null === $kept ) {
+				$counted[] = $state;
+			} else {
+				$total += $kept;
+			}
+		}
+		if ( array() === $counted ) {
+			return $total;
+		}
 
-	/**
-	 * Returns the conditions of a query, with their values for `$wpdb->prepare()`.
-	 *
-	 * Only the conditions that apply are part of it, each in a form the indexes serve (types in
-	 * a list, categories in a list, a month as a range of dates), as core builds the query of
-	 * its list of posts for the view it shows (`WP_Query::get_posts()`).
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param array<string, int|string> $v Values of the conditions, see values().
-	 * @return array{0: literal-string, 1: list<int|string>} SQL with placeholders, and their values.
-	 */
-	private function where( array $v ): array {
-		$type = (string) $v['type'];
 		/**
 		 * Conditions of the states.
 		 *
 		 * @var list<literal-string> $branches
 		 */
 		$branches = array();
-		/**
-		 * Values of the placeholders.
-		 *
-		 * @var list<int|string> $args
-		 */
-		$args = array();
-		/**
-		 * Conditions of the states that apply, with their values.
-		 *
-		 * @var list<array{0: literal-string, 1: list<int|string>}|null> $states
-		 */
-		$states = array();
-		if ( 1 === $v['visible'] ) {
-			$states[] = self::state( array( Post::QUESTION, Post::ANSWER, Post::COMMENT ), (string) $v['visible_scope'], $type, 1 === $v['flagged'] ? ' AND flag_count > 0' : '' );
+		$args     = array( Schema::table( 'posts' ) );
+		foreach ( $counted as $state ) {
+			$branches[] = '(type IN (' . implode( ',', array_fill( 0, count( $state['types'] ), '%s' ) ) . ')' . $state['sql'] . ')';
+			$args       = array_merge( $args, $state['types'], $state['values'] );
 		}
-		if ( 1 === $v['queued'] ) {
-			$states[] = self::state( array( 'Q_QUEUED', 'A_QUEUED', 'C_QUEUED' ), (string) $v['queued_scope'], $type );
-		}
-		if ( 1 === $v['hidden'] ) {
-			$states[] = self::state( array( 'Q_HIDDEN', 'A_HIDDEN', 'C_HIDDEN' ), (string) $v['hidden_scope'], $type );
-		}
-		if ( 1 === $v['closed'] ) {
-			$states[] = self::state( array( Post::QUESTION ), '*', $type, ' AND closed_by_id IS NOT NULL' );
-		}
-		foreach ( array_filter( $states ) as [ $sql, $values ] ) {
-			$branches[] = $sql;
-			$args       = array_merge( $args, $values );
+		$where = '(' . implode( ' OR ', $branches ) . ')' . $filters;
+		$wpdb  = DB::wpdb();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- The conditions of states() and filters() are fixed SQL with a placeholder for every value, assembled per query as core assembles the WHERE of WP_Query; custom tables without a WordPress API.
+		return $total + (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE $where", array_merge( $args, $filter_args ) ) );
+	}
+
+	/**
+	 * Returns the count the site keeps of the posts of a state, if it keeps one.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @param array{name: string, types: list<string>, sql: string, values: list<int|string>, everywhere: bool} $state A state of states().
+	 * @return int|null Null if the posts have to be counted.
+	 */
+	private static function kept( array $state ): ?int {
+		if ( ! $state['everywhere'] ) {
+			return null;
 		}
 
+		$names = array(
+			Post::QUESTION => Counts::QUESTIONS,
+			Post::ANSWER   => Counts::ANSWERS,
+			Post::COMMENT  => Counts::COMMENTS,
+		);
+
+		return match ( $state['name'] ) {
+			'visible' => array_sum( array_map( static fn ( string $type ): int => Counts::get( $names[ $type ] ?? '' ), $state['types'] ) ),
+			'flagged' => 3 === count( $state['types'] ) ? Counts::get( Counts::FLAGGED ) : null,
+			'queued'  => 3 === count( $state['types'] ) ? Counts::get( Counts::QUEUED ) : null,
+			default   => null,
+		};
+	}
+
+	/**
+	 * Returns the states of posts a query lists, each with the types the type filter keeps and
+	 * its further conditions.
+	 *
+	 * Only the states that apply are part of it, as core builds the query of its list of posts
+	 * for the view it shows (`WP_Query::get_posts()`).
+	 *
+	 * @since 1.0.1
+	 *
+	 * @param array<string, int|string> $v Values of the conditions, see values().
+	 * @return list<array{name: string, types: list<literal-string>, sql: literal-string, values: list<int|string>, everywhere: bool}>
+	 */
+	private function states( array $v ): array {
+		$type   = (string) $v['type'];
+		$states = array();
+		if ( 1 === $v['visible'] && 1 === $v['flagged'] ) {
+			$states[] = self::state( 'flagged', array( Post::QUESTION, Post::ANSWER, Post::COMMENT ), (string) $v['visible_scope'], $type, ' AND flag_count > 0' );
+		} elseif ( 1 === $v['visible'] ) {
+			$states[] = self::state( 'visible', array( Post::QUESTION, Post::ANSWER, Post::COMMENT ), (string) $v['visible_scope'], $type );
+		}
+		if ( 1 === $v['queued'] ) {
+			$states[] = self::state( 'queued', array( 'Q_QUEUED', 'A_QUEUED', 'C_QUEUED' ), (string) $v['queued_scope'], $type );
+		}
+		if ( 1 === $v['hidden'] ) {
+			$states[] = self::state( 'hidden', array( 'Q_HIDDEN', 'A_HIDDEN', 'C_HIDDEN' ), (string) $v['hidden_scope'], $type );
+		}
+		if ( 1 === $v['closed'] ) {
+			$states[] = self::state( 'closed', array( Post::QUESTION ), '*', $type, ' AND closed_by_id IS NOT NULL' );
+		}
+
+		return array_values( array_filter( $states ) );
+	}
+
+	/**
+	 * Returns the conditions of the filters of a query, with their values for `$wpdb->prepare()`.
+	 *
+	 * Each in a form an index serves: the category as the column of its depth, a month as a
+	 * range of dates.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @param array<string, int|string> $v Values of the conditions, see values().
+	 * @return array{0: literal-string, 1: list<int|string>} SQL with placeholders, each condition led by AND, and their values.
+	 */
+	private function filters( array $v ): array {
 		/**
-		 * Conditions of the query.
+		 * Conditions of the filters.
 		 *
 		 * @var list<literal-string> $conditions
 		 */
-		$conditions = array( array() === $branches ? '1 = 0' : '(' . implode( ' OR ', $branches ) . ')' );
+		$conditions = array();
+		$args       = array();
 		if ( 0 !== $v['category'] ) {
-			$conditions[] = '(category_id = %d OR category_path_1 = %d OR category_path_2 = %d OR category_path_3 = %d)';
-			$args         = array_merge( $args, array_fill( 0, 4, (int) $v['category'] ) );
+			$column = Question_Query::category_column( $this->categories, (int) $v['category'] );
+			if ( null === $column ) {
+				$conditions[] = ' AND 1 = 0';
+			} else {
+				$conditions[] = ' AND %i = %d';
+				$args[]       = $column;
+				$args[]       = (int) $v['category'];
+			}
 		}
 		if ( 0 !== $v['user'] ) {
-			$conditions[] = 'user_id = %d';
+			$conditions[] = ' AND user_id = %d';
 			$args[]       = (int) $v['user'];
 		}
 		if ( 1 === $v['ip_set'] ) {
-			$conditions[] = 'created_ip = %s';
+			$conditions[] = ' AND created_ip = %s';
 			$args[]       = (string) $v['ip'];
 		}
 		if ( '' !== $v['search'] ) {
-			$conditions[] = '(title LIKE %s OR content LIKE %s)';
+			$conditions[] = ' AND (title LIKE %s OR content LIKE %s)';
 			$args[]       = (string) $v['like'];
 			$args[]       = (string) $v['like'];
 		}
 		if ( '' !== $v['month'] ) {
 			$start        = substr( (string) $v['month'], 0, 4 ) . '-' . substr( (string) $v['month'], 4, 2 ) . '-01 00:00:00';
-			$conditions[] = 'created >= %s AND created < %s';
+			$conditions[] = ' AND created >= %s AND created < %s';
 			$args[]       = $start;
 			$args[]       = gmdate( 'Y-m-d H:i:s', (int) strtotime( $start . ' UTC +1 month' ) );
 		}
 
-		return array( implode( ' AND ', $conditions ), $args );
+		return array( implode( '', $conditions ), $args );
 	}
 
 	/**
-	 * Returns the condition of a state of posts: its types of the kind the type filter keeps,
-	 * in the categories of the scope.
+	 * Returns a state of posts: its types of the kind the type filter keeps, and the condition
+	 * of the categories of the scope.
 	 *
 	 * @since 1.0.0
+	 * @since 1.0.1 Returns the types and the further conditions apart, and names the state.
 	 *
+	 * @param string   $name  Name of the state.
 	 * @param string[] $types Types of the state.
 	 * @param string   $scope Categories, see scope(); empty for none.
 	 * @param string   $type  Type filter, a first letter or empty.
 	 * @param string   $extra Further condition, starting with AND.
 	 * @phpstan-param list<literal-string> $types
 	 * @phpstan-param literal-string $extra
-	 * @return array{0: literal-string, 1: list<int|string>}|null Null if the state matches nothing.
+	 * @return array{name: string, types: list<literal-string>, sql: literal-string, values: list<int|string>, everywhere: bool}|null Null if the state matches nothing.
 	 */
-	private static function state( array $types, string $scope, string $type, string $extra = '' ): ?array {
+	private static function state( string $name, array $types, string $scope, string $type, string $extra = '' ): ?array {
 		$kept = array();
-		foreach ( $types as $name ) {
-			if ( '' === $type || str_starts_with( $name, $type ) ) {
-				$kept[] = $name;
+		foreach ( $types as $one ) {
+			if ( '' === $type || str_starts_with( $one, $type ) ) {
+				$kept[] = $one;
 			}
 		}
 		if ( array() === $kept || '' === $scope ) {
 			return null;
 		}
 
-		$sql    = 'type IN (' . implode( ',', array_fill( 0, count( $kept ), '%s' ) ) . ')';
-		$values = $kept;
+		$sql    = '';
+		$values = array();
 		if ( '*' !== $scope ) {
-			$ids    = array_map( 'intval', explode( ',', $scope ) );
-			$sql   .= ' AND category_id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')';
-			$values = array_merge( $values, $ids );
+			$values = array_map( 'intval', explode( ',', $scope ) );
+			$sql    = ' AND category_id IN (' . implode( ',', array_fill( 0, count( $values ), '%d' ) ) . ')';
 		}
 
-		return array( '(' . $sql . $extra . ')', $values );
+		return array(
+			'name'       => $name,
+			'types'      => $kept,
+			'sql'        => $sql . $extra,
+			'values'     => $values,
+			'everywhere' => '*' === $scope,
+		);
 	}
 
 	/**

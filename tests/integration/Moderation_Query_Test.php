@@ -8,6 +8,7 @@
 namespace EasyQ\Tests\Integration;
 
 use EasyQ\Actor;
+use EasyQ\Database\Schema;
 use EasyQ\Posts\Post;
 use EasyQ\Services;
 use EasyQ\Users\Levels;
@@ -193,5 +194,185 @@ final class Moderation_Query_Test extends Test_Case {
 			Services::posts()->forget( $post->id );
 		}
 		$this->assertSame( array( $posts['before']->id, $posts['after']->id ), $ids( Services::moderation_query()->find( $admin, array( 'view' => 'flagged' ) ) ) );
+	}
+
+	/**
+	 * Returns the statements a callback sends to the posts table.
+	 *
+	 * @param callable $run What to run.
+	 * @return string[]
+	 */
+	private function statements( callable $run ): array {
+		$log    = array();
+		$record = static function ( string $query ) use ( &$log ): string {
+			if ( str_contains( $query, Schema::table( 'posts' ) ) && ! str_contains( $query, 'WHERE id IN' ) ) {
+				$log[] = $query;
+			}
+			return $query;
+		};
+		add_filter( 'query', $record );
+		$run();
+		remove_filter( 'query', $record );
+
+		return $log;
+	}
+
+	/**
+	 * Creates one post of every state and type the lists know, two of them flagged.
+	 *
+	 * @param Actor $admin Moderator.
+	 */
+	private function stock( Actor $admin ): void {
+		$service  = Services::post_service();
+		$question = $this->ask( $this->user(), 'A visible question of the stock' );
+		$answer   = $this->answer( $this->user(), $question );
+		$this->comment( $this->user(), $question, $answer );
+		$this->ask( $this->user(), 'A waiting question of the stock', 'x', array(), null, true );
+		$hidden = $this->ask( $this->user(), 'A hidden question of the stock' );
+		$service->set_question_status( $admin, $hidden, Post::STATUS_HIDDEN );
+		$gone = $this->answer( $this->user(), $question );
+		$service->set_answer_status( $admin, $gone, $question, Post::STATUS_HIDDEN );
+		$flagged = $this->answer( $this->user(), $question );
+		Services::votes()->flag( $this->user(), $flagged, $question );
+		$closed = $this->ask( $this->user(), 'A closed question of the stock' );
+		$service->close_with_note( $admin, $closed, 'Off topic.' );
+		Services::votes()->flag( $this->user(), $closed, $closed );
+	}
+
+	public function test_the_list_reads_the_newest_posts_of_each_type_and_the_total_from_the_kept_counts(): void {
+		// F-356: on a site with 1,200,000 posts the list sorted every post and counted every post, two to four times per screen.
+		$admin = Actor::user( $this->administrator() );
+		$this->stock( $admin );
+		$query = Services::moderation_query();
+		// Once before: the first list after a new post stores the counts the next ones read.
+		$query->counts( $admin );
+
+		$log = $this->statements(
+			static fn () => $query->find(
+				$admin,
+				array(
+					'page'     => 3,
+					'per_page' => 2,
+				)
+			)
+		);
+		$this->assertCount( 2, $log, implode( "\n", $log ) );
+		$this->assertSame( 9, preg_match_all( "/\\(SELECT id, created, flag_count FROM \S+ WHERE type = '[A-Z_]+' ORDER BY created DESC, id DESC LIMIT 6\\)/", $log[0] ), $log[0] );
+		$this->assertStringEndsWith( 'ORDER BY created DESC, id DESC LIMIT 4, 2', $log[0] );
+		$this->assertStringNotContainsString( ' OR ', $log[0] );
+		// Of the states of the list, only the hidden posts have no kept count.
+		$this->assertMatchesRegularExpression( "/^SELECT COUNT\\(\\*\\) FROM \S+ WHERE \\(\\(type IN \\('Q_HIDDEN','A_HIDDEN','C_HIDDEN'\\)\\)\\)$/", $log[1] );
+
+		foreach ( array( 'pending', 'flagged' ) as $view ) {
+			$log = $this->statements( static fn () => $query->find( $admin, array( 'view' => $view ) ) );
+			$this->assertCount( 1, $log, "The $view view counts nothing: " . implode( "\n", $log ) );
+		}
+
+		$log = $this->statements( static fn () => $query->find( $admin, array( 'view' => 'flagged' ) ) );
+		$this->assertSame( 3, preg_match_all( "/WHERE type = '[QAC]' AND flag_count > 0 ORDER BY flag_count DESC, created DESC, id DESC LIMIT 20\\)/", $log[0] ), $log[0] );
+
+		// A filter is part of the statement of each type, in the form its index serves.
+		$category = $this->category( null, 'Shelf' );
+		$log      = $this->statements(
+			static fn () => $query->find(
+				$admin,
+				array(
+					'category_id' => $category,
+					'user_id'     => 5,
+					'type'        => 'answer',
+				)
+			)
+		);
+		$this->assertSame( 3, preg_match_all( "/WHERE type = 'A(_QUEUED|_HIDDEN)?' AND `category_path_1` = $category AND user_id = 5 ORDER BY/", $log[0] ), $log[0] );
+		$this->assertStringContainsString( "AND `category_path_1` = $category AND user_id = 5", $log[1] );
+	}
+
+	public function test_the_total_of_every_view_and_type_is_the_number_of_its_posts(): void {
+		$admin = Actor::user( $this->administrator() );
+		$this->stock( $admin );
+		$query = Services::moderation_query();
+
+		$expected = array(
+			'all'     => array( 8, 4, 3, 1 ),
+			'pending' => array( 1, 1, 0, 0 ),
+			'flagged' => array( 2, 1, 1, 0 ),
+			'hidden'  => array( 2, 1, 1, 0 ),
+			'closed'  => array( 1, 1, 0, 0 ),
+		);
+		foreach ( $expected as $view => $totals ) {
+			foreach ( array( '', 'question', 'answer', 'comment' ) as $index => $type ) {
+				$found = $query->find(
+					$admin,
+					array(
+						'view'     => $view,
+						'type'     => $type,
+						'per_page' => 100,
+					)
+				);
+				$this->assertSame( $totals[ $index ], $found['total'], "$view $type" );
+				$this->assertCount( $totals[ $index ], $found['posts'], "$view $type" );
+			}
+		}
+
+		// A category that does not exist holds nothing.
+		$this->assertSame( 0, $query->find( $admin, array( 'category_id' => 999999 ) )['total'] );
+		$this->assertSame( array(), $this->ids( $admin, array( 'category_id' => 999999 ) ) );
+	}
+
+	public function test_the_pages_of_the_list_follow_each_other_across_the_types(): void {
+		$admin = Actor::user( $this->administrator() );
+		$this->stock( $admin );
+
+		$all   = $this->ids( $admin );
+		$paged = array();
+		for ( $page = 1; $page <= 4; $page++ ) {
+			$paged = array_merge(
+				$paged,
+				$this->ids(
+					$admin,
+					array(
+						'page'     => $page,
+						'per_page' => 2,
+					)
+				)
+			);
+		}
+		$this->assertCount( 8, $all );
+		$this->assertSame( $all, $paged );
+
+		$sorted = $all;
+		rsort( $sorted );
+		$this->assertSame( $sorted, $all, 'Posts of one second are listed by their ID, the newest first.' );
+	}
+
+	public function test_the_months_are_those_with_a_post_and_are_looked_up_in_the_index(): void {
+		global $wpdb;
+
+		$this->assertSame( array(), Services::moderation_query()->months() );
+
+		$admin = Actor::user( $this->administrator() );
+		$now   = $this->ask( $this->user(), 'A question of this month' );
+		$old   = $this->ask( $this->user(), 'A question of last winter' );
+		$older = $this->answer( $this->user(), $old );
+		$note  = $this->ask( $this->user(), 'A question closed long ago' );
+		Services::post_service()->close_with_note( $admin, $note, 'Off topic.' );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery -- Dates of this test.
+		$wpdb->update( Schema::table( 'posts' ), array( 'created' => '2025-02-28 23:59:59' ), array( 'id' => $old->id ) );
+		$wpdb->update( Schema::table( 'posts' ), array( 'created' => '2024-11-01 00:00:00' ), array( 'id' => $older->id ) );
+		// The note of a closed question is no post of the list.
+		$wpdb->update( Schema::table( 'posts' ), array( 'created' => '2023-05-05 05:05:05' ), array( 'type' => Post::NOTE ) );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery
+
+		$months = array();
+		$log    = $this->statements(
+			static function () use ( &$months ): void {
+				$months = Services::moderation_query()->months();
+			}
+		);
+		$this->assertSame( array( substr( str_replace( '-', '', $now->created ), 0, 6 ), '202502', '202411' ), $months );
+		$this->assertCount( 2, $log );
+		$this->assertStringNotContainsString( 'DATE_FORMAT', implode( ' ', $log ) );
+		$this->assertStringContainsString( 'MIN(created)', $log[0] );
+		$this->assertStringContainsString( "created >= '2024-11-01 00:00:00' AND created < '2024-12-01 00:00:00' LIMIT 1)", $log[1] );
 	}
 }
