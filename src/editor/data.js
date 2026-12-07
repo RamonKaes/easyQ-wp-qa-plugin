@@ -9,6 +9,37 @@ import { addQueryArgs } from '@wordpress/url';
 
 const cache = new Map();
 
+// Requests on their way, so that the blocks of a list that need the same item share one.
+const pending = new Map();
+
+/**
+ * Loads a REST path, once for every block that asks while the answer is on its way.
+ *
+ * @since 1.0.1
+ *
+ * @param {string} path REST path below easyq/v1.
+ * @return {Promise<Object|Array>} Response data.
+ */
+function load( path ) {
+	if ( ! pending.has( path ) ) {
+		pending.set(
+			path,
+			apiFetch( { path: `/easyq/v1/${ path }` } ).then(
+				( result ) => {
+					cache.set( path, result );
+					pending.delete( path );
+					return result;
+				},
+				( error ) => {
+					pending.delete( path );
+					throw error;
+				}
+			)
+		);
+	}
+	return pending.get( path );
+}
+
 const ACTIVITY_SOURCES = [
 	'activity',
 	'recent_qa',
@@ -41,9 +72,8 @@ export function useEasyQ( path ) {
 		}
 
 		let active = true;
-		apiFetch( { path: `/easyq/v1/${ path }` } )
+		load( path )
 			.then( ( result ) => {
-				cache.set( path, result );
 				if ( active ) {
 					setData( result );
 				}

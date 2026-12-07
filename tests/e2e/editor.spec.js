@@ -129,6 +129,74 @@ test.describe( 'Block editor', () => {
 		}
 	} );
 
+	test( 'asks the REST API once for an item that several previews show', async ( {
+		admin,
+		editor,
+		page,
+	} ) => {
+		// The blocks of a list item each load the same question and author (F-373: a list
+		// asked for one question 17 times at once, and its title waited behind the others).
+		const paths = [];
+		page.on( 'request', ( request ) => {
+			const url = new URL( request.url() );
+			const route =
+				url.searchParams.get( 'rest_route' ) ??
+				url.pathname.replace( /^.*\/wp-json/, '' );
+			if ( route.startsWith( '/easyq/v1/' ) ) {
+				url.searchParams.delete( 'rest_route' );
+				url.searchParams.delete( '_locale' );
+				paths.push( `${ route }?${ url.searchParams }` );
+			}
+		} );
+		await admin.createNewPost();
+		await page.evaluate( () => {
+			const { createBlock } = window.wp.blocks;
+			window.wp.data
+				.dispatch( 'core/block-editor' )
+				.insertBlocks( [
+					createBlock( 'easyq/question-query' ),
+					createBlock( 'easyq/question-query' ),
+					createBlock( 'easyq/question' ),
+				] );
+		} );
+		await expect(
+			editor.canvas
+				.locator(
+					'[data-type="easyq/question-template"] [data-type="easyq/post-activity"]'
+				)
+				.getByText( 'admin' )
+				.first()
+		).toBeVisible();
+		await expect
+			.poll( () =>
+				paths.filter( ( path ) =>
+					/^\/easyq\/v1\/posts\/\d+\?$/.test( path )
+				)
+			)
+			.toHaveLength( 1 );
+
+		// A list inserted later takes what the editor has already loaded.
+		await page.evaluate( () =>
+			window.wp.data
+				.dispatch( 'core/block-editor' )
+				.insertBlocks(
+					window.wp.blocks.createBlock( 'easyq/question-query' )
+				)
+		);
+		await expect(
+			editor.canvas
+				.locator(
+					'[data-type="easyq/question-template"] [data-type="easyq/post-activity"]'
+				)
+				.getByText( 'admin' )
+		).toHaveCount( 3 );
+
+		const repeated = paths.filter(
+			( path, index ) => paths.indexOf( path ) !== index
+		);
+		expect( repeated ).toEqual( [] );
+	} );
+
 	test( 'gives every easyQ block an icon of its own', async ( {
 		admin,
 		page,
