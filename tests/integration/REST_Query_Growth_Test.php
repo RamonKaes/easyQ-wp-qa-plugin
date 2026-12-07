@@ -11,6 +11,7 @@ use EasyQ\Actor;
 use EasyQ\Posts\Post;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
+use EasyQ\Stats\Counts;
 use WP_REST_Response;
 
 /**
@@ -171,6 +172,10 @@ final class REST_Query_Growth_Test extends REST_Test_Case {
 			}
 		}
 		$this->assertSame( array(), array_values( array_diff( $routes, $covered ) ), 'A list of the REST API is not measured here.' );
+
+		// The lists take their total from the counts the site keeps. The first list after a new post stores its
+		// count, in both runs; the row of the option exists before the first, as on a site that has a post.
+		update_option( Counts::OPTION, array() );
 
 		$this->fill( 2, $site );
 		$short = array();

@@ -14,6 +14,7 @@ use EasyQ\Frontend\Route;
 use EasyQ\Frontend\Templates;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
+use EasyQ\Stats\Counts;
 use EasyQ\Users\Levels;
 
 /**
@@ -114,6 +115,10 @@ final class Query_Growth_Test extends Test_Case {
 				$this->answer( $this->user(), $this->ask( $this->user(), "$prefix question number $i", 'Text.', array( "$prefix$i" ) ) );
 			}
 		};
+
+		// The lists take their total from the counts the site keeps. The first list after a new post stores its
+		// count, in both runs; the row of the option exists before the first, as on a site that has a post.
+		update_option( Counts::OPTION, array() );
 
 		$fill( 3, 'few' );
 		$short = array_map( fn ( string $slug, Route $route ): array => $this->queries( $slug, $route ), array_keys( $pages ), $pages );
