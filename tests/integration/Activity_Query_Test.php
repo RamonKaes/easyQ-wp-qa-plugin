@@ -117,6 +117,25 @@ final class Activity_Query_Test extends Test_Case {
 		$this->assertSame( array(), $this->query->recent( array( 'answers' ), array(), 10 ) );
 	}
 
+	public function test_a_comment_under_a_hidden_answer_is_left_out(): void {
+		$author   = $this->user();
+		$question = $this->ask( $this->user(), 'A question whose answer gets hidden' );
+		$answer   = $this->answer( $this->user(), $question );
+		$comment  = $this->comment( $author, $question, $answer );
+		Services::post_service()->edit_comment( $this->user(), $comment, $question, $answer, 'The comment after a change by someone else.', '', null );
+		$this->assertCount( 1, $this->query->recent( array( 'comments' ), array(), 10 ) );
+		$this->assertSame( array( $comment->id ), array_map( static fn ( Activity_Item $item ): int => $item->post_id, $this->query->recent( array( 'edits' ), array(), 10 ) ) );
+		$this->assertSame( 1, $this->query->by_user( 'comments', (int) $author->user_id, 1, 10 )['total'] );
+
+		Services::post_service()->set_answer_status( Actor::system(), $this->post( $answer->id ), $this->post( $question->id ), Post::STATUS_HIDDEN );
+
+		$this->assertTrue( $this->post( $comment->id )->is_visible(), 'The comment itself is not hidden.' );
+		$this->assertSame( array(), $this->query->recent( array( 'comments' ), array(), 10 ) );
+		$this->assertSame( array(), $this->query->recent( array( 'edits' ), array(), 10 ) );
+		$this->assertSame( 0, $this->query->by_user( 'comments', (int) $author->user_id, 1, 10 )['total'] );
+		$this->assertSame( array( $question->id ), array_map( static fn ( Activity_Item $item ): int => $item->post_id, $this->query->recent( Activity_Query::KINDS, array(), 10 ) ) );
+	}
+
 	public function test_edits_are_activity_of_the_editor(): void {
 		$author   = $this->user();
 		$editor   = $this->user( 'editor' );
@@ -239,5 +258,69 @@ final class Activity_Query_Test extends Test_Case {
 		foreach ( array( 'asked', 'closed', 'reopened', 'answer selected', 'comment moved', 'your question hidden', 'your answer reshown', 'your comment followed', 'asked on your answer' ) as $expected ) {
 			$this->assertArrayHasKey( $expected, $labels );
 		}
+	}
+
+	public function test_every_kind_of_activity_reads_its_newest_posts_through_an_index(): void {
+		// F-354: on a site with 600,000 answers the start page took ten seconds. Each statement carried its
+		// filters switched off, and the database joined every answer to its question before it sorted.
+		$author   = $this->user();
+		$category = Services::categories()->create( null, 'Indexed' );
+		$this->assertIsInt( $category );
+		$question = $this->ask( $author, 'Question with every kind of activity', 'x', array(), $category );
+		$answer   = $this->answer( $author, $question );
+		$this->comment( $author, $question, $answer );
+		Services::post_service()->edit_answer( $author, $this->post( $answer->id ), $question, 'The answer after a change.', '', null );
+
+		$indexes = array();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- The indexes of the installed table.
+		foreach ( DB::wpdb()->get_results( DB::wpdb()->prepare( 'SHOW INDEX FROM %i', Schema::table( 'posts' ) ) ) as $row ) {
+			$indexes[ $row->Key_name ][] = $row->Column_name; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Columns of SHOW INDEX.
+		}
+
+		$log     = array();
+		$record  = static function ( string $query ) use ( &$log ): string {
+			if ( str_contains( $query, ' AS question_id' ) || str_starts_with( $query, 'SELECT COUNT(*)' ) ) {
+				$log[] = $query;
+			}
+			return $query;
+		};
+		$filters = array(
+			array(),
+			array( 'category_id' => $category ),
+			array( 'user_id' => (int) $author->user_id ),
+			array(
+				'category_id' => $category,
+				'user_id'     => (int) $author->user_id,
+			),
+		);
+		add_filter( 'query', $record );
+		foreach ( $filters as $filter ) {
+			$this->assertNotEmpty( $this->query->recent( Activity_Query::KINDS, $filter, 10 ) );
+		}
+		foreach ( array( 'questions', 'answers', 'comments' ) as $kind ) {
+			$found = $this->query->by_user( $kind, (int) $author->user_id, 1, 10 );
+			$this->assertSame( 1, $found['total'], $kind );
+			$this->assertCount( 1, $found['items'], $kind );
+		}
+		remove_filter( 'query', $record );
+
+		$this->assertCount( count( Activity_Query::KINDS ) * count( $filters ) + 6, $log );
+		$orders = array();
+		foreach ( $log as $statement ) {
+			$this->assertStringNotContainsString( '= 0 OR', $statement, 'A filter that is switched off inside the statement hides the index.' );
+			if ( 1 !== preg_match( '/ORDER BY (.+) LIMIT/', $statement, $order ) ) {
+				continue;
+			}
+			// What the statement orders by, after the type it compares, is an index of the table that ends with the ID.
+			$alias   = substr( $order[1], 0, 1 );
+			$columns = array_map( static fn ( string $part ): string => (string) preg_replace( '/^\w\.(\w+) DESC$/', '$1', trim( $part ) ), explode( ',', $order[1] ) );
+			$this->assertSame( 'id', array_pop( $columns ), $statement );
+			if ( 1 === preg_match( "/ $alias\\.type = '/", $statement ) ) {
+				array_unshift( $columns, 'type' );
+			}
+			$this->assertContains( $columns, $indexes, $statement );
+			$orders[ implode( ', ', $columns ) ] = true;
+		}
+		$this->assertSame( array( 'type, created', 'updated, type' ), array_keys( $orders ) );
 	}
 }

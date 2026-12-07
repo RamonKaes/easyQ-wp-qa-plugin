@@ -157,83 +157,19 @@ final class Activity_Query {
 			return array();
 		}
 
-		[ $category_id, $column, $user_id ] = $values;
+		[ $from, $tables, $where, $args, $order ] = $this->statement( $kind, $values );
 
-		$wpdb  = DB::wpdb();
-		$posts = Schema::table( 'posts' );
+		$fields = match ( $kind ) {
+			'questions' => 'q.id AS post_id, q.id AS question_id, q.type, q.created AS time, NULL AS update_type, q.user_id',
+			'edits'     => 'p.id AS post_id, q.id AS question_id, p.type, p.updated AS time, p.update_type, p.last_user_id AS user_id',
+			default     => 'p.id AS post_id, q.id AS question_id, p.type, p.created AS time, NULL AS update_type, p.user_id',
+		};
 
-		// One fixed statement per kind; the filters only apply to a category or user ID other than 0.
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb = DB::wpdb();
 		$rows = DB::rows(
-			match ( $kind ) {
-				'questions' => $wpdb->get_results(
-					$wpdb->prepare(
-						"SELECT p.id AS post_id, p.id AS question_id, p.type, p.created AS time, NULL AS update_type, p.user_id FROM %i AS p WHERE p.type = 'Q'
-							AND ( %d = 0 OR p.%i = %d ) AND ( %d = 0 OR p.user_id = %d )
-						ORDER BY time DESC, post_id DESC LIMIT %d, %d",
-						$posts,
-						$category_id,
-						$column,
-						$category_id,
-						$user_id,
-						$user_id,
-						$offset,
-						$limit
-					)
-				),
-				'answers'   => $wpdb->get_results(
-					$wpdb->prepare(
-						"SELECT p.id AS post_id, q.id AS question_id, p.type, p.created AS time, NULL AS update_type, p.user_id FROM %i AS p JOIN %i AS q ON q.id = p.parent_id WHERE p.type = 'A' AND q.type = 'Q'
-							AND ( %d = 0 OR p.%i = %d ) AND ( %d = 0 OR p.user_id = %d )
-						ORDER BY time DESC, post_id DESC LIMIT %d, %d",
-						$posts,
-						$posts,
-						$category_id,
-						$column,
-						$category_id,
-						$user_id,
-						$user_id,
-						$offset,
-						$limit
-					)
-				),
-				'comments'  => $wpdb->get_results(
-					$wpdb->prepare(
-						"SELECT p.id AS post_id, q.id AS question_id, p.type, p.created AS time, NULL AS update_type, p.user_id FROM %i AS p JOIN %i AS parent ON parent.id = p.parent_id JOIN %i AS q ON q.id = IF(parent.type = 'Q', parent.id, parent.parent_id) WHERE p.type = 'C' AND parent.type IN ('Q', 'A') AND q.type = 'Q'
-							AND ( %d = 0 OR p.%i = %d ) AND ( %d = 0 OR p.user_id = %d )
-						ORDER BY time DESC, post_id DESC LIMIT %d, %d",
-						$posts,
-						$posts,
-						$posts,
-						$category_id,
-						$column,
-						$category_id,
-						$user_id,
-						$user_id,
-						$offset,
-						$limit
-					)
-				),
-				default     => $wpdb->get_results(
-					$wpdb->prepare(
-						"SELECT p.id AS post_id, q.id AS question_id, p.type, p.updated AS time, p.update_type, p.last_user_id AS user_id FROM %i AS p LEFT JOIN %i AS parent ON parent.id = p.parent_id JOIN %i AS q ON q.id = IF(p.type = 'Q', p.id, IF(parent.type = 'Q', parent.id, parent.parent_id)) WHERE p.updated IS NOT NULL AND p.type IN ('Q', 'A', 'C') AND (p.type = 'Q' OR parent.type IN ('Q', 'A')) AND q.type = 'Q'
-							AND ( %d = 0 OR p.%i = %d ) AND ( %d = 0 OR p.last_user_id = %d )
-						ORDER BY time DESC, post_id DESC LIMIT %d, %d",
-						$posts,
-						$posts,
-						$posts,
-						$category_id,
-						$column,
-						$category_id,
-						$user_id,
-						$user_id,
-						$offset,
-						$limit
-					)
-				),
-			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- The fields, tables, conditions and order are fixed SQL with a placeholder for every value, assembled per query as core assembles the WHERE of WP_Query; custom tables without a WordPress API.
+			$wpdb->get_results( $wpdb->prepare( "SELECT $fields FROM $from WHERE q.type = %s$where ORDER BY $order LIMIT %d, %d", array_merge( $tables, array( 'Q' ), $args, array( $offset, $limit ) ) ) )
 		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		$items = array();
 		foreach ( $rows as $row ) {
@@ -266,70 +202,53 @@ final class Activity_Query {
 			return 0;
 		}
 
-		[ $category_id, $column, $user_id ] = $values;
+		[ $from, $tables, $where, $args ] = $this->statement( $kind, $values );
 
-		$wpdb  = DB::wpdb();
-		$posts = Schema::table( 'posts' );
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
-		$count = match ( $kind ) {
-			'questions' => $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT COUNT(*) FROM %i AS p WHERE p.type = 'Q'
-						AND ( %d = 0 OR p.%i = %d ) AND ( %d = 0 OR p.user_id = %d )",
-					$posts,
-					$category_id,
-					$column,
-					$category_id,
-					$user_id,
-					$user_id
-				)
-			),
-			'answers'   => $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT COUNT(*) FROM %i AS p JOIN %i AS q ON q.id = p.parent_id WHERE p.type = 'A' AND q.type = 'Q'
-						AND ( %d = 0 OR p.%i = %d ) AND ( %d = 0 OR p.user_id = %d )",
-					$posts,
-					$posts,
-					$category_id,
-					$column,
-					$category_id,
-					$user_id,
-					$user_id
-				)
-			),
-			'comments'  => $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT COUNT(*) FROM %i AS p JOIN %i AS parent ON parent.id = p.parent_id JOIN %i AS q ON q.id = IF(parent.type = 'Q', parent.id, parent.parent_id) WHERE p.type = 'C' AND parent.type IN ('Q', 'A') AND q.type = 'Q'
-						AND ( %d = 0 OR p.%i = %d ) AND ( %d = 0 OR p.user_id = %d )",
-					$posts,
-					$posts,
-					$posts,
-					$category_id,
-					$column,
-					$category_id,
-					$user_id,
-					$user_id
-				)
-			),
-			default     => $wpdb->get_var(
-				$wpdb->prepare(
-					"SELECT COUNT(*) FROM %i AS p LEFT JOIN %i AS parent ON parent.id = p.parent_id JOIN %i AS q ON q.id = IF(p.type = 'Q', p.id, IF(parent.type = 'Q', parent.id, parent.parent_id)) WHERE p.updated IS NOT NULL AND p.type IN ('Q', 'A', 'C') AND (p.type = 'Q' OR parent.type IN ('Q', 'A')) AND q.type = 'Q'
-						AND ( %d = 0 OR p.%i = %d ) AND ( %d = 0 OR p.last_user_id = %d )",
-					$posts,
-					$posts,
-					$posts,
-					$category_id,
-					$column,
-					$category_id,
-					$user_id,
-					$user_id
-				)
-			),
-		};
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb = DB::wpdb();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- As in select().
+		$count = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $from WHERE q.type = %s$where", array_merge( $tables, array( 'Q' ), $args ) ) );
 
 		return (int) $count;
+	}
+
+	/**
+	 * Returns the parts of the statement of one kind of activity.
+	 *
+	 * The statement holds only the conditions that apply: a filter that is switched off inside the statement
+	 * keeps the database from reading the newest posts through their index (F-354). Each order is one an index
+	 * of the posts table ends with, so the first page costs the rows it shows.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @param string                           $kind   Kind of activity, see KINDS.
+	 * @param array{0: int, 1: string, 2: int} $values Category ID, its posts column and user ID, see filter_values().
+	 * @return array{0: literal-string, 1: string[], 2: literal-string, 3: array<int, int|string>, 4: literal-string} Tables with a placeholder
+	 *               for each, their names, further conditions with their values, and the order.
+	 */
+	private function statement( string $kind, array $values ): array {
+		[ $category_id, $column, $user_id ] = $values;
+
+		$posts                                    = Schema::table( 'posts' );
+		[ $from, $tables, $where, $order, $user ] = match ( $kind ) {
+			'questions' => array( '%i AS q', 1, '', 'q.created DESC, q.id DESC', 'q.user_id' ),
+			'answers'   => array( '%i AS p JOIN %i AS q ON q.id = p.parent_id', 2, " AND p.type = 'A'", 'p.created DESC, p.id DESC', 'p.user_id' ),
+			'comments'  => array( "%i AS p JOIN %i AS parent ON parent.id = p.parent_id JOIN %i AS q ON q.id = IF(parent.type = 'Q', parent.id, parent.parent_id)", 3, " AND p.type = 'C' AND parent.type IN ('Q', 'A')", 'p.created DESC, p.id DESC', 'p.user_id' ),
+			// The index of the time of the change goes on with the type and ends with the ID.
+			default     => array( "%i AS p LEFT JOIN %i AS parent ON parent.id = p.parent_id JOIN %i AS q ON q.id = IF(p.type = 'Q', p.id, IF(parent.type = 'Q', parent.id, parent.parent_id))", 3, " AND p.updated IS NOT NULL AND p.type IN ('Q', 'A', 'C') AND (p.type = 'Q' OR parent.type IN ('Q', 'A'))", 'p.updated DESC, p.type DESC, p.id DESC', 'p.last_user_id' ),
+		};
+
+		$args = array();
+		if ( 0 !== $category_id ) {
+			// A question is its own post; the other kinds carry the category of their question.
+			$where .= 'questions' === $kind ? ' AND q.%i = %d' : ' AND p.%i = %d';
+			array_push( $args, $column, $category_id );
+		}
+		if ( 0 !== $user_id ) {
+			$where .= " AND $user = %d";
+			$args[] = $user_id;
+		}
+
+		return array( $from, array_fill( 0, $tables, $posts ), $where, $args, $order );
 	}
 
 	/**
