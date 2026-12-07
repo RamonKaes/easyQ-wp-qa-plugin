@@ -198,6 +198,9 @@ function fill( int $q ): void {
 		$wpdb->query( $wpdb->prepare( 'ANALYZE TABLE %i', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Statistics of a custom table.
 	}
 	$wpdb->query( $wpdb->prepare( 'ANALYZE TABLE %i, %i', $wpdb->users, $wpdb->usermeta ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Statistics after the bulk insert.
+	// The number of users core keeps, which its scheduled event counts twice a day: from it core
+	// and the dashboard of easyQ know a site with many users (`wp_is_large_user_count()`).
+	wp_update_user_counts();
 	wp_cache_flush();
 
 	\WP_CLI::success( "Filled: $q questions, $a answers, $c comments, $u members, first member $first." );

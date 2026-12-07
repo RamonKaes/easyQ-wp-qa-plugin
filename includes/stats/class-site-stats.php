@@ -10,6 +10,7 @@ namespace EasyQ\Stats;
 
 use EasyQ\Database\DB;
 use EasyQ\Database\Schema;
+use EasyQ\Posts\Post;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -47,8 +48,11 @@ final class Site_Stats {
 	public static function users_who_posted(): int {
 		$wpdb = DB::wpdb();
 
+		// The points of a user count their visible questions, answers and comments; whoever wrote
+		// none of those is found among the few posts that are not shown. Reading the authors of
+		// the posts themselves reads every post of the site.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
-		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(DISTINCT user_id) FROM %i WHERE user_id IS NOT NULL', Schema::table( 'posts' ) ) );
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ( SELECT user_id FROM %i WHERE questions > 0 OR answers > 0 OR comments > 0 UNION SELECT user_id FROM %i WHERE type NOT IN (%s, %s, %s) AND user_id IS NOT NULL ) AS authors', Schema::table( 'userpoints' ), Schema::table( 'posts' ), Post::QUESTION, Post::ANSWER, Post::COMMENT ) );
 	}
 
 	/**
@@ -61,8 +65,10 @@ final class Site_Stats {
 	public static function users_who_voted(): int {
 		$wpdb = DB::wpdb();
 
+		// The points of a user count the votes they gave, on questions, answers and comments, up
+		// and down; reading the votes themselves reads every vote of the site.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
-		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(DISTINCT user_id) FROM %i WHERE vote <> 0', Schema::table( 'uservotes' ) ) );
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE question_upvotes > 0 OR question_downvotes > 0 OR answer_upvotes > 0 OR answer_downvotes > 0 OR comment_upvotes > 0 OR comment_downvotes > 0', Schema::table( 'userpoints' ) ) );
 	}
 
 	/**

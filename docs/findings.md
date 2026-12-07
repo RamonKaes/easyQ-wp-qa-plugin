@@ -37,7 +37,6 @@ with a reason.
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
 | F-358 | should | The search, the related questions of every question page and `GET /questions/similar` read 30,000 to 60,000 rows (0.4 to 1 s), and each search reads every user to match names. | C, A × Volume | Since 1.0.0 | As F-353. |
-| F-360 | should | The dashboard of easyQ counts who posted and who voted by reading both tables (1,080,000 rows, 1.9 s). | F × Volume | Since 1.0.0 | As F-353. |
 | F-361 | low | The users list reads every row of the points table for a page of thirty (40,000 rows with 20,000 members): the count, and an order the index cannot serve. | C, A × Volume | Since 1.0.0 | As F-353. |
 | F-362 | should | The search of the posts screen and of `GET /posts` reads every post: `title LIKE` and `content LIKE` over the whole table, 30 s on a site with 1,200,000 posts when the word is rare in one type of post. Core searches its posts the same way (`WP_Query::parse_search()`). The word index of the search covers visible posts only, and the moderators search hidden and waiting ones as well. | F, A × Volume | Since 1.0.0 | As F-353; it was the last part of F-356. |
 | F-363 | low | After each new post the next list of unanswered questions counts them again by reading every question (`Counts::UNANSWERED`, `UNSELECTED`, `UNUPVOTED`: 200,000 rows, once, then kept). Question2Answer counts them the same way after a post (`qa_db_unaqcount_update()`). | C × Volume | Since 1.0.0 | As F-353. |

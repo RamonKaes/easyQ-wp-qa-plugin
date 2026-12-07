@@ -11,8 +11,11 @@ use EasyQ\Actor;
 use EasyQ\Admin\Dashboard_Screen;
 use EasyQ\Admin\Tools_Screen;
 use EasyQ\Capabilities;
+use EasyQ\Database\Schema;
 use EasyQ\Posts\Post;
 use EasyQ\Services;
+use EasyQ\Settings\Options;
+use EasyQ\Stats\Site_Stats;
 use WP_REST_Request;
 
 /**
@@ -75,6 +78,59 @@ final class Dashboard_Tools_Screens_Test extends Test_Case {
 		$this->assertStringContainsString( '<tr><th scope="row">easyQ version</th><td>' . \EasyQ\VERSION . '</td></tr>', $html );
 		$this->assertMatchesRegularExpression( '/<th scope="row">Size of the Q&amp;A tables<\/th><td>\d/', $html );
 		$this->assertStringContainsString( 'site-health.php?tab=debug', $html );
+	}
+
+	public function test_the_dashboard_counts_who_posted_and_who_voted_without_reading_every_post_and_vote(): void {
+		global $wpdb;
+
+		// F-360: on a site with 1,200,000 posts and a million votes the dashboard read both tables to count their users.
+		$admin    = Actor::user( $this->administrator() );
+		$asker    = $this->user();
+		$question = $this->ask( $asker, 'A question two users vote on' );
+		$answer   = $this->answer( $this->user(), $question );
+		$comment  = $this->comment( $this->user(), $question, $answer );
+		// Hidden posts have an author as well.
+		Services::post_service()->set_question_status( $admin, $this->ask( $this->user(), 'A question that is hidden' ), Post::STATUS_HIDDEN );
+		// An author with a shown and a hidden post is one author, and a visitor is none, shown or hidden.
+		Services::post_service()->set_question_status( $admin, $this->ask( $asker, 'A second question of the asker, hidden' ), Post::STATUS_HIDDEN );
+		$this->ask( new Actor( null, null, '192.0.2.44' ), 'A question by a visitor' );
+		Services::post_service()->set_question_status( $admin, $this->ask( new Actor( null, null, '192.0.2.45' ), 'A hidden question by a visitor' ), Post::STATUS_HIDDEN );
+		Options::update( 'viewing', array( 'voting_on_cs' => true ) );
+		$up   = $this->user();
+		$down = $this->user();
+		$both = $this->user();
+		$this->assertTrue( Services::votes()->vote( $up, $question, 1 ) );
+		$this->assertTrue( Services::votes()->vote( $down, $answer, -1 ) );
+		$this->assertTrue( Services::votes()->vote( $both, $comment, 1 ) );
+		$this->assertTrue( Services::votes()->vote( $both, $question, -1 ) );
+		$this->assertTrue( Services::votes()->vote( $this->user(), $comment, -1 ) );
+		// A vote that was taken back and a flag are no votes.
+		$gone = $this->user();
+		$this->assertTrue( Services::votes()->vote( $gone, $question, 1 ) );
+		$this->assertTrue( Services::votes()->vote( $gone, $question, 0 ) );
+		$this->assertFalse( Services::votes()->flag( $this->user(), $answer, $question ), 'Flagged, and not hidden by its flags.' );
+
+		$log    = array();
+		$record = static function ( string $query ) use ( &$log ): string {
+			$log[] = $query;
+			return $query;
+		};
+		add_filter( 'query', $record );
+		$posted = Site_Stats::users_who_posted();
+		$voted  = Site_Stats::users_who_voted();
+		remove_filter( 'query', $record );
+
+		$this->assertSame( 4, $posted );
+		$this->assertSame( 4, $voted );
+		$this->assertCount( 2, $log );
+		$this->assertStringNotContainsString( 'DISTINCT', implode( ' ', $log ) );
+		$this->assertStringContainsString( "type NOT IN ('Q', 'A', 'C')", $log[0], 'Of the posts, only those that are not shown are read.' );
+		$this->assertStringNotContainsString( Schema::table( 'uservotes' ), $log[1] );
+		// The same as counting the rows themselves.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Fixed statements of this test.
+		$this->assertSame( (int) $wpdb->get_var( 'SELECT COUNT(DISTINCT user_id) FROM ' . Schema::table( 'posts' ) . ' WHERE user_id IS NOT NULL' ), $posted );
+		$this->assertSame( (int) $wpdb->get_var( 'SELECT COUNT(DISTINCT user_id) FROM ' . Schema::table( 'uservotes' ) . ' WHERE vote <> 0' ), $voted );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
 	}
 
 	public function test_the_dashboard_counts_users_only_where_core_does(): void {
