@@ -36,7 +36,6 @@ with a reason.
 
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
-| F-355 | should | The updates page of a member with many events answers 500 after 30 s. | C × Volume | Since 1.0.0 | As F-353. |
 | F-356 | should | The posts screen and `GET /posts` read the posts table two to four times per request (2,400,000 to 4,800,000 rows, 1 to 4.5 s): the count, the months of the filter and the list, which sorts every post; a search takes 40 s. | F, A × Volume | Since 1.0.0 | As F-353. |
 | F-357 | should | `GET /posts?per_page=100` runs 339 queries: more per post the longer the page. | A × Volume | Since 1.0.0 | As F-353. |
 | F-358 | should | The search, the related questions of every question page and `GET /questions/similar` read 30,000 to 60,000 rows (0.4 to 1 s), and each search reads every user to match names. | C, A × Volume | Since 1.0.0 | As F-353. |

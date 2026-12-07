@@ -88,6 +88,17 @@ final class Updates {
 	private const MAX_STORED = 50;
 
 	/**
+	 * Questions the updates page lists at most: as many as the longest page of a list.
+	 *
+	 * A stream holds fifty events, but a member reads one stream per popular favorite; without
+	 * a limit the page of a member with hundreds of them listed every question of all of them.
+	 *
+	 * @since 1.0.1
+	 * @var int
+	 */
+	public const MAX_SHOWN = 100;
+
+	/**
 	 * Option with the number of followers from which an entity uses its shared stream only,
 	 * as the Q2A option `max_copy_user_updates`.
 	 *
@@ -276,9 +287,11 @@ final class Updates {
 	}
 
 	/**
-	 * Lists the updates of a user, the latest per question.
+	 * Lists the updates of a user, the latest per question, newest first and no more
+	 * than `Updates::MAX_SHOWN`.
 	 *
 	 * @since 1.0.0
+	 * @since 1.0.1 Lists no more than `Updates::MAX_SHOWN` questions.
 	 *
 	 * @param int  $user_id   User ID.
 	 * @param bool $favorites Whether to include updates of favorites.
@@ -309,7 +322,8 @@ final class Updates {
 					JOIN %i AS p ON p.id = e.last_post_id AND ( p.type IN ('Q', 'A', 'C') OR e.entity_type = %s )
 					JOIN %i AS q ON q.id = e.question_id AND q.type IN ('Q', 'Q_HIDDEN')
 						AND ( q.selected_child_id = e.last_post_id OR NOT e.update_type <=> %s )
-					ORDER BY e.updated DESC, e.id DESC",
+					ORDER BY e.updated DESC, e.id DESC
+					LIMIT %d",
 					$events,
 					$user_id,
 					$favorites ? 1 : 0,
@@ -323,12 +337,14 @@ final class Updates {
 					$posts,
 					self::PERSONAL,
 					$posts,
-					Post::UPDATE_SELECTED
+					Post::UPDATE_SELECTED,
+					// A stream keeps this many events of one question.
+					self::MAX_SHOWN * self::MAX_PER_QUESTION
 				)
 			)
 		);
 
-		return self::latest_per_question( $rows );
+		return array_slice( self::latest_per_question( $rows ), 0, self::MAX_SHOWN );
 	}
 
 	/**

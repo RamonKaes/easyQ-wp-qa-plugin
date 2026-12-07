@@ -341,4 +341,59 @@ final class Updates_Test extends Test_Case {
 
 		$this->assertSame( 3, (int) get_option( Updates::THRESHOLD_OPTION ) );
 	}
+
+	public function test_the_list_ends_at_its_limit_however_many_streams_the_member_reads(): void {
+		global $wpdb;
+
+		// F-355: the page of a member who follows hundreds of popular tags listed every question of every stream and ran out of time.
+		$reader = $this->user();
+		$author = $this->user();
+		$total  = Updates::MAX_SHOWN + 5;
+		$newest = 0;
+		for ( $i = 1; $i <= $total; $i++ ) {
+			$newest = $this->ask( $author, "Question number $i of the streams" )->id;
+			// Three shared streams, as three tags with many followers have them; each within the fifty a stream keeps.
+			$entity = 1 + $i % 3;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Rows of this test.
+			$wpdb->insert(
+				Schema::table( 'sharedevents' ),
+				array(
+					'entity_type'  => 'T',
+					'entity_id'    => $entity,
+					'question_id'  => $newest,
+					'last_post_id' => $newest,
+					'last_user_id' => $author->user_id,
+					'updated'      => gmdate( 'Y-m-d H:i:s', time() - 1000 + $i ),
+				)
+			);
+		}
+		foreach ( array( 1, 2, 3 ) as $entity ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Rows of this test.
+			$wpdb->insert(
+				Schema::table( 'userfavorites' ),
+				array(
+					'user_id'        => $reader->user_id,
+					'entity_type'    => 'T',
+					'entity_id'      => $entity,
+					'no_user_events' => 1,
+				)
+			);
+		}
+
+		$log    = array();
+		$record = static function ( string $query ) use ( &$log ): string {
+			if ( str_contains( $query, Schema::table( 'sharedevents' ) ) ) {
+				$log[] = $query;
+			}
+			return $query;
+		};
+		add_filter( 'query', $record );
+		$items = $this->items( $reader );
+		remove_filter( 'query', $record );
+
+		$this->assertCount( Updates::MAX_SHOWN, $items );
+		$this->assertSame( $newest, $items[0]->question_id, 'The newest question comes first.' );
+		$this->assertCount( 1, $log );
+		$this->assertMatchesRegularExpression( '/ORDER BY e\.updated DESC, e\.id DESC\s+LIMIT ' . ( 5 * Updates::MAX_SHOWN ) . '$/', $log[0], 'The database ends the list, not PHP.' );
+	}
 }

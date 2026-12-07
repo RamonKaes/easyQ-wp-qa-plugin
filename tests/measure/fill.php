@@ -171,6 +171,11 @@ function fill( int $q ): void {
 	write( 'shared events: users', "INSERT INTO {p}sharedevents (entity_type, entity_id, question_id, last_post_id, last_user_id, updated) SELECT 'U', user_id, id, id, user_id, created FROM {p}posts WHERE type = 'Q'" );
 	write( 'shared events: tags', "INSERT INTO {p}sharedevents (entity_type, entity_id, question_id, last_post_id, last_user_id, updated) SELECT 'T', pt.word_id, p.id, p.id, p.user_id, p.created FROM {p}posttags AS pt JOIN {p}posts AS p ON p.id = pt.post_id WHERE p.type = 'Q'" );
 	write( 'user events', "INSERT INTO {p}userevents (user_id, entity_type, entity_id, question_id, last_post_id, update_type, last_user_id, updated) SELECT {$user( 1031 )}, '-', 0, p.id, p.id, NULL, p.user_id, p.created FROM seq_1_to_" . ( 2 * $q ) . " AS s JOIN {p}posts AS p ON p.id = 1 + (s.seq * 53) MOD $q" );
+	// The streams as the plugin keeps them: `Updates` stores fifty events per member and per entity,
+	// and an entity with ten followers tells them through its shared stream alone.
+	write( 'user events: the kept fifty', 'DELETE e FROM {p}userevents AS e JOIN (SELECT id, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY updated DESC, id DESC) AS n FROM {p}userevents) AS x ON x.id = e.id WHERE x.n > 50' );
+	write( 'shared events: the kept fifty', 'DELETE e FROM {p}sharedevents AS e JOIN (SELECT id, ROW_NUMBER() OVER (PARTITION BY entity_type, entity_id ORDER BY updated DESC, id DESC) AS n FROM {p}sharedevents) AS x ON x.id = e.id WHERE x.n > 50' );
+	write( 'favorites: shared streams', 'UPDATE {p}userfavorites AS f JOIN (SELECT entity_type, entity_id FROM {p}userfavorites GROUP BY entity_type, entity_id HAVING COUNT(*) >= 10) AS x ON x.entity_type = f.entity_type AND x.entity_id = f.entity_id SET f.no_user_events = 1' );
 	write( 'wall posts', "INSERT INTO {p}messages (type, from_user_id, to_user_id, content, created) SELECT 'public', {$user( 1033 )}, {$user( 1039 )}, CONCAT('Wall post ', s.seq), @now - INTERVAL s.seq * 600 SECOND FROM seq_1_to_" . intdiv( $q, 8 ) . ' AS s' );
 	write( 'private messages', "INSERT INTO {p}messages (type, from_user_id, to_user_id, content, created) SELECT 'private', {$user( 1049 )}, {$user( 1051 )}, CONCAT('Message ', s.seq), @now - INTERVAL s.seq * 600 SECOND FROM seq_1_to_" . intdiv( $q, 8 ) . ' AS s' );
 
