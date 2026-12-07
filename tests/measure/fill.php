@@ -162,6 +162,10 @@ function fill( int $q ): void {
 		WHERE u.ID >= $first"
 	);
 
+	// The count behind the list of a user's answers, with the statement of the upgrade that added it.
+	Services::points()->recount_answers_shown();
+	\WP_CLI::log( 'answers under shown questions' );
+
 	// Favorites, the streams of the updates page, and messages.
 	write( 'favorites: questions', "INSERT IGNORE INTO {p}userfavorites (user_id, entity_type, entity_id) SELECT {$user( 1009 )}, 'Q', 1 + (s.seq * 31) MOD $q FROM seq_1_to_" . ( 3 * $u ) . ' AS s' );
 	write( 'favorites: tags', "INSERT IGNORE INTO {p}userfavorites (user_id, entity_type, entity_id) SELECT {$user( 1013 )}, 'T', 1 + (s.seq * 31) MOD $t FROM seq_1_to_$u AS s" );

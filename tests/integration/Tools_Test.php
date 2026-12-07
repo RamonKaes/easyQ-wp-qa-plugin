@@ -355,4 +355,22 @@ final class Tools_Test extends Test_Case {
 		$this->assertContains( (int) $voter->user_id, $rows() );
 		$this->assertSame( $users, \EasyQ\Stats\Counts::get( \EasyQ\Stats\Counts::USERS_WITH_POINTS ) );
 	}
+
+	public function test_recalculating_points_counts_the_answers_under_shown_questions_again(): void {
+		global $wpdb;
+
+		// F-364: the kept count behind the list of a user's answers is rebuilt with the points.
+		$author   = $this->user();
+		$question = $this->ask( $this->user(), 'A question that stays' );
+		$hidden   = $this->ask( $this->user(), 'A question that is hidden' );
+		$this->answer( $author, $question );
+		$this->answer( $author, $hidden );
+		Services::post_service()->set_question_status( Actor::user( $this->administrator() ), $hidden, Post::STATUS_HIDDEN );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET answers_shown = 9', Schema::table( 'userpoints' ) ) );
+
+		$this->run_tool( 'recalc_points' );
+
+		$this->assertSame( 1, Services::points()->answers_shown( (int) $author->user_id ) );
+		$this->assertSame( array( '0', '1' ), $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT answers_shown FROM %i ORDER BY answers_shown', Schema::table( 'userpoints' ) ) ) );
+	}
 }

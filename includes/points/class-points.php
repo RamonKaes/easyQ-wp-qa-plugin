@@ -218,6 +218,17 @@ final class Points {
 	public const DOWNVOTES_RECEIVED = 'downvotes_received';
 
 	/**
+	 * Column: the answers of the user under a question that is shown, which is what the
+	 * list of their answers holds. A count, not a statistic of the points: it has no
+	 * multiplier, and a question that is hidden takes the answers under it out of it.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @var string
+	 */
+	public const ANSWERS_SHOWN = 'answers_shown';
+
+	/**
 	 * Settings that change how votes on each kind of post count, by the prefix of the vote points.
 	 *
 	 * @since 1.0.0
@@ -605,6 +616,47 @@ final class Points {
 	}
 
 	/**
+	 * Returns how many answers of a user stand under a question that is shown.
+	 *
+	 * The kept count of the list of a user's answers: counting them reads the question of every
+	 * answer, 44,000 rows for a member with 22,000 answers (F-364).
+	 *
+	 * @since 1.0.1
+	 *
+	 * @param int $user_id User ID.
+	 * @return int
+	 */
+	public function answers_shown( int $user_id ): int {
+		$wpdb = DB::wpdb();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT answers_shown FROM %i WHERE user_id = %d', Schema::table( 'userpoints' ), $user_id ) );
+	}
+
+	/**
+	 * Counts the answers under shown questions again for every user, in one statement.
+	 *
+	 * For the upgrade that adds the column: the tool that recalculates the points counts them
+	 * user by user.
+	 *
+	 * @since 1.0.1
+	 */
+	public function recount_answers_shown(): void {
+		$wpdb  = DB::wpdb();
+		$posts = Schema::table( 'posts' );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query(
+			$wpdb->prepare(
+				"UPDATE %i AS u LEFT JOIN (SELECT a.user_id, COUNT(*) AS total FROM %i AS a JOIN %i AS q ON q.id = a.parent_id WHERE a.type = 'A' AND q.type = 'Q' AND a.user_id IS NOT NULL GROUP BY a.user_id) AS x ON x.user_id = u.user_id SET u.answers_shown = COALESCE(x.total, 0)",
+				Schema::table( 'userpoints' ),
+				$posts,
+				$posts
+			)
+		);
+	}
+
+	/**
 	 * Returns the rank of a user by points.
 	 *
 	 * @since 1.0.0
@@ -744,6 +796,14 @@ final class Points {
 		return array(
 			self::QUESTIONS            => $count_posts( 'Q' ),
 			self::ANSWERS              => $count_posts( 'A' ),
+			self::ANSWERS_SHOWN        => static fn ( int $user_id ): ?string => $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT COUNT(*) FROM %i AS a JOIN %i AS q ON q.id = a.parent_id WHERE a.user_id = %d AND a.type = 'A' AND q.type = 'Q'",
+					$posts,
+					$posts,
+					$user_id
+				)
+			),
 			self::COMMENTS             => $count_posts( 'C' ),
 			self::SELECTIONS           => static fn ( int $user_id ): ?string => $wpdb->get_var(
 				$wpdb->prepare(

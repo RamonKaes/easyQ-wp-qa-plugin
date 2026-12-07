@@ -12,6 +12,7 @@ use EasyQ\Categories\Categories;
 use EasyQ\Database\DB;
 use EasyQ\Database\Row;
 use EasyQ\Database\Schema;
+use EasyQ\Services;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -103,7 +104,8 @@ final class Activity_Query {
 
 		return array(
 			'items' => $this->select( $kind, $filters, ( max( 1, $page ) - 1 ) * $per_page, $per_page ),
-			'total' => $this->count( $kind, $filters ),
+			// The answers of a user under shown questions are a count the points keep (F-364).
+			'total' => 'answers' === $kind ? Services::points()->answers_shown( $user_id ) : $this->count( $kind, $filters ),
 		);
 	}
 
@@ -196,7 +198,7 @@ final class Activity_Query {
 	 * @return int
 	 */
 	private function count( string $kind, array $filters ): int {
-		// Not reachable in part: by_user() is called for answers only today (Query_Resolver), so the other kinds and a missing filter do not occur.
+		// Not reachable today: by_user() is called for answers only (Query_Resolver), and their total is a count the points keep.
 		$values = $this->filter_values( $filters );
 		if ( null === $values ) {
 			return 0;

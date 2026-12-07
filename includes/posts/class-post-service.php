@@ -233,7 +233,7 @@ final class Post_Service {
 			}
 
 			$this->answers_changed( $question );
-			$this->points->update( $actor->user_id, array( Points::ANSWERS ) );
+			$this->points->update( $actor->user_id, array( Points::ANSWERS, Points::ANSWERS_SHOWN ) );
 		}
 
 		Events::dispatch(
@@ -382,6 +382,7 @@ final class Post_Service {
 			$this->question_counts_changed( $question );
 			Counts::invalidate( Counts::QUEUED, Counts::FLAGGED );
 			$this->points->update( $question->user_id, array( Points::QUESTIONS, Points::SELECTIONS ) );
+			$this->answers_shown_changed( $question );
 		} elseif ( Post::QUESTION === $updated->type ) {
 			$this->search->index( $updated, $question->id, $question->category_id );
 			if ( $tags_changed ) {
@@ -455,7 +456,7 @@ final class Post_Service {
 
 			$this->answers_changed( $question );
 			Counts::invalidate( Counts::QUEUED, Counts::FLAGGED );
-			$this->points->update( $answer->user_id, array( Points::ANSWERS, Points::ANSWERS_SELECTED ) );
+			$this->points->update( $answer->user_id, array( Points::ANSWERS, Points::ANSWERS_SHOWN, Points::ANSWERS_SELECTED ) );
 		} elseif ( Post::ANSWER === $updated->type && Post::QUESTION === $question->type ) {
 			$this->search->index( $updated, $question->id, $answer->category_id );
 		}
@@ -586,6 +587,7 @@ final class Post_Service {
 		$this->question_counts_changed( $question );
 		Counts::invalidate( Counts::QUEUED, Counts::FLAGGED );
 		$this->points->update( $question->user_id, array( Points::QUESTIONS, Points::SELECTIONS ) );
+		$this->answers_shown_changed( $question );
 
 		$updated = $this->reread( $question->id );
 		if ( null === $updated ) {
@@ -649,7 +651,7 @@ final class Post_Service {
 
 		$this->answers_changed( $question );
 		Counts::invalidate( Counts::QUEUED, Counts::FLAGGED );
-		$this->points->update( $answer->user_id, array( Points::ANSWERS, Points::ANSWERS_SELECTED ) );
+		$this->points->update( $answer->user_id, array( Points::ANSWERS, Points::ANSWERS_SHOWN, Points::ANSWERS_SELECTED ) );
 
 		$updated = $this->reread( $answer->id );
 		if ( null === $updated ) {
@@ -1202,7 +1204,7 @@ final class Post_Service {
 		$this->answers_changed( $question );
 		Counts::invalidate( Counts::COMMENTS, Counts::QUEUED, Counts::FLAGGED );
 
-		$this->points->update( $answer->user_id, array( Points::ANSWERS, Points::ANSWERS_SELECTED, Points::COMMENTS, Points::ANSWER_VOTE_POINTS, Points::COMMENT_VOTE_POINTS ) );
+		$this->points->update( $answer->user_id, array( Points::ANSWERS, Points::ANSWERS_SHOWN, Points::ANSWERS_SELECTED, Points::COMMENTS, Points::ANSWER_VOTE_POINTS, Points::COMMENT_VOTE_POINTS ) );
 		foreach ( $this->voters( $answer->id ) as $voter_id => $vote ) {
 			$this->points->update(
 				$voter_id,
@@ -1283,7 +1285,7 @@ final class Post_Service {
 			// A selected answer of the claimer on their own question no longer counts, as the
 			// points count answers selected by others only.
 			'q'     => array( Points::QUESTIONS, Points::SELECTIONS, Points::ANSWERS_SELECTED, Points::QUESTION_VOTE_POINTS, Points::QUESTION_UPVOTES, Points::QUESTION_DOWNVOTES, Points::UPVOTES_RECEIVED, Points::DOWNVOTES_RECEIVED ),
-			'a'     => array( Points::ANSWERS, Points::ANSWERS_SELECTED, Points::ANSWER_VOTE_POINTS, Points::ANSWER_UPVOTES, Points::ANSWER_DOWNVOTES, Points::UPVOTES_RECEIVED, Points::DOWNVOTES_RECEIVED ),
+			'a'     => array( Points::ANSWERS, Points::ANSWERS_SHOWN, Points::ANSWERS_SELECTED, Points::ANSWER_VOTE_POINTS, Points::ANSWER_UPVOTES, Points::ANSWER_DOWNVOTES, Points::UPVOTES_RECEIVED, Points::DOWNVOTES_RECEIVED ),
 			default => array( Points::COMMENTS, Points::COMMENT_VOTE_POINTS, Points::COMMENT_UPVOTES, Points::COMMENT_DOWNVOTES, Points::UPVOTES_RECEIVED, Points::DOWNVOTES_RECEIVED ),
 		};
 
@@ -1428,6 +1430,24 @@ final class Post_Service {
 	private function question_counts_changed( Post $question ): void {
 		$this->categories->recount( $this->posts->category_ids_of( $question->id ) );
 		Counts::invalidate( ...Counts::QUESTION_COUNTS );
+	}
+
+	/**
+	 * Counts again, for the authors of the answers of a question, how many of their answers
+	 * stand under a shown question, after the question was shown, hidden or queued.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @param Post $question Question.
+	 */
+	private function answers_shown_changed( Post $question ): void {
+		$wpdb = DB::wpdb();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$authors = DB::int_col( $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT user_id FROM %i WHERE parent_id = %d AND type = 'A' AND user_id IS NOT NULL", Schema::table( 'posts' ), $question->id ) ) );
+		foreach ( $authors as $author_id ) {
+			$this->points->update( $author_id, array( Points::ANSWERS_SHOWN ) );
+		}
 	}
 
 	/**

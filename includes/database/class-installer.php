@@ -28,7 +28,7 @@ final class Installer {
 	 *
 	 * @var int
 	 */
-	public const DB_VERSION = 2;
+	public const DB_VERSION = 3;
 
 	/**
 	 * Option that stores the installed schema version of a site.
@@ -200,7 +200,8 @@ final class Installer {
 				return;
 			}
 
-			$first = 0 === self::stored_version();
+			$stored = self::stored_version();
+			$first  = 0 === $stored;
 			// Noted before the tables are created, so that tables of a failed install are known as well.
 			self::remember_site( get_current_blog_id() );
 			if ( $first ) {
@@ -219,6 +220,10 @@ final class Installer {
 			}
 
 			Options::install();
+			if ( ! $first && $stored < 3 ) {
+				// Version 3 added the count of the answers under shown questions (F-364).
+				\EasyQ\Services::points()->recount_answers_shown();
+			}
 			// The default field comes with the first install only; an upgrade keeps the owner's choice.
 			if ( $first ) {
 				( new User_Fields() )->install_defaults();

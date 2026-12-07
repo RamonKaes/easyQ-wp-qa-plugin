@@ -7,9 +7,12 @@
 
 namespace EasyQ\Tests\Integration;
 
+use EasyQ\Actor;
 use EasyQ\Database\DB;
+use EasyQ\Database\Installer;
 use EasyQ\Database\Schema;
 use EasyQ\Points\Points;
+use EasyQ\Posts\Post;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
 use EasyQ\Stats\Counts;
@@ -159,5 +162,108 @@ final class Points_Test extends Test_Case {
 		// Base 100, question 2 × 10, three answers 4 × 10: the total of both requests.
 		$this->assertSame( 240, (int) $row->points );
 		$this->assertSame( 240, Services::points()->get( $user_id ) );
+	}
+
+	public function test_the_kept_count_of_a_users_answers_under_shown_questions_is_right_after_every_event(): void {
+		global $wpdb;
+
+		// F-364: the list of a user's answers counted them by reading the question of each.
+		$posts   = Schema::table( 'posts' );
+		$points  = Schema::table( 'userpoints' );
+		$service = Services::post_service();
+		$admin   = Actor::user( $this->administrator() );
+		$author  = $this->user();
+		$other   = $this->user();
+		$id      = (int) $author->user_id;
+		$holds   = function ( int $expected, string $after ) use ( $wpdb, $posts, $points, $id ): void {
+			// Every user, against a count from the posts.
+			foreach ( $wpdb->get_results( $wpdb->prepare( 'SELECT user_id, answers_shown FROM %i', $points ) ) as $row ) {
+				$counted = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i AS a JOIN %i AS q ON q.id = a.parent_id WHERE a.user_id = %d AND a.type = 'A' AND q.type = 'Q'", $posts, $posts, $row->user_id ) );
+				$this->assertSame( $counted, $row->answers_shown, "User {$row->user_id} after: $after" );
+			}
+			$this->assertSame( $expected, Services::points()->answers_shown( $id ), $after );
+			$this->assertSame( $expected, Services::activity_query()->by_user( 'answers', $id, 1, 10 )['total'], $after );
+		};
+
+		$first  = $this->ask( $this->user(), 'The first question with answers' );
+		$second = $this->ask( $this->user(), 'The second question with answers' );
+		$third  = $this->ask( $this->user(), 'The third question with answers' );
+		$one    = $this->answer( $author, $first );
+		$this->answer( $other, $first );
+		$two   = $this->answer( $author, $second );
+		$three = $this->answer( $author, $third );
+		$holds( 3, 'three answers' );
+
+		$service->set_answer_status( $admin, $one, $first, Post::STATUS_HIDDEN );
+		$holds( 2, 'an answer hidden' );
+		$service->set_answer_status( $admin, $this->post( $one->id ), $first, Post::STATUS_NORMAL );
+		$holds( 3, 'the answer shown again' );
+
+		// The question hidden: the answers under it stay answers, and leave the lists of both authors.
+		$service->set_question_status( $admin, $first, Post::STATUS_HIDDEN );
+		$holds( 2, 'a question hidden' );
+		$this->assertSame( 0, Services::points()->answers_shown( (int) $other->user_id ) );
+		$this->assertSame( 3, Services::points()->stats( $id )[ Points::ANSWERS ], 'The points still count the answer.' );
+		$service->set_question_status( $admin, $this->post( $first->id ), Post::STATUS_NORMAL );
+		$holds( 3, 'the question shown again' );
+		$this->assertSame( 1, Services::points()->answers_shown( (int) $other->user_id ) );
+
+		// The question back in moderation after an edit, and approved.
+		$this->assertTrue( $service->edit_question( $admin, $this->post( $second->id ), 'The second question, edited', 'Edited text.', '', array(), null, null, true ) );
+		$this->assertSame( 'Q_QUEUED', $this->post( $second->id )->type );
+		$holds( 2, 'a question queued again' );
+		$service->set_question_status( $admin, $this->post( $second->id ), Post::STATUS_NORMAL );
+		$holds( 3, 'the question approved' );
+
+		// An answer back in moderation after an edit, and approved.
+		$this->assertTrue( $service->edit_answer( $admin, $this->post( $one->id ), $first, 'The answer, edited.', '', null, null, true ) );
+		$this->assertSame( 'A_QUEUED', $this->post( $one->id )->type );
+		$holds( 2, 'an answer queued again' );
+		$service->set_answer_status( $admin, $this->post( $one->id ), $first, Post::STATUS_NORMAL );
+		$holds( 3, 'the answer approved' );
+
+		// An answer becomes a comment, and an answer is deleted.
+		$this->assertTrue( $service->answer_to_comment( $admin, $this->post( $two->id ), $this->post( $second->id ), $second->id, 'Now a comment.', '', null ) );
+		$holds( 2, 'an answer made a comment' );
+		$service->set_answer_status( $admin, $this->post( $three->id ), $third, Post::STATUS_HIDDEN );
+		$this->assertTrue( $service->delete_answer( $admin, $this->post( $three->id ), $third ) );
+		$holds( 1, 'an answer deleted' );
+
+		// The answer of a visitor, claimed.
+		$guests = $this->post( $service->create_answer( new Actor( null, 4712, '192.0.2.10' ), $third, 'An anonymous answer to claim.', '', null, 'Guest' ) );
+		$service->claim( $author, $guests );
+		$holds( 2, 'an answer claimed' );
+
+		// The list is counted without reading the questions.
+		$log    = array();
+		$record = static function ( string $query ) use ( &$log ): string {
+			if ( str_starts_with( $query, 'SELECT COUNT(*)' ) ) {
+				$log[] = $query;
+			}
+			return $query;
+		};
+		add_filter( 'query', $record );
+		Services::activity_query()->by_user( 'answers', $id, 1, 10 );
+		remove_filter( 'query', $record );
+		$this->assertSame( array(), $log );
+
+		// Counted again for every user at once, as the upgrade to the schema with the column does: with a
+		// hidden question, the answers under which do not count.
+		$service->set_question_status( $admin, $this->post( $first->id ), Post::STATUS_HIDDEN );
+		$holds( 1, 'a question hidden before the upgrade' );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET answers_shown = 77', $points ) );
+		update_option( Installer::DB_VERSION_OPTION, 2 );
+		Installer::install_site();
+		$this->assertSame( Installer::DB_VERSION, Installer::installed_version() );
+		$holds( 1, 'the upgrade' );
+		$this->assertSame( 0, Services::points()->answers_shown( (int) $this->user()->user_id ), 'Nothing for who has no row.' );
+
+		// Not again by an install that is no upgrade from before the column.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET answers_shown = 77 WHERE user_id = %d', $points, $id ) );
+		update_option( Installer::DB_VERSION_OPTION, 3 );
+		Installer::install_site();
+		$this->assertSame( 77, Services::points()->answers_shown( $id ) );
+		Services::points()->update_all( $id );
+		$holds( 1, 'all statistics of the user counted again' );
 	}
 }

@@ -26,7 +26,7 @@ schema. Site Health reports tables that are missing or out of date.
 | `easyq_contentwords` | Which words are in the text of which post |
 | `easyq_tagwords` | Which words are in the tags of which question |
 | `easyq_uservotes` | Votes and flags of users on posts |
-| `easyq_userpoints` | Points and statistics of each user who took part |
+| `easyq_userpoints` | Points and statistics of each user who took part, and the number of their answers under shown questions, which the list of a user's answers shows as its total |
 | `easyq_userlevels` | Levels of users in categories |
 | `easyq_userfields` | The fields of the user profiles |
 | `easyq_userfavorites` | Favorite questions, users, tags and categories |

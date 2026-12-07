@@ -229,6 +229,7 @@ comment_vote_points int(11) NOT NULL default '0',
 upvotes_received int(11) NOT NULL default '0',
 downvotes_received int(11) NOT NULL default '0',
 bonus int(11) NOT NULL default '0',
+answers_shown mediumint(9) NOT NULL default '0',
 PRIMARY KEY  (user_id),
 KEY points (points)",
 

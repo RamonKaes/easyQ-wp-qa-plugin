@@ -304,7 +304,8 @@ final class Activity_Query_Test extends Test_Case {
 		}
 		remove_filter( 'query', $record );
 
-		$this->assertCount( count( Activity_Query::KINDS ) * count( $filters ) + 6, $log );
+		// Each kind of a user's posts is read and counted, but for the answers, whose total the points keep (F-364).
+		$this->assertCount( count( Activity_Query::KINDS ) * count( $filters ) + 5, $log );
 		$orders = array();
 		foreach ( $log as $statement ) {
 			$this->assertStringNotContainsString( '= 0 OR', $statement, 'A filter that is switched off inside the statement hides the index.' );
