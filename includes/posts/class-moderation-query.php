@@ -239,8 +239,9 @@ final class Moderation_Query {
 			$month   = gmdate( 'Y-m-d H:i:s', (int) strtotime( $month . ' UTC -1 month' ) );
 		}
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter -- One fixed statement per month with a placeholder for every value; custom tables without a WordPress API.
-		$months = $wpdb->get_col( $wpdb->prepare( implode( ' UNION ALL ', $looks ), $args ) );
+		$union = implode( ' UNION ALL ', $looks );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, PluginCheck.Security.DirectDB.UnescapedDBParameter -- One fixed statement per month with a placeholder for every value; custom tables without a WordPress API.
+		$months = $wpdb->get_col( $wpdb->prepare( "SELECT month FROM ( $union ) AS months ORDER BY month DESC", $args ) );
 
 		return array_values( array_filter( $months, static fn ( mixed $month ): bool => is_string( $month ) ) );
 	}
