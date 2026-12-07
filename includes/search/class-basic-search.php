@@ -265,6 +265,71 @@ final class Basic_Search implements Search_Provider {
 	}
 
 	/**
+	 * Finds the questions most related to a question.
+	 *
+	 * Ported from `qa_db_related_qs_selectspec()` in Question2Answer `qa-include/db/selects.php`:
+	 * a question scores for each word its title shares with the title of the given question,
+	 * twice for each shared tag, and for being in the same category, each by the rarity of
+	 * what is shared. Words, tags and categories of `IGNORED_WORDS_FREQUENCY` questions or more
+	 * say nothing and are left out, which also bounds what the statement reads.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @param int $question_id Question ID.
+	 * @param int $count       Maximum number of results.
+	 * @return Search_Result[] Results ordered by relevance, without the question itself.
+	 */
+	public function related( int $question_id, int $count ): array {
+		$wpdb  = DB::wpdb();
+		$words = Schema::table( 'words' );
+		$posts = Schema::table( 'posts' );
+		$limit = self::IGNORED_WORDS_FREQUENCY;
+
+		$rows = DB::rows(
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT x.question_id, SUM(x.score) + LOG(x.question_id) / 1000000 AS score FROM (
+						(SELECT t.post_id AS question_id, LOG(%d / w.title_count) AS score FROM %i AS t JOIN %i AS w ON t.word_id = w.id JOIN %i AS source ON t.word_id = source.word_id WHERE source.post_id = %d AND w.title_count < %d)
+						UNION ALL (SELECT t.post_id AS question_id, 2 * LOG(%d / w.tag_count) AS score FROM %i AS t JOIN %i AS w ON t.word_id = w.id JOIN %i AS source ON t.word_id = source.word_id WHERE source.post_id = %d AND w.tag_count < %d)
+						UNION ALL (SELECT p.id AS question_id, LOG(%d / c.question_count) AS score FROM %i AS p JOIN %i AS c ON p.category_id = c.id AND p.type = 'Q' WHERE c.id = (SELECT category_id FROM %i WHERE id = %d) AND c.question_count < %d)
+					) AS x WHERE x.question_id != %d GROUP BY x.question_id ORDER BY score DESC LIMIT %d",
+					array(
+						$limit,
+						Schema::table( 'titlewords' ),
+						$words,
+						Schema::table( 'titlewords' ),
+						$question_id,
+						$limit,
+						$limit,
+						Schema::table( 'posttags' ),
+						$words,
+						Schema::table( 'posttags' ),
+						$question_id,
+						$limit,
+						$limit,
+						$posts,
+						Schema::table( 'categories' ),
+						$posts,
+						$question_id,
+						$limit,
+						$question_id,
+						max( 0, $count ),
+					)
+				)
+			)
+		);
+
+		$results = array();
+		foreach ( $rows as $row ) {
+			$id        = Row::int( $row, 'question_id' );
+			$results[] = new Search_Result( $id, (float) Row::nullable_float( $row, 'score' ), 'Q', $id );
+		}
+
+		return $results;
+	}
+
+	/**
 	 * Splits text into lowercase index words of limited length.
 	 *
 	 * @since 1.0.0
@@ -375,12 +440,17 @@ final class Basic_Search implements Search_Provider {
 	}
 
 	/**
-	 * Finds users whose public name matches query words or the whole query.
+	 * Finds users whose public name is a query word or the whole query.
+	 *
+	 * The public name is `user_nicename`, the name in the address of a profile, as in the
+	 * WordPress integration of Question2Answer (`qa_get_userids_from_public()` in
+	 * `qa-include/util/external-users-wp.php`). Core indexes that column; the display name has
+	 * no index, and matching it read every user for every search (F-358).
 	 *
 	 * @since 1.0.0
 	 *
 	 * @param string[] $words Query words.
-	 * @param string   $query Whole query, for names with spaces.
+	 * @param string   $query Whole query, for names the words do not spell.
 	 * @return int[] User IDs.
 	 */
 	private function author_ids( array $words, string $query ): array {
@@ -395,8 +465,8 @@ final class Basic_Search implements Search_Provider {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
 			$wpdb->get_col(
 				$wpdb->prepare(
-					'SELECT ID FROM %i WHERE display_name IN (' . implode( ',', array_fill( 0, count( $names ), '%s' ) ) . ') OR user_nicename IN (' . implode( ',', array_fill( 0, count( $names ), '%s' ) ) . ')',
-					array_merge( array( $wpdb->users ), $names, $names )
+					'SELECT ID FROM %i WHERE user_nicename IN (' . implode( ',', array_fill( 0, count( $names ), '%s' ) ) . ')',
+					array_merge( array( $wpdb->users ), $names )
 				)
 			)
 		);

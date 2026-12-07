@@ -922,6 +922,13 @@ final class Blocks_Test extends Test_Case {
 
 		$this->assertStringContainsString( (string) $related->title, $html );
 		$this->assertSame( 1, substr_count( $html, (string) $question->title ) === 0 ? 1 : 0 );
+
+		// As many as the block says, the most related first: the second question shares the tag only.
+		$this->ask( $this->user(), 'Something about tusks', 'x', array( 'walrus' ) );
+		$this->assertSame( 2, substr_count( $this->render( '<!-- wp:easyq/question --><!-- wp:easyq/related-questions /--><!-- /wp:easyq/question -->', new Route( 'question', $question ) ), '<li>' ) );
+		$html = $this->render( '<!-- wp:easyq/question --><!-- wp:easyq/related-questions {"count":1} /--><!-- /wp:easyq/question -->', new Route( 'question', $question ) );
+		$this->assertSame( 1, substr_count( $html, '<li>' ) );
+		$this->assertStringContainsString( (string) $related->title, $html );
 	}
 
 	public function test_the_bindings_give_the_excerpt_of_a_post_and_the_address_of_a_user(): void {

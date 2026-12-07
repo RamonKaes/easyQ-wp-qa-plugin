@@ -251,6 +251,14 @@ A search engine. Every registered provider is informed when posts are indexed,
 removed or moved; the provider selected in the settings answers searches. See
 `includes/search/interface-search-provider.php`.
 
+The built-in search finds questions by the words of titles, texts and tags, and by
+the public name of their author: the `user_nicename` in the address of a profile, as
+the WordPress integration of Question2Answer does, not the display name. The related
+questions of a question page are not a search. They are read from the index of the
+built-in search by the words of the title, the tags and the category
+(`Services::search()->related()`), whichever provider answers the searches, as
+Question2Answer asks no search module for them.
+
 ## Services
 
 Extensions can use the plugin services through `EasyQ\Services`, for example:

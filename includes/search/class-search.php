@@ -199,9 +199,41 @@ final class Search {
 	 */
 	public function search( string $query, int $start, int $count, ?int $user_id = null ): array {
 		// A provider of another plugin may return anything; only results count.
-		$results = array_values( array_filter( (array) $this->provider()->search( $query, $start, $count, $user_id ), static fn ( mixed $result ): bool => $result instanceof Search_Result ) );
-		$posts   = Services::posts()->find_many( array_map( static fn ( Search_Result $result ): int => $result->question_id, $results ) );
-		$viewer  = new Actor( $user_id );
+		return $this->shown( array_values( array_filter( (array) $this->provider()->search( $query, $start, $count, $user_id ), static fn ( mixed $result ): bool => $result instanceof Search_Result ) ), $user_id );
+	}
+
+	/**
+	 * Finds the questions most related to a question, and keeps those the user may see.
+	 *
+	 * The index of the built-in search answers, whichever provider answers the searches: in
+	 * Question2Answer the related questions are a query of its own on the word index
+	 * (`qa_db_related_qs_selectspec()`), not a search, and no search module is asked for them.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @param int      $question_id Question ID.
+	 * @param int      $count       Maximum number of results.
+	 * @param int|null $user_id     User viewing, or null for visitors.
+	 * @return Search_Result[]
+	 */
+	public function related( int $question_id, int $count, ?int $user_id = null ): array {
+		$basic = $this->providers()['basic'];
+
+		return $basic instanceof Basic_Search ? $this->shown( $basic->related( $question_id, $count ), $user_id ) : array();
+	}
+
+	/**
+	 * Keeps the results that are questions the user may see.
+	 *
+	 * @since 1.0.1
+	 *
+	 * @param Search_Result[] $results Results.
+	 * @param int|null        $user_id User viewing, or null for visitors.
+	 * @return Search_Result[]
+	 */
+	private function shown( array $results, ?int $user_id ): array {
+		$posts  = Services::posts()->find_many( array_map( static fn ( Search_Result $result ): int => $result->question_id, $results ) );
+		$viewer = new Actor( $user_id );
 		// The rules of each post read the votes of the user; they are loaded at once, as the lists do.
 		if ( null !== $user_id ) {
 			Services::votes()->prime( array_keys( $posts ), $user_id );

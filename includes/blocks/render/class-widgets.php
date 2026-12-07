@@ -425,7 +425,8 @@ final class Widgets {
 	}
 
 	/**
-	 * Renders questions similar to the current question.
+	 * Renders the questions most related to the current question: by the words of the title,
+	 * the tags and the category, as the widget of Question2Answer (`qa-widget-related-qs.php`).
 	 *
 	 * @since 1.0.0
 	 *
@@ -443,10 +444,10 @@ final class Widgets {
 		$count     = Number::clamp( $attributes['count'] ?? null, 5, 1 );
 		$min_score = Search::min_score( Options::get_int( 'viewing', 'match_related_qs' ) );
 		$results   = array_filter(
-			Services::search()->search( (string) $question->title . ' ' . implode( ' ', $question->tag_list() ), 0, $count + 1, Block_Context::viewer()->user_id ),
+			Services::search()->related( $question->id, $count, Block_Context::viewer()->user_id ),
 			static fn ( $result ): bool => $result->score >= $min_score
 		);
-		$ids       = array_slice( array_values( array_diff( array_map( static fn ( $result ): int => $result->question_id, $results ), array( $question->id ) ) ), 0, $count );
+		$ids       = array_map( static fn ( $result ): int => $result->question_id, array_values( $results ) );
 		if ( array() === $ids ) {
 			return '';
 		}

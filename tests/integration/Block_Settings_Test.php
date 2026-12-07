@@ -11,11 +11,9 @@ use EasyQ\Blocks\Block_Context;
 use EasyQ\Blocks\Lists;
 use EasyQ\Blocks\Render\Forms;
 use EasyQ\Blocks\Render\Query_Resolver;
+use EasyQ\Database\Schema;
 use EasyQ\Frontend\Route;
 use EasyQ\Posts\Post;
-use EasyQ\Search\Indexed_Post;
-use EasyQ\Search\Search_Provider;
-use EasyQ\Search\Search_Result;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
 use WP_Block;
@@ -442,50 +440,16 @@ final class Block_Settings_Test extends Test_Case {
 	}
 
 	public function test_related_questions_must_match_as_closely_as_the_setting_says(): void {
-		$question = $this->ask( $this->user(), 'Feeding the walrus module' );
-		$close    = $this->ask( $this->user(), 'A closely related question' );
-		$loose    = $this->ask( $this->user(), 'A loosely related question' );
+		global $wpdb;
 
-		// A search provider with fixed scores, as the scores of the built-in search depend on all posts.
-		$provider = new class( array(
-			$close->id => 7.0,
-			$loose->id => 3.0,
-		) ) implements Search_Provider {
-			/**
-			 * @param array<int, float> $scores Scores by question ID.
-			 */
-			public function __construct( private readonly array $scores ) {
-			}
-
-			public function id(): string {
-				return 'fixed';
-			}
-
-			public function label(): string {
-				return 'Fixed';
-			}
-
-			public function index_post( Indexed_Post $post ): void {
-			}
-
-			public function unindex_post( int $post_id ): void {
-			}
-
-			public function move_post( int $post_id, ?int $category_id ): void {
-			}
-
-			public function search( string $query, int $start, int $count, ?int $user_id ): array {
-				$results = array();
-				foreach ( $this->scores as $id => $score ) {
-					$results[] = new Search_Result( $id, $score, 'Q', $id );
-				}
-
-				return $results;
-			}
-		};
-		add_filter( 'easyq_search_providers', static fn ( array $providers ): array => array_merge( $providers, array( $provider ) ) );
-		Services::reset();
-		Options::update( 'lists', array( 'search_provider' => 'fixed' ) );
+		$question = $this->ask( $this->user(), 'Feeding the walrus module', 'x', array() );
+		$this->ask( $this->user(), 'A closely related question about a walrus', 'x', array() );
+		$this->ask( $this->user(), 'A loosely related question about a module', 'x', array() );
+		// The score of a shared word is the logarithm of 10,000 over the titles that have it: the counts of the
+		// index are set to what a larger site would hold, 6.2 for the close question and 2.3 for the loose one.
+		$words = Schema::table( 'words' );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET title_count = 20 WHERE word = %s', $words, 'walrus' ) );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET title_count = 1000 WHERE word = %s', $words, 'module' ) );
 		Block_Context::router()->set_current( new Route( 'question', $question ) );
 		$related = static fn (): string => do_blocks( '<!-- wp:easyq/question --><!-- wp:easyq/related-questions /--><!-- /wp:easyq/question -->' );
 
