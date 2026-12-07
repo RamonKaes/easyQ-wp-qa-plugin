@@ -18,6 +18,7 @@ namespace EasyQ\Tests\Measure;
 
 use EasyQ\Services;
 use EasyQ\Settings\Options;
+use EasyQ\Stats\Counts;
 
 if ( ! defined( 'WP_CLI' ) || ! WP_CLI ) {
 	exit( 1 );
@@ -205,6 +206,15 @@ function fill( int $q ): void {
 	// The number of users core keeps, which its scheduled event counts twice a day: from it core
 	// and the dashboard of easyQ know a site with many users (`wp_is_large_user_count()`).
 	wp_update_user_counts();
+	// The counts the plugin keeps, as a site that has run for a while has them stored. Without
+	// them the first request that needs one pays its count, and which request that is depends on
+	// the order of the run. The count after each new post is F-363 in the ledger of
+	// `docs/findings.md`, measured there on its own.
+	foreach ( ( new \ReflectionClass( Counts::class ) )->getConstants() as $name => $count ) {
+		if ( is_string( $count ) && 'OPTION' !== $name ) {
+			Counts::get( $count );
+		}
+	}
 	wp_cache_flush();
 
 	\WP_CLI::success( "Filled: $q questions, $a answers, $c comments, $u members, first member $first." );

@@ -13,6 +13,13 @@ new site of a network where easyQ is active for the network, and on the first
 request after an update; the option `easyq_db_version` holds the version of the
 schema. Site Health reports tables that are missing or out of date.
 
+Every index of `easyq_posts` begins with the column a query narrows first, and none
+is the start of another (`Schema_Test`). The count and the list of questions without
+a selected answer read `type_selected_child_id`, which also holds `closed_by_id`, so
+the count reads the index alone: answers and comments have no selected answer either,
+so the index `selected_child_id` would read every post (F-371; it stays for the
+selected answers of a user).
+
 | Table | Content |
 | --- | --- |
 | `easyq_posts` | Questions, answers and comments with their state, counts, votes and hotness; notes with the reason a question was closed |

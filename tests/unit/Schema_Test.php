@@ -115,6 +115,35 @@ final class Schema_Test extends TestCase {
 	}
 
 	/**
+	 * No index is the start of another (F-371): the longer one serves every query of the shorter,
+	 * and each index costs every write to the table.
+	 *
+	 * @dataProvider provide_definitions
+	 *
+	 * @param string $sql CREATE TABLE statement.
+	 */
+	public function test_no_index_is_the_start_of_another( string $sql ): void {
+		$keys = array();
+		foreach ( $this->body_lines( $sql ) as $line ) {
+			if ( 1 !== preg_match( '/^(PRIMARY KEY|(?:UNIQUE )?KEY [a-z0-9_]+) +\((.+)\)$/', $line, $match ) ) {
+				continue;
+			}
+			$keys[ $match[1] ] = array_map( static fn ( string $column ): string => (string) preg_replace( '/\(\d+\)$/', '', $column ), explode( ',', $match[2] ) );
+		}
+
+		$prefixes = array();
+		foreach ( $keys as $name => $columns ) {
+			foreach ( $keys as $other => $longer ) {
+				if ( $name !== $other && count( $columns ) <= count( $longer ) && array_slice( $longer, 0, count( $columns ) ) === $columns ) {
+					$prefixes[] = "$name is the start of $other";
+				}
+			}
+		}
+
+		$this->assertSame( array(), $prefixes );
+	}
+
+	/**
 	 * Provides every table definition.
 	 *
 	 * @return array<string, array{string}>

@@ -24,11 +24,14 @@ final class Installer {
 	/**
 	 * Current database schema version. Increase it with every schema change.
 	 *
+	 * Version 3 keeps the count of the answers under shown questions (F-364), version 4 adds the
+	 * index of the unselected questions (F-371); dbDelta() adds it on the next request.
+	 *
 	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
-	public const DB_VERSION = 3;
+	public const DB_VERSION = 4;
 
 	/**
 	 * Option that stores the installed schema version of a site.
