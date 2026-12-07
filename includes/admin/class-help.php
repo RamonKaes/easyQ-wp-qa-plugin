@@ -159,6 +159,8 @@ final class Help {
 	/**
 	 * Returns paragraphs as HTML.
 	 *
+	 * @since 1.0.0
+	 *
 	 * @param string[] $paragraphs Plain text.
 	 * @return string
 	 */
@@ -168,6 +170,8 @@ final class Help {
 
 	/**
 	 * Returns the help of the dashboard.
+	 *
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array{0: string, 1: string[]}>
 	 */
@@ -186,6 +190,8 @@ final class Help {
 
 	/**
 	 * Returns the help of the posts screen.
+	 *
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array{0: string, 1: string[]}>
 	 */
@@ -221,6 +227,8 @@ final class Help {
 	/**
 	 * Returns the help of the posts of an IP address.
 	 *
+	 * @since 1.0.0
+	 *
 	 * @return array<string, array{0: string, 1: string[]}>
 	 */
 	private static function ip(): array {
@@ -238,6 +246,8 @@ final class Help {
 
 	/**
 	 * Returns the help of the categories screen.
+	 *
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array{0: string, 1: string[]}>
 	 */
@@ -281,6 +291,8 @@ final class Help {
 	/**
 	 * Returns the help of the points screen.
 	 *
+	 * @since 1.0.0
+	 *
 	 * @return array<string, array{0: string, 1: string[]}>
 	 */
 	private static function points(): array {
@@ -300,6 +312,8 @@ final class Help {
 	/**
 	 * Returns the help of the user titles screen.
 	 *
+	 * @since 1.0.0
+	 *
 	 * @return array<string, array{0: string, 1: string[]}>
 	 */
 	private static function titles(): array {
@@ -317,6 +331,8 @@ final class Help {
 
 	/**
 	 * Returns the help of the user fields screen.
+	 *
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array{0: string, 1: string[]}>
 	 */
@@ -359,6 +375,8 @@ final class Help {
 	/**
 	 * Returns the help of the email templates screen.
 	 *
+	 * @since 1.0.0
+	 *
 	 * @return array<string, array{0: string, 1: string[]}>
 	 */
 	private static function email_templates(): array {
@@ -391,6 +409,8 @@ final class Help {
 	/**
 	 * Returns the help of the tools screen.
 	 *
+	 * @since 1.0.0
+	 *
 	 * @return array<string, array{0: string, 1: string[]}>
 	 */
 	private static function tools(): array {
@@ -409,6 +429,8 @@ final class Help {
 
 	/**
 	 * Returns the help of the screen of the level of a user.
+	 *
+	 * @since 1.0.0
 	 *
 	 * @return array<string, array{0: string, 1: string[]}>
 	 */
@@ -429,6 +451,8 @@ final class Help {
 	/**
 	 * Returns the help of the screen that removes the data of a network.
 	 *
+	 * @since 1.0.0
+	 *
 	 * @return array<string, array{0: string, 1: string[]}>
 	 */
 	private static function network_removal(): array {
@@ -446,6 +470,8 @@ final class Help {
 	/**
 	 * Returns the help of the users list of core.
 	 *
+	 * @since 1.0.0
+	 *
 	 * @return string[]
 	 */
 	private static function users_list(): array {
@@ -458,6 +484,8 @@ final class Help {
 
 	/**
 	 * Returns the help of a tab of the settings.
+	 *
+	 * @since 1.0.0
 	 *
 	 * @param string $tab Key of Fields::tabs().
 	 * @return array<string, array{0: string, 1: string[]}>
