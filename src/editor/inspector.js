@@ -23,6 +23,7 @@ import {
 import { useDebounce } from '@wordpress/compose';
 import { getSettings as getDateSettings } from '@wordpress/date';
 import { useState } from '@wordpress/element';
+import { decodeEntities } from '@wordpress/html-entities';
 import { addQueryArgs } from '@wordpress/url';
 
 import { useEasyQ } from './data';
@@ -311,20 +312,6 @@ const OPTIONS = {
 		},
 	],
 };
-
-/**
- * Turns entities into characters, as `decodeEntities()` of `@wordpress/html-entities` does
- * for the pickers of core: the browser parses the text in a textarea, which runs no markup.
- *
- * @param {string} text Text with entities.
- * @return {string} Text.
- */
-function decodeEntities( text ) {
-	const area = document.createElement( 'textarea' );
-	area.innerHTML = text;
-
-	return area.value;
-}
 
 /**
  * Lets editors pick a question by its title.
