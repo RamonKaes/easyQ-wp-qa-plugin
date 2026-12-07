@@ -181,6 +181,7 @@ final class User_Levels_Screen {
 		$this->save( $user_id, wp_unslash( $_POST ) );
 
 		wp_safe_redirect( add_query_arg( 'updated', '1', self::url( $user_id ) ) );
+		// Not covered: exit ends the process of the test; the redirect before it is tested.
 		exit;
 	}
 

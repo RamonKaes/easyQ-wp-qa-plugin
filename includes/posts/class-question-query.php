@@ -220,6 +220,7 @@ final class Question_Query {
 		$kept    = isset( self::ORDERS[ $source ] );
 		if ( 0 === $filters ) {
 			$total = Counts::get(
+				// Not covered: Xdebug does not count this line; the arms below run.
 				match ( $source ) {
 					'unanswered' => Counts::UNANSWERED,
 					'unselected' => Counts::UNSELECTED,

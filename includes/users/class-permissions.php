@@ -311,6 +311,7 @@ final class Permissions {
 		$post_a = $error( 'permit_post_a' );
 		$post_c = $error( 'permit_post_c' );
 		$edit   = $error(
+			// Not covered: Xdebug does not count this line; the arms below run.
 			match ( $base_type ) {
 			Post::QUESTION => 'permit_edit_q',
 			Post::ANSWER   => 'permit_edit_a',
@@ -381,6 +382,7 @@ final class Permissions {
 			&& ! ( Post::QUESTION === $base_type && Services::posts()->has_duplicates( $post->id ) );
 
 		$rules['claimable'] = null === $post->user_id && null !== $actor->user_id && null !== $post->cookie_id && $post->cookie_id === $actor->cookie_id
+			// Not covered: Xdebug does not count this line; the arms below run.
 			&& null === match ( $base_type ) {
 				Post::QUESTION => $post_q,
 				Post::ANSWER   => $post_a,

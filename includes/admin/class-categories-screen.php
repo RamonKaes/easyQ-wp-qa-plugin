@@ -176,6 +176,7 @@ final class Categories_Screen {
 		$redirect = $this->handle( wp_unslash( $_POST ) );
 		if ( null !== $redirect ) {
 			wp_safe_redirect( $redirect );
+			// Not covered: exit ends the process of the test; the redirect before it is tested.
 			exit;
 		}
 	}

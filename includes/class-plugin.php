@@ -74,6 +74,7 @@ final class Plugin {
 		( new Blocks\Patterns() )->register();
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			// Not covered: needs the constant WP_CLI; Plugin_Start_Test runs it in a process of its own.
 			CLI\Command::register();
 		}
 

@@ -206,6 +206,7 @@ final class Feeds {
 		$feed = match ( $route->name ) {
 			'home'       => array( 'qa', null ),
 			// Like Question2Answer, only the recent and the hot questions have a feed.
+			// Not covered: Xdebug does not count this line; the arms below run.
 			'questions'  => match ( $sort ) {
 				'', 'recent' => array( 'questions', null ),
 				'hot'        => array( 'hot', null ),
@@ -345,7 +346,9 @@ final class Feeds {
 		if ( null === $channel ) {
 			status_header( 404 );
 			if ( ! headers_sent() ) {
+				// Not covered: PHPUnit has sent its output already; feeds.spec.js reads this header.
 				nocache_headers();
+				// Not covered: PHPUnit has sent its output already; feeds.spec.js reads this header.
 				header( 'Content-Type: text/plain; charset=' . get_bloginfo( 'charset' ) );
 			}
 			echo esc_html__( 'This feed does not exist.', 'easyq' );
@@ -358,8 +361,11 @@ final class Feeds {
 		$modified = self::last_modified( $channel );
 		$etag     = '"' . md5( $xml ) . '"';
 		if ( ! headers_sent() ) {
+			// Not covered: PHPUnit has sent its output already; feeds.spec.js reads this header.
 			header( 'Content-Type: ' . feed_content_type( 'rss2' ) . '; charset=' . get_bloginfo( 'charset' ), true );
+			// Not covered: PHPUnit has sent its output already; feeds.spec.js reads this header.
 			header( 'Last-Modified: ' . gmdate( 'D, d M Y H:i:s', $modified ) . ' GMT', true );
+			// Not covered: PHPUnit has sent its output already; feeds.spec.js reads this header.
 			header( 'ETag: ' . $etag, true );
 		}
 		$since = '' === self::$if_modified_since ? false : strtotime( self::$if_modified_since );

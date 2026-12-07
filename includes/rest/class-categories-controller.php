@@ -240,8 +240,8 @@ final class Categories_Controller extends Controller {
 		}
 
 		$response = $this->prepare_item_for_response( $category, $request );
-		// Not reachable: prepare_item_for_response() refuses only items that are no Category.
 		if ( $response instanceof WP_Error ) {
+			// Not reachable: prepare_item_for_response() refuses only items that are no Category.
 			return $response;
 		}
 		$response->set_status( 201 );

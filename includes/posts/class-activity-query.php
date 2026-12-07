@@ -198,9 +198,9 @@ final class Activity_Query {
 	 * @return int
 	 */
 	private function count( string $kind, array $filters ): int {
-		// Not reachable today: by_user() is called for answers only (Query_Resolver), and their total is a count the points keep.
 		$values = $this->filter_values( $filters );
 		if ( null === $values ) {
+			// Not reachable today: by_user() is called for answers only (Query_Resolver), and their total is a count the points keep.
 			return 0;
 		}
 

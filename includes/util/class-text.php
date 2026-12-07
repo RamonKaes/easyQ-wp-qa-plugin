@@ -287,8 +287,10 @@ final class Text {
 		$text = (string) preg_replace( '/ *\n */', "\n", $text );
 		$text = (string) preg_replace( '/\n\n\n+/', "\n\n", $text );
 		$text = strtr(
+			// Not covered: Xdebug does not count this line; Text_Fragments_Test reads the result.
 			$text,
 			array(
+				// Not covered: Xdebug does not count this line; Text_Fragments_Test reads the result.
 				'&#34;'  => "\x22",
 				'&#38;'  => "\x26",
 				'&#39;'  => "\x27",

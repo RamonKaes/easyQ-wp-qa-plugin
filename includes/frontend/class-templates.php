@@ -142,6 +142,7 @@ final class Templates {
 			$host = isset( $_SERVER['HTTP_HOST'] ) && is_string( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '';
 			$path = isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
 			wp_safe_redirect( wp_login_url( set_url_scheme( 'http://' . $host . $path ) ) );
+			// Not covered: exit ends the process of the test; the redirect before it is tested.
 			exit;
 		}
 	}

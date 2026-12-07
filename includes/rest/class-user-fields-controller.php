@@ -196,8 +196,8 @@ final class User_Fields_Controller extends Controller {
 		}
 
 		$response = $this->prepare_item_for_response( $field, $request );
-		// Not reachable: prepare_item_for_response() refuses only items that are no User_Field.
 		if ( $response instanceof WP_Error ) {
+			// Not reachable: prepare_item_for_response() refuses only items that are no User_Field.
 			return $response;
 		}
 		$response->set_status( 201 );

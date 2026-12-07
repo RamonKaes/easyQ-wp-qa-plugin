@@ -279,8 +279,8 @@ final class Tools {
 				break;
 
 			case 'recount_posts/answers':
-				// Not reachable: run() calls this only with items for steps that have any; the check keeps an empty batch harmless.
 				if ( array() === $ids ) {
+					// Not reachable: run() calls this only with items for steps that have any; the check keeps an empty batch harmless.
 					break;
 				}
 				foreach ( $ids as $id ) {

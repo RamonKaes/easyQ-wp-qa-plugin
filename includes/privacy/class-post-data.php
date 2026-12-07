@@ -495,6 +495,7 @@ final class Post_Data {
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, created_ip, written_ip FROM %i WHERE id IN (' . implode( ',', array_fill( 0, count( $cookie_ids ), '%d' ) ) . ')', array_merge( array( $table ), $cookie_ids ) ) );
 		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
 			if ( ! is_object( $row ) || ! is_numeric( $row->id ?? null ) ) {
+				// Not reachable: the query gives objects with the numeric primary key; the check keeps the type.
 				continue;
 			}
 

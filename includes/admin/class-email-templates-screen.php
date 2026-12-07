@@ -120,6 +120,7 @@ final class Email_Templates_Screen {
 		check_admin_referer( self::NONCE );
 
 		wp_safe_redirect( $this->handle( wp_unslash( $_POST ) ) );
+		// Not covered: exit ends the process of the test; the redirect before it is tested.
 		exit;
 	}
 
@@ -213,8 +214,8 @@ final class Email_Templates_Screen {
 	 * @param string $message Message key from the last action.
 	 */
 	private function render_edit( string $name, string $message ): void {
-		// Not reachable: render() calls this only for a template that exists; the fallback keeps the type.
 		$template = Templates::get( $name ) ?? array(
+			// Not reachable: render() calls this only for a template that exists; the fallback keeps the type.
 			'subject' => '',
 			'body'    => '',
 		);

@@ -326,6 +326,7 @@ final class Settings_Screen {
 				admin_url( 'admin.php' )
 			)
 		);
+		// Not covered: exit ends the process of the test; the redirect before it is tested.
 		exit;
 	}
 
@@ -416,8 +417,8 @@ final class Settings_Screen {
 	private function render_control( string $section, string $key, bool $defaults, string $described ): void {
 		$fields = Fields::section( $section );
 		$field  = $fields[ $key ] ?? null;
-		// Not reachable: both callers pass a key of the section.
 		if ( null === $field ) {
+			// Not reachable: both callers pass a key of the section.
 			return;
 		}
 

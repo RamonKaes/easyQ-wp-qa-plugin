@@ -139,8 +139,8 @@ final class Command {
 			if ( $result instanceof \WP_Error ) {
 				WP_CLI::error( $result->get_error_message() );
 			}
-			// Not reachable: the tool and its steps come from Tools::STEPS.
 			if ( null === $result ) {
+				// Not reachable: the tool and its steps come from Tools::STEPS.
 				WP_CLI::error( __( 'The tool has no such step.', 'easyq' ) );
 			}
 

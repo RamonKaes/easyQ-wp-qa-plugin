@@ -229,6 +229,7 @@ final class Posts_Screen {
 		$redirect = $this->handle();
 		if ( null !== $redirect ) {
 			wp_safe_redirect( $redirect );
+			// Not covered: exit ends the process of the test; the redirect before it is tested.
 			exit;
 		}
 
@@ -238,6 +239,7 @@ final class Posts_Screen {
 		if ( null !== $redirect ) {
 			// Not covered: redirect and exit; the address is tested through without_form_fields() (Admin_Capabilities_Test).
 			wp_safe_redirect( $redirect );
+			// Not covered: exit ends the process of the test; the redirect before it is tested.
 			exit;
 		}
 	}

@@ -21,7 +21,7 @@ for good. The rules of the reviews and the matrix the findings refer to are in
   measurement or a reading that shows the opposite, never because an attempt to
   reproduce it failed.
 
-The next free number is F-370.
+The next free number is F-371.
 
 ## Open
 
@@ -81,6 +81,7 @@ nothing moves here without the owner.
 
 | No. | Class | Finding | Why not fixed | Owner's word |
 | --- | --- | --- | --- | --- |
+| F-370 | low | Eight checks that no caller in the plugin reaches are run by no test: the fallback for a missing template in `Email_Templates_Screen::render_edit()`, the unknown key in `Settings_Screen::render_control()`, the unknown step in `Command::run()`, the empty batch of `recount_posts/answers` in `Tools`, a row without its key in `Post_Data`, the error of `prepare_item_for_response()` in the create callbacks of `Categories_Controller` and `User_Fields_Controller`, and the unknown category in the private count of `Activity_Query`. Found by the coverage of all three suites, 2026-12-07. | Each is a second net behind a check its callers make first, and most keep the type for the static analysis; removing them would trade a line no test runs for a cast. Each line says so (`// Not reachable`), and the coverage gate counts them as decided. | 2026-12-07 |
 | F-362 | should | The search of the posts screen and of `GET /posts` reads every post: `title LIKE` and `content LIKE` over the whole table, 30 s on a site with 1,200,000 posts when the word is rare in one type of post. Measured 2026-12-07 (`tests/measure/measure.sh`). | The search behaves as core's (`WP_Query::parse_search()`), and the moderators must find hidden and waiting posts, which the word index of the search does not hold. | 2026-12-07 |
 | F-363 | low | After each new post the next list of unanswered questions counts them again by reading every question (`Counts::UNANSWERED`, `UNSELECTED`, `UNUPVOTED`: 200,000 rows, once, then kept). | Question2Answer counts them the same way after a post (`qa_db_unaqcount_update()`). | 2026-12-07 |
 | F-315 | low | On WordPress 6.7, the buttons of a post that a form sent in place adds show the fill of the theme instead of its outline style until the page is loaded again: core gives every outline button a style of its own (`is-style-outline--N`, numbered by `wp_unique_id()`), and the router of 6.7 loads no styles of the next page. Measured on 6.7 and 7.1.5; the router loads them since Gutenberg's PR #70353 (June 2025, after WordPress 6.8). | The behavior of core's router on WordPress 6.7, which core's own blocks in a region of the router share; the router of 7.1 loads the styles, and the page loaded again has them. `in-place.spec.js` holds both: the outline on 7.1 and later, on older versions the fill until the reload and the outline after it. | 2026-12-03 |

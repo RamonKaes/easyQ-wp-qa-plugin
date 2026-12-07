@@ -214,6 +214,7 @@ final class Form_Handler {
 		}
 
 		wp_safe_redirect( $url );
+		// Not covered: exit ends the process of the test; the redirect before it is tested.
 		exit;
 	}
 
@@ -248,6 +249,7 @@ final class Form_Handler {
 				'back_link' => true,
 			)
 		);
+		// Not covered: wp_die() never returns.
 	}
 
 	/**

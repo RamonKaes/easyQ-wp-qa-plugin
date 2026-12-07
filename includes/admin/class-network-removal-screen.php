@@ -160,11 +160,13 @@ final class Network_Removal_Screen {
 			case 'start':
 				Uninstaller::start_removal();
 				wp_safe_redirect( self::step_url() );
+				// Not covered: exit ends the process of the test; the redirect before it is tested.
 				exit;
 
 			case 'stop':
 				Uninstaller::stop_removal();
 				wp_safe_redirect( self::url( array( 'stopped' => '1' ) ) );
+				// Not covered: exit ends the process of the test; the redirect before it is tested.
 				exit;
 
 			case 'step':
