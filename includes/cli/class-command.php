@@ -135,7 +135,7 @@ final class Command {
 
 		do {
 			$result = $runner->run( $actor, $tool, $step, $after, $total, $done, $token );
-			// Not covered: needs a second run holding the lock of the tools at the same moment; WP_CLI::error() then ends the process.
+			// Another run holds the lock of the tools: WP_CLI::error() ends the process.
 			if ( $result instanceof \WP_Error ) {
 				WP_CLI::error( $result->get_error_message() );
 			}
@@ -147,7 +147,7 @@ final class Command {
 			// The result describes the next step once this one is finished.
 			$finished = $result['complete'] || $result['step'] !== $step;
 			if ( Tools::STEPS[ $tool ][ $step ] > 0 && $result['step'] === $step && $result['total'] > 0 ) {
-				// Not covered: the progress bar is CLI output without a return value; the E2E runs draw it but only the result of the tools is checked.
+				// The progress bar of the step, made with its first batch.
 				if ( null === $bar ) {
 					$bar = Utils\make_progress_bar(
 						/* translators: 1: name of the tool, 2: number of the step, 3: number of steps. */

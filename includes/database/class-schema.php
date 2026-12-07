@@ -430,7 +430,7 @@ KEY meta_key (meta_key(191))";
 	 */
 	public static function flush_caches(): void {
 		if ( ! wp_cache_supports( 'flush_group' ) ) {
-			// Not covered: the object cache of the tests flushes groups.
+			// An object cache that cannot flush groups is flushed as a whole.
 			wp_cache_flush();
 			return;
 		}
