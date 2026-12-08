@@ -57,6 +57,8 @@ test.describe( 'Themes', () => {
 	let longQuestion;
 	let longUser;
 	let corePage;
+	let longPost;
+	let latestPostsPage;
 
 	test.beforeAll( async ( { requestUtils } ) => {
 		// The PHP integration tests reinstall the test site, which deactivates the plugin.
@@ -111,6 +113,21 @@ test.describe( 'Themes', () => {
 				content: `https://example.org/${ LONG_WORD }/${ LONG_WORD }`,
 			},
 		} );
+		// Core's own counterpart of a block, with the same long word, in the same theme.
+		longPost = await requestUtils.rest( {
+			method: 'POST',
+			path: '/wp/v2/posts',
+			data: { title: LONG_WORD, status: 'publish' },
+		} );
+		latestPostsPage = await requestUtils.rest( {
+			method: 'POST',
+			path: '/wp/v2/pages',
+			data: {
+				title: 'Core latest posts',
+				status: 'publish',
+				content: '<!-- wp:latest-posts {"postsToShow":1} /-->',
+			},
+		} );
 		longUser = await requestUtils.rest( {
 			method: 'POST',
 			path: '/wp/v2/users',
@@ -127,6 +144,16 @@ test.describe( 'Themes', () => {
 		await requestUtils.rest( {
 			method: 'DELETE',
 			path: `/wp/v2/pages/${ corePage.id }`,
+			params: { force: true },
+		} );
+		await requestUtils.rest( {
+			method: 'DELETE',
+			path: `/wp/v2/pages/${ latestPostsPage.id }`,
+			params: { force: true },
+		} );
+		await requestUtils.rest( {
+			method: 'DELETE',
+			path: `/wp/v2/posts/${ longPost.id }`,
 			params: { force: true },
 		} );
 		await requestUtils.rest( {
@@ -365,6 +392,44 @@ test.describe( 'Themes', () => {
 				...longTitles,
 			];
 
+			/*
+			 * A block that renders the markup of a core block may stick out only where that core
+			 * block, with the same long word, sticks out in the same theme: then the theme and
+			 * core keep the word on a line, not easyQ (F-380). Measured, never listed by theme.
+			 */
+			const counterparts = [
+				{
+					selector:
+						'.wp-block-easyq-related-questions .wp-block-latest-posts__post-title',
+					core: '.wp-block-latest-posts__post-title',
+					url: latestPostsPage.link,
+				},
+			];
+			const asCore = [];
+			let coreWidth = 320;
+			for ( const counterpart of counterparts ) {
+				await page.goto( counterpart.url );
+				const measured = await page.evaluate( ( selector ) => {
+					const link = [
+						...document.querySelectorAll( selector ),
+					].find( ( element ) => element.textContent.trim().length );
+					return {
+						found: !! link,
+						right: link ? link.getBoundingClientRect().right : 0,
+						width: document.documentElement.clientWidth,
+						scrollWidth: document.documentElement.scrollWidth,
+					};
+				}, counterpart.core );
+				expect(
+					measured.found,
+					`${ theme } ${ counterpart.core }`
+				).toBe( true );
+				if ( measured.right > measured.width + 1 ) {
+					asCore.push( counterpart.selector );
+					coreWidth = Math.max( coreWidth, measured.scrollWidth );
+				}
+			}
+
 			for ( const url of urls ) {
 				const response = await page.goto( url );
 				expect( response?.status(), url ).toBe( 200 );
@@ -378,36 +443,52 @@ test.describe( 'Themes', () => {
 				);
 
 				// What sticks out of the page, from the blocks of the plugin and at all.
-				const overflow = await page.evaluate( () => {
+				const overflow = await page.evaluate( ( allowed ) => {
 					const width = document.documentElement.clientWidth;
 					const outside = ( element ) =>
 						! element.children.length &&
 						element.getBoundingClientRect().right > width + 1;
+					const likeCore = [
+						...document.querySelectorAll( '*' ),
+					].filter(
+						( element ) =>
+							allowed.some( ( selector ) =>
+								element.matches( selector )
+							) && outside( element )
+					);
 
 					return {
 						scrollWidth: document.documentElement.scrollWidth,
+						likeCore: likeCore.length,
 						blocks: [
 							...document.querySelectorAll(
 								'[class*="wp-block-easyq-"] *'
 							),
 						]
-							.filter( outside )
+							.filter(
+								( element ) =>
+									outside( element ) &&
+									! likeCore.includes( element )
+							)
 							.slice( 0, 8 )
 							.map(
 								( element ) =>
 									`${ element.parentElement.className } > ${ element.tagName }`
 							),
 					};
-				} );
+				}, asCore );
 				expect( overflow.blocks, `${ theme } ${ url }` ).toEqual( [] );
 				if (
 					! THEMES_WITH_UNBROKEN_TITLES.includes( theme ) ||
 					! longTitles.includes( url )
 				) {
+					// Only as far as core's own block reaches with the same word.
 					expect(
 						overflow.scrollWidth,
 						`${ theme } ${ url }`
-					).toBeLessThanOrEqual( 320 );
+					).toBeLessThanOrEqual(
+						overflow.likeCore ? coreWidth : 320
+					);
 				}
 
 				await page.screenshot( {

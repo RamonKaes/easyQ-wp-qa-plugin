@@ -48,8 +48,11 @@ final class Layouts {
 	 * Each question is one compact row, as Question2Answer, Stack Exchange and easyq.info list
 	 * them: the counts of votes and answers in small text beside the title, and below it a short
 	 * excerpt, as Stack Exchange and easyq.info show it, with the small gap of the theme between
-	 * the parts of a row and between the lines of its tags and activity (spacing preset 20, which
-	 * every core theme defines; the gap between tags and activity stays the theme's). The buttons to vote
+	 * the parts of a row and between the lines of its category and activity (spacing preset 20, which
+	 * every core theme defines; the gap between category and activity stays the theme's). The tags
+	 * stand on a line of their own, as Question2Answer lists them under a question: a flex item is
+	 * as wide as its longest word, and from WordPress 7.2 on a core column no longer breaks it
+	 * (`word-break: normal`), so a long tag in the flex row would overflow a narrow screen. The buttons to vote
 	 * belong to the question page (Q2A `voting_on_q_page_only`); the buttons of a theme are made
 	 * for calls to action and would make each row several times as high.
 	 *
@@ -77,9 +80,9 @@ final class Layouts {
 <!-- wp:column {"style":{"spacing":{"blockGap":"var:preset|spacing|20"}}} -->
 <div class="wp-block-column"><!-- wp:easyq/post-title {"isLink":true,"fontSize":"medium"} /-->
 <!-- wp:easyq/post-excerpt {"fontSize":"small"} /-->
+<!-- wp:easyq/post-tags {"fontSize":"small"} /-->
 <!-- wp:group {"style":{"spacing":{"blockGap":{"top":"var:preset|spacing|20"}}},"layout":{"type":"flex","flexWrap":"wrap"},"fontSize":"small"} -->
-<div class="wp-block-group has-small-font-size"><!-- wp:easyq/post-tags /-->
-<!-- wp:easyq/post-category /-->
+<div class="wp-block-group has-small-font-size"><!-- wp:easyq/post-category /-->
 <!-- wp:easyq/post-activity /--></div>
 <!-- /wp:group --></div>
 <!-- /wp:column --></div>
@@ -130,11 +133,11 @@ final class Layouts {
 ' . self::breaking_words(
 			'<!-- wp:group {"layout":{"type":"flex","flexWrap":"wrap"},"fontSize":"small"} -->
 <div class="wp-block-group has-small-font-size"><!-- wp:easyq/post-status /-->
-<!-- wp:easyq/post-tags /-->
 <!-- wp:easyq/post-category /-->
 <!-- wp:easyq/post-view-count /-->
 <!-- wp:easyq/favorite-button {"fontSize":"small"} /--></div>
-<!-- /wp:group -->'
+<!-- /wp:group -->
+<!-- wp:easyq/post-tags {"fontSize":"small"} /-->'
 		) . '
 ' . self::post_body( is_question: true ) . '
 <!-- wp:easyq/answer-list {"queryId":2} -->
@@ -221,7 +224,7 @@ final class Layouts {
 <div class="wp-block-column" style="flex-basis:48px"><!-- wp:easyq/user-avatar {"avatarSize":48} /--></div>
 <!-- /wp:column -->
 <!-- wp:column -->
-<div class="wp-block-column"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} -->
+<div class="wp-block-column"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical","justifyContent":"stretch","flexWrap":"nowrap"}} -->
 <div class="wp-block-group"><!-- wp:easyq/user-name /-->
 <!-- wp:easyq/user-points {"fontSize":"small"} /-->
 <!-- wp:easyq/user-title {"fontSize":"small"} /--></div>
@@ -235,7 +238,11 @@ final class Layouts {
 	}
 
 	/**
-	 * Returns the markup of a compact user list: avatar, name and points, one user per line.
+	 * Returns the markup of a compact user list: avatar, then name above points, one user per row.
+	 *
+	 * Name and points stand in a column whose items take its width (`justifyContent: stretch`): a
+	 * flex item that does not is as wide as its longest word, and from WordPress 7.2 on the core
+	 * column around it no longer breaks it, so a long name would stick out of a narrow sidebar.
 	 *
 	 * The list has no ID: the editor gives each inserted list one of its own, and a list that
 	 * renders without one gets one from Lists::next_id().
@@ -253,7 +260,7 @@ final class Layouts {
 <div class="wp-block-column" style="flex-basis:32px"><!-- wp:easyq/user-avatar {"avatarSize":32} /--></div>
 <!-- /wp:column -->
 <!-- wp:column -->
-<div class="wp-block-column"><!-- wp:group {"layout":{"type":"flex","flexWrap":"wrap"}} -->
+<div class="wp-block-column"><!-- wp:group {"layout":{"type":"flex","orientation":"vertical","justifyContent":"stretch","flexWrap":"nowrap"}} -->
 <div class="wp-block-group"><!-- wp:easyq/user-name /-->
 <!-- wp:easyq/user-points {"fontSize":"small"} /--></div>
 <!-- /wp:group --></div>
@@ -343,7 +350,10 @@ final class Layouts {
 	/**
 	 * Wraps blocks in a single core column, the core block that breaks long words and may shrink.
 	 *
-	 * Flex rows and inline blocks are as wide as their longest word, so long tags and links need this.
+	 * Inline blocks are as wide as their longest word, so long tags and links need this. From
+	 * WordPress 7.2 on a column breaks them only in the normal flow (`overflow-wrap: break-word`,
+	 * no longer `word-break: break-word`): a flex item inside stays as wide as its longest word,
+	 * so tags stand outside flex rows.
 	 *
 	 * @since 1.0.0
 	 *
