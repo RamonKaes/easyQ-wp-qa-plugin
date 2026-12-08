@@ -394,6 +394,9 @@ test.describe( 'Question page in place', () => {
 			const page = await context.newPage();
 			await page.goto( `${ requestUtils.baseURL }/wp-login.php` );
 			await expect( page.locator( '#user_login' ) ).toBeFocused();
+			// Core focuses and selects the user name 200 ms after the load (`wp_attempt_focus()`
+			// in wp-login.php); typed before, the password can replace the user name (F-381).
+			await expect( page.locator( '#user_login' ) ).toBeFocused();
 			await page.locator( '#user_login' ).fill( username );
 			await page.locator( '#user_pass' ).fill( 'password' );
 			await page.locator( '#wp-submit' ).click();

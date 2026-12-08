@@ -98,6 +98,9 @@ test.describe( 'HTML of visitors', () => {
 		} );
 		const login = await member.newPage();
 		await login.goto( '/wp-login.php' );
+		// Core focuses and selects the user name 200 ms after the load (`wp_attempt_focus()`
+		// in wp-login.php); typed before, the password can replace the user name (F-381).
+		await expect( login.locator( '#user_login' ) ).toBeFocused();
 		await login.locator( '#user_login' ).fill( author );
 		await login.locator( '#user_pass' ).fill( 'password' );
 		await login.locator( '#wp-submit' ).click();
