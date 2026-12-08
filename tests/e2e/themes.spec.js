@@ -57,8 +57,6 @@ test.describe( 'Themes', () => {
 	let longQuestion;
 	let longUser;
 	let corePage;
-	let longPost;
-	let latestPostsPage;
 
 	test.beforeAll( async ( { requestUtils } ) => {
 		// The PHP integration tests reinstall the test site, which deactivates the plugin.
@@ -113,21 +111,6 @@ test.describe( 'Themes', () => {
 				content: `https://example.org/${ LONG_WORD }/${ LONG_WORD }`,
 			},
 		} );
-		// Core's own counterpart of a block, with the same long word, in the same theme.
-		longPost = await requestUtils.rest( {
-			method: 'POST',
-			path: '/wp/v2/posts',
-			data: { title: LONG_WORD, status: 'publish' },
-		} );
-		latestPostsPage = await requestUtils.rest( {
-			method: 'POST',
-			path: '/wp/v2/pages',
-			data: {
-				title: 'Core latest posts',
-				status: 'publish',
-				content: '<!-- wp:latest-posts {"postsToShow":1} /-->',
-			},
-		} );
 		longUser = await requestUtils.rest( {
 			method: 'POST',
 			path: '/wp/v2/users',
@@ -144,16 +127,6 @@ test.describe( 'Themes', () => {
 		await requestUtils.rest( {
 			method: 'DELETE',
 			path: `/wp/v2/pages/${ corePage.id }`,
-			params: { force: true },
-		} );
-		await requestUtils.rest( {
-			method: 'DELETE',
-			path: `/wp/v2/pages/${ latestPostsPage.id }`,
-			params: { force: true },
-		} );
-		await requestUtils.rest( {
-			method: 'DELETE',
-			path: `/wp/v2/posts/${ longPost.id }`,
 			params: { force: true },
 		} );
 		await requestUtils.rest( {
@@ -396,19 +369,35 @@ test.describe( 'Themes', () => {
 			 * A block that renders the markup of a core block may stick out only where that core
 			 * block, with the same long word, sticks out in the same theme: then the theme and
 			 * core keep the word on a line, not easyQ (F-380). Measured, never listed by theme.
+			 * The post with the long word exists only while core's block is measured: themes
+			 * list recent posts in their widgets on every page, outside the blocks of easyQ.
 			 */
 			const counterparts = [
 				{
 					selector:
 						'.wp-block-easyq-related-questions .wp-block-latest-posts__post-title',
 					core: '.wp-block-latest-posts__post-title',
-					url: latestPostsPage.link,
+					block: '<!-- wp:latest-posts {"postsToShow":1} /-->',
 				},
 			];
 			const asCore = [];
 			let coreWidth = 320;
 			for ( const counterpart of counterparts ) {
-				await page.goto( counterpart.url );
+				const post = await requestUtils.rest( {
+					method: 'POST',
+					path: '/wp/v2/posts',
+					data: { title: LONG_WORD, status: 'publish' },
+				} );
+				const corePosts = await requestUtils.rest( {
+					method: 'POST',
+					path: '/wp/v2/pages',
+					data: {
+						title: 'Core counterpart',
+						status: 'publish',
+						content: counterpart.block,
+					},
+				} );
+				await page.goto( corePosts.link );
 				const measured = await page.evaluate( ( selector ) => {
 					const link = [
 						...document.querySelectorAll( selector ),
@@ -420,6 +409,16 @@ test.describe( 'Themes', () => {
 						scrollWidth: document.documentElement.scrollWidth,
 					};
 				}, counterpart.core );
+				for ( const [ type, item ] of [
+					[ 'pages', corePosts ],
+					[ 'posts', post ],
+				] ) {
+					await requestUtils.rest( {
+						method: 'DELETE',
+						path: `/wp/v2/${ type }/${ item.id }`,
+						params: { force: true },
+					} );
+				}
 				expect(
 					measured.found,
 					`${ theme } ${ counterpart.core }`
