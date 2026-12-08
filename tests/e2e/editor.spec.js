@@ -293,6 +293,11 @@ test.describe( 'Block editor', () => {
 		await admin.createNewPost();
 		await editor.openDocumentSettingsSidebar();
 		const sidebar = page.getByRole( 'region', { name: 'Editor settings' } );
+		// A toggle of core is a checkbox up to WordPress 7.1 and a switch from 7.2 on (F-376).
+		const toggle = ( name ) =>
+			sidebar
+				.getByRole( 'checkbox', { name } )
+				.or( sidebar.getByRole( 'switch', { name } ) );
 		const selected = ( name ) =>
 			page.evaluate(
 				( attribute ) =>
@@ -304,26 +309,16 @@ test.describe( 'Block editor', () => {
 
 		// The date format picker of the core Date block.
 		await editor.insertBlock( { name: 'easyq/post-date' } );
-		await sidebar
-			.getByRole( 'checkbox', { name: 'Default format' } )
-			.uncheck();
+		await toggle( 'Default format' ).uncheck();
 		await expect.poll( () => selected( 'format' ) ).not.toBe( '' );
-		await sidebar
-			.getByRole( 'checkbox', { name: 'Default format' } )
-			.check();
+		await toggle( 'Default format' ).check();
 		await expect.poll( () => selected( 'format' ) ).toBe( '' );
 
 		// Link options appear once the title is a link.
 		await editor.insertBlock( { name: 'easyq/post-title' } );
-		await expect(
-			sidebar.getByRole( 'checkbox', { name: 'Open in new tab' } )
-		).toHaveCount( 0 );
-		await sidebar
-			.getByRole( 'checkbox', { name: 'Link to the question' } )
-			.check();
-		await sidebar
-			.getByRole( 'checkbox', { name: 'Open in new tab' } )
-			.check();
+		await expect( toggle( 'Open in new tab' ) ).toHaveCount( 0 );
+		await toggle( 'Link to the question' ).check();
+		await toggle( 'Open in new tab' ).check();
 		await expect.poll( () => selected( 'linkTarget' ) ).toBe( '_blank' );
 		await sidebar
 			.getByRole( 'textbox', { name: 'Link relation' } )
@@ -332,9 +327,7 @@ test.describe( 'Block editor', () => {
 
 		// Fixed headings can be hidden and take another level from the toolbar.
 		await editor.insertBlock( { name: 'easyq/related-questions' } );
-		await sidebar
-			.getByRole( 'checkbox', { name: 'Show heading' } )
-			.uncheck();
+		await toggle( 'Show heading' ).uncheck();
 		await expect.poll( () => selected( 'showTitle' ) ).toBe( false );
 		await editor.clickBlockToolbarButton( 'Change level' );
 		await page.getByRole( 'menuitemradio', { name: 'Heading 3' } ).click();
@@ -350,7 +343,7 @@ test.describe( 'Block editor', () => {
 			.getByRole( 'combobox', { name: 'Button position' } )
 			.selectOption( { label: 'No button' } );
 		await sidebar.getByRole( 'textbox', { name: 'Label' } ).fill( 'Find' );
-		await sidebar.getByRole( 'checkbox', { name: 'Show label' } ).uncheck();
+		await toggle( 'Show label' ).uncheck();
 		await expect( search.locator( 'form' ) ).toHaveClass(
 			/wp-block-search__no-button/
 		);
@@ -362,7 +355,7 @@ test.describe( 'Block editor', () => {
 
 		// Rows are chosen with toggles.
 		await editor.insertBlock( { name: 'easyq/activity-count' } );
-		await sidebar.getByRole( 'checkbox', { name: 'Users' } ).uncheck();
+		await toggle( 'Users' ).uncheck();
 		await expect
 			.poll( () => selected( 'rows' ) )
 			.toEqual( [ 'questions', 'answers', 'comments' ] );
