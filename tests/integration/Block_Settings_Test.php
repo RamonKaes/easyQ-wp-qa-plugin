@@ -397,7 +397,7 @@ final class Block_Settings_Test extends Test_Case {
 		);
 		$_GET[ Forms::ANSWER_VAR ] = (string) $question->id;
 		$html                      = $forms();
-		$this->assertStringContainsString( '<div><p>Search <strong>first</strong>.</p>alert(1)</div>', $html );
+		$this->assertStringContainsString( '<div><p>Search <strong>first</strong>.</p>' . self::kept_script_text( 'alert(1)' ) . '</div>', $html );
 		$this->assertStringNotContainsString( '<script>', $html );
 		$this->assertMatchesRegularExpression( '/<div><p>Answer kindly\.<\/p><\/div>.*id="easyq-answer-content"/s', $html );
 		$this->assertMatchesRegularExpression( '/<div><p>Comment briefly\.<\/p><\/div>.*id="easyq-comment-' . $answer->id . '-content"/s', $html );

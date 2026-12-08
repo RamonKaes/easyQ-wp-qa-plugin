@@ -106,7 +106,7 @@ final class Notices_Test extends REST_Test_Case {
 		$request->set_param( 'easyq_settings_users', array( 'notice_visitor' => '<a href="#x">Link</a><script>bad()</script>' ) );
 		rest_get_server()->dispatch( $request );
 
-		$this->assertSame( '<a href="#x">Link</a>bad()', Options::get_string( 'users', 'notice_visitor' ) );
+		$this->assertSame( '<a href="#x">Link</a>' . self::kept_script_text( 'bad()' ), Options::get_string( 'users', 'notice_visitor' ) );
 	}
 
 	public function test_privacy_tools_export_and_erase(): void {

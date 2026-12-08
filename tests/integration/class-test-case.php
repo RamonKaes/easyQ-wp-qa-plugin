@@ -224,6 +224,21 @@ abstract class Test_Case extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Returns what core's HTML filter keeps of the text inside a `<script>` element it removes.
+	 *
+	 * The filter of WordPress up to 7.1 removed the tags and kept the text between them; from 7.2
+	 * on, `wp_kses()` parses with the HTML API and removes the element with its text, unless a site
+	 * asks for the legacy parser (`wp_kses_force_legacy_parser`). easyQ filters with core, so a test
+	 * expects what the running core keeps (F-375).
+	 *
+	 * @param string $text The text inside the removed element.
+	 * @return string The text, or an empty string.
+	 */
+	protected static function kept_script_text( string $text ): string {
+		return apply_filters( 'wp_kses_force_legacy_parser', true ) ? $text : '';
+	}
+
+	/**
 	 * Returns the IDs of the questions a search finds.
 	 *
 	 * @param string $query Search query.

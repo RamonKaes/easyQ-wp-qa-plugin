@@ -281,17 +281,19 @@ final class Categories_Screen_Test extends Test_Case {
 		$direct = $this->ask( $this->user(), 'Question only in the parent', 'x', array(), $parent );
 		$screen = new Categories_Screen();
 
-		// `wp_admin_notice()` writes `&` as `&#038;` up to WordPress 6.7 and as `&amp;` later.
-		$url = Categories_Screen::url(
+		// `wp_admin_notice()` writes `&` as `&#038;` up to WordPress 6.7, as `&amp;` later and as
+		// `&#38;` from 7.2 on (F-375): the link is compared as the browser reads it.
+		$url  = Categories_Screen::url(
 			array(
 				'action'   => 'reassign',
 				'category' => 0,
 			)
 		);
-		$this->assertMatchesRegularExpression(
-			'/1 question has no category\. <a href="' . str_replace( '&', '(?:&#038;|&amp;)', preg_quote( $url, '/' ) ) . '">/',
-			$this->render( $screen )
-		);
+		$html = $this->render( $screen );
+		$this->assertStringContainsString( '1 question has no category. <a href="', $html );
+		$link = new \WP_HTML_Tag_Processor( substr( $html, (int) strpos( $html, '1 question has no category. ' ) ) );
+		$this->assertTrue( $link->next_tag( 'a' ) );
+		$this->assertSame( $url, $link->get_attribute( 'href' ) );
 		$this->assertStringContainsString(
 			'1 question in this category has no subcategory.',
 			$this->render(

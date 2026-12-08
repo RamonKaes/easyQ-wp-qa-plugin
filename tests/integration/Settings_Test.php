@@ -460,7 +460,7 @@ final class Settings_Test extends Test_Case {
 		$this->assertSame( array( 'always', 'if_no_as', 'never' ), Fields::schema( 'viewing' )['properties']['show_a_form_immediate']['enum'] );
 		$this->assertSame( 50, Fields::schema( 'lists' )['properties']['page_size_search']['maximum'] );
 		Options::update( 'posting', array( 'custom_answer' => '<p>Hi</p><script>x</script>' ) );
-		$this->assertSame( '<p>Hi</p>x', Options::get( 'posting', 'custom_answer' ) );
+		$this->assertSame( '<p>Hi</p>' . self::kept_script_text( 'x' ), Options::get( 'posting', 'custom_answer' ) );
 	}
 
 	public function test_search_provider_choice_appears_with_a_second_provider(): void {

@@ -45,7 +45,7 @@ final class Content_Renderer_Test extends Test_Case {
 	public function test_filters_html(): void {
 		$html = ( new Content_Renderer() )->html( '<p onclick="x()">Text<script>bad()</script></p>', 'html' );
 
-		$this->assertSame( '<p>Textbad()</p>', $html );
+		$this->assertSame( '<p>Text' . self::kept_script_text( 'bad()' ) . '</p>', $html );
 	}
 
 	public function test_censors_block_words_outside_of_tags(): void {
