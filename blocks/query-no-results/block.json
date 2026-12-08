@@ -38,7 +38,9 @@
 				"background": true,
 				"text": true,
 				"link": true
-			}
+			},
+			"heading": true,
+			"button": true
 		},
 		"typography": {
 			"fontSize": true,
@@ -72,7 +74,17 @@
 		},
 		"interactivity": {
 			"clientNavigation": true
-		}
+		},
+		"background": {
+			"backgroundImage": true,
+			"backgroundSize": true,
+			"gradient": true
+		},
+		"dimensions": {
+			"minHeight": true,
+			"minWidth": true
+		},
+		"shadow": true
 	},
 	"editorScript": "easyq-editor"
 }

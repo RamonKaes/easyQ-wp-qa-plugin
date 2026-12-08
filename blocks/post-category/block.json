@@ -70,7 +70,17 @@
 		},
 		"interactivity": {
 			"clientNavigation": true
-		}
+		},
+		"background": {
+			"backgroundImage": true,
+			"backgroundSize": true,
+			"gradient": true
+		},
+		"dimensions": {
+			"minHeight": true,
+			"minWidth": true
+		},
+		"shadow": true
 	},
 	"example": {
 		"viewportWidth": 350

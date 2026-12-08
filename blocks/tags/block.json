@@ -83,7 +83,13 @@
 		},
 		"interactivity": {
 			"clientNavigation": true
-		}
+		},
+		"background": {
+			"backgroundImage": true,
+			"backgroundSize": true,
+			"gradient": true
+		},
+		"shadow": true
 	},
 	"example": {},
 	"editorScript": "easyq-editor"

@@ -31,7 +31,8 @@
 				"background": true,
 				"text": true,
 				"link": true
-			}
+			},
+			"button": true
 		},
 		"typography": {
 			"fontSize": true,
@@ -44,7 +45,8 @@
 			"__experimentalLetterSpacing": true,
 			"__experimentalDefaultControls": {
 				"fontSize": true
-			}
+			},
+			"textAlign": true
 		},
 		"__experimentalBorder": {
 			"radius": true,
@@ -64,7 +66,8 @@
 			"blockGap": true
 		},
 		"dimensions": {
-			"minHeight": true
+			"minHeight": true,
+			"minWidth": true
 		},
 		"background": {
 			"backgroundImage": true,
@@ -75,7 +78,8 @@
 			}
 		},
 		"layout": true,
-		"interactivity": true
+		"interactivity": true,
+		"shadow": true
 	},
 	"example": {
 		"viewportWidth": 350

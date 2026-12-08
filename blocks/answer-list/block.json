@@ -76,7 +76,8 @@
 				"background": true,
 				"text": true,
 				"link": true
-			}
+			},
+			"button": true
 		},
 		"spacing": {
 			"margin": true,
@@ -111,6 +112,11 @@
 		"layout": true,
 		"interactivity": {
 			"clientNavigation": true
+		},
+		"background": {
+			"backgroundImage": true,
+			"backgroundSize": true,
+			"gradient": true
 		}
 	},
 	"example": {},

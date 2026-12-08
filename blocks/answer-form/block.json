@@ -39,7 +39,8 @@
 				"background": true,
 				"text": true,
 				"link": true
-			}
+			},
+			"button": true
 		},
 		"spacing": {
 			"margin": true,
@@ -72,7 +73,16 @@
 				"style": true
 			}
 		},
-		"interactivity": true
+		"interactivity": true,
+		"background": {
+			"backgroundImage": true,
+			"backgroundSize": true,
+			"gradient": true
+		},
+		"dimensions": {
+			"minHeight": true,
+			"minWidth": true
+		}
 	},
 	"example": {},
 	"editorScript": "easyq-editor",

@@ -70,7 +70,8 @@
 			"__experimentalLetterSpacing": true,
 			"__experimentalDefaultControls": {
 				"fontSize": true
-			}
+			},
+			"fitText": true
 		},
 		"__experimentalBorder": {
 			"radius": true,
@@ -90,7 +91,17 @@
 		},
 		"interactivity": {
 			"clientNavigation": true
-		}
+		},
+		"background": {
+			"backgroundImage": true,
+			"backgroundSize": true,
+			"gradient": true
+		},
+		"dimensions": {
+			"minHeight": true,
+			"minWidth": true
+		},
+		"shadow": true
 	},
 	"example": {
 		"viewportWidth": 350

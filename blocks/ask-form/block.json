@@ -25,7 +25,8 @@
 				"background": true,
 				"text": true,
 				"link": true
-			}
+			},
+			"button": true
 		},
 		"spacing": {
 			"margin": true,
@@ -57,6 +58,15 @@
 				"width": true,
 				"style": true
 			}
+		},
+		"background": {
+			"backgroundImage": true,
+			"backgroundSize": true,
+			"gradient": true
+		},
+		"dimensions": {
+			"minHeight": true,
+			"minWidth": true
 		}
 	},
 	"example": {},

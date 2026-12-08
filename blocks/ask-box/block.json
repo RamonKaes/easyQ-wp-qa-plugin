@@ -91,6 +91,16 @@
 		},
 		"interactivity": {
 			"clientNavigation": true
+		},
+		"background": {
+			"gradient": true
+		},
+		"shadow": {
+			"__experimentalSkipSerialization": true
+		},
+		"dimensions": {
+			"minHeight": true,
+			"minWidth": true
 		}
 	},
 	"example": {},

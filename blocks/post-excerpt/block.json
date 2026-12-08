@@ -68,6 +68,16 @@
 		},
 		"interactivity": {
 			"clientNavigation": true
+		},
+		"background": {
+			"backgroundImage": true,
+			"backgroundSize": true,
+			"gradient": true
+		},
+		"shadow": true,
+		"dimensions": {
+			"minHeight": true,
+			"minWidth": true
 		}
 	},
 	"example": {

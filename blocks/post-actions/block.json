@@ -73,7 +73,17 @@
 			"allowInheriting": false,
 			"allowOrientation": true
 		},
-		"interactivity": true
+		"interactivity": true,
+		"background": {
+			"backgroundImage": true,
+			"backgroundSize": true,
+			"gradient": true
+		},
+		"dimensions": {
+			"minHeight": true,
+			"minWidth": true
+		},
+		"shadow": true
 	},
 	"example": {},
 	"editorScript": "easyq-editor",

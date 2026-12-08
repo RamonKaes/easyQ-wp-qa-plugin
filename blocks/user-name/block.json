@@ -75,6 +75,11 @@
 		},
 		"interactivity": {
 			"clientNavigation": true
+		},
+		"background": {
+			"backgroundImage": true,
+			"backgroundSize": true,
+			"gradient": true
 		}
 	},
 	"example": {

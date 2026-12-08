@@ -41,7 +41,8 @@
 				"background": true,
 				"text": true,
 				"link": true
-			}
+			},
+			"button": true
 		},
 		"typography": {
 			"fontSize": true,
@@ -74,6 +75,11 @@
 		},
 		"interactivity": {
 			"clientNavigation": true
+		},
+		"background": {
+			"backgroundImage": true,
+			"backgroundSize": true,
+			"gradient": true
 		}
 	},
 	"example": {},
