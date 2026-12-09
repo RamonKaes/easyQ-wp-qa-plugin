@@ -656,9 +656,10 @@ final class Widgets {
 		$typed = Flash::value( $flash['form'], 'content', $flash['target'] );
 
 		return '' === $typed ? '' : sprintf(
-			'<p><label for="easyq-notice-typed">%1$s</label><br /><textarea id="easyq-notice-typed" rows="4" readonly>%2$s</textarea></p>',
+			'<p><label for="%3$s">%1$s</label><br /><textarea id="%3$s" rows="4" readonly>%2$s</textarea></p>',
 			esc_html__( 'What you wrote, which was not sent:', 'easyq' ),
-			esc_textarea( $typed )
+			esc_textarea( $typed ),
+			esc_attr( Render::unique_id( 'easyq-notice-typed' ) )
 		);
 	}
 

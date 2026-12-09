@@ -876,6 +876,27 @@ final class Blocks_Test extends Test_Case {
 		$this->assertStringContainsString( 'name="q"', $this->render( '<!-- wp:easyq/search /-->' ) );
 	}
 
+	/**
+	 * The notices are one router region with one address; the editor offers the block once,
+	 * as core offers `core/more` once (`supports.multiple`). F-385.
+	 */
+	public function test_the_notices_block_is_offered_once_and_names_its_field_once(): void {
+		$type = \WP_Block_Type_Registry::get_instance()->get_registered( 'easyq/notices' );
+		$this->assertFalse( $type->supports['multiple'] ?? null );
+
+		\EasyQ\Blocks\Render::reset_ids();
+		$flash = array(
+			'form'   => 'answer',
+			'target' => 7,
+		);
+		wp_set_current_user( (int) $this->user()->user_id );
+		Flash::keep( 'Please check the form.', 'answer', 7, array( 'content' => 'Too short.' ), array( 'content' => 'Typed text' ) );
+		$html = \EasyQ\Blocks\Render\Widgets::kept_text( $flash ) . \EasyQ\Blocks\Render\Widgets::kept_text( $flash );
+		preg_match_all( '/\sid="([^"]+)"/', $html, $ids );
+		$this->assertCount( 2, $ids[1] );
+		$this->assertCount( 2, array_unique( $ids[1] ) );
+	}
+
 	public function test_notices_show_the_message_of_a_submission(): void {
 		$_GET[ Flash::QUERY_VAR ] = Flash::code( 'answer', true );
 
