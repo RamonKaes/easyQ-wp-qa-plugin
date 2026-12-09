@@ -508,6 +508,9 @@ All **P**, each with a minimum level and, where applicable, minimum points (`*_p
 `permit_view_voters_flaggers`, `permit_flag`, `permit_moderate`, `permit_hide_show`,
 `permit_delete_hidden`, `permit_view_new_users_page`, `permit_view_special_users_page`,
 `permit_post_wall`.
+Who may edit a question changes its category and tags on its edit form; who has only
+`permit_retag_cat` gets that form with the category and the tags alone, behind a button
+named "Recategorize" (or "Retag" without categories), as `qa_page_q_edit_q_form()`.
 `allow_view_q_bots` is **–**: easyQ does not tell search engines from visitors, so they see
 what visitors see; `noindex` and the sitemaps decide what is indexed.
 

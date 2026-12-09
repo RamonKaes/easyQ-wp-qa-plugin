@@ -676,23 +676,35 @@ final class Forms {
 		// After a failed save the form shows what the user typed, also a field they emptied.
 		$value = static fn ( string $field, string $saved ): string => Flash::kept( 'edit', $field, $post->id ) ?? $saved;
 
-		if ( Post::QUESTION === $post->base_type() ) {
+		// Who may only retag or recategorize a question gets the form with those two fields, as in
+		// Question2Answer (`qa_page_q_edit_q_form()`, where the title is static and the content is left out).
+		$editable = Render::rules( $post )['editable'];
+		$question = Post::QUESTION === $post->base_type();
+
+		if ( $question && $editable ) {
 			$fields .= self::field( 'edit', 'title', __( 'Title', 'easyq' ), 'text', $value( 'title', (string) $post->title ), array( 'required' => 'required' ), '', '', $post->id );
 		}
 
-		$fields .= self::field( 'edit', 'content', __( 'Content', 'easyq' ), 'textarea', $value( 'content', (string) $post->content ), array(), '', '', $post->id );
+		// The order of Question2Answer: title, category, content, extra, tags.
+		if ( $question && Post_Input::uses_categories() && array() !== Services::categories()->all() ) {
+			$fields .= self::category_field( $value( 'category', (string) $post->category_id ), $post );
+		}
 
-		if ( Post::QUESTION === $post->base_type() && Post_Input::uses_extra_field() ) {
+		if ( $editable ) {
+			$fields .= self::field( 'edit', 'content', __( 'Content', 'easyq' ), 'textarea', $value( 'content', (string) $post->content ), array(), '', '', $post->id );
+		}
+
+		if ( $question && $editable && Post_Input::uses_extra_field() ) {
 			$fields .= self::field( 'edit', 'extra', self::extra_label(), 'text', $value( 'extra', Post_Service::extra( $post ) ), array(), '', '', $post->id );
 		}
 
-		if ( Post::QUESTION === $post->base_type() && Post_Input::uses_tags() ) {
+		if ( $question && Post_Input::uses_tags() ) {
 			$fields .= self::tag_field( 'edit', $value( 'tags', implode( Options::get_bool( 'posting', 'tag_separator_comma' ) ? ', ' : ' ', $post->tag_list() ) ), '', $post->id );
 		}
 
 		$viewer = Block_Context::viewer();
 		// The author without an account names themselves again, as when posting.
-		if ( Post_Input::may_rename( $post, $viewer ) ) {
+		if ( $editable && Post_Input::may_rename( $post, $viewer ) ) {
 			$fields .= self::field( 'edit', 'easyq_author', __( 'Your name (optional)', 'easyq' ), 'text', $value( 'easyq_author', (string) $post->author_name ), array( 'autocomplete' => 'name' ), '', '', $post->id );
 		}
 		if ( null !== $viewer->user_id && user_can( $viewer->user_id, 'easyq_edit_silently' ) ) {
@@ -972,14 +984,21 @@ final class Forms {
 	}
 
 	/**
-	 * Returns the category selection of the ask form.
+	 * Returns the category selection of the ask form or of the edit form of a question.
 	 *
 	 * @since 1.0.0
+	 * @since 1.0.2 The parameter `$question` was added.
 	 *
-	 * @param string $selected Selected category ID.
+	 * @param string    $selected Selected category ID.
+	 * @param Post|null $question Question being edited, or null on the ask form.
 	 * @return string
 	 */
-	private static function category_field( string $selected ): string {
+	private static function category_field( string $selected, ?Post $question = null ): string {
+		$form   = null === $question ? 'ask' : 'edit';
+		$target = $question?->id;
+		// A question keeps the category it has, whatever the settings ask of a new choice
+		// (`Categories::check_choice()`), as in Question2Answer (`qa_page_q_edit_q_form()`).
+		$kept       = null === $question ? '' : (string) $question->category_id;
 		$categories = Services::categories();
 		$options    = sprintf( '<option value="">%s</option>', esc_html__( '— Select a category —', 'easyq' ) );
 		// Categories with subcategories are shown for orientation, but only offered if allowed.
@@ -990,16 +1009,16 @@ final class Forms {
 				'<option value="%d"%s%s>%s%s</option>',
 				$category->id,
 				selected( $selected, (string) $category->id, false ),
-				disabled( ! $parents_allowed && array() !== $categories->children( $category->id ), true, false ),
+				disabled( ! $parents_allowed && (string) $category->id !== $kept && array() !== $categories->children( $category->id ), true, false ),
 				esc_html( str_repeat( '— ', $depth ) ),
 				esc_html( $category->title )
 			);
 		}
 
-		$error = Flash::error( 'ask', 'category' );
-		$id    = Render::unique_id( 'easyq-ask-category' );
+		$error = Flash::error( $form, 'category', $target );
+		$id    = Render::unique_id( 'easyq-' . $form . '-category' );
 
-		$required = ! Options::get_bool( 'posting', 'allow_no_category' );
+		$required = ! Options::get_bool( 'posting', 'allow_no_category' ) && ( null === $question || null !== $question->category_id );
 
 		// Core does not style selects, unlike text fields, so the select keeps its own line here.
 		// A required select carries the marker of the core comment form, as the text fields do.

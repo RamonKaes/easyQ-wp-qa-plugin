@@ -78,7 +78,7 @@ final class Post_Fields {
 			return '';
 		}
 
-		if ( Forms::editing( $post ) && Render::rules( $post )['editable'] ) {
+		if ( Forms::editing( $post ) && ( Render::rules( $post )['editable'] || Render::rules( $post )['retaggable'] ) ) {
 			return sprintf( '<div %s>%s</div>', get_block_wrapper_attributes( array( 'data-wp-interactive' => 'easyq' ) ), Forms::edit_form( $post ) );
 		}
 
@@ -607,10 +607,16 @@ final class Post_Fields {
 		$question = Services::post_service()->question_of( $post );
 		$buttons  = array();
 
-		if ( $rules['editable'] ) {
+		// One button, as both lead to the same form (`qa_page_q_post_rules()`): who may only retag
+		// or recategorize gets the button named after that.
+		if ( $rules['editable'] || $rules['retaggable'] ) {
 			$buttons[] = Render::link_button(
 				add_query_arg( Forms::EDIT_VAR, $post->id, strtok( URLs::post( $post ), '#' ) ) . '#easyq-post-' . $post->id,
-				__( 'Edit', 'easyq' ),
+				match ( true ) {
+					$rules['editable']            => __( 'Edit', 'easyq' ),
+					Post_Input::uses_categories() => _x( 'Recategorize', 'verb', 'easyq' ),
+					default                       => _x( 'Retag', 'verb', 'easyq' ),
+				},
 				nofollow: true
 			);
 		}

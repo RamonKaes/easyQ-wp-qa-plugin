@@ -281,6 +281,123 @@ final class Form_Handler_Test extends REST_Test_Case {
 		$this->assertSame( $before, $count(), 'A successful request wrote to the options table.' );
 	}
 
+	/**
+	 * The edit form of a question offers its category, and who may only retag or recategorize
+	 * gets the form with those two fields, as `qa_page_q_edit_q_form()` of Question2Answer
+	 * (F-389: the category could be changed through the REST API only).
+	 */
+	public function test_a_question_is_recategorized_and_retagged_through_its_edit_form(): void {
+		Options::update( 'general', array( 'tags_or_categories' => 'tc' ) );
+		Options::update( 'posting', array( 'allow_no_sub_category' => false ) );
+		Services::reset();
+		$parent = Services::categories()->create( null, 'Hardware' );
+		$child  = Services::categories()->create( $parent, 'Printers' );
+		$other  = Services::categories()->create( null, 'Software' );
+		$this->assertIsInt( $parent );
+		$this->assertIsInt( $child );
+		$this->assertIsInt( $other );
+		$author                                       = $this->user();
+		$question                                     = $this->ask( $author, 'A question to be moved around', 'Its content stays as it is.', array( 'first' ), $parent );
+		$block                                        = '<!-- wp:easyq/question {"questionId":' . $question->id . '} --><!-- wp:easyq/post-content /--><!-- wp:easyq/post-actions /--><!-- /wp:easyq/question -->';
+		$render                                       = function () use ( $block ): string {
+			\EasyQ\Blocks\Render::reset_ids();
+
+			return do_blocks( $block );
+		};
+		$_GET[ \EasyQ\Blocks\Render\Forms::EDIT_VAR ] = (string) $question->id;
+
+		// The author: every field, the category selected, and the category the question has stays selectable.
+		wp_set_current_user( (int) $author->user_id );
+		$form = $render();
+		$this->assertStringContainsString( 'name="title"', $form );
+		$this->assertStringContainsString( 'name="content"', $form );
+		$this->assertMatchesRegularExpression( '/<label for="(easyq-edit-category[^"]*)">Category[^<]*(<span[^>]*>.*?<\/span>)?<\/label><br \/><select id="\1" name="category"/s', $form );
+		$this->assertMatchesRegularExpression( '/<option value="' . $parent . '" selected=\'selected\'>/', $form );
+		$this->assertMatchesRegularExpression( '/<option value="' . $other . '">/', $form );
+		$this->assertLessThan( strpos( $form, 'name="content"' ), strpos( $form, 'name="category"' ) );
+
+		$this->assertNotSame(
+			'',
+			$this->submit(
+				'edit',
+				array(
+					'easyq_post' => (string) $question->id,
+					'title'      => 'A question to be moved around',
+					'content'    => 'Its content stays as it is.',
+					'tags'       => 'first',
+					'category'   => (string) $child,
+				)
+			)
+		);
+		$this->assertSame( $child, $this->post( $question->id )->category_id );
+
+		// A choice the settings refuse comes back at its field, with what was chosen.
+		$_POST = array();
+		$this->assertSame(
+			'',
+			$this->submit(
+				'edit',
+				array(
+					'easyq_post' => (string) $question->id,
+					'tags'       => 'first',
+					'category'   => (string) $parent,
+				)
+			)
+		);
+		$this->assertSame( $child, $this->post( $question->id )->category_id );
+		$form = $render();
+		$this->assertMatchesRegularExpression( '/<select id="(easyq-edit-category[^"]*)" name="category"[^>]* aria-invalid="true" aria-describedby="\1-error"/', $form );
+		$this->assertStringContainsString( 'Please choose a subcategory.', $form );
+
+		// Who may only retag: a button named after it, and a form with tags and category alone.
+		$retagger = $this->user();
+		Options::update( 'permissions', array( 'permit_retag_cat' => \EasyQ\Users\Permits::USERS ) );
+		Services::reset();
+		( new \ReflectionProperty( Flash::class, 'now' ) )->setValue( null, null );
+		$_POST = array();
+		wp_set_current_user( (int) $retagger->user_id );
+		$form = $render();
+		$this->assertStringContainsString( 'name="category"', $form );
+		$this->assertStringContainsString( 'name="tags"', $form );
+		$this->assertStringNotContainsString( 'name="title"', $form );
+		$this->assertStringNotContainsString( 'name="content"', $form );
+		$this->assertStringNotContainsString( 'name="easyq_author"', $form );
+		unset( $_GET[ \EasyQ\Blocks\Render\Forms::EDIT_VAR ] );
+		$page = $render();
+		$this->assertMatchesRegularExpression( '~<a [^>]*href="[^"]*easyq_edit=' . $question->id . '#easyq-post-' . $question->id . '"[^>]*>Recategorize</a>~', $page );
+		$this->assertStringNotContainsString( '>Edit</a>', $page );
+
+		$this->assertNotSame(
+			'',
+			$this->submit(
+				'edit',
+				array(
+					'easyq_post' => (string) $question->id,
+					'tags'       => 'second',
+					'category'   => (string) $other,
+				)
+			)
+		);
+		$moved = $this->post( $question->id );
+		$this->assertSame( $other, $moved->category_id );
+		$this->assertSame( array( 'second' ), $moved->tag_list() );
+		$this->assertSame( 'A question to be moved around', $moved->title );
+		$this->assertSame( 'Its content stays as it is.', $moved->content );
+
+		// Without categories the button says what is left, and who may do neither gets no form.
+		Options::update( 'general', array( 'tags_or_categories' => 't' ) );
+		Services::reset();
+		$this->assertStringContainsString( '>Retag</a>', $render() );
+		Options::update( 'permissions', array( 'permit_retag_cat' => \EasyQ\Users\Permits::EDITORS ) );
+		Services::reset();
+		$_GET[ \EasyQ\Blocks\Render\Forms::EDIT_VAR ] = (string) $question->id;
+		$none = $render();
+		$this->assertStringNotContainsString( 'name="tags"', $none );
+		$this->assertStringNotContainsString( 'easyq_edit=', $none );
+		$this->assertStringContainsString( 'Its content stays as it is.', $none );
+		unset( $_GET[ \EasyQ\Blocks\Render\Forms::EDIT_VAR ] );
+	}
+
 	public function test_answers_and_comments_are_edited_without_javascript(): void {
 		$question = $this->ask( $this->user() );
 		$author   = $this->user();
