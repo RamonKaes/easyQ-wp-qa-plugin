@@ -857,6 +857,48 @@ final class Blocks_Test extends Test_Case {
 		$this->assertStringContainsString( '**** widget settings</a>', $html );
 	}
 
+	/**
+	 * The tag cloud of Question2Answer (`qa-plugin/tag-cloud-widget/`) as an option of the tags
+	 * block, with the markup and the scaling of core's Tag Cloud block (F-398); and a block that
+	 * lists one page of tags does not count them all (F-387).
+	 */
+	public function test_tags_as_a_cloud_are_sized_by_use_and_leave_blocked_words_out(): void {
+		$author = $this->user();
+		$this->ask( $author, 'First tagged question', 'x', array( 'php', 'darn' ) );
+		$this->ask( $author, 'Second tagged question', 'y', array( 'php', 'css' ) );
+		$this->ask( $author, 'Third tagged question here', 'z', array( 'php' ) );
+		Options::update( 'posting', array( 'block_bad_words' => 'darn' ) );
+		Services::reset();
+
+		$cloud = $this->render( '<!-- wp:easyq/tags {"displayAsCloud":true,"smallestFontSize":"10px","largestFontSize":"30px"} /-->' );
+		$this->assertMatchesRegularExpression( '/^<div class="[^"]*wp-block-easyq-tags[^"]*"><p class="wp-block-tag-cloud">/', $cloud );
+		$this->assertMatchesRegularExpression( '/<a href="[^"]+" class="tag-cloud-link[^"]*" style="font-size: 30px;" aria-label="php \(3 questions\)">php<span class="tag-link-count"> \(3\)<\/span><\/a>/', $cloud );
+		$this->assertMatchesRegularExpression( '/style="font-size: 10px;" aria-label="css \(1 question\)">css/', $cloud );
+		$this->assertStringNotContainsString( 'darn', $cloud );
+		$this->assertStringNotContainsString( '<ul', $cloud );
+
+		$this->assertStringNotContainsString( 'tag-link-count', $this->render( '<!-- wp:easyq/tags {"displayAsCloud":true,"showCounts":false} /-->' ) );
+		$this->assertStringContainsString( 'font-size: 22pt', $this->render( '<!-- wp:easyq/tags {"displayAsCloud":true} /-->' ) );
+		// A value of another type changes nothing.
+		$this->assertStringContainsString( 'font-size: 22pt', $this->render( '<!-- wp:easyq/tags {"displayAsCloud":true,"largestFontSize":[],"smallestFontSize":7} /-->' ) );
+
+		// The list is as it was, and neither form counts the tags.
+		$queries = array();
+		$spy     = static function ( string $query ) use ( &$queries ): string {
+			$queries[] = $query;
+
+			return $query;
+		};
+		add_filter( 'query', $spy );
+		$list = $this->render( '<!-- wp:easyq/tags /-->' );
+		$this->render( '<!-- wp:easyq/tags {"displayAsCloud":true} /-->' );
+		remove_filter( 'query', $spy );
+		$this->assertStringContainsString( '<ul', $list );
+		$this->assertStringContainsString( 'rel="tag">php</a>', $list );
+		$this->assertSame( array(), array_values( array_filter( $queries, static fn ( string $query ): bool => str_contains( $query, 'COUNT(*)' ) && str_contains( $query, 'tag_count' ) ) ) );
+		$this->assertSame( 3, ( new \EasyQ\Posts\Tags() )->popular()['total'] );
+	}
+
 	public function test_page_titles_navigation_and_lists(): void {
 		$this->ask( $this->user(), 'Tagged question title', 'x', array( 'php' ) );
 		$category = Services::categories()->create( null, 'Software' );

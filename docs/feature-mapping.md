@@ -292,7 +292,7 @@ arranged and styled in the Site Editor without plugin CSS.
 | `easyq/ask-box` | Widget "Ask box" | As `easyq/search` |
 | `easyq/search` | Search form (core search markup) | `placeholder`, `label`, `showLabel`, `buttonText`, `buttonPosition` (outside, inside, no button) |
 | `easyq/categories` | Widget "Category list", `categories` | Counts, subcategories of the current category, favorites of the visitor, `showHierarchy`, `showEmpty`, `displayAsDropdown` (a form that works without JavaScript) |
-| `easyq/tags` | `tags` | Number, counts, favorites of the visitor |
+| `easyq/tags` | `tags`, widget "Tag cloud" | Number, counts, favorites of the visitor; `displayAsCloud` sizes each tag by how often it is used, between `smallestFontSize` and `largestFontSize`, with the markup of the core Tag Cloud block |
 | `easyq/related-questions` | Widget "Related questions" | Number; heading with `showTitle` and `level` |
 | `easyq/activity-count` | Widget "Activity count" | `rows`: questions, answers, comments, users |
 | `easyq/post-activity` | What happened last to a question in activity lists ("answered 5 minutes ago by …") | Who did it, points |
@@ -696,7 +696,7 @@ All public hooks and interfaces are documented in `docs/hooks.md`.
 | --- | --- |
 | reCAPTCHA | Left to captcha plugins, which hook into the forms (`easyq_{type}_form`, `easyq_{type}_errors`); each brings its own privacy notice |
 | WYSIWYG editor (CKEditor) | Planned as a separate add-on plugin, based on core assets |
-| Tag cloud widget | Port as a block |
+| Tag cloud widget | **P** as the option `displayAsCloud` of `easyq/tags` (1.0.2): sizes by popularity as `tag_cloud_size_popular`, `tag_cloud_font_size` and `tag_cloud_minimal_font_size` are the attributes `largestFontSize` and `smallestFontSize`, `tag_cloud_count_tags` is `perPage`; tags with a blocked word are left out. Scaled and ordered by name as core's `wp_generate_tag_cloud()` does, not by `log(count) + 1` in order of popularity |
 | Event logger | Port (log screen in the admin) |
 | Mouseover layer | Port as a block option of the question list |
 | OpenSearch | Port |

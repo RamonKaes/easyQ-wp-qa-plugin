@@ -6,6 +6,7 @@
 import { __, _x } from '@wordpress/i18n';
 import {
 	InspectorControls,
+	useSettings,
 	// The core Date block uses the same picker; it has no stable export yet (WordPress 6.7 to 7.1).
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	__experimentalDateFormatPicker as DateFormatPicker,
@@ -18,6 +19,11 @@ import {
 	SelectControl,
 	TextControl,
 	ToggleControl,
+	// The core Tag Cloud block offers its font sizes with the same control and units; neither has a stable export yet.
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
+	__experimentalUnitControl as UnitControl,
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
+	__experimentalUseCustomUnits as useCustomUnits,
 } from '@wordpress/components';
 
 import { useDebounce } from '@wordpress/compose';
@@ -78,6 +84,9 @@ const LABELS = {
 	showEmpty: __( 'Show empty categories', 'easyq' ),
 	displayAsDropdown: __( 'Display as dropdown', 'easyq' ),
 	favorites: __( 'Only favorites of the visitor', 'easyq' ),
+	displayAsCloud: __( 'Display as cloud', 'easyq' ),
+	smallestFontSize: __( 'Smallest size', 'easyq' ),
+	largestFontSize: __( 'Largest size', 'easyq' ),
 	rows: __( 'Shown rows', 'easyq' ),
 	showButtons: __( 'Show vote buttons', 'easyq' ),
 };
@@ -167,6 +176,10 @@ const HELP = {
 		'A select with a button that opens the chosen category; works without JavaScript.',
 		'easyq'
 	),
+	displayAsCloud: __(
+		'Sizes each tag by how often it is used, as the Tag Cloud block.',
+		'easyq'
+	),
 	arrow: __( 'A decorative arrow for the next and previous link.', 'easyq' ),
 	showButtons: __(
 		'Without buttons only the count is shown, e.g. in question lists.',
@@ -207,6 +220,8 @@ const SHOWN_IF = {
 	showHierarchy: ( attributes ) => ! attributes.favorites,
 	showEmpty: ( attributes ) => ! attributes.favorites,
 	displayAsDropdown: ( attributes ) => ! attributes.favorites,
+	smallestFontSize: ( attributes ) => !! attributes.displayAsCloud,
+	largestFontSize: ( attributes ) => !! attributes.displayAsCloud,
 };
 
 /**
@@ -562,6 +577,16 @@ function AttributeControl( {
 		);
 	}
 
+	if ( name === 'smallestFontSize' || name === 'largestFontSize' ) {
+		return (
+			<FontSizeControl
+				label={ label }
+				value={ value }
+				onChange={ onChange }
+			/>
+		);
+	}
+
 	if ( definition.type === 'boolean' ) {
 		return (
 			<ToggleControl
@@ -638,6 +663,44 @@ function AttributeControl( {
 			help={ help }
 			value={ value ?? '' }
 			onChange={ onChange }
+		/>
+	);
+}
+
+/**
+ * A font size of the tag cloud with its unit, as the core Tag Cloud block offers its
+ * smallest and largest size.
+ *
+ * @since 1.0.2
+ *
+ * @param {Object}                  props          Properties.
+ * @param {string}                  props.label    Label.
+ * @param {string}                  props.value    Size with unit, e.g. `8pt`.
+ * @param {(value: string) => void} props.onChange Called with the new size.
+ * @return {Element} Control.
+ */
+function FontSizeControl( { label, value, onChange } ) {
+	const [ availableUnits ] = useSettings( 'spacing.units' );
+	const units = useCustomUnits( {
+		availableUnits: availableUnits
+			? [ ...availableUnits, 'pt' ]
+			: [ '%', 'px', 'em', 'rem', 'pt' ],
+	} );
+
+	return (
+		<UnitControl
+			__next40pxDefaultSize
+			label={ label }
+			value={ value }
+			units={ units }
+			min={ 0.1 }
+			max={ 100 }
+			onChange={ ( next ) => {
+				// As core: a size without a number is not stored.
+				if ( Number.isFinite( parseFloat( next ) ) ) {
+					onChange( next );
+				}
+			} }
 		/>
 	);
 }
