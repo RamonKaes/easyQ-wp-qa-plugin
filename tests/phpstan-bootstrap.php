@@ -7,7 +7,7 @@
 
 namespace EasyQ;
 
-const VERSION     = '1.0.0';
+const VERSION     = '1.0.1';
 const PLUGIN_FILE = __DIR__ . '/../easyq.php';
 const PLUGIN_DIR  = __DIR__ . '/..';
 

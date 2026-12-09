@@ -3,7 +3,7 @@
  * Plugin Name:       easyQ Questions and Answers
  * Plugin URI:        https://github.com/RamonKaes/easyQ-wp-qa-plugin
  * Description:       A complete question and answer platform built from blocks, based on Question2Answer.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.7
  * Requires PHP:      8.2
  * Author:            Ramon Kaes
@@ -28,7 +28,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * @var string
  */
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 
 /**
  * Path of the main plugin file.

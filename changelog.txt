@@ -1,0 +1,13 @@
+== Changelog ==
+
+= 1.0.1 =
+* Tested up to WordPress 7.2: the blocks offer the design tools WordPress 7.2 gives its own blocks, and long words wrap on small screens again.
+* Faster on large sites: the lists of questions, the activity lists, the users list, the moderation list, the sitemaps, the dashboard and the REST API read through indexes and kept counts. The update adds an index to the table of the posts (database schema 4).
+* The limits per hour and the counts of a user's actions hold when several requests arrive at the same moment.
+* The search finds authors by their public name, and the related questions come from a query of their own, as in Question2Answer.
+* Recalculating the points no longer gives a row to a user who only flagged.
+* The previews in the block editor ask once for an item several blocks show.
+* Italian and Turkish name each screen in the menu with the word of its title.
+
+= 1.0.0 =
+* The first release, with the features listed in the description.

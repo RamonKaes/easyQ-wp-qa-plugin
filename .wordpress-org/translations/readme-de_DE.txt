@@ -8,7 +8,7 @@ Tags: questions, answers, q&a, community, forum
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,7 +43,7 @@ easyQ bringt den bewährten Funktionsumfang der Open-Source-Plattform [Question2
 
 = Für WordPress gemacht =
 
-* Über 50 Blöcke und Block-Vorlagen, angeordnet und gestaltet im Website-Editor; jeder Block bietet die Design-Werkzeuge seines Gegenstücks in Core, Button-Farben eingeschlossen
+* Über 50 Blöcke und Block-Vorlagen, angeordnet und gestaltet im Website-Editor; jeder Block bietet die Design-Werkzeuge seines Gegenstücks in Core
 * Kein eigenes Stylesheet: Der Q&A-Bereich übernimmt das Aussehen deines Block-Themes, mit kompakten Fragenlisten; klassische Themes werden ebenfalls unterstützt
 * Sprachen, die von rechts nach links geschrieben werden, wie in Core
 * Abstimmen, Antworten und Kommentieren ohne Neuladen der Seite, gebaut auf der Interactivity API
@@ -62,7 +62,7 @@ easyQ selbst stellt keine Anfragen an externe Dienste und verfolgt keine Besuche
 
 = Quellcode und Build =
 
-Der vollständige Quellcode liegt auf GitHub: [RamonKaes/easyQ-wp-qa-plugin](https://github.com/RamonKaes/easyQ-wp-qa-plugin). Das Plugin liefert die lesbaren JavaScript-Quellen in `src/` neben den gebauten Dateien in `build/` mit. Um sie selbst zu bauen, führe `npm ci` und `npm run build` mit Node.js 22.13 oder neuer aus; die Entwickleranleitung steht in der `README.md` des Repositorys.
+Der Quellcode liegt auf GitHub: [RamonKaes/easyQ-wp-qa-plugin](https://github.com/RamonKaes/easyQ-wp-qa-plugin). Das Plugin liefert die lesbaren JavaScript-Quellen in `src/` neben den gebauten Dateien in `build/` mit. Um sie selbst zu bauen, führe `npm ci` und `npm run build` mit Node.js 22.13 oder neuer aus; die Entwickleranleitung steht in der `README.md` des Repositorys.
 
 == Externe Dienste ==
 
@@ -107,7 +107,7 @@ Nur wenn du es willst: Mit „Alle Q&A-Daten löschen, wenn das Plugin gelöscht
 
 = Gibt es easyQ in meiner Sprache? =
 
-easyQ wird auf [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/easyq/) übersetzt; WordPress installiert die Übersetzung für die Sprache deiner Website automatisch. Deutsch gibt es informell (Deutsch) und formell (Deutsch (Sie)). Beiträge werden nicht übersetzt: Sie bleiben in der Sprache, in der ihre Benutzer sie schreiben.
+easyQ wird auf [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/easyq/) übersetzt; WordPress installiert die Übersetzung für die Sprache deiner Website automatisch. Beiträge werden nicht übersetzt: Sie bleiben in der Sprache, in der ihre Benutzer sie schreiben.
 
 = Hilft easyQ bei der DSGVO? =
 
@@ -130,10 +130,13 @@ WordPress 6.7 oder neuer, PHP 8.2 oder neuer, sprechende Permalinks (Einstellung
 
 == Änderungsprotokoll ==
 
-= 1.0.0 =
-* Die erste Version, mit den Funktionen aus der Beschreibung.
+= 1.0.1 =
+* Bereit für WordPress 7.2.
+* Schneller auf großen Websites; legt einen Datenbank-Index an.
+* Grenzen halten bei gleichzeitigen Anfragen.
+* Alle Änderungen (englisch): changelog.txt
 
 == Upgrade-Hinweis ==
 
-= 1.0.0 =
-Die erste Version von easyQ.
+= 1.0.1 =
+Bereit für WordPress 7.2 und schneller auf großen Websites. Legt einen Datenbank-Index an.

@@ -1,6 +1,6 @@
 {
 	"name": "easyq",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"private": true,
 	"description": "Question and answer platform for WordPress, based on Question2Answer.",
 	"author": "Ramon Kaes",
@@ -32,6 +32,7 @@
 		"src",
 		"languages",
 		"readme.txt",
+		"changelog.txt",
 		"LICENSE"
 	],
 	"devDependencies": {

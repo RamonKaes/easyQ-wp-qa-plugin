@@ -4,7 +4,7 @@ Tags: questions, answers, q&a, community, forum
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,7 +39,7 @@ Translations into German (informal and formal), Dutch, French, Italian, Japanese
 
 = Made for WordPress =
 
-* Over 50 blocks and block patterns, arranged and styled in the Site Editor; each block offers the design tools of its core counterpart, button colors included
+* Over 50 blocks and block patterns, arranged and styled in the Site Editor; each block offers the design tools of its core counterpart
 * No stylesheet of its own: the Q&A area takes on the look of your block theme, with compact question lists; classic themes are supported too
 * Right-to-left languages, as in core
 * Voting, answering and commenting without page reloads, built on the Interactivity API
@@ -58,7 +58,7 @@ easyQ itself makes no requests to external services and does not track visitors.
 
 = Source code and build =
 
-The complete source code is on GitHub: [RamonKaes/easyQ-wp-qa-plugin](https://github.com/RamonKaes/easyQ-wp-qa-plugin). The plugin ships the readable JavaScript sources in `src/` next to the built files in `build/`. To build them yourself, run `npm ci` and `npm run build` with Node.js 22.13 or later; the development guide is in the `README.md` of the repository.
+The source code is on GitHub: [RamonKaes/easyQ-wp-qa-plugin](https://github.com/RamonKaes/easyQ-wp-qa-plugin). The plugin ships the readable JavaScript sources in `src/` next to the built files in `build/`. To build them yourself, run `npm ci` and `npm run build` with Node.js 22.13 or later; the development guide is in the `README.md` of the repository.
 
 == External services ==
 
@@ -103,7 +103,7 @@ Only if you ask for it: with "Delete all Q&A data when the plugin is deleted" un
 
 = Is easyQ available in my language? =
 
-easyQ is translated on [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/easyq/); WordPress installs the translation of your site language automatically. German comes informal (Deutsch) and formal (Deutsch (Sie)). Posts are not translated: they stay in the language their users write.
+easyQ is translated on [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/easyq/); WordPress installs the translation of your site language automatically. Posts are not translated: they stay in the language their users write.
 
 = Does easyQ help with the GDPR? =
 
@@ -126,10 +126,13 @@ WordPress 6.7 or later, PHP 8.2 or later, pretty permalinks (Settings → Permal
 
 == Changelog ==
 
-= 1.0.0 =
-* The first release, with the features listed in the description.
+= 1.0.1 =
+* Ready for WordPress 7.2.
+* Faster on large sites; adds a database index.
+* Limits hold under simultaneous requests.
+* All changes: changelog.txt
 
 == Upgrade Notice ==
 
-= 1.0.0 =
-The first release of easyQ.
+= 1.0.1 =
+Ready for WordPress 7.2 and faster on large sites. Adds a database index.

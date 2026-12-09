@@ -12,7 +12,7 @@ picks the best answer. easyQ brings the proven feature set of
 the WordPress way: every page is a block template, every part of it a block, and
 your theme decides how it looks.
 
-> **Status: testing phase of version 1.0.0**, before it goes to the WordPress.org plugin
+> **Status: testing phase of version 1.0.1**, before it goes to the WordPress.org plugin
 > directory. Every feature of the phase plan up to the release works. Please
 > [try it on a test site](#try-it) and [tell us what you find](#feedback).
 
@@ -79,7 +79,7 @@ your theme decides how it looks.
 easyQ is built in phases, see the
 [phase plan](https://github.com/RamonKaes/easyQ-wp-qa-plugin/blob/main/docs/feature-mapping.md#13-phases):
 
-1. **Release:** after the testing phase, version 1.0.0 in the WordPress.org plugin
+1. **Release:** after the testing phase, easyQ in the WordPress.org plugin
    directory, with the language packs of [the translations](#languages)
 2. **Extensions:** a selection of the plugins Question2Answer bundles
 
@@ -87,7 +87,7 @@ easyQ is built in phases, see the
 
 easyQ is not in the plugin directory yet. Try it on a test site, not on a live one:
 
-1. Download `easyq-<version>.zip` (e.g. `easyq-1.0.0.zip`) from the assets of the
+1. Download `easyq-<version>.zip` (e.g. `easyq-1.0.1.zip`) from the assets of the
    [latest release](https://github.com/RamonKaes/easyQ-wp-qa-plugin/releases/latest).
    Not the archives "Source code (zip)" or "Source code (tar.gz)" GitHub adds to every
    release: they unpack into a folder with the wrong name and lack the built scripts
