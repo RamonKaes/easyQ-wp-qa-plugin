@@ -109,6 +109,17 @@ final class Forms {
 	public const COMMENT_VAR = 'easyq_comment';
 
 	/**
+	 * Query variable that preselects a category on the ask form, as `cat` of Question2Answer
+	 * (`qa-include/pages/ask.php`). Named as the field of the form and the parameter of the
+	 * REST API: `cat` is a public query variable of core (`WP::$public_query_vars`).
+	 *
+	 * @since 1.0.2
+	 *
+	 * @var string
+	 */
+	public const CATEGORY_VAR = 'category';
+
+	/**
 	 * Renders the form to ask a question.
 	 *
 	 * @since 1.0.0
@@ -148,7 +159,11 @@ final class Forms {
 		}
 
 		if ( Post_Input::uses_categories() && array() !== Services::categories()->all() ) {
-			$fields .= self::category_field( Flash::value( 'ask', 'category' ) );
+			// A category in the address is selected until the form was sent, as `ask?cat=` of Question2Answer.
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Preselects a category.
+			$asked    = Number::id( isset( $_GET[ self::CATEGORY_VAR ] ) && is_string( $_GET[ self::CATEGORY_VAR ] ) ? sanitize_text_field( wp_unslash( $_GET[ self::CATEGORY_VAR ] ) ) : null );
+			$selected = Flash::kept( 'ask', 'category' ) ?? ( $asked > 0 && null !== Services::categories()->find( $asked ) ? (string) $asked : '' );
+			$fields  .= self::category_field( $selected );
 		}
 
 		if ( Post_Input::uses_tags() ) {
@@ -731,7 +746,13 @@ final class Forms {
 	public static function ask_box( array $attributes ): string {
 		$placeholder = is_string( $attributes['placeholder'] ?? null ) && '' !== $attributes['placeholder'] ? $attributes['placeholder'] : __( 'What is your question?', 'easyq' );
 
-		return self::single_field_form( Routes::url( 'ask' ), 'title', $attributes, __( 'Ask a question', 'easyq' ), $placeholder, __( 'Ask', 'easyq' ), '' );
+		// The category of the page goes along, as the ask box widget of Question2Answer passes it
+		// (`qa-include/plugins/qa-widget-ask-box.php`): of a category page, or of the question shown.
+		$route    = Block_Context::router()->current();
+		$category = $route?->category()->id ?? $route?->question()?->category_id;
+		$action   = null !== $category && Post_Input::uses_categories() ? add_query_arg( self::CATEGORY_VAR, $category, Routes::url( 'ask' ) ) : Routes::url( 'ask' );
+
+		return self::single_field_form( $action, 'title', $attributes, __( 'Ask a question', 'easyq' ), $placeholder, __( 'Ask', 'easyq' ), '' );
 	}
 
 	/**

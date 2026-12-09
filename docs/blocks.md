@@ -429,6 +429,9 @@ No attributes of its own.
 | `buttonText` | string | `""` |
 | `buttonPosition` | string (button-outside, button-inside, no-button) | `button-outside` |
 
+On a category page and on a question the box passes the category on, and the ask form
+selects it (`?category={id}` on the address of the ask form, the `ask?cat=` of Question2Answer).
+
 ### `easyq/ask-form`
 
 **Ask Form.** Form to ask a new question.

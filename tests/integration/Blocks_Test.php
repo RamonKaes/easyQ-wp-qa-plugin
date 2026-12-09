@@ -963,6 +963,50 @@ final class Blocks_Test extends Test_Case {
 		$this->assertSame( URLs::question( $this->post( (int) $data['questions'][0]['id'] ) ), $data['questions'][0]['link'] );
 	}
 
+	/**
+	 * A category in the address of the ask form is selected there, and the ask box passes the
+	 * category of its page on, as `ask?cat=` and the ask box widget of Question2Answer (F-393).
+	 */
+	public function test_the_ask_box_passes_the_category_of_the_page_to_the_ask_form(): void {
+		Options::update( 'general', array( 'tags_or_categories' => 'tc' ) );
+		Services::reset();
+		$software = Services::categories()->create( null, 'Software' );
+		$hardware = Services::categories()->create( null, 'Hardware' );
+		$this->assertIsInt( $software );
+		$this->assertIsInt( $hardware );
+		$question = $this->ask( $this->user(), 'A question in the hardware category', 'x', array(), $hardware );
+		wp_set_current_user( (int) $this->user()->user_id );
+		$field = '<input type="hidden" name="category" value="%d" />';
+
+		// The box: on a category page and on a question, not elsewhere.
+		$this->assertStringContainsString( sprintf( $field, $software ), $this->render( '<!-- wp:easyq/ask-box /-->', new Route( 'category', Services::categories()->find( $software ) ) ) );
+		$this->assertStringContainsString( sprintf( $field, $hardware ), $this->render( '<!-- wp:easyq/ask-box /-->', new Route( 'question', $question ) ) );
+		$this->assertStringNotContainsString( 'name="category"', $this->render( '<!-- wp:easyq/ask-box /-->', new Route( 'questions' ) ) );
+		// `cat` is a public query variable of core, which a form must not send.
+		$this->assertStringNotContainsString( 'name="cat"', $this->render( '<!-- wp:easyq/ask-box /-->', new Route( 'category', Services::categories()->find( $software ) ) ) );
+
+		// The form: the category of the address is selected, one that does not exist or is no number is not.
+		$selected         = static fn ( string $html ): array => 1 === preg_match_all( '/<option value="(\d*)" selected=/', $html, $found ) ? $found[1] : array();
+		$this->assertSame( array(), $selected( $this->render( '<!-- wp:easyq/ask-form /-->', new Route( 'ask' ) ) ) );
+		$_GET['category'] = (string) $hardware;
+		$this->assertSame( array( (string) $hardware ), $selected( $this->render( '<!-- wp:easyq/ask-form /-->', new Route( 'ask' ) ) ) );
+		foreach ( array( '999999', 'abc', '-1', array( (string) $hardware ) ) as $value ) {
+			$_GET['category'] = $value;
+			$this->assertSame( array(), $selected( $this->render( '<!-- wp:easyq/ask-form /-->', new Route( 'ask' ) ) ) );
+		}
+
+		// What the form was sent with wins over the address.
+		$_GET['category'] = (string) $hardware;
+		Flash::keep( 'Please check the form.', 'ask', 0, array(), array( 'category' => (string) $software ) );
+		$this->assertSame( array( (string) $software ), $selected( $this->render( '<!-- wp:easyq/ask-form /-->', new Route( 'ask' ) ) ) );
+		unset( $_GET['category'] );
+
+		// Without categories the box sends none.
+		Options::update( 'general', array( 'tags_or_categories' => 't' ) );
+		Services::reset();
+		$this->assertStringNotContainsString( 'name="category"', $this->render( '<!-- wp:easyq/ask-box /-->', new Route( 'question', $question ) ) );
+	}
+
 	public function test_page_titles_navigation_and_lists(): void {
 		$this->ask( $this->user(), 'Tagged question title', 'x', array( 'php' ) );
 		$category = Services::categories()->create( null, 'Software' );
