@@ -179,7 +179,7 @@ final class Users_Render {
 			/* translators: %s: user name. */
 			? sprintf( __( '%s (opens in a new tab)', 'easyq' ), $user->display_name )
 			: $user->display_name;
-		$avatar = Render::avatar( $user->ID, $size, $is_link ? $alt : '' );
+		$avatar = Render::avatar( $user->ID, $size, $is_link ? $alt : '', Render::shadow_style( $attributes ) );
 
 		return sprintf(
 			'<div %s>%s</div>',

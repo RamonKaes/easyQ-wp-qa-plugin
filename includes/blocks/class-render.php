@@ -414,12 +414,40 @@ final class Render {
 	 * @param int    $user_id User ID; 0 for an anonymous author.
 	 * @param int    $size    Size in pixels.
 	 * @param string $alt     Alternative text; empty when the name is shown next to the avatar.
+	 * @param string $style   Inline style of the image, from the style engine; empty for none.
 	 * @return string
 	 */
-	public static function avatar( int $user_id, int $size, string $alt ): string {
-		$avatar = get_avatar( 0 === $user_id ? '' : $user_id, $size, '', $alt, array( 'class' => 'wp-block-avatar__image' ) );
+	public static function avatar( int $user_id, int $size, string $alt, string $style = '' ): string {
+		$args = array( 'class' => 'wp-block-avatar__image' );
+		if ( '' !== $style ) {
+			// As core's Avatar block hands the styles it serializes itself to the image (wp-includes/blocks/avatar.php).
+			$args['extra_attr'] = sprintf( 'style="%s"', esc_attr( $style ) );
+		}
+		$avatar = get_avatar( 0 === $user_id ? '' : $user_id, $size, '', $alt, $args );
 
 		return false === $avatar ? '' : $avatar;
+	}
+
+	/**
+	 * Returns the shadow of a block as inline style, for a block that prints it on an inner
+	 * element and so skips core's serialization, as core's Search and Avatar blocks do
+	 * (`styles_for_block_core_search()`, `render_block_core_avatar()`).
+	 *
+	 * @since 1.0.2
+	 *
+	 * @param array<string, mixed> $attributes Block attributes.
+	 * @return string CSS declarations that passed `safecss_filter_attr()`, or an empty string.
+	 */
+	public static function shadow_style( array $attributes ): string {
+		$style  = $attributes['style'] ?? null;
+		$shadow = is_array( $style ) ? ( $style['shadow'] ?? null ) : null;
+		if ( ! is_string( $shadow ) || '' === $shadow ) {
+			return '';
+		}
+
+		$styles = wp_style_engine_get_styles( array( 'shadow' => $shadow ) );
+
+		return is_string( $styles['css'] ?? null ) ? $styles['css'] : '';
 	}
 
 	/**

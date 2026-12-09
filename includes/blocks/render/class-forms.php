@@ -1163,21 +1163,29 @@ final class Forms {
 		$position = in_array( $attributes['buttonPosition'] ?? null, array( 'button-inside', 'no-button' ), true ) ? (string) $attributes['buttonPosition'] : 'button-outside';
 		$classes  = 'wp-block-search wp-block-search__' . $position . ( 'no-button' === $position ? '' : ' wp-block-search__text-button' );
 
+		// The shadow lands where core's Search block puts it: on the wrapper of a button inside, otherwise on the field and the button.
+		$shadow       = Render::shadow_style( $attributes );
+		$shadow       = '' === $shadow ? '' : sprintf( ' style="%s"', esc_attr( $shadow ) );
+		$wrapper_attr = 'button-inside' === $position ? $shadow : '';
+		$part_attr    = 'button-inside' === $position ? '' : $shadow;
+
 		return sprintf(
-			'<form method="get" action="%s" %s%s><label class="wp-block-search__label%s" for="%s">%s</label><div class="wp-block-search__inside-wrapper">%s<input class="wp-block-search__input" type="%s" id="%s" name="%s" value="%s" placeholder="%s" required />%s</div></form>',
+			'<form method="get" action="%s" %s%s><label class="wp-block-search__label%s" for="%s">%s</label><div class="wp-block-search__inside-wrapper"%s>%s<input class="wp-block-search__input" type="%s" id="%s" name="%s" value="%s" placeholder="%s"%s required />%s</div></form>',
 			esc_url( $action ),
 			get_block_wrapper_attributes( array( 'class' => $classes ) ),
 			'' === $role ? '' : sprintf( ' role="%s"', esc_attr( $role ) ),
 			( $attributes['showLabel'] ?? true ) ? '' : ' screen-reader-text',
 			esc_attr( $id ),
 			esc_html( $label ),
+			$wrapper_attr,
 			$hidden,
 			'search' === $role ? 'search' : 'text',
 			esc_attr( $id ),
 			esc_attr( $name ),
 			esc_attr( $value ),
 			esc_attr( $placeholder ),
-			'no-button' === $position ? '' : sprintf( '<button type="submit" class="wp-block-search__button wp-element-button">%s</button>', esc_html( $button ) )
+			$part_attr,
+			'no-button' === $position ? '' : sprintf( '<button type="submit" class="wp-block-search__button wp-element-button"%s>%s</button>', $part_attr, esc_html( $button ) )
 		);
 	}
 }

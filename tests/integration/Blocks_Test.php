@@ -464,8 +464,8 @@ final class Blocks_Test extends Test_Case {
 		$this->assertStringContainsString( 'id="easyq-comment-form-' . $question->id . '"', $html );
 		$this->assertSame( 1, substr_count( $html, 'Typed below the answer' ), 'Only the form of the answer shows the comment.' );
 		$this->assertStringContainsString( '>Typed below the answer</textarea>', $html );
-		$this->assertMatchesRegularExpression( '/<details[^>]*id="easyq-comment-form-' . $answer->id . '" open/', $html );
-		$this->assertDoesNotMatchRegularExpression( '/<details[^>]*id="easyq-comment-form-' . $question->id . '" open/', $html );
+		$this->assertMatchesRegularExpression( '/<details[^>]*id="easyq-comment-form-' . $answer->id . '"[^>]* open[ >]/', $html );
+		$this->assertDoesNotMatchRegularExpression( '/<details[^>]*id="easyq-comment-form-' . $question->id . '"[^>]* open[ >]/', $html );
 		$this->assertSame( 1, substr_count( $html, 'The comment is too short.' ) );
 		$this->assertSame( 1, substr_count( $html, 'Please check the form.' ) );
 

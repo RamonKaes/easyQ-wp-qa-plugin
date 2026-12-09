@@ -188,6 +188,92 @@ final class Block_Supports_Test extends Test_Case {
 		$this->assertSame( array(), $missing );
 	}
 
+	/**
+	 * A support that skips serialization leaves the style to the render of the block
+	 * (wp-includes/block-supports/shadow.php, `wp_should_skip_block_supports_serialization()`),
+	 * as core's Search and Avatar blocks print the shadow on an inner element. A block that takes
+	 * the flag over and prints nothing offers a control without effect (F-383).
+	 */
+	public function test_a_block_that_skips_the_serialization_of_a_support_prints_it_itself(): void {
+		$author   = $this->user();
+		$question = $this->ask( $author );
+		\EasyQ\Blocks\Block_Context::router()->set_current( new \EasyQ\Frontend\Route( 'question', $question ) );
+
+		$skipping = array();
+		foreach ( \WP_Block_Type_Registry::get_instance()->get_all_registered() as $name => $type ) {
+			if ( ! str_starts_with( $name, 'easyq/' ) ) {
+				continue;
+			}
+			foreach ( (array) $type->supports as $support => $value ) {
+				if ( is_array( $value ) && ! empty( $value['__experimentalSkipSerialization'] ) ) {
+					$skipping[ $name ][] = $support;
+				}
+			}
+		}
+		$this->assertSame(
+			array(
+				'easyq/ask-box'     => array( 'shadow' ),
+				'easyq/search'      => array( 'shadow' ),
+				'easyq/user-avatar' => array( 'shadow' ),
+			),
+			$this->sorted( $skipping ),
+			'A new support that skips serialization needs its style printed by the render, and its case here.'
+		);
+
+		$variants = array( array(), array( 'buttonPosition' => 'button-inside' ), array( 'buttonPosition' => 'no-button' ) );
+		foreach ( array_keys( $skipping ) as $name ) {
+			foreach ( $variants as $variant ) {
+				$markup = ( new \WP_Block(
+					array(
+						'blockName'    => $name,
+						'attrs'        => $variant + array( 'style' => array( 'shadow' => 'var:preset|shadow|natural' ) ),
+						'innerBlocks'  => array(),
+						'innerHTML'    => '',
+						'innerContent' => array(),
+					),
+					array( 'easyq/userId' => (int) $author->user_id )
+				) )->render();
+				$this->assertStringContainsString( 'box-shadow:var(--wp--preset--shadow--natural)', $markup, "$name prints its shadow" );
+				if ( 'easyq/user-avatar' === $name ) {
+					// On the image, as core's Avatar block (wp-includes/blocks/avatar.php).
+					$this->assertMatchesRegularExpression( '/<img[^>]* style="box-shadow/', $markup );
+				}
+				$without = ( new \WP_Block(
+					array(
+						'blockName'    => $name,
+						'attrs'        => $variant,
+						'innerBlocks'  => array(),
+						'innerHTML'    => '',
+						'innerContent' => array(),
+					),
+					array( 'easyq/userId' => (int) $author->user_id )
+				) )->render();
+				$this->assertStringNotContainsString( 'box-shadow', $without, "$name prints no shadow without one" );
+			}
+		}
+
+		// Where core's Search block puts it: on the wrapper of a button inside, otherwise on field and button.
+		$inside = do_blocks( '<!-- wp:easyq/search {"buttonPosition":"button-inside","style":{"shadow":"var:preset|shadow|natural"}} /-->' );
+		$this->assertSame( 1, substr_count( $inside, 'box-shadow' ) );
+		$this->assertMatchesRegularExpression( '/class="wp-block-search__inside-wrapper" style="box-shadow/', $inside );
+		$outside = do_blocks( '<!-- wp:easyq/search {"style":{"shadow":"var:preset|shadow|natural"}} /-->' );
+		$this->assertSame( 2, substr_count( $outside, 'box-shadow' ) );
+		$this->assertMatchesRegularExpression( '/<input class="wp-block-search__input"[^>]* style="box-shadow/', $outside );
+		$this->assertMatchesRegularExpression( '/<button type="submit"[^>]* style="box-shadow/', $outside );
+	}
+
+	/**
+	 * Sorts a map by key.
+	 *
+	 * @param array<string, list<string>> $map Map.
+	 * @return array<string, list<string>>
+	 */
+	private function sorted( array $map ): array {
+		ksort( $map );
+
+		return $map;
+	}
+
 	public function test_reads_the_duotone_of_older_cores_as_the_same_tool(): void {
 		// core/avatar of WordPress 6.7 as registered: block.json and core's migrated flag.
 		$avatar = array(
