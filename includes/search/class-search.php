@@ -213,6 +213,72 @@ final class Search {
 	}
 
 	/**
+	 * Finds what the ask form shows for a title: questions that may be the same, and example
+	 * tags, as `qa-include/ajax/asktitle.php` of Question2Answer does, by the settings
+	 * `do_ask_check_qs`, `match_ask_check_qs`, `page_size_ask_check_qs`, `do_example_tags`,
+	 * `match_example_tags` and `page_size_ask_tags`.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @param string   $title   Title being typed.
+	 * @param int|null $user_id User asking, or null for visitors.
+	 * @return array{questions: Post[], tags: string[]}
+	 */
+	public function similar( string $title, ?int $user_id ): array {
+		$check        = Options::get_bool( 'posting', 'do_ask_check_qs' );
+		$example_tags = str_contains( Options::get_string( 'general', 'tags_or_categories' ), 't' ) && Options::get_bool( 'posting', 'do_example_tags' );
+		$questions    = array();
+		$tags         = array();
+		if ( ( ! $check && ! $example_tags ) || '' === trim( $title ) ) {
+			return array(
+				'questions' => $questions,
+				'tags'      => $tags,
+			);
+		}
+
+		$count = max( $example_tags ? 500 : 0, $check ? Options::get_int( 'posting', 'page_size_ask_check_qs' ) : 0 );
+		// Through search(): only results, and only questions the user may see.
+		$results = $this->search( $title, 0, $count, $user_id );
+		$posts   = Services::posts()->find_many( array_map( static fn ( Search_Result $result ): int => $result->question_id, $results ) );
+
+		if ( $example_tags ) {
+			// Weigh the tags of related questions by how well the questions match.
+			$weights = array();
+			foreach ( $results as $result ) {
+				foreach ( isset( $posts[ $result->question_id ] ) ? $posts[ $result->question_id ]->tag_list() : array() as $tag ) {
+					$weights[ $tag ] = ( $weights[ $tag ] ?? 0 ) + exp( $result->score );
+				}
+			}
+			arsort( $weights, SORT_NUMERIC );
+
+			$min_weight = exp( self::min_score( Options::get_int( 'posting', 'match_example_tags' ) ) );
+			foreach ( $weights as $tag => $weight ) {
+				if ( $weight < $min_weight || count( $tags ) >= Options::get_int( 'posting', 'page_size_ask_tags' ) ) {
+					break;
+				}
+				$tags[] = (string) $tag;
+			}
+		}
+
+		if ( $check ) {
+			$min_score = self::min_score( Options::get_int( 'posting', 'match_ask_check_qs' ) );
+			foreach ( array_slice( $results, 0, Options::get_int( 'posting', 'page_size_ask_check_qs' ) ) as $result ) {
+				if ( $result->score < $min_score ) {
+					break;
+				}
+				if ( isset( $posts[ $result->question_id ] ) ) {
+					$questions[] = $posts[ $result->question_id ];
+				}
+			}
+		}
+
+		return array(
+			'questions' => $questions,
+			'tags'      => $tags,
+		);
+	}
+
+	/**
 	 * Reports a search of the search page or of the list of questions of the REST API, as
 	 * Question2Answer reports the event `search` from its search page (`pages/search.php`); the
 	 * checks of the ask form and the feeds are no such search, as there.

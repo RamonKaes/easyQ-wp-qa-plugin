@@ -899,6 +899,70 @@ final class Blocks_Test extends Test_Case {
 		$this->assertSame( 3, ( new \EasyQ\Posts\Tags() )->popular()['total'] );
 	}
 
+	/**
+	 * The ask form shows the questions that may be the same and example tags for its title, as
+	 * the ask page of Question2Answer (`pages/ask.php`, `ajax/asktitle.php`); the mapping listed
+	 * both as ported and no page used the route (F-388).
+	 */
+	public function test_the_ask_form_checks_its_title_for_the_same_question_and_example_tags(): void {
+		$this->ask( $this->user(), 'Configure the hedgehog <plugin>', 'x', array( 'hedgehog' ) );
+		wp_set_current_user( (int) $this->user()->user_id );
+		$on = function ( bool $check, bool $examples ): void {
+			Options::update(
+				'posting',
+				array(
+					'do_ask_check_qs'    => $check,
+					'match_ask_check_qs' => 1,
+					'do_example_tags'    => $examples,
+					'match_example_tags' => 1,
+				)
+			);
+			Services::reset();
+		};
+
+		// Without a title: both regions are there and hidden, and the field asks on change.
+		$on( true, true );
+		$form = $this->render( '<!-- wp:easyq/ask-form /-->', new Route( 'ask' ) );
+		$this->assertMatchesRegularExpression( '/<input[^>]* name="title"[^>]* data-wp-on--change="actions.checkTitle"/', $form );
+		$this->assertMatchesRegularExpression( '/<div data-wp-interactive="easyq"><p><label for="easyq-ask-title">.*?<\/p><div data-wp-bind--hidden="!state.hasSimilar" hidden><p>Before proceeding, please check that your question was not asked already:<\/p><ul>/', $form );
+		$this->assertMatchesRegularExpression( '/role="group" aria-labelledby="(easyq-ask-example-tags[^"]*)" data-wp-bind--hidden="!state.hasExampleTags" hidden><p id="\1">Example tags:<\/p><div class="wp-block-buttons/', $form );
+		$this->assertStringNotContainsString( 'hedgehog', $form );
+		$this->assertSame( 0, $this->loose_buttons( $form ) );
+		$this->assertLessThan( strpos( $form, 'name="content"' ), strpos( $form, 'state.hasSimilar' ) );
+		$this->assertGreaterThan( strpos( $form, 'name="tags"' ), strpos( $form, 'state.hasExampleTags' ) );
+
+		// With the title of the ask box the server has asked already: the list is in the page, each
+		// title as text, each link in a new tab and said so.
+		$_GET['title'] = 'hedgehog plugin settings';
+		$form          = $this->render( '<!-- wp:easyq/ask-form /-->', new Route( 'ask' ) );
+		$this->assertMatchesRegularExpression( '/data-wp-bind--hidden="!state.hasSimilar"><p>Before proceeding/', $form );
+		$this->assertMatchesRegularExpression( '~<li[^>]*><a [^>]*href="[^"]+"[^>]*target="_blank"[^>]*><span[^>]*>Configure the hedgehog &lt;plugin&gt;</span><span class="screen-reader-text"> \(opens in a new tab\)</span></a></li>~', $form );
+		$this->assertMatchesRegularExpression( '~<button type="button" class="wp-block-button__link wp-element-button"[^>]*data-wp-on--click="actions.addExampleTag"[^>]*>hedgehog</button>~', $form );
+		$this->assertDoesNotMatchRegularExpression( '/state\.hasExampleTags"[^>]* hidden>/', $form );
+
+		// Each setting switches its own region.
+		$on( false, true );
+		$form = $this->render( '<!-- wp:easyq/ask-form /-->', new Route( 'ask' ) );
+		$this->assertStringNotContainsString( 'state.hasSimilar', $form );
+		$this->assertStringContainsString( '>hedgehog</button>', $form );
+		$on( true, false );
+		$form = $this->render( '<!-- wp:easyq/ask-form /-->', new Route( 'ask' ) );
+		$this->assertStringContainsString( 'Configure the hedgehog', $form );
+		$this->assertStringNotContainsString( 'state.hasExampleTags', $form );
+		$on( false, false );
+		$form = $this->render( '<!-- wp:easyq/ask-form /-->', new Route( 'ask' ) );
+		$this->assertStringNotContainsString( 'actions.checkTitle', $form );
+		$this->assertStringNotContainsString( 'hedgehog', str_replace( 'value="hedgehog plugin settings"', '', $form ) );
+		unset( $_GET['title'] );
+
+		// The response of the route names the address the list links.
+		$on( true, true );
+		$request = new \WP_REST_Request( 'GET', '/easyq/v1/questions/similar' );
+		$request->set_param( 'title', 'hedgehog plugin settings' );
+		$data = rest_get_server()->response_to_data( rest_get_server()->dispatch( $request ), false );
+		$this->assertSame( URLs::question( $this->post( (int) $data['questions'][0]['id'] ) ), $data['questions'][0]['link'] );
+	}
+
 	public function test_page_titles_navigation_and_lists(): void {
 		$this->ask( $this->user(), 'Tagged question title', 'x', array( 'php' ) );
 		$category = Services::categories()->create( null, 'Software' );

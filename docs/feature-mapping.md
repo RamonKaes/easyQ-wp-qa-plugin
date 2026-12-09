@@ -581,7 +581,7 @@ All endpoints under `easyq/v1`, nonce via `wp_rest`, authorization via
 | `comment` | `POST /posts/{id}/comments` |
 | `click_a`, `click_c` (select, hide, restore, delete, flag, approve, …) | As core changes items: `PATCH /questions/{id}`, `/answers/{id}`, `/comments/{id}` (`status`, `selected_answer`, `closed`, `author`), `DELETE` there with `force`, `PATCH /posts/{id}/flag`, `DELETE /posts/{id}/flags`, `POST /answers/{id}/convert` |
 | `show_cs` | `GET /posts/{id}/comments` |
-| `asktitle` | `GET /questions/similar` |
+| `asktitle` | `GET /questions/similar`; the ask form asks it when its title changes, and the server fills the list for the title the page starts with |
 | `category` | `GET /categories?parent=` |
 | `notice` | `DELETE /notices/{id}` |
 | `wallpost`, `click_wall` | `POST` / `DELETE /users/{id}/wall` |

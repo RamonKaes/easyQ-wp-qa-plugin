@@ -207,6 +207,47 @@ const { state } = store( 'easyq', {
 		},
 
 		/**
+		 * Questions that may be the same as the one being asked, as `{ link, title }`; the
+		 * server fills it for the title the ask form starts with, see Forms::title_checks().
+		 *
+		 * @since 1.0.2
+		 *
+		 * @type {Array<{link: string, title: string}>}
+		 */
+		similarQuestions: [],
+
+		/**
+		 * Whether the ask form has questions that may be the same to show.
+		 *
+		 * @since 1.0.2
+		 *
+		 * @return {boolean} Whether there are any.
+		 */
+		get hasSimilar() {
+			return state.similarQuestions.length > 0;
+		},
+
+		/**
+		 * Example tags for the question being asked, from the tags of questions like it.
+		 *
+		 * @since 1.0.2
+		 *
+		 * @type {string[]}
+		 */
+		exampleTags: [],
+
+		/**
+		 * Whether the ask form has example tags to show.
+		 *
+		 * @since 1.0.2
+		 *
+		 * @return {boolean} Whether there are any.
+		 */
+		get hasExampleTags() {
+			return state.exampleTags.length > 0;
+		},
+
+		/**
 		 * Which comment forms are open, by the key `c{post ID}`; the server fills it, see Forms::comment_form().
 		 *
 		 * @since 1.0.0
@@ -355,6 +396,82 @@ const { state } = store( 'easyq', {
 				''
 			) }`;
 			state.commentForms[ key ] = event.target.open;
+		},
+
+		/**
+		 * Asks for questions that may be the same and for example tags once the title of
+		 * the ask form changed, as Question2Answer does (`qa_title_change()`).
+		 *
+		 * @since 1.0.2
+		 *
+		 * @param {Event} event Change event of the title field.
+		 */
+		*checkTitle( event ) {
+			const title = event.target.value.trim();
+			const request = ( state.titleRequest ?? 0 ) + 1;
+			state.titleRequest = request;
+
+			let found = null;
+			if ( title ) {
+				try {
+					// The address may carry the route as `rest_route`, without pretty permalinks.
+					const url = new URL(
+						`${ state.restUrl }questions/similar`
+					);
+					url.searchParams.set( 'title', title );
+					found = yield* requestJson( url, {
+						headers: { 'X-WP-Nonce': state.nonce },
+					} );
+				} catch {
+					found = null;
+				}
+			}
+			// A later change asked again; its answer counts.
+			if ( request !== state.titleRequest ) {
+				return;
+			}
+
+			// The titles arrive escaped for HTML; the list shows them as text.
+			const parser = new window.DOMParser();
+			const had = state.similarQuestions.length;
+			state.similarQuestions = ( found?.questions ?? [] ).map(
+				( question ) => ( {
+					link: question.link,
+					title:
+						parser.parseFromString(
+							question.title?.rendered ?? '',
+							'text/html'
+						).body.textContent ?? '',
+				} )
+			);
+			state.exampleTags = found?.tags ?? [];
+			if ( state.similarQuestions.length && ! had ) {
+				yield* announce( state.similarFound, 'polite' );
+			}
+		},
+
+		/**
+		 * Adds an example tag to the tag field of its form, unless it is there.
+		 *
+		 * @since 1.0.2
+		 */
+		addExampleTag() {
+			const field = getElement()
+				.ref.closest( 'form' )
+				?.querySelector( 'input[name="tags"]' );
+			if ( ! field ) {
+				return;
+			}
+			const context = getContext();
+			const tags = field.value
+				.split( context.comma ? /,\s*/ : /\s+/ )
+				.map( ( tag ) => tag.trim() )
+				.filter( Boolean );
+			if ( ! tags.includes( context.item ) ) {
+				tags.push( context.item );
+				field.value = tags.join( context.comma ? ', ' : ' ' );
+			}
+			field.focus();
 		},
 
 		/**

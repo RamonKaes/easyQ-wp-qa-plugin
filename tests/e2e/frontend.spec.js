@@ -15,6 +15,75 @@ test.describe( 'Q&A frontend', () => {
 		await requestUtils.activateTheme( 'twentytwentyfive' );
 	} );
 
+	test( 'checks the title of a new question for the same question and example tags', async ( {
+		page,
+		requestUtils,
+	} ) => {
+		// F-388: the route existed and no page called it.
+		const word = `quokka${ Date.now() }`;
+		await requestUtils.rest( {
+			method: 'POST',
+			path: '/easyq/v1/questions',
+			data: {
+				title: `How do I feed a ${ word } in winter`,
+				content: 'A question the ask form should find.',
+				tags: [ `${ word }-care` ],
+			},
+		} );
+		const settings = ( check ) =>
+			requestUtils.rest( {
+				method: 'POST',
+				path: '/wp/v2/settings',
+				data: {
+					easyq_settings_posting: {
+						do_ask_check_qs: check,
+						match_ask_check_qs: 1,
+						match_example_tags: 1,
+					},
+				},
+			} );
+		await settings( true );
+		try {
+			await page.goto( route( 'ask' ) );
+			const hint = page.getByText(
+				'Before proceeding, please check that your question was not asked already:'
+			);
+			await expect( hint ).toBeHidden();
+
+			const title = page.getByLabel( 'Your question in one sentence' );
+			await title.fill( `Feeding a ${ word }` );
+			await title.press( 'Tab' );
+			await expect( hint ).toBeVisible();
+			const link = page.getByRole( 'link', {
+				name: `How do I feed a ${ word } in winter (opens in a new tab)`,
+			} );
+			await expect( link ).toHaveAttribute( 'target', '_blank' );
+			await expect( page.locator( '#a11y-speak-polite' ) ).toContainText(
+				'Questions that may be the same were found below the title.'
+			);
+
+			// An example tag goes into the tag field, once.
+			const tag = page.getByRole( 'button', { name: `${ word }-care` } );
+			await tag.click();
+			await tag.click();
+			const tags = page.getByRole( 'combobox', { name: 'Tags' } );
+			await expect( tags ).toHaveValue( `${ word }-care` );
+			await expect( tags ).toBeFocused();
+
+			const results = await new AxeBuilder( { page } )
+				.include( '.wp-block-easyq-ask-form' )
+				.analyze();
+			expect( results.violations ).toEqual( [] );
+
+			// A title nothing is like takes the list away again.
+			await title.fill( `zzz${ Date.now() }` );
+			await title.press( 'Tab' );
+			await expect( hint ).toBeHidden();
+		} finally {
+			await settings( false );
+		}
+	} );
+
 	test( 'asks a question with the form', async ( { page } ) => {
 		const title = `Asked in the browser ${ Date.now() }`;
 

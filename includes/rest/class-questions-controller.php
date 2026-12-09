@@ -400,58 +400,12 @@ final class Questions_Controller extends Post_Item_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function get_similar( $request ): WP_REST_Response {
-		$title        = (string) self::string_param( $request, 'title' );
-		$check        = Options::get_bool( 'posting', 'do_ask_check_qs' );
-		$example_tags = Post_Input::uses_tags() && Options::get_bool( 'posting', 'do_example_tags' );
-		$questions    = array();
-		$tags         = array();
-
-		if ( ( $check || $example_tags ) && '' !== trim( $title ) ) {
-			$count = max( $example_tags ? 500 : 0, $check ? Options::get_int( 'posting', 'page_size_ask_check_qs' ) : 0 );
-			// Through the search service: only results, and only questions the user may see.
-			$results = Services::search()->search( $title, 0, $count, $this->actor()->user_id );
-			$posts   = Services::posts()->find_many( array_map( static fn ( $result ): int => $result->question_id, $results ) );
-
-			if ( $example_tags ) {
-				// Weigh the tags of related questions by how well the questions match.
-				$weights = array();
-				foreach ( $results as $result ) {
-					foreach ( isset( $posts[ $result->question_id ] ) ? $posts[ $result->question_id ]->tag_list() : array() as $tag ) {
-						$weights[ $tag ] = ( $weights[ $tag ] ?? 0 ) + exp( $result->score );
-					}
-				}
-				arsort( $weights, SORT_NUMERIC );
-
-				$min_weight = exp( Search::min_score( Options::get_int( 'posting', 'match_example_tags' ) ) );
-				foreach ( $weights as $tag => $weight ) {
-					if ( $weight < $min_weight || count( $tags ) >= Options::get_int( 'posting', 'page_size_ask_tags' ) ) {
-						break;
-					}
-					$tags[] = (string) $tag;
-				}
-			}
-
-			if ( $check ) {
-				$min_score = Search::min_score( Options::get_int( 'posting', 'match_ask_check_qs' ) );
-				$similar   = array();
-
-				foreach ( array_slice( $results, 0, Options::get_int( 'posting', 'page_size_ask_check_qs' ) ) as $result ) {
-					if ( $result->score < $min_score ) {
-						break;
-					}
-					if ( isset( $posts[ $result->question_id ] ) ) {
-						$similar[] = $posts[ $result->question_id ];
-					}
-				}
-
-				$questions = $this->collection( $similar, $request );
-			}
-		}
+		$similar = Services::search()->similar( (string) self::string_param( $request, 'title' ), $this->actor()->user_id );
 
 		return new WP_REST_Response(
 			array(
-				'questions' => $questions,
-				'tags'      => $tags,
+				'questions' => $this->collection( $similar['questions'], $request ),
+				'tags'      => $similar['tags'],
 			)
 		);
 	}

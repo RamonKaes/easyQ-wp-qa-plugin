@@ -125,8 +125,22 @@ final class Forms {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Prefills the title from the ask box; cleaned as a title is stored (Text::plain_text()), escaped in field().
 		$title = isset( $_GET['title'] ) && is_string( $_GET['title'] ) ? Text::plain_text( wp_unslash( $_GET['title'] ) ) : Flash::value( 'ask', 'title' );
 
+		$checks = self::title_checks( $title );
 		$fields = self::custom_text( 'ask' )
-			. self::field( 'ask', 'title', __( 'Your question in one sentence', 'easyq' ), 'text', $title, array( 'required' => 'required' ) )
+			. ( null === $checks
+				? self::field( 'ask', 'title', __( 'Your question in one sentence', 'easyq' ), 'text', $title, array( 'required' => 'required' ) )
+				// The field and the list below it are one region of the store, which the change of the title updates.
+				: '<div data-wp-interactive="easyq">' . self::field(
+					'ask',
+					'title',
+					__( 'Your question in one sentence', 'easyq' ),
+					'text',
+					$title,
+					array(
+						'required'           => 'required',
+						'data-wp-on--change' => 'actions.checkTitle',
+					)
+				) . $checks['questions'] . '</div>' )
 			. self::field( 'ask', 'content', __( 'More information for the question', 'easyq' ), 'textarea', Flash::value( 'ask', 'content' ) );
 
 		if ( Post_Input::uses_extra_field() ) {
@@ -139,7 +153,7 @@ final class Forms {
 
 		if ( Post_Input::uses_tags() ) {
 			$hint    = Options::get_bool( 'posting', 'tag_separator_comma' ) ? __( 'Separate tags with commas.', 'easyq' ) : __( 'Separate tags with spaces; use hyphens to combine words.', 'easyq' );
-			$fields .= self::tag_field( 'ask', Flash::value( 'ask', 'tags' ), $hint );
+			$fields .= self::tag_field( 'ask', Flash::value( 'ask', 'tags' ), $hint ) . ( $checks['tags'] ?? '' );
 		}
 
 		$fields .= self::author_fields( 'ask', __( 'Email me if my question is answered or commented on', 'easyq' ) )
@@ -149,6 +163,79 @@ final class Forms {
 		$follow = Number::id( isset( $_GET['follow'] ) && is_string( $_GET['follow'] ) ? sanitize_text_field( wp_unslash( $_GET['follow'] ) ) : null );
 
 		return self::form( 'ask', 0, $fields, __( 'Ask the question', 'easyq' ), $follow > 0 ? array( 'follow' => $follow ) : array() );
+	}
+
+	/**
+	 * Returns what the ask form shows for its title: the questions that may be the same, below
+	 * the title, and example tags, below the tag field, as the ask page of Question2Answer
+	 * (`qa-include/pages/ask.php`, `qa-include/ajax/asktitle.php`).
+	 *
+	 * The server fills both for the title the page starts with (from the ask box, or after a
+	 * failed submission), where Question2Answer asks on load; src/view asks again through
+	 * `GET /questions/similar` when the title changes.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @param string $title Title the form starts with.
+	 * @return array{questions: string, tags: string}|null The two regions, or null if both checks are off.
+	 */
+	private static function title_checks( string $title ): ?array {
+		$check    = Options::get_bool( 'posting', 'do_ask_check_qs' );
+		$examples = Post_Input::uses_tags() && Options::get_bool( 'posting', 'do_example_tags' );
+		if ( ! $check && ! $examples ) {
+			return null;
+		}
+
+		$similar   = Services::search()->similar( $title, Block_Context::viewer()->user_id );
+		$renderer  = Services::content_renderer();
+		$questions = array_map(
+			static fn ( Post $question ): array => array(
+				'link'  => URLs::question( $question ),
+				'title' => $renderer->text( (string) $question->title ),
+			),
+			$similar['questions']
+		);
+		Render::rest_state();
+		wp_interactivity_state(
+			'easyq',
+			array(
+				'similarQuestions' => $questions,
+				'hasSimilar'       => array() !== $questions,
+				'exampleTags'      => $similar['tags'],
+				'hasExampleTags'   => array() !== $similar['tags'],
+				'similarFound'     => __( 'Questions that may be the same were found below the title.', 'easyq' ),
+			)
+		);
+
+		// The links open a new tab, as in Question2Answer (`qa_html_theme_base::q_ask_similar()` in qa-theme-base.php), so that what was typed stays.
+		$list = ! $check ? '' : sprintf(
+			'<div data-wp-bind--hidden="!state.hasSimilar"%s><p>%s</p><ul><template data-wp-each="state.similarQuestions" data-wp-each-key="context.item.link"><li><a data-wp-bind--href="context.item.link" target="_blank"><span data-wp-text="context.item.title"></span><span class="screen-reader-text"> %s</span></a></li></template></ul></div>',
+			array() === $questions ? ' hidden' : '',
+			esc_html__( 'Before proceeding, please check that your question was not asked already:', 'easyq' ),
+			esc_html__( '(opens in a new tab)', 'easyq' )
+		);
+
+		$label = Render::unique_id( 'easyq-ask-example-tags' );
+		$tags  = ! $examples ? '' : sprintf(
+			'<div data-wp-interactive="easyq" %s role="group" aria-labelledby="%s" data-wp-bind--hidden="!state.hasExampleTags"%s><p id="%s">%s</p>%s</div>',
+			wp_interactivity_data_wp_context( array( 'comma' => Options::get_bool( 'posting', 'tag_separator_comma' ) ) ),
+			esc_attr( $label ),
+			array() === $similar['tags'] ? ' hidden' : '',
+			esc_attr( $label ),
+			esc_html__( 'Example tags:', 'easyq' ),
+			// The button of the template carries a text, as core's Button block renders none without
+			// (`render_block_core_button()`); each tag replaces it.
+			Render::buttons(
+				'<template data-wp-each="state.exampleTags">' . Render::outline_button(
+					'<div class="wp-block-button is-style-outline"><button type="button" class="wp-block-button__link wp-element-button" data-wp-on--click="actions.addExampleTag" data-wp-text="context.item">&hellip;</button></div>'
+				) . '</template>'
+			)
+		);
+
+		return array(
+			'questions' => $list,
+			'tags'      => $tags,
+		);
 	}
 
 	/**

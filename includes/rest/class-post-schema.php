@@ -53,6 +53,12 @@ final class Post_Schema {
 				'type'        => array( 'integer', 'null' ),
 				'readonly'    => true,
 			),
+			'link'         => array(
+				'description' => __( 'Address of the post on its question page.', 'easyq' ),
+				'type'        => 'string',
+				'format'      => 'uri',
+				'readonly'    => true,
+			),
 			'date_gmt'     => array(
 				'description' => __( 'Creation time in UTC.', 'easyq' ),
 				'type'        => 'string',
@@ -225,7 +231,7 @@ final class Post_Schema {
 		);
 
 		// Contexts as for core posts: what identifies a post also when it is embedded, the rest in view and edit.
-		$embed = array( 'id', 'type', 'status', 'parent', 'question', 'date_gmt', 'author', 'excerpt', 'title' );
+		$embed = array( 'id', 'type', 'status', 'parent', 'question', 'link', 'date_gmt', 'author', 'excerpt', 'title' );
 		foreach ( array_keys( $properties ) as $name ) {
 			$properties[ $name ]['context'] = in_array( $name, $embed, true ) ? array( 'view', 'edit', 'embed' ) : array( 'view', 'edit' );
 		}

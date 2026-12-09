@@ -90,6 +90,8 @@ final class Post_Formatter {
 			'status'       => $post->status(),
 			'parent'       => $post->parent_id,
 			'question'     => $question_id,
+			// As the `link` of core's posts (`WP_REST_Posts_Controller::prepare_item_for_response()`).
+			'link'         => \EasyQ\Frontend\URLs::post( $post ),
 			'date_gmt'     => mysql_to_rfc3339( $post->created ),
 			'modified_gmt' => null === $post->updated ? null : mysql_to_rfc3339( $post->updated ),
 			'author'       => $this->author( $post ),

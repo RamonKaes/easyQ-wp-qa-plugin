@@ -115,6 +115,7 @@ Questions, answers and comments share one representation:
 | `type` | `question`, `answer`, `comment` or `note` |
 | `status` | `normal`, `hidden` or `queued` |
 | `parent`, `question` | Parent post and the question the post belongs to |
+| `link` | Address of the post on its question page, as the `link` of core's posts (since 1.0.2) |
 | `date_gmt`, `modified_gmt` | Creation and last change in UTC (RFC 3339) |
 | `author` | `id` (null for anonymous authors), `name`, `avatar`, `points` |
 | `content` | `rendered` HTML, `format`; `raw` in the `edit` context for users who may edit |
