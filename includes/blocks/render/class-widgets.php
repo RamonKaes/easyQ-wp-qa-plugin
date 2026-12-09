@@ -281,9 +281,7 @@ final class Widgets {
 			$cloud = esc_html__( 'There is no content to show here yet.', 'easyq' );
 		}
 
-		// The class and the style sheet of core's block, so that its rules and those of themes for it apply.
-		wp_enqueue_style( 'wp-block-tag-cloud' );
-
+		// The class of core's block, whose style sheet block.json names, so that its rules and those of themes for it apply.
 		return sprintf( '<p %s>%s</p>', get_block_wrapper_attributes( array( 'class' => 'wp-block-tag-cloud' ) ), $cloud );
 	}
 
