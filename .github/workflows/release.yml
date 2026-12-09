@@ -109,6 +109,8 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: release
+      # The notes come from changelog.txt, which holds the full list of each version;
+      # readme.txt keeps only a short entry to stay under 10k (F-316).
       - name: Create the draft release with the changelog of the version
         env:
           GH_TOKEN: ${{ github.token }}
@@ -117,8 +119,12 @@ jobs:
             /^== / { section = $0; next }
             section == "== Changelog ==" && $0 == version { take = 1; next }
             take && /^= / { exit }
-            take { print }
-          ' easyq/readme.txt > notes.md
+            take && NF { print }
+          ' easyq/changelog.txt > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error::changelog.txt has no entry for $GITHUB_REF_NAME."
+            exit 1
+          fi
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
             --title "$GITHUB_REF_NAME" --notes-file notes.md \
             "easyq-$GITHUB_REF_NAME.zip" "easyq-$GITHUB_REF_NAME.zip.sha256" "easyq-$GITHUB_REF_NAME.manifest.txt"

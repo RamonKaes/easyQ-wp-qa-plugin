@@ -426,6 +426,8 @@ final class Docs_Test extends Test_Case {
 		$this->assertSame( \EasyQ\VERSION, $analysed[1] ?? null );
 		$this->assertMatchesRegularExpression( '/^== Changelog ==\s+= ' . preg_quote( \EasyQ\VERSION, '/' ) . ' =$/m', $readme, 'The changelog starts with the version.' );
 		$this->assertMatchesRegularExpression( '/^== Upgrade Notice ==\s+= ' . preg_quote( \EasyQ\VERSION, '/' ) . ' =\n.{1,300}$/m', $readme, 'The upgrade notice of the version has at most 300 characters.' );
+		// The release workflow takes the notes of the draft release from changelog.txt, which holds the full list.
+		$this->assertMatchesRegularExpression( '/\A== Changelog ==\s+= ' . preg_quote( \EasyQ\VERSION, '/' ) . ' =\n\* \S/', $this->read( self::root() . 'changelog.txt' ), 'changelog.txt starts with an entry for the version.' );
 	}
 
 	public function test_the_readme_has_the_sections_and_headers_of_the_plugin_directory(): void {
