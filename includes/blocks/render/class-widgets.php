@@ -407,6 +407,11 @@ final class Widgets {
 					'favorite'     => $favorite,
 					'label'        => $favorite ? $labels['remove'] : $labels['add'],
 					'labels'       => $labels,
+					// Said after the change in place, as the new count is said after a vote.
+					'spoken'       => array(
+						'add'    => __( 'Added to favorites.', 'easyq' ),
+						'remove' => __( 'Removed from favorites.', 'easyq' ),
+					),
 				)
 			),
 			Render::action_button(
@@ -597,7 +602,8 @@ final class Widgets {
 		$flash = Flash::current();
 
 		// The element is always there, hidden when empty: it is a router region that answering updates in place, see src/view.
-		$region = 'data-wp-interactive="easyq" data-wp-router-region="easyq/notices"';
+		// It takes the focus when the notice that held it is closed in place, so `tabindex`.
+		$region = 'data-wp-interactive="easyq" data-wp-router-region="easyq/notices" tabindex="-1"';
 
 		$items = '';
 		foreach ( Services::notices()->for_actor( Block_Context::viewer() ) as $notice ) {
@@ -608,6 +614,7 @@ final class Widgets {
 					array(
 						'noticeId'  => $notice['id'],
 						'dismissed' => false,
+						'spoken'    => __( 'Notice dismissed.', 'easyq' ),
 					)
 				),
 				$notice['content'],

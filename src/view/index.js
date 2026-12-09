@@ -616,6 +616,22 @@ const { state } = store( 'easyq', {
 			}
 
 			context.dismissed = true;
+
+			// The notice held the focus and is hidden now: the focus moves to the next
+			// notice, or to the region, and screen readers hear what happened
+			// (WCAG 2.4.3, 4.1.3).
+			const region = form.closest( '[data-wp-router-region]' );
+			const own = form.closest( '[data-wp-context]' );
+			const next = Array.from(
+				region?.querySelectorAll( 'form button' ) ?? []
+			).find(
+				( button ) =>
+					! own?.contains( button ) && ! button.closest( '[hidden]' )
+			);
+			( next ?? region )?.focus();
+			if ( context.spoken ) {
+				yield* announce( context.spoken, 'polite' );
+			}
 		} ),
 
 		/**
@@ -664,6 +680,17 @@ const { state } = store( 'easyq', {
 				? context.labels.remove
 				: context.labels.add;
 			form.elements.favorite.value = context.favorite ? '0' : '1';
+
+			// The name of the button changes under the focus; screen readers hear the
+			// result, as they hear the new count after a vote (WCAG 4.1.3).
+			if ( context.spoken ) {
+				yield* announce(
+					context.favorite
+						? context.spoken.add
+						: context.spoken.remove,
+					'polite'
+				);
+			}
 		} ),
 	},
 } );

@@ -33,6 +33,10 @@ test.describe( 'Favorites', () => {
 		expect( await page.evaluate( () => window.easyqNoReload ) ).toBe(
 			true
 		);
+		// The name of the button changed under the focus; screen readers hear the result (F-384).
+		await expect( page.locator( '#a11y-speak-polite' ) ).toContainText(
+			'Added to favorites.'
+		);
 
 		await page.goto( '/?easyq_route=favorites' );
 		await expect(

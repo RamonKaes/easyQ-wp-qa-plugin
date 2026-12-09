@@ -52,6 +52,16 @@ test.describe( 'Notices', () => {
 				.getByRole( 'button', { name: 'Dismiss this notice' } )
 				.click();
 			await expect( notice ).toBeHidden();
+			if ( javaScriptEnabled ) {
+				// The closed notice held the focus: it moves to the region and
+				// screen readers hear what happened (F-384).
+				await expect(
+					page.locator( '[data-wp-router-region="easyq/notices"]' )
+				).toBeFocused();
+				await expect(
+					page.locator( '#a11y-speak-polite' )
+				).toContainText( 'Notice dismissed.' );
+			}
 
 			await page.goto( '/?easyq_route=questions' );
 			await expect(
