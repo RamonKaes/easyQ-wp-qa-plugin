@@ -66,7 +66,7 @@ final class Blocks_Test extends Test_Case {
 	public function test_registers_all_blocks(): void {
 		$names = array_filter( array_keys( \WP_Block_Type_Registry::get_instance()->get_all_registered() ), static fn ( string $name ): bool => str_starts_with( $name, 'easyq/' ) );
 
-		$this->assertCount( 52, $names );
+		$this->assertCount( 53, $names );
 		$this->assertNotNull( get_block_bindings_source( 'easyq/post' ) );
 	}
 
@@ -858,11 +858,11 @@ final class Blocks_Test extends Test_Case {
 	}
 
 	/**
-	 * The tag cloud of Question2Answer (`qa-plugin/tag-cloud-widget/`) as an option of the tags
-	 * block, with the markup and the scaling of core's Tag Cloud block (F-398); and a block that
-	 * lists one page of tags does not count them all (F-387).
+	 * The tag cloud widget of Question2Answer (`qa-plugin/tag-cloud-widget/`) is a block of its
+	 * own with the attributes, the markup, the styles and the style sheet of core's Tag Cloud
+	 * block (F-398); and a block that shows one page of tags does not count them all (F-387).
 	 */
-	public function test_tags_as_a_cloud_are_sized_by_use_and_leave_blocked_words_out(): void {
+	public function test_the_tag_cloud_is_the_tag_cloud_block_of_core_for_the_tags_of_questions(): void {
 		$author = $this->user();
 		$this->ask( $author, 'First tagged question', 'x', array( 'php', 'darn' ) );
 		$this->ask( $author, 'Second tagged question', 'y', array( 'php', 'css' ) );
@@ -870,19 +870,36 @@ final class Blocks_Test extends Test_Case {
 		Options::update( 'posting', array( 'block_bad_words' => 'darn' ) );
 		Services::reset();
 
-		$cloud = $this->render( '<!-- wp:easyq/tags {"displayAsCloud":true,"smallestFontSize":"10px","largestFontSize":"30px"} /-->' );
-		$this->assertMatchesRegularExpression( '/^<div class="[^"]*wp-block-easyq-tags[^"]*"><p class="wp-block-tag-cloud">/', $cloud );
+		// The attributes and the styles are those of core's block, but for its taxonomy.
+		$registry = \WP_Block_Type_Registry::get_instance();
+		$own      = $registry->get_registered( 'easyq/tag-cloud' );
+		$core     = $registry->get_registered( 'core/tag-cloud' );
+		$this->assertNotNull( $own );
+		$this->assertNotNull( $core );
+		$shared = array_diff_key( (array) $core->attributes, array_flip( array( 'taxonomy', 'lock', 'metadata', 'className', 'style', 'align', 'anchor', 'backgroundColor', 'gradient', 'fontFamily', 'borderColor' ) ) );
+		$this->assertGreaterThanOrEqual( 4, count( $shared ) );
+		foreach ( $shared as $name => $definition ) {
+			$this->assertSame( $definition, ( (array) $own->attributes )[ $name ] ?? null, "Attribute $name" );
+		}
+		$this->assertSame( array_column( (array) $core->styles, 'name' ), array_column( (array) $own->styles, 'name' ) );
+
+		wp_dequeue_style( 'wp-block-tag-cloud' );
+		$cloud = $this->render( '<!-- wp:easyq/tag-cloud {"showTagCounts":true,"smallestFontSize":"10px","largestFontSize":"30px","className":"is-style-outline"} /-->' );
+		// One element as core renders it, with the class the rules of core and of themes are written for.
+		$this->assertMatchesRegularExpression( '/^<p class="(?=[^"]*\bwp-block-tag-cloud\b)(?=[^"]*\bwp-block-easyq-tag-cloud\b)(?=[^"]*\bis-style-outline\b)[^"]*">/', $cloud );
+		$this->assertTrue( wp_style_is( 'wp-block-tag-cloud', 'enqueued' ) || wp_style_is( 'wp-block-library', 'enqueued' ) );
 		$this->assertMatchesRegularExpression( '/<a href="[^"]+" class="tag-cloud-link[^"]*" style="font-size: 30px;" aria-label="php \(3 questions\)">php<span class="tag-link-count"> \(3\)<\/span><\/a>/', $cloud );
 		$this->assertMatchesRegularExpression( '/style="font-size: 10px;" aria-label="css \(1 question\)">css/', $cloud );
 		$this->assertStringNotContainsString( 'darn', $cloud );
-		$this->assertStringNotContainsString( '<ul', $cloud );
 
-		$this->assertStringNotContainsString( 'tag-link-count', $this->render( '<!-- wp:easyq/tags {"displayAsCloud":true,"showCounts":false} /-->' ) );
-		$this->assertStringContainsString( 'font-size: 22pt', $this->render( '<!-- wp:easyq/tags {"displayAsCloud":true} /-->' ) );
-		// A value of another type changes nothing.
-		$this->assertStringContainsString( 'font-size: 22pt', $this->render( '<!-- wp:easyq/tags {"displayAsCloud":true,"largestFontSize":[],"smallestFontSize":7} /-->' ) );
+		// The defaults of core: no counts, 8pt to 22pt. A value of another type changes nothing.
+		$plain = $this->render( '<!-- wp:easyq/tag-cloud /-->' );
+		$this->assertStringNotContainsString( 'tag-link-count', $plain );
+		$this->assertStringContainsString( 'font-size: 22pt', $plain );
+		$this->assertStringContainsString( 'font-size: 22pt', $this->render( '<!-- wp:easyq/tag-cloud {"largestFontSize":[],"smallestFontSize":7} /-->' ) );
+		$this->assertSame( 1, substr_count( $this->render( '<!-- wp:easyq/tag-cloud {"numberOfTags":1} /-->' ), 'tag-cloud-link' ) );
 
-		// The list is as it was, and neither form counts the tags.
+		// Neither the cloud nor the list counts the tags; the list has no option of the cloud.
 		$queries = array();
 		$spy     = static function ( string $query ) use ( &$queries ): string {
 			$queries[] = $query;
@@ -891,12 +908,18 @@ final class Blocks_Test extends Test_Case {
 		};
 		add_filter( 'query', $spy );
 		$list = $this->render( '<!-- wp:easyq/tags /-->' );
-		$this->render( '<!-- wp:easyq/tags {"displayAsCloud":true} /-->' );
+		$this->render( '<!-- wp:easyq/tag-cloud /-->' );
 		remove_filter( 'query', $spy );
 		$this->assertStringContainsString( '<ul', $list );
 		$this->assertStringContainsString( 'rel="tag">php</a>', $list );
 		$this->assertSame( array(), array_values( array_filter( $queries, static fn ( string $query ): bool => str_contains( $query, 'COUNT(*)' ) && str_contains( $query, 'tag_count' ) ) ) );
 		$this->assertSame( 3, ( new \EasyQ\Posts\Tags() )->popular()['total'] );
+		$this->assertArrayNotHasKey( 'displayAsCloud', (array) $registry->get_registered( 'easyq/tags' )?->attributes );
+
+		// Without tags the page shows nothing.
+		Options::update( 'posting', array( 'block_bad_words' => 'php css darn' ) );
+		Services::reset();
+		$this->assertSame( '', trim( $this->render( '<!-- wp:easyq/tag-cloud /-->' ) ) );
 	}
 
 	/**

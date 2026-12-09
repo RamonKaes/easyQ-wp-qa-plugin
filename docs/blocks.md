@@ -506,23 +506,32 @@ No attributes of its own.
 
 No attributes of its own.
 
+### `easyq/tag-cloud`
+
+**Q&A Tag Cloud.** A cloud of popular tags, each sized by how often it is used.
+
+| Attribute | Type | Default |
+| --- | --- | --- |
+| `numberOfTags` | number 1–100 | `45` |
+| `showTagCounts` | boolean | `false` |
+| `smallestFontSize` | string | `8pt` |
+| `largestFontSize` | string | `22pt` |
+
+The core Tag Cloud block for the tags of questions: its attributes, its styles (Default,
+Outline), its design tools, its markup (`wp_generate_tag_cloud()`, with its filters and its
+order by name) and its class `wp-block-tag-cloud`, so that the style sheet of core and the
+rules of a theme for that block apply. Tags that hold a blocked word are left out, as in the
+tag cloud widget of Question2Answer. The editor transforms it to and from `easyq/tags`.
+
 ### `easyq/tags`
 
-**Q&A Tags.** Popular tags, linked to their questions, as a list or as a cloud that sizes each tag by how often it is used.
+**Q&A Tags.** Popular tags, linked to their questions.
 
 | Attribute | Type | Default |
 | --- | --- | --- |
 | `perPage` | number 0–100 | `0` |
 | `showCounts` | boolean | `true` |
 | `favorites` | boolean | `false` |
-| `displayAsCloud` | boolean | `false` |
-| `smallestFontSize` | string | `8pt` |
-| `largestFontSize` | string | `22pt` |
-
-With `displayAsCloud` the block renders the markup of the core Tag Cloud block
-(`wp_generate_tag_cloud()`, with its filters and its order by name), sized between
-`smallestFontSize` and `largestFontSize`; tags that hold a blocked word are left out, as in
-the tag cloud widget of Question2Answer.
 
 ### `easyq/unsubscribe`
 

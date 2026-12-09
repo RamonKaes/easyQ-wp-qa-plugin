@@ -84,7 +84,8 @@ const LABELS = {
 	showEmpty: __( 'Show empty categories', 'easyq' ),
 	displayAsDropdown: __( 'Display as dropdown', 'easyq' ),
 	favorites: __( 'Only favorites of the visitor', 'easyq' ),
-	displayAsCloud: __( 'Display as cloud', 'easyq' ),
+	numberOfTags: __( 'Number of tags', 'easyq' ),
+	showTagCounts: __( 'Show tag counts', 'easyq' ),
 	smallestFontSize: __( 'Smallest size', 'easyq' ),
 	largestFontSize: __( 'Largest size', 'easyq' ),
 	rows: __( 'Shown rows', 'easyq' ),
@@ -176,10 +177,6 @@ const HELP = {
 		'A select with a button that opens the chosen category; works without JavaScript.',
 		'easyq'
 	),
-	displayAsCloud: __(
-		'Sizes each tag by how often it is used, as the Tag Cloud block.',
-		'easyq'
-	),
 	arrow: __( 'A decorative arrow for the next and previous link.', 'easyq' ),
 	showButtons: __(
 		'Without buttons only the count is shown, e.g. in question lists.',
@@ -220,8 +217,6 @@ const SHOWN_IF = {
 	showHierarchy: ( attributes ) => ! attributes.favorites,
 	showEmpty: ( attributes ) => ! attributes.favorites,
 	displayAsDropdown: ( attributes ) => ! attributes.favorites,
-	smallestFontSize: ( attributes ) => !! attributes.displayAsCloud,
-	largestFontSize: ( attributes ) => !! attributes.displayAsCloud,
 };
 
 /**
@@ -497,6 +492,7 @@ function RowsControl( { blockName, label, value, onChange } ) {
  * @param {string}                       props.name          Attribute name.
  * @param {Object}                       props.definition    Attribute definition from block.json.
  * @param {string|number|boolean}        props.value         Current value.
+ * @param {Object}                       props.attributes    All attributes of the block.
  * @param {(attributes: Object) => void} props.setAttributes Updates attributes.
  * @return {Element|null} Control.
  */
@@ -505,6 +501,7 @@ function AttributeControl( {
 	name,
 	definition,
 	value,
+	attributes,
 	setAttributes,
 } ) {
 	const label =
@@ -582,7 +579,27 @@ function AttributeControl( {
 			<FontSizeControl
 				label={ label }
 				value={ value }
-				onChange={ onChange }
+				onChange={ ( next ) =>
+					// As core's Tag Cloud: the sizes share a unit, which `wp_generate_tag_cloud()` takes once.
+					setAttributes( {
+						smallestFontSize: next.replace(
+							/^[0-9.]+/,
+							parseFloat(
+								name === 'smallestFontSize'
+									? next
+									: attributes.smallestFontSize
+							)
+						),
+						largestFontSize: next.replace(
+							/^[0-9.]+/,
+							parseFloat(
+								name === 'largestFontSize'
+									? next
+									: attributes.largestFontSize
+							)
+						),
+					} )
+				}
 			/>
 		);
 	}
@@ -735,6 +752,7 @@ export default function Inspector( { metadata, attributes, setAttributes } ) {
 						name={ name }
 						definition={ metadata.attributes[ name ] }
 						value={ attributes[ name ] }
+						attributes={ attributes }
 						setAttributes={ setAttributes }
 					/>
 				) ) }

@@ -50,6 +50,7 @@ final class Block_Supports_Test extends Test_Case {
 		'easyq/page-title'        => 'core/query-title',
 		'easyq/categories'        => 'core/categories',
 		'easyq/tags'              => 'core/tag-cloud',
+		'easyq/tag-cloud'         => 'core/tag-cloud',
 		'easyq/user-avatar'       => 'core/avatar',
 		'easyq/user-name'         => 'core/post-author-name',
 		'easyq/breadcrumbs'       => 'core/breadcrumbs',

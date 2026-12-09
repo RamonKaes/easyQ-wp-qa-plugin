@@ -207,12 +207,8 @@ final class Widgets {
 			return empty( $attributes['favorites'] ) ? '' : sprintf( '<p %s>%s</p>', get_block_wrapper_attributes(), esc_html__( 'No favorite tags yet.', 'easyq' ) );
 		}
 
-		$show_counts = (bool) ( $attributes['showCounts'] ?? true );
-		if ( ! empty( $attributes['displayAsCloud'] ) ) {
-			return self::tag_cloud( $result['tags'], $attributes, $show_counts );
-		}
-
-		$items = '';
+		$show_counts = $attributes['showCounts'] ?? true;
+		$items       = '';
 		foreach ( $result['tags'] as $tag ) {
 			$items .= sprintf(
 				'<li><a href="%s" rel="tag">%s</a>%s</li>',
@@ -226,24 +222,25 @@ final class Widgets {
 	}
 
 	/**
-	 * Renders tags as a cloud that sizes each tag by how often it is used, with the markup,
-	 * the scaling and the filters of core's Tag Cloud block (`render_block_core_tag_cloud()`,
-	 * `wp_generate_tag_cloud()`), as the tag cloud widget of Question2Answer does
-	 * (`qa-plugin/tag-cloud-widget/qa-tag-cloud.php`).
+	 * Renders the popular tags as a cloud that sizes each tag by how often it is used: the tag
+	 * cloud widget of Question2Answer (`qa-plugin/tag-cloud-widget/qa-tag-cloud.php`) as the Tag
+	 * Cloud block of core, with its attributes, its markup, its scaling and its filters
+	 * (`render_block_core_tag_cloud()` in wp-includes/blocks/tag-cloud.php, `wp_generate_tag_cloud()`).
 	 *
-	 * As in that widget, a tag that holds a blocked word is left out.
+	 * As in the widget, a tag that holds a blocked word is left out. The tags stand in the order
+	 * of core, by name; the widget lists them by use.
 	 *
 	 * @since 1.0.2
 	 *
-	 * @param array<int, array{name: string, count: int}> $tags        Tags, most used first.
-	 * @param array<string, mixed>                        $attributes  Attributes.
-	 * @param bool                                        $show_counts Whether to show the number of questions.
+	 * @param array<string, mixed> $attributes Attributes.
 	 * @return string
 	 */
-	private static function tag_cloud( array $tags, array $attributes, bool $show_counts ): string {
+	public static function tag_cloud( array $attributes ): string {
+		$number   = Number::int_in_range( $attributes['numberOfTags'] ?? null, 1, 100 ) ?? 45;
 		$renderer = Services::content_renderer();
 		$terms    = array();
-		foreach ( $tags as $index => $tag ) {
+		// The block shows one page, so the tags are not counted (core reads through the cached `get_terms()`).
+		foreach ( ( new Tags() )->popular( '', 1, $number, false )['tags'] as $index => $tag ) {
 			if ( $renderer->text( $tag['name'] ) !== $tag['name'] ) {
 				continue;
 			}
@@ -259,30 +256,35 @@ final class Widgets {
 				)
 			);
 		}
-		if ( array() === $terms ) {
-			return '';
-		}
 
 		// Sizes and unit as core's block reads them from the same attributes.
 		$smallest = is_string( $attributes['smallestFontSize'] ?? null ) ? $attributes['smallestFontSize'] : '8pt';
 		$largest  = is_string( $attributes['largestFontSize'] ?? null ) ? $attributes['largestFontSize'] : '22pt';
 		$unit     = 1 === preg_match( '/^[0-9.]+(?P<unit>[a-z%]+)$/i', $smallest, $match ) ? $match['unit'] : 'pt';
 
-		$cloud = wp_generate_tag_cloud(
+		$cloud = array() === $terms ? '' : wp_generate_tag_cloud(
 			$terms,
 			// @phpstan-ignore argument.type (the stub types the sizes as int; core's docblock says int|float, and core's block hands floats: wp-includes/blocks/tag-cloud.php)
 			array(
 				'smallest'                  => (float) $smallest,
 				'largest'                   => (float) $largest,
 				'unit'                      => $unit,
-				'show_count'                => $show_counts,
+				'show_count'                => ! empty( $attributes['showTagCounts'] ),
 				'topic_count_text_callback' => array( self::class, 'tag_count_text' ),
 			)
 		);
+		if ( ! is_string( $cloud ) || '' === $cloud ) {
+			// As core's block: the editor says why it is empty, the page shows nothing.
+			if ( ! wp_is_serving_rest_request() ) {
+				return '';
+			}
+			$cloud = esc_html__( 'There is no content to show here yet.', 'easyq' );
+		}
 
-		// The paragraph of core's block stands in the wrapper: the wrapper carries the layout of the
-		// list (one item below the other), which would stack the tags of a cloud as well.
-		return is_string( $cloud ) && '' !== $cloud ? sprintf( '<div %s><p class="wp-block-tag-cloud">%s</p></div>', get_block_wrapper_attributes(), $cloud ) : '';
+		// The class and the style sheet of core's block, so that its rules and those of themes for it apply.
+		wp_enqueue_style( 'wp-block-tag-cloud' );
+
+		return sprintf( '<p %s>%s</p>', get_block_wrapper_attributes( array( 'class' => 'wp-block-tag-cloud' ) ), $cloud );
 	}
 
 	/**

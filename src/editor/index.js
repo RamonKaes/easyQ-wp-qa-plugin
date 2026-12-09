@@ -3,7 +3,7 @@
  *
  * @since 1.0.0
  */
-import { registerBlockType } from '@wordpress/blocks';
+import { createBlock, registerBlockType } from '@wordpress/blocks';
 import { InnerBlocks } from '@wordpress/block-editor';
 import { addFilter } from '@wordpress/hooks';
 import {
@@ -115,6 +115,7 @@ const ICONS = {
 	'easyq/related-questions': postList,
 	'easyq/search': search,
 	'easyq/sort-navigation': listView,
+	'easyq/tag-cloud': tag,
 	'easyq/tags': tag,
 	'easyq/unsubscribe': postCommentsForm,
 	'easyq/user': commentAuthorAvatar,
@@ -171,6 +172,37 @@ addFilter(
 			: settings
 );
 
+/**
+ * Transforms between the list and the cloud of tags, as core offers between its Categories
+ * and its Tag Cloud block (`packages/block-library/src/tag-cloud/transforms.js`).
+ *
+ * @since 1.0.2
+ *
+ * @type {Object<string, Object>}
+ */
+const TRANSFORMS = {
+	'easyq/tag-cloud': {
+		from: [
+			{
+				type: 'block',
+				blocks: [ 'easyq/tags' ],
+				transform: ( { showCounts } ) =>
+					createBlock( 'easyq/tag-cloud', {
+						showTagCounts: showCounts,
+					} ),
+			},
+		],
+		to: [
+			{
+				type: 'block',
+				blocks: [ 'easyq/tags' ],
+				transform: ( { showTagCounts } ) =>
+					createBlock( 'easyq/tags', { showCounts: showTagCounts } ),
+			},
+		],
+	},
+};
+
 const metadataFiles = require.context( '../../blocks', true, /block\.json$/ );
 
 metadataFiles.keys().forEach( ( file ) => {
@@ -178,6 +210,7 @@ metadataFiles.keys().forEach( ( file ) => {
 
 	registerBlockType( metadata, {
 		icon: ICONS[ metadata.name ],
+		transforms: TRANSFORMS[ metadata.name ],
 		edit: editFor( metadata ),
 		save: CONTAINERS.includes( metadata.name )
 			? () => <InnerBlocks.Content />

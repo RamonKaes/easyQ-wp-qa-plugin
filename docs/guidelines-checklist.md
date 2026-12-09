@@ -163,7 +163,7 @@ code, and known vulnerabilities of the dependencies.
 
 | Rule | Status | Where |
 | --- | --- | --- |
-| `block.json` with the current `apiVersion`, namespace and text domain | Met | `apiVersion` 3 for all 52 blocks; `Core_Structure_Test` (against `core/paragraph` of the running WordPress) |
+| `block.json` with the current `apiVersion`, namespace and text domain | Met | `apiVersion` 3 for all 53 blocks; `Core_Structure_Test` (against `core/paragraph` of the running WordPress) |
 | Component props `__next40pxDefaultSize` and `__nextHasNoMarginBottom` | Kept | Without effect since WordPress 7.1, but needed from 6.7 to 7.0; remove once the minimum is 7.1 |
 | Editor canvas is always an iframe (7.1) | Met | No script of the editor reads the global `document` or `window`; `Core_Structure_Test` (F-365) |
 | Frontend markup styled by the theme, no plugin stylesheet | Met | Core block classes and style handles; forms take on the comment form block, so text fields, buttons and checkboxes look as in the theme's comment form ([feature mapping](feature-mapping.md), decision 46). Selects keep the browser look, as in core. The breadcrumbs take the style of core/breadcrumbs from WordPress 7.0; before it they stand in a line with core's separator "/", no CSS of their own (F-271, `Blocks_Test::test_breadcrumbs_follow_core_breadcrumbs` without the handle of core) |
@@ -289,7 +289,7 @@ What the rows marked **Met** in the chapter above rest on. Core is WordPress 7.1
 | Rewrite API | Plugin Handbook, Rewrite API; `flush_rewrite_rules()` | `Router::add_rewrite_rules()`, `maybe_flush_rules()` | `Routing_Test` |
 | Robots | `wp-includes/robots-template.php` | `Page_Meta::robots()` | `Page_Meta_Test` (pages that open a form) |
 | Login redirect | `wp-includes/pluggable.php`, `auth_redirect()` | `Templates::require_login()` | — (read; a mutation of the check stays green) |
-| Block metadata | Block Editor Handbook, Metadata and Supports | 52 files of `blocks/` | `Blocks_Test` (reads the registry) |
+| Block metadata | Block Editor Handbook, Metadata and Supports | 53 files of `blocks/` | `Blocks_Test` (reads the registry) |
 | Block context, patterns, templates | Block Editor Handbook; `register_block_template()` | `Blocks\Patterns`, `Frontend\Templates` | `Patterns_Test`, `patterns.spec.js`, `Blocks_Test` |
 | Client IP | `wp-includes/comment.php` (`REMOTE_ADDR`), `wp_privacy_anonymize_ip()` | `Util\IP` | `Limits_Test` (anonymized addresses share a limit) |
 | WP-CLI | Commands Cookbook; internal API `WP_CLI::confirm()`, `WP_CLI::error()` | `CLI\Command` | `tests/e2e/cli.spec.js` |

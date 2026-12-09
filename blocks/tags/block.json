@@ -4,10 +4,9 @@
 	"name": "easyq/tags",
 	"title": "Q&A Tags",
 	"category": "easyq",
-	"description": "Popular tags, linked to their questions, as a list or as a cloud that sizes each tag by how often it is used.",
+	"description": "Popular tags, linked to their questions.",
 	"keywords": [
 		"tags",
-		"tag cloud",
 		"popular"
 	],
 	"textdomain": "easyq",
@@ -25,18 +24,6 @@
 		"favorites": {
 			"type": "boolean",
 			"default": false
-		},
-		"displayAsCloud": {
-			"type": "boolean",
-			"default": false
-		},
-		"smallestFontSize": {
-			"type": "string",
-			"default": "8pt"
-		},
-		"largestFontSize": {
-			"type": "string",
-			"default": "22pt"
 		}
 	},
 	"supports": {

@@ -484,6 +484,120 @@ test.describe( 'Block editor', () => {
 		).toBeVisible();
 	} );
 
+	test( 'edits the tag cloud as the Tag Cloud block of core', async ( {
+		admin,
+		editor,
+		page,
+		requestUtils,
+	} ) => {
+		await requestUtils.rest( {
+			method: 'POST',
+			path: '/easyq/v1/questions',
+			data: {
+				title: `Question for the tag cloud ${ Date.now() }`,
+				content: 'Tagged for the cloud in the editor.',
+				tags: [ 'cloud-one', 'cloud-two' ],
+			},
+		} );
+		await admin.createNewPost();
+		await editor.insertBlock( { name: 'easyq/tag-cloud' } );
+
+		// The block is the element of the server, with the class of core's block.
+		const block = editor.canvas.locator( 'p[data-type="easyq/tag-cloud"]' );
+		await expect( block ).toHaveClass( /wp-block-tag-cloud/ );
+		await expect( block ).toHaveClass( /wp-block-easyq-tag-cloud/ );
+		await expect(
+			block.locator( 'a.tag-cloud-link', { hasText: 'cloud-one' } )
+		).toBeVisible();
+		await expect( block.locator( '.tag-link-count' ) ).toHaveCount( 0 );
+		await expect( block.locator( 'p' ) ).toHaveCount( 0 );
+
+		// The settings of core's block.
+		await editor.openDocumentSettingsSidebar();
+		const settings = page.getByRole( 'region', {
+			name: 'Editor settings',
+		} );
+		await expect(
+			settings.getByRole( 'slider', { name: 'Number of tags' } )
+		).toHaveValue( '45' );
+		await settings
+			.getByRole( 'checkbox', { name: 'Show tag counts' } )
+			.check();
+		await expect(
+			block.locator( '.tag-link-count' ).first()
+		).toBeVisible();
+
+		// The sizes share their unit, as `wp_generate_tag_cloud()` takes one.
+		const smallest = settings.getByRole( 'spinbutton', {
+			name: 'Smallest size',
+		} );
+		await expect( smallest ).toHaveValue( '8' );
+		await settings
+			.getByRole( 'combobox', { name: 'Select unit' } )
+			.first()
+			.selectOption( 'px' );
+		await expect
+			.poll( () =>
+				page.evaluate( () => {
+					const { smallestFontSize, largestFontSize } = window.wp.data
+						.select( 'core/block-editor' )
+						.getSelectedBlock().attributes;
+					return `${ smallestFontSize } ${ largestFontSize }`;
+				} )
+			)
+			.toBe( '8px 22px' );
+
+		// The block style of core applies through the style sheet of core.
+		const names = await page.evaluate( () =>
+			window.wp.data
+				.select( 'core/blocks' )
+				.getBlockStyles( 'easyq/tag-cloud' )
+				.map( ( style ) => style.name )
+		);
+		expect( names ).toEqual( [ 'default', 'outline' ] );
+		await page.evaluate( () => {
+			const { getSelectedBlockClientId } =
+				window.wp.data.select( 'core/block-editor' );
+			window.wp.data
+				.dispatch( 'core/block-editor' )
+				.updateBlockAttributes( getSelectedBlockClientId(), {
+					className: 'is-style-outline',
+				} );
+		} );
+		await expect( block ).toHaveClass( /is-style-outline/ );
+		await expect( block ).toHaveCSS( 'display', 'flex' );
+		await expect( block.locator( 'a.tag-cloud-link' ).first() ).toHaveCSS(
+			'border-top-style',
+			'solid'
+		);
+
+		// It turns into the list of tags and back, with its counts.
+		const transforms = await page.evaluate( () => {
+			const { getSelectedBlock } =
+				window.wp.data.select( 'core/block-editor' );
+			const list = window.wp.blocks.switchToBlockType(
+				getSelectedBlock(),
+				'easyq/tags'
+			);
+			const cloud = window.wp.blocks.switchToBlockType(
+				list[ 0 ],
+				'easyq/tag-cloud'
+			);
+			return [
+				list[ 0 ].name,
+				list[ 0 ].attributes.showCounts,
+				cloud[ 0 ].name,
+				cloud[ 0 ].attributes.showTagCounts,
+			];
+		} );
+		expect( transforms ).toEqual( [
+			'easyq/tags',
+			true,
+			'easyq/tag-cloud',
+			true,
+		] );
+	} );
+
 	test( 'applies block supports once to a server-rendered preview', async ( {
 		admin,
 		editor,

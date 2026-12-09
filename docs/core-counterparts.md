@@ -91,6 +91,7 @@ its counterpart; the two lists are the same.
 | `easyq/account` | `core/post-comments-form` | |
 | `easyq/page-title` | `core/query-title` | |
 | `easyq/categories` | `core/categories` | |
+| `easyq/tag-cloud` | `core/tag-cloud` | Same attributes without `taxonomy`, same styles, markup, class and style sheet |
 | `easyq/tags` | `core/tag-cloud` | |
 | `easyq/user-avatar` | `core/avatar` | |
 | `easyq/user-name` | `core/post-author-name` | |

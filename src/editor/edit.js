@@ -3,6 +3,7 @@
  *
  * @since 1.0.0
  */
+import apiFetch from '@wordpress/api-fetch';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	BlockContextProvider,
@@ -17,13 +18,14 @@ import {
 	PanelBody,
 	RangeControl,
 	SelectControl,
+	Spinner,
 	TextControl,
 	ToggleControl,
 } from '@wordpress/components';
-import { useDisabled } from '@wordpress/compose';
+import { useDebounce, useDisabled } from '@wordpress/compose';
 import { useSelect } from '@wordpress/data';
 import { dateI18n, getSettings as getDateSettings } from '@wordpress/date';
-import { RawHTML, useEffect } from '@wordpress/element';
+import { RawHTML, useEffect, useState } from '@wordpress/element';
 import ServerSideRender from '@wordpress/server-side-render';
 
 import Inspector, { UserPicker } from './inspector';
@@ -918,6 +920,13 @@ export default function editFor( metadata ) {
 				);
 			case 'easyq/account':
 			case 'easyq/feedback-form':
+			case 'easyq/tag-cloud':
+				return (
+					<>
+						{ inspector }
+						<TagCloudEdit attributes={ attributes } />
+					</>
+				);
 			case 'easyq/tags':
 			case 'easyq/categories':
 			case 'easyq/activity-count':
@@ -1023,6 +1032,92 @@ function ServerRendered( { name, attributes } ) {
 				skipBlockSupportAttributes
 			/>
 		</div>
+	);
+}
+
+/**
+ * Editor of the tag cloud. As the Tag Cloud block of core
+ * (`packages/block-library/src/tag-cloud/edit.js`): the element the server renders is the
+ * block itself, so that the class of a block style and the design tools stand on the element
+ * the style sheet of core and the rules of a theme are written for.
+ *
+ * @since 1.0.2
+ *
+ * @param {Object} props            Properties.
+ * @param {Object} props.attributes Block attributes.
+ * @return {Element} Tag cloud.
+ */
+function TagCloudEdit( { attributes } ) {
+	const { numberOfTags, showTagCounts, smallestFontSize, largestFontSize } =
+		attributes;
+	const [ result, setResult ] = useState( {} );
+	const blockProps = useBlockProps( {
+		ref: useDisabled(),
+		className: 'wp-block-tag-cloud',
+	} );
+	// Changes that follow each other at once, as from a slider, ask the server once.
+	const render = useDebounce( ( own, isCurrent ) => {
+		apiFetch( {
+			path: '/wp/v2/block-renderer/easyq/tag-cloud?context=edit',
+			method: 'POST',
+			data: { attributes: own },
+		} ).then(
+			( response ) =>
+				isCurrent() && setResult( { html: response?.rendered ?? '' } ),
+			( error ) => isCurrent() && setResult( { error: error.message } )
+		);
+	}, 500 );
+
+	useEffect( () => {
+		let current = true;
+		render(
+			{
+				numberOfTags,
+				showTagCounts,
+				smallestFontSize,
+				largestFontSize,
+			},
+			() => current
+		);
+
+		return () => {
+			current = false;
+		};
+	}, [
+		render,
+		numberOfTags,
+		showTagCounts,
+		smallestFontSize,
+		largestFontSize,
+	] );
+
+	if ( result.error ) {
+		return (
+			<p { ...blockProps }>
+				{ sprintf(
+					/* translators: %s: error message returned when rendering the block. */
+					__( 'Error: %s', 'easyq' ),
+					result.error
+				) }
+			</p>
+		);
+	}
+	if ( result.html === undefined ) {
+		return (
+			<p { ...blockProps }>
+				<Spinner />
+			</p>
+		);
+	}
+
+	// What stands inside the paragraph of the server.
+	const inner = result.html
+		.trim()
+		.replace( /^<p\b[^>]*>/, '' )
+		.replace( /<\/p>$/, '' );
+
+	return (
+		<p { ...blockProps } dangerouslySetInnerHTML={ { __html: inner } } />
 	);
 }
 
