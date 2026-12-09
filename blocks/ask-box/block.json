@@ -14,7 +14,8 @@
 	"attributes": {
 		"placeholder": {
 			"type": "string",
-			"default": ""
+			"default": "",
+			"role": "content"
 		},
 		"label": {
 			"type": "string",

@@ -42,17 +42,63 @@ import {
 /**
  * Shows a short text in place of a block that only has content on Q&A pages.
  *
+ * A block that renders a heading shows its text as that heading, so the level and the
+ * heading styles of the theme are seen in the canvas, as the core Query Title block does:
+ * the block itself is the heading (`element` is true), or the heading stands in it.
+ *
  * @since 1.0.0
  *
- * @param {Object} props       Properties.
- * @param {string} props.label Text.
+ * @param {Object}  props         Properties.
+ * @param {string}  props.label   Text.
+ * @param {number}  props.level   Heading level, if the block renders a heading.
+ * @param {boolean} props.element Whether the block itself is the heading.
  * @return {Element} Placeholder.
  */
-function Placeholder( { label } ) {
+function Placeholder( { label, level, element = false } ) {
+	const blockProps = useBlockProps();
+	const Heading = level >= 1 && level <= 6 ? `h${ level }` : null;
+	if ( Heading && element ) {
+		return <Heading { ...blockProps }>{ label }</Heading>;
+	}
+
 	return (
-		<div { ...useBlockProps() }>
-			<p>{ label }</p>
+		<div { ...blockProps }>
+			{ Heading ? <Heading>{ label }</Heading> : <p>{ label }</p> }
 		</div>
+	);
+}
+
+/**
+ * Formats the time of a post for a preview in the date format of the site, as the
+ * preview of the date block; the REST API gives the time in UTC without offset.
+ *
+ * @since 1.0.2
+ *
+ * @param {string} dateGmt Time in UTC.
+ * @return {string} Date.
+ */
+function activityDate( dateGmt ) {
+	return dateI18n( getDateSettings().formats.date, `${ dateGmt }Z` );
+}
+
+/**
+ * A link of a preview that goes nowhere in the editor, as the core Author Name block
+ * previews its link.
+ *
+ * @since 1.0.2
+ *
+ * @param {Object} props          Properties.
+ * @param {string} props.children Text.
+ * @return {Element} Link.
+ */
+function PseudoLink( { children } ) {
+	return (
+		<a
+			href="#easyq-pseudo-link"
+			onClick={ ( event ) => event.preventDefault() }
+		>
+			{ children }
+		</a>
 	);
 }
 
@@ -250,13 +296,13 @@ function FieldPreview( { name, attributes, context, title } ) {
 						? sprintf(
 								/* translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it. */
 								__( 'asked %1$s by %2$s', 'easyq' ),
-								new Date( post.date_gmt ).toLocaleDateString(),
+								activityDate( post.date_gmt ),
 								post.author.name
 							)
 						: sprintf(
 								/* translators: %s: when it happened, e.g. "5 minutes ago". */
 								__( 'asked %s', 'easyq' ),
-								new Date( post.date_gmt ).toLocaleDateString()
+								activityDate( post.date_gmt )
 							) }
 				</div>
 			);
@@ -384,12 +430,12 @@ function UserFieldPreview( { name, attributes, context, title } ) {
 		case 'easyq/user-navigation':
 			return (
 				<nav { ...blockProps }>
-					<a href={ user.link }>{ __( 'Profile', 'easyq' ) }</a>{ ' ' }
-					<a href={ user.link }>{ __( 'Questions', 'easyq' ) }</a>{ ' ' }
-					<a href={ user.link }>{ __( 'Answers', 'easyq' ) }</a>{ ' ' }
-					<a href={ user.link }>
+					<PseudoLink>{ __( 'Profile', 'easyq' ) }</PseudoLink>{ ' ' }
+					<PseudoLink>{ __( 'Questions', 'easyq' ) }</PseudoLink>{ ' ' }
+					<PseudoLink>{ __( 'Answers', 'easyq' ) }</PseudoLink>{ ' ' }
+					<PseudoLink>
 						{ __( 'Recent activity', 'easyq' ) }
-					</a>
+					</PseudoLink>
 				</nav>
 			);
 		default:
@@ -920,7 +966,15 @@ export default function editFor( metadata ) {
 				return (
 					<>
 						{ inspector }
-						<Placeholder label={ metadata.title } />
+						<Placeholder
+							label={ metadata.title }
+							level={
+								attributes.showTitle === false
+									? undefined
+									: attributes.level
+							}
+							element={ name === 'easyq/page-title' }
+						/>
 					</>
 				);
 		}

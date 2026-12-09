@@ -531,4 +531,46 @@ test.describe( 'Block editor', () => {
 			editor.canvas.locator( '[data-type="easyq/post-date"] time' )
 		).toHaveText( /^Year \d{4}$/ );
 	} );
+	test( 'previews a heading as the heading and links that go nowhere', async ( {
+		admin,
+		editor,
+		page,
+	} ) => {
+		await admin.createNewPost();
+		await page.evaluate( () =>
+			window.wp.data.dispatch( 'core/block-editor' ).insertBlocks( [
+				window.wp.blocks.createBlock( 'easyq/page-title', {
+					level: 3,
+				} ),
+				window.wp.blocks.createBlock( 'easyq/related-questions' ),
+				window.wp.blocks.createBlock( 'easyq/related-questions', {
+					showTitle: false,
+				} ),
+				window.wp.blocks.createBlock( 'easyq/user', {}, [
+					window.wp.blocks.createBlock( 'easyq/user-navigation' ),
+				] ),
+			] )
+		);
+
+		// As core's Query Title block: the level and the heading styles show in the canvas (F-386).
+		await expect(
+			editor.canvas.locator( 'h3[data-type="easyq/page-title"]' )
+		).toBeVisible();
+		const related = editor.canvas.locator(
+			'[data-type="easyq/related-questions"]'
+		);
+		await expect( related.first().locator( 'h2' ) ).toBeVisible();
+		await expect( related.nth( 1 ).locator( 'h1,h2,h3' ) ).toHaveCount( 0 );
+
+		// As core's Author Name block: a link of a preview does not leave the editor.
+		const links = editor.canvas.locator(
+			'[data-type="easyq/user-navigation"] a'
+		);
+		await expect( links.first() ).toBeVisible();
+		for ( const href of await links.evaluateAll( ( all ) =>
+			all.map( ( link ) => link.getAttribute( 'href' ) )
+		) ) {
+			expect( href ).toMatch( /^#/ );
+		}
+	} );
 } );

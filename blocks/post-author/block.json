@@ -33,7 +33,8 @@
 		},
 		"isLink": {
 			"type": "boolean",
-			"default": true
+			"default": true,
+			"role": "content"
 		}
 	},
 	"usesContext": [

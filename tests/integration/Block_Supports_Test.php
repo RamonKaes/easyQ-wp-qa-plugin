@@ -274,6 +274,35 @@ final class Block_Supports_Test extends Test_Case {
 		return $map;
 	}
 
+	/**
+	 * An attribute that core marks as content of its block (`"role": "content"`, which the
+	 * editor reads for content-only editing) is content in the easyQ block of the same
+	 * attribute too (F-386).
+	 */
+	public function test_an_attribute_core_marks_as_content_is_content_here_too(): void {
+		$registry = \WP_Block_Type_Registry::get_instance();
+		$missing  = array();
+		$compared = 0;
+		foreach ( self::COUNTERPARTS as $name => $core_name ) {
+			$own  = $registry->get_registered( $name );
+			$core = $registry->get_registered( $core_name );
+			$this->assertNotNull( $own, $name );
+			$this->assertNotNull( $core, $core_name );
+			foreach ( (array) $core->attributes as $attribute => $schema ) {
+				if ( 'content' !== ( $schema['role'] ?? null ) || ! isset( $own->attributes[ $attribute ] ) ) {
+					continue;
+				}
+				++$compared;
+				if ( 'content' !== ( $own->attributes[ $attribute ]['role'] ?? null ) ) {
+					$missing[] = "$name: $attribute";
+				}
+			}
+		}
+
+		$this->assertGreaterThan( 5, $compared );
+		$this->assertSame( array(), $missing );
+	}
+
 	public function test_reads_the_duotone_of_older_cores_as_the_same_tool(): void {
 		// core/avatar of WordPress 6.7 as registered: block.json and core's migrated flag.
 		$avatar = array(
