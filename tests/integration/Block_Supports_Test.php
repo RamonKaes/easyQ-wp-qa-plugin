@@ -64,6 +64,26 @@ final class Block_Supports_Test extends Test_Case {
 	);
 
 	/**
+	 * Blocks without a counterpart in core (`docs/core-counterparts.md` says why) and the core
+	 * block of their shape whose design tools they offer: a line of text as core's Date block,
+	 * a list or a box as core's Archives block (F-407).
+	 */
+	private const MODELS = array(
+		'easyq/post-activity'   => 'core/post-date',
+		'easyq/post-extra'      => 'core/post-date',
+		'easyq/post-status'     => 'core/post-date',
+		'easyq/post-view-count' => 'core/post-date',
+		'easyq/user-points'     => 'core/post-date',
+		'easyq/user-title'      => 'core/post-date',
+		'easyq/activity-count'  => 'core/archives',
+		'easyq/user-stats'      => 'core/archives',
+		'easyq/user-fields'     => 'core/archives',
+		'easyq/sort-navigation' => 'core/archives',
+		'easyq/user-navigation' => 'core/archives',
+		'easyq/notices'         => 'core/archives',
+	);
+
+	/**
 	 * Supports of the counterpart an easyQ block leaves out on purpose, with the reason.
 	 */
 	private const OMITTED = array(
@@ -187,6 +207,36 @@ final class Block_Supports_Test extends Test_Case {
 		}
 
 		$this->assertSame( array(), $missing );
+	}
+
+	public function test_a_block_without_a_counterpart_offers_the_design_tools_of_a_core_block_of_its_shape(): void {
+		$registry = \WP_Block_Type_Registry::get_instance();
+		$own      = array_values( array_filter( array_keys( $registry->get_all_registered() ), static fn ( string $name ): bool => str_starts_with( $name, 'easyq/' ) ) );
+		sort( $own );
+		$listed = array_merge( array_keys( self::COUNTERPARTS ), array_keys( self::MODELS ) );
+		sort( $listed );
+		$this->assertSame( $own, $listed, 'Every block has a counterpart or a model, and none has both.' );
+
+		$missing = array();
+		foreach ( self::MODELS as $name => $model ) {
+			$core = $registry->get_registered( $model );
+			$this->assertNotNull( $core, $model );
+			$block = $registry->get_registered( $name );
+			$this->assertNotNull( $block, $name );
+			foreach ( array_diff( self::tools( $core->supports ), self::tools( $block->supports ) ) as $tool ) {
+				$missing[] = "$name lacks $tool of $model";
+			}
+			// A list or a box also casts a shadow, as the other lists of the plugin do.
+			if ( 'core/archives' === $model ) {
+				$this->assertContains( 'shadow', self::tools( $block->supports ), $name );
+			}
+		}
+		$this->assertSame( array(), $missing );
+
+		// The tools reach the page: the wrapper carries them.
+		$this->ask( $this->user() );
+		$markup = do_blocks( '<!-- wp:easyq/activity-count {"align":"wide","style":{"dimensions":{"minHeight":"7rem"},"shadow":"var:preset|shadow|natural","background":{"backgroundImage":{"url":"https://example.org/a.png"}}}} /-->' );
+		$this->assertMatchesRegularExpression( '/^<ul(?=[^>]* class="[^"]*alignwide)(?=[^>]* style="[^"]*min-height:\s?7rem)(?=[^>]* style="[^"]*box-shadow)(?=[^>]* style="[^"]*background-image)/', $markup );
 	}
 
 	/**

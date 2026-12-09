@@ -782,6 +782,27 @@ final class Block_Settings_Test extends Test_Case {
 		\EasyQ\Blocks\Block_Context::router()->set_current( null );
 	}
 
+	/**
+	 * The statistics name the comments only while a post can be commented on (F-401).
+	 */
+	public function test_the_statistics_leave_the_comments_out_while_comments_are_off(): void {
+		$this->ask( $this->user() );
+		foreach ( array( array( true, true, true ), array( true, false, true ), array( false, true, true ), array( false, false, false ) ) as [ $on_questions, $on_answers, $shown ] ) {
+			Options::update(
+				'posting',
+				array(
+					'comment_on_qs' => $on_questions,
+					'comment_on_as' => $on_answers,
+				)
+			);
+			foreach ( array( '', ' {"rows":["comments","questions"]}' ) as $attrs ) {
+				$markup = do_blocks( '<!-- wp:easyq/activity-count' . $attrs . ' /-->' );
+				$this->assertSame( $shown, str_contains( $markup, '0 comments' ), wp_json_encode( array( $on_questions, $on_answers, $attrs ) ) );
+				$this->assertStringContainsString( '1 question', $markup );
+			}
+		}
+	}
+
 	public function test_rows_choose_what_counts_and_profiles_show(): void {
 		$this->ask( $this->user() );
 		$counts = do_blocks( '<!-- wp:easyq/activity-count {"rows":["questions"]} /-->' );

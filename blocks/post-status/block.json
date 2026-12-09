@@ -40,7 +40,8 @@
 			"__experimentalLetterSpacing": true,
 			"__experimentalDefaultControls": {
 				"fontSize": true
-			}
+			},
+			"textAlign": true
 		},
 		"__experimentalBorder": {
 			"radius": true,
@@ -70,6 +71,9 @@
 		},
 		"interactivity": {
 			"clientNavigation": true
+		},
+		"background": {
+			"gradient": true
 		}
 	},
 	"example": {},

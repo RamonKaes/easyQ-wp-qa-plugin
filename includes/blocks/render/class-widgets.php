@@ -590,6 +590,12 @@ final class Widgets {
 			'users'     => Counts::USERS_WITH_POINTS,
 		);
 
+		// Without comments on questions and on answers the row is left out, as in the widget of
+		// Question2Answer (`qa-include/plugins/qa-widget-activity-count.php`).
+		if ( ! Options::get_bool( 'posting', 'comment_on_qs' ) && ! Options::get_bool( 'posting', 'comment_on_as' ) ) {
+			unset( $counts['comments'] );
+		}
+
 		$items = '';
 		foreach ( Render::rows( $attributes, array_keys( $counts ) ) as $row ) {
 			$number = Counts::get( $counts[ $row ] );
