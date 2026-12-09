@@ -86,6 +86,8 @@ const LABELS = {
 	showHierarchy: __( 'Show hierarchy', 'easyq' ),
 	showEmpty: __( 'Show empty categories', 'easyq' ),
 	displayAsDropdown: __( 'Display as dropdown', 'easyq' ),
+	showOnlyTopLevel: __( 'Show only top level categories', 'easyq' ),
+	showAll: __( 'Show "All categories"', 'easyq' ),
 	favorites: __( 'Only favorites of the visitor', 'easyq' ),
 	numberOfTags: __( 'Number of tags', 'easyq' ),
 	showTagCounts: __( 'Show tag counts', 'easyq' ),
@@ -221,6 +223,14 @@ const SHOWN_IF = {
 	showEmpty: ( attributes ) => ! attributes.favorites,
 	displayAsDropdown: ( attributes ) => ! attributes.favorites,
 	buttonUseIcon: ( attributes ) => attributes.buttonPosition !== 'no-button',
+	showOnlyTopLevel: ( attributes ) => ! attributes.favorites,
+	showAll: ( attributes ) =>
+		! attributes.favorites && ! attributes.displayAsDropdown,
+	// The label of the categories belongs to their dropdown, as in core's Categories block.
+	label: ( attributes ) =>
+		attributes.displayAsDropdown !== false && ! attributes.favorites,
+	showLabel: ( attributes ) =>
+		attributes.displayAsDropdown !== false && ! attributes.favorites,
 };
 
 /**

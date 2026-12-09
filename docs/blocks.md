@@ -453,6 +453,18 @@ No attributes of its own.
 | `showHierarchy` | boolean | `true` |
 | `showEmpty` | boolean | `true` |
 | `displayAsDropdown` | boolean | `false` |
+| `showOnlyTopLevel` | boolean | `false` |
+| `showAll` | boolean | `false` |
+| `label` | string | `""` |
+| `showLabel` | boolean | `true` |
+
+The core Categories block for the categories of questions: one `ul` with the classes
+`wp-block-categories` and `wp-block-categories-list` and the items of `wp_list_categories()`
+(`cat-item`, `current-cat` with `aria-current`, `current-cat-parent`, `current-cat-ancestor`,
+`ul.children`), or the dropdown with its label (`label`, `showLabel`), so the style sheet of
+core and the rules of a theme for that block apply. As in the category navigation of
+Question2Answer, `showAll` adds "All categories", the description of a category is the title
+of its link, and a favorite of the visitor carries the class `is-favorite`.
 
 ### `easyq/feedback-form`
 

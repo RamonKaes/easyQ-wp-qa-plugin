@@ -591,6 +591,84 @@ test.describe( 'Block editor', () => {
 			.toBe( 'search' );
 	} );
 
+	test( 'edits the categories as the Categories block of core', async ( {
+		admin,
+		editor,
+		page,
+		requestUtils,
+	} ) => {
+		const title = `Editor category ${ Date.now() }`;
+		const parent = await requestUtils.rest( {
+			method: 'POST',
+			path: '/easyq/v1/categories',
+			data: { title },
+		} );
+		const child = await requestUtils.rest( {
+			method: 'POST',
+			path: '/easyq/v1/categories',
+			data: { title: `${ title } child`, parent: parent.id },
+		} );
+		await admin.createNewPost();
+		await editor.insertBlock( { name: 'easyq/categories' } );
+		await editor.openDocumentSettingsSidebar();
+		const settings = page.getByRole( 'region', {
+			name: 'Editor settings',
+		} );
+
+		// The block is the list of core's block.
+		const block = editor.canvas.locator(
+			'ul[data-type="easyq/categories"]'
+		);
+		await expect( block ).toHaveClass( /wp-block-categories / );
+		await expect( block ).toHaveClass( /wp-block-categories-list/ );
+		await expect(
+			block.locator( `li.cat-item-${ child.id }` )
+		).toBeVisible();
+		await expect(
+			settings.getByRole( 'textbox', { name: 'Label' } )
+		).toHaveCount( 0 );
+
+		await settings
+			.getByRole( 'checkbox', { name: 'Show only top level categories' } )
+			.check();
+		await expect(
+			block.locator( `li.cat-item-${ child.id }` )
+		).toHaveCount( 0 );
+		await settings
+			.getByRole( 'checkbox', { name: 'Show "All categories"' } )
+			.check();
+		await expect( block.locator( 'li.cat-item-all' ) ).toBeVisible();
+
+		// The dropdown, with the label of core's block.
+		await settings
+			.getByRole( 'checkbox', { name: 'Display as dropdown' } )
+			.check();
+		const dropdown = editor.canvas.locator(
+			'div[data-type="easyq/categories"]'
+		);
+		await expect( dropdown ).toHaveClass( /wp-block-categories-dropdown/ );
+		await settings
+			.getByRole( 'textbox', { name: 'Label' } )
+			.fill( 'Topics' );
+		await expect(
+			dropdown.locator( 'label.wp-block-categories__label' )
+		).toHaveText( 'Topics' );
+		await settings
+			.getByRole( 'checkbox', { name: 'Show label' } )
+			.uncheck();
+		await expect(
+			dropdown.locator( 'label.wp-block-categories__label' )
+		).toHaveClass( /screen-reader-text/ );
+
+		for ( const id of [ child.id, parent.id ] ) {
+			await requestUtils.rest( {
+				method: 'DELETE',
+				path: `/easyq/v1/categories/${ id }`,
+				params: { force: true },
+			} );
+		}
+	} );
+
 	test( 'edits the tag cloud as the Tag Cloud block of core', async ( {
 		admin,
 		editor,

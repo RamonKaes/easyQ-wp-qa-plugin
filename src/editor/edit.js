@@ -936,6 +936,7 @@ export default function editFor( metadata ) {
 				);
 			case 'easyq/search':
 			case 'easyq/ask-box':
+			case 'easyq/categories':
 				return (
 					<>
 						{ inspector }
@@ -947,7 +948,6 @@ export default function editFor( metadata ) {
 					</>
 				);
 			case 'easyq/tags':
-			case 'easyq/categories':
 			case 'easyq/activity-count':
 			case 'easyq/sort-navigation':
 			case 'easyq/ask-form':
@@ -1065,10 +1065,11 @@ function ServerRendered( { name, attributes } ) {
  * @param {string} props.name       Block name.
  * @param {Object} props.attributes Block attributes.
  * @param {string} props.title      Block title, shown while the server renders nothing.
- * @param {string} props.tagName    Element of the block in the editor.
+ * @param {string} props.tagName    Element of the block in the editor; without it the element of
+ *                                  the server, a form as `div`.
  * @return {Element} Preview.
  */
-function ServerElement( { name, attributes, title, tagName: Tag = 'div' } ) {
+function ServerElement( { name, attributes, title, tagName } ) {
 	const [ result, setResult ] = useState( {} );
 	const blockProps = useBlockProps( { ref: useDisabled() } );
 	// Changes that follow each other at once, as from a slider, ask the server once.
@@ -1096,6 +1097,13 @@ function ServerElement( { name, attributes, title, tagName: Tag = 'div' } ) {
 		};
 	}, [ render, sent ] );
 
+	// The element of the server: its classes go to the block, its content into it.
+	const [ , root = 'div', rootAttributes = '', inner = '' ] =
+		( result.html ?? '' )
+			.trim()
+			.match( /^<([a-z0-9]+)\b([^>]*)>([\s\S]*)<\/\1>$/i ) ?? [];
+	const Tag = tagName ?? ( root === 'form' ? 'div' : root );
+
 	if ( result.error ) {
 		return (
 			<Tag { ...blockProps }>
@@ -1115,11 +1123,6 @@ function ServerElement( { name, attributes, title, tagName: Tag = 'div' } ) {
 		);
 	}
 
-	// The element of the server: its classes go to the block, its content into it.
-	const [ , , rootAttributes = '', inner = '' ] =
-		result.html
-			.trim()
-			.match( /^<([a-z0-9]+)\b([^>]*)>([\s\S]*)<\/\1>$/i ) ?? [];
 	if ( ! inner ) {
 		return (
 			<div { ...blockProps }>

@@ -325,8 +325,15 @@ final class Widgets {
 			'counts'    => (bool) ( $attributes['showCounts'] ?? true ),
 			'hierarchy' => (bool) ( $attributes['showHierarchy'] ?? true ),
 			'empty'     => (bool) ( $attributes['showEmpty'] ?? true ),
+			'all'       => ! empty( $attributes['showAll'] ),
+			'label'     => is_string( $attributes['label'] ?? null ) && '' !== $attributes['label'] ? $attributes['label'] : __( 'Categories', 'easyq' ),
+			'show'      => (bool) ( $attributes['showLabel'] ?? true ),
 		);
 		$tree    = self::category_tree( $parent_id, $options['empty'] );
+		// As `showOnlyTopLevel` of core's Categories block (`parent` 0 in wp-includes/blocks/categories.php).
+		if ( ! empty( $attributes['showOnlyTopLevel'] ) ) {
+			$tree = array_values( array_filter( $tree, static fn ( array $node ): bool => 0 === $node['depth'] ) );
+		}
 		if ( array() === $tree ) {
 			return '';
 		}
@@ -335,9 +342,25 @@ final class Widgets {
 			return self::category_dropdown( $tree, $options );
 		}
 
-		$list = self::category_list( $tree, $options['counts'], $options['hierarchy'] );
+		$all = '';
+		if ( $options['all'] ) {
+			// "All categories" of Question2Answer (`qa_category_navigation_sub()`), in the markup of `show_option_all` of `wp_list_categories()`.
+			$current = null === Block_Context::router()->current()?->category() && 'questions' === Block_Context::router()->current()?->name;
+			$all     = sprintf(
+				'<li class="cat-item-all%s"><a href="%s"%s>%s</a></li>',
+				$current ? ' current-cat' : '',
+				esc_url( Routes::url( 'questions' ) ),
+				$current ? ' aria-current="page"' : '',
+				esc_html__( 'All categories', 'easyq' )
+			);
+		}
 
-		return sprintf( '<nav %s aria-label="%s">%s</nav>', get_block_wrapper_attributes(), esc_attr__( 'Categories', 'easyq' ), $list );
+		return sprintf(
+			'<ul %s>%s%s</ul>',
+			get_block_wrapper_attributes( array( 'class' => 'wp-block-categories wp-block-categories-list' ) ),
+			$all,
+			self::category_items( $tree, $options['counts'], $options['hierarchy'] )
+		);
 	}
 
 	/**
@@ -376,8 +399,8 @@ final class Widgets {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param list<array{category: Category, depth: int}>       $tree    Categories in tree order.
-	 * @param array{counts: bool, hierarchy: bool, empty: bool} $options Display options.
+	 * @param list<array{category: Category, depth: int}>                                             $tree    Categories in tree order.
+	 * @param array{counts: bool, hierarchy: bool, empty: bool, all: bool, label: string, show: bool} $options Display options.
 	 * @return string
 	 */
 	private static function category_dropdown( array $tree, array $options ): string {
@@ -397,11 +420,13 @@ final class Widgets {
 		}
 
 		return sprintf(
-			'<form method="get" action="%s" %s><label class="wp-block-categories__label screen-reader-text" for="%s">%s</label><input type="hidden" name="%s" value="category" /><select id="%s" name="%s" required><option value="">%s</option>%s</select> <button type="submit" class="wp-element-button">%s</button></form>',
+			'<form method="get" action="%s" %s><label class="wp-block-categories__label%s" for="%s">%s</label><input type="hidden" name="%s" value="category" /><select id="%s" name="%s" required><option value="">%s</option>%s</select> <button type="submit" class="wp-element-button">%s</button></form>',
 			esc_url( home_url( '/' ) ),
-			get_block_wrapper_attributes( array( 'class' => 'wp-block-categories-dropdown' ) ),
+			get_block_wrapper_attributes( array( 'class' => 'wp-block-categories wp-block-categories-dropdown' ) ),
+			// The label of core's block: its own text, shown or kept for screen readers.
+			$options['show'] ? '' : ' screen-reader-text',
 			esc_attr( $id ),
-			esc_html__( 'Categories', 'easyq' ),
+			esc_html( $options['label'] ),
 			esc_attr( Routes::ROUTE_VAR ),
 			esc_attr( $id ),
 			esc_attr( Routes::ARG_VAR ),
@@ -425,17 +450,18 @@ final class Widgets {
 			$category = Services::categories()->find( $id );
 			if ( null !== $category ) {
 				$items .= sprintf(
-					'<li><a href="%s">%s</a>%s</li>',
+					'<li class="%s"><a href="%s">%s</a>%s</li>',
+					esc_attr( 'cat-item cat-item-' . $category->id ),
 					esc_url( URLs::category( $category ) ),
 					esc_html( $category->title ),
-					$show_counts ? ' <span>(' . esc_html( number_format_i18n( $category->question_count ) ) . ')</span>' : ''
+					$show_counts ? ' (' . esc_html( number_format_i18n( $category->question_count ) ) . ')' : ''
 				);
 			}
 		}
 
 		return '' === $items
 			? sprintf( '<p %s>%s</p>', get_block_wrapper_attributes(), esc_html__( 'No favorite categories yet.', 'easyq' ) )
-			: sprintf( '<nav %s aria-label="%s"><ul>%s</ul></nav>', get_block_wrapper_attributes(), esc_attr__( 'Favorite categories', 'easyq' ), $items );
+			: sprintf( '<ul %s>%s</ul>', get_block_wrapper_attributes( array( 'class' => 'wp-block-categories wp-block-categories-list' ) ), $items );
 	}
 
 	/**
@@ -744,35 +770,70 @@ final class Widgets {
 	}
 
 	/**
-	 * Renders categories in tree order as nested list, or as flat list.
+	 * Renders categories as the list items of `wp_list_categories()` (`Walker_Category` in
+	 * wp-includes/class-walker-category.php): `cat-item` with the ID, the current category
+	 * and its ancestors marked, the number of questions after the link, the children in
+	 * `ul.children`.
 	 *
-	 * @since 1.0.0
+	 * As in the category navigation of Question2Answer (`qa_category_navigation_sub()`), the
+	 * description is the title of the link and a favorite of the viewer is marked.
+	 *
+	 * @since 1.0.2
 	 *
 	 * @param list<array{category: Category, depth: int}> $tree        Categories in tree order.
 	 * @param bool                                        $show_counts Whether to show the number of questions.
-	 * @param bool                                        $hierarchy   Whether to nest subcategories below their parent.
+	 * @param bool                                        $hierarchy   Whether to nest the children.
 	 * @return string
 	 */
-	private static function category_list( array $tree, bool $show_counts, bool $hierarchy ): string {
-		$html     = '<ul>';
+	private static function category_items( array $tree, bool $show_counts, bool $hierarchy ): string {
+		$current   = Block_Context::router()->current()?->category();
+		$ancestors = array();
+		for ( $parent = $current; null !== $parent && null !== $parent->parent_id; ) {
+			$parent = Services::categories()->find( $parent->parent_id );
+			if ( null !== $parent ) {
+				$ancestors[] = $parent->id;
+			}
+		}
+		$viewer    = Block_Context::viewer()->user_id;
+		$favorites = null === $viewer ? array() : Services::favorites()->ids( $viewer, 'category' );
+
+		$html     = '';
 		$previous = 0;
 		foreach ( $tree as $index => $node ) {
 			$depth = $hierarchy ? $node['depth'] : 0;
 			if ( $index > 0 ) {
 				// In tree order a category is at most one level deeper than the one before it.
-				$html .= $depth > $previous ? '<ul>' : '</li>' . str_repeat( '</ul></li>', $previous - $depth );
+				$html .= $depth > $previous ? "<ul class='children'>" : '</li>' . str_repeat( '</ul></li>', $previous - $depth );
 			}
 			$previous = $depth;
 			$category = $node['category'];
-			$html    .= sprintf(
-				'<li><a href="%s">%s</a>%s',
+			$classes  = array( 'cat-item', 'cat-item-' . $category->id );
+			if ( $current?->id === $category->id ) {
+				$classes[] = 'current-cat';
+			} elseif ( $current?->parent_id === $category->id ) {
+				$classes[] = 'current-cat-parent';
+			}
+			if ( in_array( $category->id, $ancestors, true ) ) {
+				$classes[] = 'current-cat-ancestor';
+			}
+			$favorite = in_array( $category->id, $favorites, true );
+			if ( $favorite ) {
+				$classes[] = 'is-favorite';
+			}
+			$title = trim( wp_strip_all_tags( $category->description ) );
+			$html .= sprintf(
+				'<li class="%s"><a%s href="%s"%s>%s</a>%s%s',
+				esc_attr( implode( ' ', $classes ) ),
+				$current?->id === $category->id ? ' aria-current="page"' : '',
 				esc_url( URLs::category( $category ) ),
+				'' === $title ? '' : sprintf( ' title="%s"', esc_attr( $title ) ),
 				esc_html( $category->title ),
-				$show_counts ? ' <span>(' . esc_html( number_format_i18n( $category->question_count ) ) . ')</span>' : ''
+				$favorite ? sprintf( ' <span class="screen-reader-text">%s</span>', esc_html__( '(favorite)', 'easyq' ) ) : '',
+				$show_counts ? ' (' . esc_html( number_format_i18n( $category->question_count ) ) . ')' : ''
 			);
 		}
 
-		return $html . '</li>' . str_repeat( '</ul></li>', $previous ) . '</ul>';
+		return '' === $html ? '' : $html . '</li>' . str_repeat( '</ul></li>', $previous );
 	}
 
 	/**

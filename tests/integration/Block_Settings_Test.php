@@ -683,11 +683,11 @@ final class Block_Settings_Test extends Test_Case {
 		$this->ask( $this->user(), 'A question about themes', 'x', array(), $themes );
 
 		$nested = do_blocks( '<!-- wp:easyq/categories /-->' );
-		$this->assertMatchesRegularExpression( '~>Software</a>[^<]*<span>\(\d+\)</span><ul><li><a [^>]+>Themes</a>~', $nested );
+		$this->assertMatchesRegularExpression( '~>Software</a> \(\d+\)<ul class=\'children\'><li class="cat-item cat-item-' . $themes . '"><a [^>]+>Themes</a>~', $nested );
 		$this->assertStringContainsString( '>Hardware</a>', $nested );
 
 		$flat = do_blocks( '<!-- wp:easyq/categories {"showHierarchy":false,"showCounts":false} /-->' );
-		$this->assertMatchesRegularExpression( '~>Software</a></li><li><a [^>]+>Themes</a></li>~', $flat );
+		$this->assertMatchesRegularExpression( '~>Software</a></li><li class="[^"]+"><a [^>]+>Themes</a></li>~', $flat );
 
 		$filled = do_blocks( '<!-- wp:easyq/categories {"showEmpty":false} /-->' );
 		$this->assertStringNotContainsString( 'Hardware', $filled );
@@ -698,6 +698,88 @@ final class Block_Settings_Test extends Test_Case {
 		$this->assertMatchesRegularExpression( '~<select id="[^"]+" name="easyq_arg" required>~', $dropdown );
 		$this->assertStringContainsString( '<option value="software/themes">&nbsp;&nbsp;&nbsp;Themes</option>', $dropdown );
 		$this->assertStringContainsString( '<button type="submit" class="wp-element-button">Go</button>', $dropdown );
+	}
+
+	/**
+	 * The categories are the Categories block of core for the categories of questions: its
+	 * attributes, its classes and the markup of `wp_list_categories()` (F-405), with what the
+	 * category navigation of Question2Answer adds: "All categories", the current category,
+	 * the favorites of the viewer and the description as title (F-399).
+	 */
+	public function test_categories_are_the_categories_block_of_core_with_the_marks_of_the_navigation(): void {
+		$registry = \WP_Block_Type_Registry::get_instance();
+		$own      = (array) $registry->get_registered( 'easyq/categories' )?->attributes;
+		$core     = (array) $registry->get_registered( 'core/categories' )?->attributes;
+		// `taxonomy` is fixed; the counts keep their name `showCounts` of 1.0.0.
+		foreach ( array( 'displayAsDropdown', 'showHierarchy', 'showOnlyTopLevel', 'showEmpty', 'label', 'showLabel' ) as $attribute ) {
+			$this->assertArrayHasKey( $attribute, $core, "core/categories has $attribute" );
+			$this->assertArrayHasKey( $attribute, $own, "easyq/categories has $attribute" );
+			$this->assertSame( $core[ $attribute ]['type'], $own[ $attribute ]['type'] );
+		}
+		$this->assertSame( $core['showLabel']['default'], $own['showLabel']['default'] );
+		$this->assertContains( 'wp-block-categories', (array) $registry->get_registered( 'easyq/categories' )?->style_handles );
+
+		$software = (int) Services::categories()->create( null, 'Software' );
+		$themes   = (int) Services::categories()->create( $software, 'Themes' );
+		$blocks   = (int) Services::categories()->create( $themes, 'Blocks' );
+		$hardware = (int) Services::categories()->create( null, 'Hardware' );
+		Services::categories()->update( $hardware, 'Hardware', '', 'Boards & <b>chips</b>' );
+		Services::reset();
+		$member = $this->user();
+		$this->ask( $member, 'A question about themes', 'x', array(), $themes );
+		$render = static function ( string $attrs, ?Route $route ): string {
+			\EasyQ\Blocks\Block_Context::router()->set_current( $route );
+
+			return do_blocks( '<!-- wp:easyq/categories ' . $attrs . ' /-->' );
+		};
+
+		// The list is the block: one element with the classes of core's block and of its list.
+		$list = $render( '', new Route( 'questions' ) );
+		$this->assertMatchesRegularExpression( '~^<ul class="(?=[^"]*\bwp-block-categories\b)(?=[^"]*\bwp-block-categories-list\b)(?=[^"]*\bwp-block-easyq-categories\b)[^"]*"><li class="cat-item cat-item-\d+">~', $list );
+		$this->assertStringNotContainsString( '<nav', $list );
+		$this->assertStringNotContainsString( 'current-cat', $list );
+		$this->assertStringNotContainsString( 'cat-item-all', $list );
+		// The description is the title of the link, as text.
+		$this->assertStringContainsString( 'title="Boards &amp; chips">Hardware</a>', $list );
+
+		// The current category and those above it, as `Walker_Category` marks them.
+		$current = $render( '', new Route( 'category', Services::categories()->find( $themes ) ) );
+		$this->assertMatchesRegularExpression( '~<li class="cat-item cat-item-' . $themes . ' current-cat"><a aria-current="page" href="[^"]+">Themes</a>~', $current );
+		$this->assertStringContainsString( '<li class="cat-item cat-item-' . $software . ' current-cat-parent current-cat-ancestor">', $current );
+		$this->assertSame( 1, substr_count( $current, 'aria-current="page"' ) );
+		$deep = $render( '', new Route( 'category', Services::categories()->find( $blocks ) ) );
+		$this->assertStringContainsString( '<li class="cat-item cat-item-' . $software . ' current-cat-ancestor">', $deep );
+		$this->assertStringContainsString( '<li class="cat-item cat-item-' . $themes . ' current-cat-parent current-cat-ancestor">', $deep );
+
+		// "All categories" first, current on the list of all questions.
+		$all = $render( '{"showAll":true}', new Route( 'questions' ) );
+		$this->assertMatchesRegularExpression( '~^<ul [^>]+><li class="cat-item-all current-cat"><a href="[^"]+" aria-current="page">All categories</a></li><li class="cat-item ~', $all );
+		$this->assertStringContainsString( '<li class="cat-item-all"><a href="', $render( '{"showAll":true}', new Route( 'category', Services::categories()->find( $themes ) ) ) );
+
+		// Only the top level.
+		$top = $render( '{"showOnlyTopLevel":true}', new Route( 'questions' ) );
+		$this->assertStringContainsString( '>Software</a>', $top );
+		$this->assertStringNotContainsString( '>Themes</a>', $top );
+		$this->assertStringNotContainsString( 'children', $top );
+
+		// A favorite of the viewer is marked, for them alone.
+		$this->assertStringNotContainsString( 'is-favorite', $list );
+		wp_set_current_user( (int) $member->user_id );
+		$this->assertTrue( Services::favorites()->set( $member, 'category', $hardware, true ) );
+		$marked = $render( '', new Route( 'questions' ) );
+		$this->assertMatchesRegularExpression( '~<li class="cat-item cat-item-' . $hardware . ' is-favorite"><a [^>]+>Hardware</a> <span class="screen-reader-text">\(favorite\)</span>~', $marked );
+		$this->assertSame( 1, substr_count( $marked, 'is-favorite' ) );
+		$favorites = $render( '{"favorites":true}', new Route( 'favorites' ) );
+		$this->assertMatchesRegularExpression( '~^<ul class="(?=[^"]*\bwp-block-categories\b)(?=[^"]*\bwp-block-categories-list\b)[^"]*"><li class="cat-item cat-item-' . $hardware . '">~', $favorites );
+		wp_set_current_user( 0 );
+
+		// The dropdown has the label of core's block: shown by default, its own text, or for screen readers.
+		$dropdown = $render( '{"displayAsDropdown":true}', new Route( 'questions' ) );
+		$this->assertMatchesRegularExpression( '~^<form method="get" action="[^"]+" class="(?=[^"]*\bwp-block-categories\b)(?=[^"]*\bwp-block-categories-dropdown\b)[^"]*"><label class="wp-block-categories__label" for="[^"]+">Categories</label>~', $dropdown );
+		$labelled = $render( '{"displayAsDropdown":true,"label":"Topics <b>","showLabel":false}', new Route( 'questions' ) );
+		$this->assertMatchesRegularExpression( '~<label class="wp-block-categories__label screen-reader-text" for="[^"]+">Topics &lt;b&gt;</label>~', $labelled );
+		$this->assertStringContainsString( '>Categories</label>', $render( '{"displayAsDropdown":true,"label":["x"]}', new Route( 'questions' ) ) );
+		\EasyQ\Blocks\Block_Context::router()->set_current( null );
 	}
 
 	public function test_rows_choose_what_counts_and_profiles_show(): void {
