@@ -276,16 +276,27 @@ final class Widgets {
 				'largest'                   => (float) $largest,
 				'unit'                      => $unit,
 				'show_count'                => $show_counts,
-				'topic_count_text_callback' => static function ( int $count ): string {
-					/* translators: %s: number of questions. */
-					return sprintf( _n( '%s question', '%s questions', $count, 'easyq' ), number_format_i18n( $count ) );
-				},
+				'topic_count_text_callback' => array( self::class, 'tag_count_text' ),
 			)
 		);
 
 		// The paragraph of core's block stands in the wrapper: the wrapper carries the layout of the
 		// list (one item below the other), which would stack the tags of a cloud as well.
 		return is_string( $cloud ) && '' !== $cloud ? sprintf( '<div %s><p class="wp-block-tag-cloud">%s</p></div>', get_block_wrapper_attributes(), $cloud ) : '';
+	}
+
+	/**
+	 * Returns the text that names how many questions a tag of the cloud has, for the label of
+	 * its link (`topic_count_text_callback` of `wp_generate_tag_cloud()`).
+	 *
+	 * @since 1.0.2
+	 *
+	 * @param int $count Number of questions.
+	 * @return string
+	 */
+	public static function tag_count_text( int $count ): string {
+		/* translators: %s: number of questions. */
+		return sprintf( _n( '%s question', '%s questions', $count, 'easyq' ), number_format_i18n( $count ) );
 	}
 
 	/**
