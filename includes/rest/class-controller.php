@@ -598,8 +598,8 @@ abstract class Controller extends WP_REST_Controller {
 	 * Core checks `edit_post` before any field is read (`WP_REST_Posts_Controller::update_item_permissions_check()`),
 	 * so a request without fields needs a right as well. Fields that only change the
 	 * tags or the category also pass with the right to retag; the notification settings
-	 * belong to the author alone, as in Question2Answer, where only the form of a new post
-	 * sets them.
+	 * belong to the author alone, as in Question2Answer, whose edit forms offer them to the
+	 * author only (`$question['isbyuser']` in pages/question-post.php).
 	 *
 	 * @since 1.0.0
 	 *

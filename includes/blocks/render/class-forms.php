@@ -707,6 +707,26 @@ final class Forms {
 		if ( $editable && Post_Input::may_rename( $post, $viewer ) ) {
 			$fields .= self::field( 'edit', 'easyq_author', __( 'Your name (optional)', 'easyq' ), 'text', $value( 'easyq_author', (string) $post->author_name ), array( 'autocomplete' => 'name' ), '', '', $post->id );
 		}
+		// The author decides again about the emails, as on the edit forms of Question2Answer
+		// (`qa_set_up_notify_fields()` in pages/question-post.php). The hidden field sends the
+		// cleared box, as the settings screens of core send theirs.
+		if ( $editable && Render::rules( $post )['by_user'] ) {
+			$kept    = Flash::kept( 'edit', 'notify', $post->id );
+			$fields .= sprintf(
+				'<p class="comment-form-cookies-consent"><input type="hidden" name="notify" value="0" /><label><input type="checkbox" name="notify" value="1"%s /> %s</label></p>',
+				checked( null === $kept ? null !== $post->notify : '1' === $kept, true, false ),
+				esc_html(
+					match ( $post->base_type() ) {
+						Post::QUESTION => __( 'Email me if my question is answered or commented on', 'easyq' ),
+						Post::ANSWER   => __( 'Email me if my answer is selected or commented on', 'easyq' ),
+						default        => __( 'Email me if a comment is added after mine', 'easyq' ),
+					}
+				)
+			);
+			if ( null === $viewer->user_id ) {
+				$fields .= self::field( 'edit', 'email', __( 'Email address for notifications', 'easyq' ), 'email', $value( 'email', null === $post->notify || '@' === $post->notify ? '' : $post->notify ), array( 'autocomplete' => 'email' ), '', '', $post->id );
+			}
+		}
 		if ( null !== $viewer->user_id && user_can( $viewer->user_id, 'easyq_edit_silently' ) ) {
 			$fields .= sprintf(
 				'<p><label><input type="checkbox" name="silent" value="1"%s /> %s</label></p>',

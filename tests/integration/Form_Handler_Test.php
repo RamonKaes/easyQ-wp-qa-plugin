@@ -398,6 +398,81 @@ final class Form_Handler_Test extends REST_Test_Case {
 		unset( $_GET[ \EasyQ\Blocks\Render\Forms::EDIT_VAR ] );
 	}
 
+	/**
+	 * The edit forms offer the author the emails about the post again, as the edit forms of
+	 * Question2Answer (`qa_set_up_notify_fields()`, F-394: only the REST API took `notify`).
+	 */
+	public function test_the_author_switches_the_emails_of_a_post_on_its_edit_form(): void {
+		$author   = $this->user();
+		$question = $this->post( Services::post_service()->create_question( $author, 'A question with emails switched on', 'Its content.', '', array( 'mail' ), null, '@' ) );
+		$answer   = $this->answer( $this->user(), $question );
+		$comment  = $this->post( Services::post_service()->create_comment( $author, $question, $answer, 'A comment of the author here.' ) );
+		$render   = function ( Post $post ): string {
+			\EasyQ\Blocks\Render::reset_ids();
+			$_GET[ \EasyQ\Blocks\Render\Forms::EDIT_VAR ] = (string) $post->id;
+			$html = ( new \WP_Block( parse_blocks( '<!-- wp:easyq/post-content /-->' )[0], array( 'easyq/postId' => $post->id ) ) )->render();
+			unset( $_GET[ \EasyQ\Blocks\Render\Forms::EDIT_VAR ] );
+
+			return $html;
+		};
+		$box      = '<input type="hidden" name="notify" value="0" /><label><input type="checkbox" name="notify" value="1"';
+
+		wp_set_current_user( (int) $author->user_id );
+		$this->assertStringContainsString( $box . " checked='checked' /> Email me if my question is answered or commented on", $render( $question ) );
+		$this->assertStringContainsString( $box . ' /> Email me if a comment is added after mine', $render( $comment ) );
+		$this->assertStringNotContainsString( 'name="email"', $render( $question ) );
+
+		// Cleared: the hidden field arrives alone.
+		$this->assertNotSame(
+			'',
+			$this->submit(
+				'edit',
+				array(
+					'easyq_post' => (string) $question->id,
+					'title'      => 'A question with emails switched on',
+					'content'    => 'Its content.',
+					'tags'       => 'mail',
+					'notify'     => '0',
+				)
+			)
+		);
+		$this->assertNull( $this->post( $question->id )->notify );
+		$this->assertStringContainsString( $box . ' /> Email me if my question', $render( $this->post( $question->id ) ) );
+
+		// Ticked: the box follows the hidden field, and the browser sends the later value.
+		$_POST = array();
+		$this->assertNotSame(
+			'',
+			$this->submit(
+				'edit',
+				array(
+					'easyq_post' => (string) $comment->id,
+					'content'    => 'A comment of the author here.',
+					'notify'     => '1',
+				)
+			)
+		);
+		$this->assertSame( '@', $this->post( $comment->id )->notify );
+
+		// A moderator edits the post of another: no box, and the emails of the author stay.
+		$_POST = array();
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$form = $render( $this->post( $comment->id ) );
+		$this->assertStringContainsString( 'name="content"', $form );
+		$this->assertStringNotContainsString( 'name="notify"', $form );
+		$this->assertNotSame(
+			'',
+			$this->submit(
+				'edit',
+				array(
+					'easyq_post' => (string) $comment->id,
+					'content'    => 'A comment the moderator changed.',
+				)
+			)
+		);
+		$this->assertSame( '@', $this->post( $comment->id )->notify );
+	}
+
 	public function test_answers_and_comments_are_edited_without_javascript(): void {
 		$question = $this->ask( $this->user() );
 		$author   = $this->user();

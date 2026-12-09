@@ -52,7 +52,7 @@ final class Form_Handler {
 		'ask'                => array( 'title', 'content', 'tags', 'category', 'notify', 'email', 'easyq_author', 'remember', 'extra', 'follow' ),
 		'answer'             => array( 'content', 'notify', 'email', 'easyq_author', 'remember' ),
 		'comment'            => array( 'content', 'notify', 'email', 'easyq_author', 'remember' ),
-		'edit'               => array( 'title', 'content', 'tags', 'category', 'extra', 'silent', 'easyq_author' ),
+		'edit'               => array( 'title', 'content', 'tags', 'category', 'extra', 'silent', 'easyq_author', 'notify', 'email' ),
 		'vote'               => array( 'vote' ),
 		'action'             => array( 'answer', 'duplicate_of', 'note', 'parent', 'category' ),
 		'account'            => array( 'remove_avatar', 'notifications', 'messages', 'wall', 'newsletter' ),
