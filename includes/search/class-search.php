@@ -9,6 +9,7 @@
 namespace EasyQ\Search;
 
 use EasyQ\Actor;
+use EasyQ\Events\Events;
 use EasyQ\Posts\Post;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
@@ -39,6 +40,15 @@ final class Search {
 	 * @var array<string, Search_Provider>|null
 	 */
 	private ?array $providers = null;
+
+	/**
+	 * Searches of this request that were reported, by offset and query.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @var array<string, true>
+	 */
+	private array $reported = array();
 
 	/**
 	 * Converts a "match" setting (1–5, wider to narrower is 5 to 1) into the minimum
@@ -200,6 +210,36 @@ final class Search {
 	public function search( string $query, int $start, int $count, ?int $user_id = null ): array {
 		// A provider of another plugin may return anything; only results count.
 		return $this->shown( array_values( array_filter( (array) $this->provider()->search( $query, $start, $count, $user_id ), static fn ( mixed $result ): bool => $result instanceof Search_Result ) ), $user_id );
+	}
+
+	/**
+	 * Reports a search of the search page or of the list of questions of the REST API, as
+	 * Question2Answer reports the event `search` from its search page (`pages/search.php`); the
+	 * checks of the ask form and the feeds are no such search, as there.
+	 *
+	 * A page that resolves its list more than once reports the search once.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @param string $query Search query.
+	 * @param int    $start Offset of the first result.
+	 * @param Actor  $actor Who searches.
+	 */
+	public function report( string $query, int $start, Actor $actor ): void {
+		$key = $start . ':' . $query;
+		if ( isset( $this->reported[ $key ] ) ) {
+			return;
+		}
+		$this->reported[ $key ] = true;
+
+		Events::dispatch(
+			'search',
+			array(
+				'query' => $query,
+				'start' => $start,
+			),
+			$actor
+		);
 	}
 
 	/**

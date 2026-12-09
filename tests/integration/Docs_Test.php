@@ -587,6 +587,46 @@ final class Docs_Test extends Test_Case {
 		$this->assertGreaterThan( 70, count( \EasyQ\Events\Events::HOOKS ) );
 	}
 
+	/**
+	 * Section 7 of the mapping lists the events of Question2Answer that easyQ fires; each is an
+	 * event of `Events::HOOKS`, and each event of the list is in the section (F-391: `search`
+	 * stood in the mapping and was fired nowhere).
+	 */
+	public function test_the_events_of_the_mapping_are_the_events_of_the_plugin(): void {
+		$mapping = $this->read( dirname( __DIR__, 2 ) . '/docs/feature-mapping.md' );
+		$section = substr( $mapping, (int) strpos( $mapping, '## 7. Events' ) );
+		$table   = substr( $section, (int) strpos( $section, '| Group | Events |' ) );
+		$table   = substr( $table, 0, (int) strpos( $table, "\n\n" ) );
+		preg_match_all( '/`([a-z{},_]+)`/', $table, $names );
+		$listed = array();
+		foreach ( $names[1] as $name ) {
+			if ( 1 === preg_match( '/^\{([a-z,]+)\}(_[a-z_]+)$/', $name, $parts ) ) {
+				foreach ( explode( ',', $parts[1] ) as $prefix ) {
+					$listed[] = $prefix . $parts[2];
+				}
+			} else {
+				$listed[] = $name;
+			}
+		}
+		$this->assertGreaterThan( 60, count( $listed ) );
+		$this->assertSame( array(), array_values( array_diff( $listed, array_keys( \EasyQ\Events\Events::HOOKS ) ) ), 'Events of the mapping that easyQ does not fire.' );
+
+		// The favorites of questions, tags and categories are new names next to those of users.
+		$own = array( 'q_favorite', 'q_unfavorite', 'tag_favorite', 'tag_unfavorite', 'cat_favorite', 'cat_unfavorite' );
+		$this->assertSame( array(), array_values( array_diff( array_keys( \EasyQ\Events\Events::HOOKS ), $listed, $own ) ), 'Events of easyQ that the mapping does not list.' );
+
+		// And each event of the list is dispatched somewhere.
+		$source = '';
+		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( dirname( __DIR__, 2 ) . '/includes', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+			$source .= $this->read( $file->getPathname() );
+		}
+		$unfired = array_values( array_filter( array_keys( \EasyQ\Events\Events::HOOKS ), static fn ( string $event ): bool => ! str_contains( $source, "'" . $event . "'" ) ) );
+		$this->assertSame( array( 'search' ), array_values( array_intersect( array( 'search' ), array_keys( \EasyQ\Events\Events::HOOKS ) ) ) );
+		$this->assertLessThan( 30, count( $unfired ), 'Events built from a type (q_, a_, c_) are not named literally; the others are.' );
+		$this->assertNotContains( 'search', $unfired );
+		$this->assertNotContains( 'feedback', $unfired );
+	}
+
 	public function test_actions_are_named_as_core_names_its_actions(): void {
 		$wrong = array();
 		foreach ( \EasyQ\Events\Events::HOOKS as $event => $hook ) {

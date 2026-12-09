@@ -118,6 +118,12 @@ in and out (`wp_login`, `wp_logout`), setting and resetting a password
 | `easyq_deleted_wall_post` | `u_wall_delete` | A wall post was deleted | `message_id`, `old` (`EasyQ\Messages\Message`) |
 | `easyq_send_message` | `u_message` | A private message was sent | `user_id` (recipient), `message_id` (null without the message history), `message` |
 
+### Search
+
+| Action | Event | When | Parameters |
+| --- | --- | --- | --- |
+| `easyq_search_questions` | `search` | The search page or `GET /questions?search=` searched; once for a query and offset of a request. The checks of the ask form and the feeds do not fire it | `query`, `start` |
+
 ### Feedback
 
 | Action | Event | When | Parameters |

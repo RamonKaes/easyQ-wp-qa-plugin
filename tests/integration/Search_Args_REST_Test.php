@@ -117,4 +117,44 @@ final class Search_Args_REST_Test extends REST_Test_Case {
 		$this->assertNotEmpty( $spy->starts );
 		$this->assertLessThanOrEqual( \EasyQ\Blocks\Render\Query_Resolver::MAX_SEARCH_START, max( $spy->starts ) );
 	}
+
+	/**
+	 * Question2Answer reports the event `search` from its search page (`pages/search.php`,
+	 * `qa_report_event( 'search', … )` with `query` and `start`); the mapping listed it and
+	 * nothing fired it (F-391).
+	 */
+	public function test_a_search_of_the_page_or_the_route_is_reported_once_with_query_and_start(): void {
+		$author = $this->user();
+		$this->ask( $author, 'Where do the block themes live', 'In the themes folder.' );
+		$count = fn (): int => count( array_keys( $this->event_names(), 'search', true ) );
+
+		$this->assertSame( 0, $count() );
+		$this->assertSame( 200, $this->request( 'GET', '/questions', array( 'search' => 'block themes' ) )->get_status() );
+		$this->assertSame( 1, $count() );
+		$this->assertSame(
+			array(
+				'query' => 'block themes',
+				'start' => 0,
+			),
+			$this->event_params( 'search' )
+		);
+		// A list without a search reports none.
+		$this->request( 'GET', '/questions' );
+		$this->assertSame( 1, $count() );
+
+		// The search page resolves its list for the items and again for the pagination, and reports once.
+		Services::reset();
+		$_GET['q'] = 'themes folder';
+		\EasyQ\Blocks\Block_Context::router()->set_current( new \EasyQ\Frontend\Route( 'search' ) );
+		$page = do_blocks( ( new \EasyQ\Frontend\Templates( \EasyQ\Blocks\Block_Context::router() ) )->definitions()['easyq-search']['content'] );
+		unset( $_GET['q'] );
+		$this->assertStringContainsString( 'Where do the block themes live', $page );
+		$this->assertSame( 2, $count() );
+		$this->assertSame( 'themes folder', $this->event_params( 'search' )['query'] );
+
+		// The check of the ask form is no search of Question2Answer's search page.
+		wp_set_current_user( (int) $author->user_id );
+		$this->request( 'GET', '/questions/similar', array( 'title' => 'Where do the block themes live now' ) );
+		$this->assertSame( 2, $count() );
+	}
 }

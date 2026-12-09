@@ -109,8 +109,9 @@ final class Query_Resolver {
 			$page    = min( $page, intdiv( self::MAX_SEARCH_START, $per_page ) + 1 );
 			$start   = ( $page - 1 ) * $per_page;
 			$results = Services::search()->search( $args['search'], $start, $per_page + 1, Block_Context::viewer()->user_id );
-			$ids     = array_slice( array_map( static fn ( $result ): int => $result->question_id, $results ), 0, $per_page );
-			$total   = $start + count( $results );
+			Services::search()->report( $args['search'], $start, Block_Context::viewer() );
+			$ids   = array_slice( array_map( static fn ( $result ): int => $result->question_id, $results ), 0, $per_page );
+			$total = $start + count( $results );
 		} elseif ( isset( self::ACTIVITY[ $source ] ) ) {
 			[ $activity, $total, $page ] = self::activity( $source, $args, $page, $per_page );
 			$ids                         = array_map( static fn ( Activity_Item $item ): int => $item->question_id, $activity );
