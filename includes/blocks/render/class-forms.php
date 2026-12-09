@@ -742,6 +742,63 @@ final class Forms {
 	}
 
 	/**
+	 * Returns the form that turns an answer into a comment, shown below its edit form, as the edit
+	 * form of an answer in Question2Answer offers it (`qa_page_q_edit_a_form()`): on the question,
+	 * or on an answer given before it, where each may get comments. The last of them is selected.
+	 *
+	 * A form of its own, sent to the same request as `POST /answers/{id}/convert`, so that it
+	 * needs no script to show and hide the choice.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @param Post $answer Answer.
+	 * @return string The form, or an empty string if the viewer may not convert the answer or nothing may get the comment.
+	 */
+	public static function convert_form( Post $answer ): string {
+		$viewer   = Block_Context::viewer();
+		$question = Post::ANSWER === $answer->type ? Services::post_service()->question_of( $answer ) : null;
+		if ( null === $question || ! Render::rules( $answer )['editable'] || null !== Services::permissions()->error( 'permit_post_c', $viewer, $answer ) ) {
+			return '';
+		}
+
+		$renderer = Services::content_renderer();
+		$targets  = array();
+		if ( Services::permissions()->post_rules( $question, $viewer )['commentable'] ) {
+			/* translators: %s: title of the question. */
+			$targets[ $question->id ] = sprintf( __( 'On question: %s', 'easyq' ), Text::shorten_line( $renderer->text( (string) $question->title ), 80 ) );
+		}
+		foreach ( Services::posts()->answers_of( $question->id ) as $other ) {
+			if ( $other->id !== $answer->id && $other->created < $answer->created && ! $other->is_hidden() && Services::permissions()->post_rules( $other, $viewer, $question )['commentable'] ) {
+				/* translators: %s: beginning of the answer. */
+				$targets[ $other->id ] = sprintf( __( 'On answer: %s', 'easyq' ), Text::shorten_line( trim( html_entity_decode( wp_strip_all_tags( $renderer->html( (string) $other->content, $other->format, Post::ANSWER ), true ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ), 80 ) );
+			}
+		}
+		if ( array() === $targets ) {
+			return '';
+		}
+
+		$kept     = Flash::kept( 'action', 'parent', $answer->id );
+		$selected = null !== $kept && isset( $targets[ Number::id( $kept ) ] ) ? Number::id( $kept ) : (int) array_key_last( $targets );
+		$id       = Render::unique_id( 'easyq-convert-' . $answer->id . '-parent' );
+		$options  = '';
+		foreach ( $targets as $target => $label ) {
+			$options .= sprintf( '<option value="%d"%s>%s</option>', $target, selected( $selected, $target, false ), esc_html( $label ) );
+		}
+
+		$fields = sprintf(
+			'<p><label for="%1$s">%2$s</label><br /><select id="%1$s" name="parent" aria-describedby="%1$s-note">%3$s</select><br /><span id="%1$s-note" class="description">%4$s</span></p>',
+			esc_attr( $id ),
+			esc_html__( 'Convert this answer into a comment on:', 'easyq' ),
+			$options,
+			array() === Services::posts()->children( $answer->id )
+				? esc_html__( 'This conversion cannot be reversed.', 'easyq' )
+				: esc_html__( 'This conversion cannot be reversed and will also move the comments of this answer.', 'easyq' )
+		);
+
+		return self::form( 'action', $answer->id, $fields, __( 'Convert to comment', 'easyq' ), array( 'easyq_action' => 'convert' ) );
+	}
+
+	/**
 	 * Returns the label of the extra question field.
 	 *
 	 * Question2Answer shows the prompt of the setting as it is; a field needs a label, so an

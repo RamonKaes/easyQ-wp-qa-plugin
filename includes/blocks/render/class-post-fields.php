@@ -79,7 +79,7 @@ final class Post_Fields {
 		}
 
 		if ( Forms::editing( $post ) && ( Render::rules( $post )['editable'] || Render::rules( $post )['retaggable'] ) ) {
-			return sprintf( '<div %s>%s</div>', get_block_wrapper_attributes( array( 'data-wp-interactive' => 'easyq' ) ), Forms::edit_form( $post ) );
+			return sprintf( '<div %s>%s%s</div>', get_block_wrapper_attributes( array( 'data-wp-interactive' => 'easyq' ) ), Forms::edit_form( $post ), Forms::convert_form( $post ) );
 		}
 
 		return sprintf(

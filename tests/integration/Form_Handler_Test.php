@@ -473,6 +473,96 @@ final class Form_Handler_Test extends REST_Test_Case {
 		$this->assertSame( '@', $this->post( $comment->id )->notify );
 	}
 
+	/**
+	 * The edit form of an answer offers to turn it into a comment on the question or on an
+	 * earlier answer, as `qa_page_q_edit_a_form()` of Question2Answer (F-390: the route and the
+	 * action of the form handler existed, and no form sent them).
+	 */
+	public function test_an_answer_is_turned_into_a_comment_below_its_edit_form(): void {
+		Options::update( 'posting', array( 'comment_on_qs' => true ) );
+		Services::reset();
+		$question = $this->ask( $this->user(), 'A question that gets a darn comment' );
+		$earlier  = $this->answer( $this->user(), $question, 'The earlier answer, typed with x<y & more, may get the comment.' );
+		$author   = $this->user();
+		$answer   = $this->answer( $author, $question, 'An answer that should have been a comment.' );
+		$later    = $this->answer( $this->user(), $question, 'A later answer, which is no target.' );
+		$hidden   = $this->answer( $this->user(), $question, 'A hidden earlier answer.' );
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Orders the answers in time.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET created = DATE_SUB( created, INTERVAL 1 HOUR ) WHERE id IN ( %d, %d )', \EasyQ\Database\Schema::table( 'posts' ), $earlier->id, $hidden->id ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Orders the answers in time.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET created = DATE_ADD( created, INTERVAL 1 HOUR ) WHERE id = %d', \EasyQ\Database\Schema::table( 'posts' ), $later->id ) );
+		Services::reset();
+		wp_cache_flush();
+		Services::post_service()->set_answer_status( Actor::system(), $this->post( $hidden->id ), $this->post( $question->id ), Post::STATUS_HIDDEN );
+		Options::update(
+			'posting',
+			array(
+				'block_bad_words' => 'darn',
+				'comment_on_qs'   => true,
+			)
+		);
+		Services::reset();
+
+		$render = function ( Post $post ): string {
+			\EasyQ\Blocks\Render::reset_ids();
+			$_GET[ \EasyQ\Blocks\Render\Forms::EDIT_VAR ] = (string) $post->id;
+			$html = ( new \WP_Block( parse_blocks( '<!-- wp:easyq/post-content /-->' )[0], array( 'easyq/postId' => $post->id ) ) )->render();
+			unset( $_GET[ \EasyQ\Blocks\Render\Forms::EDIT_VAR ] );
+
+			return $html;
+		};
+
+		wp_set_current_user( (int) $author->user_id );
+		$form = $render( $this->post( $answer->id ) );
+		$this->assertSame( 2, substr_count( $form, '<form ' ), 'The form to convert is a form of its own, after the edit form.' );
+		$this->assertMatchesRegularExpression( '/<label for="(easyq-convert-' . $answer->id . '-parent[^"]*)">Convert this answer into a comment on:<\/label><br \/><select id="\1" name="parent" aria-describedby="\1-note">/', $form );
+		$this->assertStringContainsString( '<option value="' . $question->id . '">On question: A question that gets a **** comment</option>', $form );
+		// The answer given last before this one is selected, as Question2Answer selects it.
+		$this->assertStringContainsString( '<option value="' . $earlier->id . '" selected=\'selected\'>On answer: The earlier answer, typed with x&lt;y &amp; more, may get the comment.</option>', $form );
+		$this->assertStringNotContainsString( 'value="' . $later->id . '"', $form );
+		$this->assertStringNotContainsString( 'value="' . $hidden->id . '"', $form );
+		$this->assertStringNotContainsString( '<option value="' . $answer->id . '"', $form );
+		$this->assertStringContainsString( 'name="easyq_action" value="convert"', $form );
+		$this->assertStringContainsString( 'This conversion cannot be reversed.</span>', $form );
+
+		// Neither the edit form of a question nor that of a comment offers it, nor does a visitor get it.
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertStringNotContainsString( 'easyq-convert-', $render( $this->post( $question->id ) ) );
+		$this->assertStringContainsString( 'easyq-convert-', $render( $this->post( $answer->id ) ) );
+		wp_set_current_user( 0 );
+		$this->assertStringNotContainsString( 'easyq-convert-', $render( $this->post( $answer->id ) ) );
+
+		// Sent, the answer is a comment on the chosen post, and the page goes to it.
+		wp_set_current_user( (int) $author->user_id );
+		$url = $this->submit(
+			'action',
+			array(
+				'easyq_post'   => (string) $answer->id,
+				'easyq_action' => 'convert',
+				'parent'       => (string) $earlier->id,
+			)
+		);
+		$this->assertStringContainsString( '#easyq-post-' . $answer->id, $url );
+		$this->assertStringNotContainsString( 'easyq_edit', $url );
+		$converted = $this->post( $answer->id );
+		$this->assertSame( Post::COMMENT, $converted->type );
+		$this->assertSame( $earlier->id, $converted->parent_id );
+		$this->assertStringNotContainsString( 'easyq-convert-', $render( $converted ) );
+
+		// Where nothing may get a comment, there is no form.
+		Options::update(
+			'posting',
+			array(
+				'comment_on_qs' => false,
+				'comment_on_as' => false,
+			)
+		);
+		Services::reset();
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertStringNotContainsString( 'easyq-convert-', $render( $this->post( $later->id ) ) );
+	}
+
 	public function test_answers_and_comments_are_edited_without_javascript(): void {
 		$question = $this->ask( $this->user() );
 		$author   = $this->user();
