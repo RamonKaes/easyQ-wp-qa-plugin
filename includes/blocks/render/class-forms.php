@@ -1332,21 +1332,23 @@ final class Forms {
 	}
 
 	/**
-	 * Returns a form with one field and a button, with the markup and options of the core Search block.
-	 *
-	 * The attributes `label`, `showLabel`, `buttonText` and `buttonPosition` work as in core, see
-	 * `render_block_core_search()`; a hidden label stays for screen readers.
+	 * Renders a form with one field as the Search block of core renders its form: its classes,
+	 * its width, its icon button and its expanding field, and the colors, the typography, the
+	 * border, the shadow and the dimensions on the field and the button instead of the form
+	 * (`render_block_core_search()`, `styles_for_block_core_search()` in wp-includes/blocks/search.php).
 	 *
 	 * @since 1.0.0
+	 * @since 1.0.2 Takes the width, the icon button, the button without a field and the element of
+	 *              core's block, and sets the design tools where core sets them.
 	 *
-	 * @param string               $action        Form address.
-	 * @param string               $name          Field name.
-	 * @param array<string, mixed> $attributes    Block attributes.
-	 * @param string               $label         Default field label.
-	 * @param string               $placeholder   Placeholder.
-	 * @param string               $button        Default button label.
-	 * @param string               $value         Field value.
-	 * @param string               $role          ARIA role of the form, e.g. `search`.
+	 * @param string               $action      Address the form is sent to.
+	 * @param string               $name        Name of the field.
+	 * @param array<string, mixed> $attributes  Block attributes.
+	 * @param string               $label       Default label.
+	 * @param string               $placeholder Placeholder.
+	 * @param string               $button      Default button text.
+	 * @param string               $value       Value of the field.
+	 * @param string               $role        Landmark role of the form, e.g. `search`.
 	 * @return string
 	 */
 	private static function single_field_form( string $action, string $name, array $attributes, string $label, string $placeholder, string $button, string $value, string $role = '' ): string {
@@ -1364,32 +1366,127 @@ final class Forms {
 
 		$label    = is_string( $attributes['label'] ?? null ) && '' !== $attributes['label'] ? $attributes['label'] : $label;
 		$button   = is_string( $attributes['buttonText'] ?? null ) && '' !== $attributes['buttonText'] ? $attributes['buttonText'] : $button;
-		$position = in_array( $attributes['buttonPosition'] ?? null, array( 'button-inside', 'no-button' ), true ) ? (string) $attributes['buttonPosition'] : 'button-outside';
-		$classes  = 'wp-block-search wp-block-search__' . $position . ( 'no-button' === $position ? '' : ' wp-block-search__text-button' );
+		$position = in_array( $attributes['buttonPosition'] ?? null, array( 'button-inside', 'no-button', 'button-only' ), true ) ? (string) $attributes['buttonPosition'] : 'button-outside';
+		$inside   = 'button-inside' === $position;
+		$only     = 'button-only' === $position;
 
-		// The shadow lands where core's Search block puts it: on the wrapper of a button inside, otherwise on the field and the button.
-		$shadow       = Render::shadow_style( $attributes );
-		$shadow       = '' === $shadow ? '' : sprintf( ' style="%s"', esc_attr( $shadow ) );
-		$wrapper_attr = 'button-inside' === $position ? $shadow : '';
-		$part_attr    = 'button-inside' === $position ? '' : $shadow;
+		// What core's functions read, in the types they expect: a value of another type changes nothing.
+		$core                   = $attributes;
+		$core['buttonPosition'] = $position;
+		$core['buttonUseIcon']  = ! empty( $attributes['buttonUseIcon'] );
+		$core['buttonText']     = $button;
+		$core['showLabel']      = (bool) ( $attributes['showLabel'] ?? true );
+		$width                  = Number::int_in_range( $attributes['width'] ?? null, 1, 10000 );
+		$unit                   = in_array( $attributes['widthUnit'] ?? null, array( '%', 'px' ), true ) ? $attributes['widthUnit'] : null;
+		unset( $core['width'], $core['widthUnit'] );
+		if ( null !== $width && null !== $unit ) {
+			$core['width']     = $width;
+			$core['widthUnit'] = $unit;
+		}
+		if ( ! is_array( $core['style'] ?? array() ) ) {
+			unset( $core['style'] );
+		}
 
-		return sprintf(
-			'<form method="get" action="%s" %s%s><label class="wp-block-search__label%s" for="%s">%s</label><div class="wp-block-search__inside-wrapper"%s>%s<input class="wp-block-search__input" type="%s" id="%s" name="%s" value="%s" placeholder="%s"%s required />%s</div></form>',
-			esc_url( $action ),
-			get_block_wrapper_attributes( array( 'class' => $classes ) ),
-			'' === $role ? '' : sprintf( ' role="%s"', esc_attr( $role ) ),
-			( $attributes['showLabel'] ?? true ) ? '' : ' screen-reader-text',
+		$text       = static fn ( mixed $value ): string => is_string( $value ) ? trim( $value ) : '';
+		$styles     = (array) styles_for_block_core_search( $core );
+		$colors     = $text( get_color_classes_for_block_core_search( $core ) );
+		$typography = $text( get_typography_classes_for_block_core_search( $core ) );
+		$border     = $text( get_border_color_classes_for_block_core_search( $core ) );
+		$css        = array();
+		foreach ( array( 'label', 'wrapper', 'input', 'button' ) as $part ) {
+			$css[ $part ] = 1 === preg_match( '/^style="(.*)"$/s', $text( $styles[ $part ] ?? '' ), $found ) ? html_entity_decode( $found[1], ENT_QUOTES ) : '';
+		}
+
+		// The shadow where core's block puts it since WordPress 7.0: on the wrapper of a button inside, otherwise on the field and the button.
+		$shadow = Render::shadow_style( $attributes );
+		if ( '' !== $shadow && ! str_contains( implode( '', $css ), 'box-shadow' ) ) {
+			foreach ( $inside ? array( 'wrapper' ) : array( 'input', 'button' ) as $part ) {
+				$css[ $part ] .= $shadow;
+			}
+		}
+		$style = static fn ( string $part ): string => '' === $css[ $part ] ? '' : sprintf( ' style="%s"', esc_attr( safecss_filter_attr( $css[ $part ] ) ) );
+
+		$label_classes = array( 'wp-block-search__label' );
+		if ( $core['showLabel'] ) {
+			$label_classes[] = $typography;
+		} else {
+			$label_classes[] = 'screen-reader-text';
+		}
+
+		$input_classes   = array( 'wp-block-search__input', $inside ? '' : $border, $typography, 'no-button' === $position ? $colors : '' );
+		$button_classes  = array( 'wp-block-search__button', $colors, $typography, $inside ? '' : $border, $core['buttonUseIcon'] ? 'has-icon' : '', wp_theme_get_element_class_name( 'button' ) );
+		$wrapper_classes = array( 'wp-block-search__inside-wrapper', $inside ? $border : '' );
+		$classes         = static fn ( string ...$names ): string => esc_attr( implode( ' ', array_filter( $names, static fn ( string $class_name ): bool => '' !== $class_name ) ) );
+
+		// The icon of core's block.
+		$inner = $core['buttonUseIcon']
+			? '<svg class="search-icon" viewBox="0 0 24 24" width="24" height="24"><path d="M13 5c-3.3 0-6 2.7-6 6 0 1.4.5 2.7 1.3 3.7l-3.8 3.8 1.1 1.1 3.8-3.8c1 .8 2.3 1.3 3.7 1.3 3.3 0 6-2.7 6-6S16.3 5 13 5zm0 10.5c-2.5 0-4.5-2-4.5-4.5s2-4.5 4.5-4.5 4.5 2 4.5 4.5-2 4.5-4.5 4.5z"></path></svg>'
+			: esc_html( $button );
+
+		$form_directives   = '';
+		$input_directives  = '';
+		$button_directives = sprintf( ' aria-label="%s"', esc_attr( $button ) );
+		$button_type       = 'submit';
+		if ( $only ) {
+			// The field that opens on the button is the view of core's block, in its store.
+			wp_enqueue_script_module( '@wordpress/block-library/search/view' );
+			$form_directives   = sprintf(
+				' data-wp-interactive="core/search" %s data-wp-class--wp-block-search__searchfield-hidden="!context.isSearchInputVisible" data-wp-on--keydown="actions.handleSearchKeydown" data-wp-on--focusout="actions.handleSearchFocusout"',
+				wp_interactivity_data_wp_context(
+					array(
+						'isSearchInputVisible' => false,
+						'inputId'              => $id,
+						'ariaLabelExpanded'    => $button,
+						/* translators: Label of the button that opens a field. */
+						'ariaLabelCollapsed'   => __( 'Expand the field', 'easyq' ),
+					)
+				)
+			);
+			$input_directives  = ' data-wp-bind--aria-hidden="!context.isSearchInputVisible" data-wp-bind--tabindex="state.tabindex" aria-hidden="true" tabindex="-1"';
+			$button_directives = sprintf(
+				' data-wp-bind--aria-label="state.ariaLabel" data-wp-bind--aria-controls="state.ariaControls" data-wp-bind--aria-expanded="context.isSearchInputVisible" data-wp-bind--type="state.type" data-wp-on--click="actions.openSearchInput" aria-label="%s" aria-controls="%s" aria-expanded="false"',
+				esc_attr__( 'Expand the field', 'easyq' ),
+				esc_attr( $id )
+			);
+			$button_type       = 'button';
+		}
+
+		$content = sprintf(
+			'<label class="%s" for="%s"%s>%s</label><div class="%s"%s><input class="%s" type="%s" id="%s" name="%s" value="%s" placeholder="%s"%s%s required />%s%s</div>',
+			$classes( ...$label_classes ),
 			esc_attr( $id ),
+			$style( 'label' ),
 			esc_html( $label ),
-			$wrapper_attr,
-			$hidden,
+			$classes( ...$wrapper_classes ),
+			$style( 'wrapper' ),
+			$classes( ...$input_classes ),
 			'search' === $role ? 'search' : 'text',
 			esc_attr( $id ),
 			esc_attr( $name ),
 			esc_attr( $value ),
 			esc_attr( $placeholder ),
-			$part_attr,
-			'no-button' === $position ? '' : sprintf( '<button type="submit" class="wp-block-search__button wp-element-button"%s>%s</button>', $part_attr, esc_html( $button ) )
+			$style( 'input' ),
+			$input_directives,
+			// After the field, as core prints its hidden fields: the view of core focuses the first field of the wrapper.
+			$hidden,
+			'no-button' === $position ? '' : sprintf( '<button type="%s" class="%s"%s%s>%s</button>', $button_type, $classes( ...$button_classes ), $style( 'button' ), $button_directives, $inner )
+		);
+
+		$wrapper = get_block_wrapper_attributes( array( 'class' => 'wp-block-search ' . $text( classnames_for_block_core_search( $core ) ) ) );
+
+		// The element of core's block: `search` where the attribute or the theme asks for it, else a form with the role.
+		$tag_name = $attributes['tagName'] ?? '';
+		if ( 'search' === $role && ( 'search' === $tag_name || ( '' === $tag_name && current_theme_supports( 'html5', 'search-element' ) ) ) ) {
+			return sprintf( '<search %s%s><form method="get" action="%s">%s</form></search>', $wrapper, $form_directives, esc_url( $action ), $content );
+		}
+
+		return sprintf(
+			'<form%s method="get" action="%s" %s%s>%s</form>',
+			'' === $role ? '' : sprintf( ' role="%s"', esc_attr( $role ) ),
+			esc_url( $action ),
+			$wrapper,
+			$form_directives,
+			$content
 		);
 	}
 }

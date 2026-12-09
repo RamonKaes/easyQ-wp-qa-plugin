@@ -562,19 +562,94 @@ final class Block_Settings_Test extends Test_Case {
 		$this->assertMatchesRegularExpression( '~class="wp-block-search wp-block-search__button-outside wp-block-search__text-button wp-block-easyq-search~', $default );
 		$this->assertStringContainsString( '<label class="wp-block-search__label" for=', $default );
 		$this->assertStringContainsString( '>Search questions</label>', $default );
-		$this->assertStringContainsString( '<button type="submit" class="wp-block-search__button wp-element-button">Search</button>', $default );
+		$this->assertStringContainsString( '<button type="submit" class="wp-block-search__button wp-element-button" aria-label="Search">Search</button>', $default );
 
 		$custom = do_blocks( '<!-- wp:easyq/search {"label":"Find","showLabel":false,"buttonText":"Go","buttonPosition":"button-inside"} /-->' );
 		$this->assertStringContainsString( 'wp-block-search__button-inside', $custom );
 		$this->assertStringContainsString( '<label class="wp-block-search__label screen-reader-text" for=', $custom );
 		$this->assertStringContainsString( '>Find</label>', $custom );
-		$this->assertStringContainsString( 'wp-element-button">Go</button>', $custom );
+		$this->assertStringContainsString( 'wp-element-button" aria-label="Go">Go</button>', $custom );
 
 		$ask = do_blocks( '<!-- wp:easyq/ask-box {"buttonPosition":"no-button"} /-->' );
 		$this->assertStringContainsString( 'wp-block-search__no-button', $ask );
 		$this->assertStringNotContainsString( '<button', $ask );
 		$this->assertStringNotContainsString( '__text-button', $ask );
 		$this->assertStringContainsString( 'name="title"', $ask );
+	}
+
+	/**
+	 * The search field and the ask box take every option of core's Search block and set the
+	 * design tools where core sets them: on the field and the button, not on the form (F-404).
+	 */
+	public function test_search_fields_are_the_search_block_of_core_in_attributes_and_design(): void {
+		$registry = \WP_Block_Type_Registry::get_instance();
+		$core     = (array) $registry->get_registered( 'core/search' )?->attributes;
+		foreach ( array( 'easyq/search', 'easyq/ask-box' ) as $name ) {
+			$own = (array) $registry->get_registered( $name )?->attributes;
+			// `query` are the hidden fields of core's search; the address of the form is the plugin's.
+			// The element `search` is the landmark of a search, which the ask box is not.
+			$left_out = 'easyq/search' === $name ? array( 'query' ) : array( 'query', 'tagName' );
+			foreach ( array( 'label', 'showLabel', 'placeholder', 'width', 'widthUnit', 'buttonText', 'buttonPosition', 'buttonUseIcon', 'tagName' ) as $attribute ) {
+				$this->assertArrayHasKey( $attribute, $core, "core/search has $attribute" );
+				if ( ! in_array( $attribute, $left_out, true ) ) {
+					$this->assertArrayHasKey( $attribute, $own, "$name has $attribute" );
+					$this->assertSame( $core[ $attribute ]['type'], $own[ $attribute ]['type'], "$name $attribute" );
+				}
+			}
+
+			// Width, as core: on the wrapper of field and button.
+			$wide = do_blocks( '<!-- wp:' . $name . ' {"width":75,"widthUnit":"%"} /-->' );
+			$this->assertMatchesRegularExpression( '/class="wp-block-search__inside-wrapper" style="width:\s?75%;?"/', $wide );
+			foreach ( array( '{"width":75}', '{"width":75,"widthUnit":"x;color:red"}', '{"width":"a","widthUnit":"%"}', '{"width":1e20,"widthUnit":"px"}' ) as $attrs ) {
+				$this->assertStringNotContainsString( 'width', do_blocks( '<!-- wp:' . $name . ' ' . $attrs . ' /-->' ), $attrs );
+			}
+
+			// The icon button of core, named for screen readers by the button text.
+			$icon = do_blocks( '<!-- wp:' . $name . ' {"buttonUseIcon":true,"buttonText":"Go"} /-->' );
+			$this->assertStringContainsString( 'wp-block-search__icon-button', $icon );
+			$this->assertMatchesRegularExpression( '/<button type="submit" class="wp-block-search__button has-icon wp-element-button" aria-label="Go"><svg class="search-icon"/', $icon );
+			$this->assertStringNotContainsString( '>Go</button>', $icon );
+
+			// Colors, typography and border on the field and the button; the form carries none of them.
+			$styled = do_blocks( '<!-- wp:' . $name . ' {"backgroundColor":"contrast","textColor":"base","fontSize":"large","borderColor":"accent-1","style":{"border":{"radius":"9px","width":"2px"},"typography":{"letterSpacing":"2px"}}} /-->' );
+			$this->assertSame( 1, preg_match( '/<form[^>]*>/', $styled, $form ) );
+			foreach ( array( 'has-background', 'has-contrast-background-color', 'has-large-font-size', 'has-border-color', 'style=' ) as $part ) {
+				$this->assertStringNotContainsString( $part, $form[0], "The form of $name has no $part" );
+			}
+			$this->assertMatchesRegularExpression( '/<button type="submit" class="wp-block-search__button has-text-color has-base-color has-background has-contrast-background-color has-large-font-size has-border-color has-accent-1-border-color wp-element-button" style="[^"]*border-radius:\s?9px/', $styled );
+			$this->assertMatchesRegularExpression( '/<input class="wp-block-search__input has-border-color has-accent-1-border-color has-large-font-size"[^>]* style="[^"]*border-radius:\s?9px[^"]*letter-spacing:\s?2px/', $styled );
+			$this->assertMatchesRegularExpression( '/<label class="wp-block-search__label has-large-font-size"/', $styled );
+
+			// With the button inside the border belongs to the wrapper, as in core.
+			$inside = do_blocks( '<!-- wp:' . $name . ' {"buttonPosition":"button-inside","borderColor":"accent-1"} /-->' );
+			$this->assertStringContainsString( 'class="wp-block-search__inside-wrapper has-border-color has-accent-1-border-color"', $inside );
+			$this->assertStringContainsString( '<input class="wp-block-search__input"', $inside );
+
+			// The button alone opens the field through the view of core's block, in the store of core.
+			$only = do_blocks( '<!-- wp:' . $name . ' {"buttonPosition":"button-only","buttonText":"Go"} /-->' );
+			$this->assertStringContainsString( 'wp-block-search__button-only', $only );
+			$this->assertStringContainsString( 'data-wp-interactive="core/search"', $only );
+			$this->assertStringNotContainsString( 'data-wp-interactive="easyq"', $only );
+			// As core's block comes out of the directive processing of the server: the field hidden, the button collapsed.
+			$this->assertSame( 1, preg_match( '/<input(?=[^>]* aria-hidden="true")(?=[^>]* data-wp-bind--tabindex="state.tabindex")[^>]* id="([^"]+)"/', $only, $field ), $only );
+			$this->assertMatchesRegularExpression( '/<button(?=[^>]* aria-expanded="false")(?=[^>]* data-wp-bind--type="state.type")[^>]* data-wp-on--click="actions.openSearchInput"/', $only );
+			$context = 1 === preg_match( "/data-wp-context='([^']+)'/", $only, $found ) ? json_decode( html_entity_decode( $found[1] ), true ) : null;
+			$this->assertIsArray( $context );
+			$this->assertSame( $field[1], $context['inputId'] );
+			$this->assertSame( 'Go', $context['ariaLabelExpanded'] );
+			$this->assertStringNotContainsString( 'data-wp-', do_blocks( '<!-- wp:' . $name . ' /-->' ) );
+			// The hidden fields follow the field, as in core: its view focuses the first field of the wrapper.
+			$this->assertMatchesRegularExpression( '/<div class="wp-block-search__inside-wrapper"><input class="wp-block-search__input"[^>]*\/><input type="hidden" name="easyq_route"/', do_blocks( '<!-- wp:' . $name . ' /-->' ) );
+		}
+
+		// The element of the search, as core: `search` on demand or where the theme asks for it.
+		$this->assertMatchesRegularExpression( '/^<form role="search" method="get"/', do_blocks( '<!-- wp:easyq/search /-->' ) );
+		$this->assertMatchesRegularExpression( '/^<search class="wp-block-search [^"]*wp-block-easyq-search[^"]*"><form method="get" action="[^"]+"><label/', do_blocks( '<!-- wp:easyq/search {"tagName":"search"} /-->' ) );
+		add_theme_support( 'html5', array( 'search-element' ) );
+		$this->assertStringStartsWith( '<search ', do_blocks( '<!-- wp:easyq/search /-->' ) );
+		$this->assertStringStartsWith( '<form role="search"', do_blocks( '<!-- wp:easyq/search {"tagName":"form"} /-->' ) );
+		$this->assertStringStartsWith( '<form method="get"', do_blocks( '<!-- wp:easyq/ask-box {"tagName":"search"} /-->' ) );
+		remove_theme_support( 'html5' );
 	}
 
 	public function test_pagination_shows_as_many_page_numbers_as_mid_size_says(): void {

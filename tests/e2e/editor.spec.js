@@ -344,9 +344,7 @@ test.describe( 'Block editor', () => {
 			.selectOption( { label: 'No button' } );
 		await sidebar.getByRole( 'textbox', { name: 'Label' } ).fill( 'Find' );
 		await toggle( 'Show label' ).uncheck();
-		await expect( search.locator( 'form' ) ).toHaveClass(
-			/wp-block-search__no-button/
-		);
+		await expect( search ).toHaveClass( /wp-block-search__no-button/ );
 		await expect( search.getByRole( 'button' ) ).toHaveCount( 0 );
 		await expect( search.locator( 'label' ) ).toHaveClass(
 			/screen-reader-text/
@@ -482,6 +480,115 @@ test.describe( 'Block editor', () => {
 				'A decorative arrow for the next and previous link.'
 			)
 		).toBeVisible();
+	} );
+
+	test( 'edits the search field and the ask box as the Search block of core', async ( {
+		admin,
+		editor,
+		page,
+	} ) => {
+		await admin.createNewPost();
+		for ( const name of [ 'easyq/search', 'easyq/ask-box' ] ) {
+			await editor.insertBlock( { name } );
+			await editor.openDocumentSettingsSidebar();
+			const settings = page.getByRole( 'region', {
+				name: 'Editor settings',
+			} );
+			const block = editor.canvas.locator( `[data-type="${ name }"]` );
+			const selected = () =>
+				page.evaluate(
+					() =>
+						window.wp.data
+							.select( 'core/block-editor' )
+							.getSelectedBlock().attributes
+				);
+
+			// The block is the element of core's block, with its classes.
+			await expect( block ).toHaveClass( /wp-block-search / );
+			await expect( block ).toHaveClass(
+				/wp-block-search__button-outside/
+			);
+			const button = block.locator( '.wp-block-search__button' );
+			await expect( button ).toBeVisible();
+
+			// Width with its unit.
+			await settings
+				.getByRole( 'spinbutton', { name: 'Width' } )
+				.fill( '60' );
+			await expect
+				.poll( async () => {
+					const { width, widthUnit } = await selected();
+					return `${ width }${ widthUnit }`;
+				} )
+				.toBe( '60%' );
+			await expect(
+				block.locator( '.wp-block-search__inside-wrapper' )
+			).toHaveAttribute( 'style', /width:\s?60%/ );
+
+			// The icon button.
+			await settings
+				.getByRole( 'checkbox', { name: 'Use button with icon' } )
+				.check();
+			await expect( block ).toHaveClass( /wp-block-search__icon-button/ );
+			await expect( button.locator( 'svg.search-icon' ) ).toBeVisible();
+
+			// A background color paints the button, not the block.
+			await page.evaluate( () => {
+				const { getSelectedBlockClientId } =
+					window.wp.data.select( 'core/block-editor' );
+				window.wp.data
+					.dispatch( 'core/block-editor' )
+					.updateBlockAttributes( getSelectedBlockClientId(), {
+						style: { color: { background: '#123456' } },
+					} );
+			} );
+			await expect( button ).toHaveCSS(
+				'background-color',
+				'rgb(18, 52, 86)'
+			);
+			await expect( block ).not.toHaveCSS(
+				'background-color',
+				'rgb(18, 52, 86)'
+			);
+
+			// The button alone, and no icon option without a button.
+			const position = settings.getByRole( 'combobox', {
+				name: 'Button position',
+			} );
+			await position.selectOption( { label: 'Button only' } );
+			await expect( block ).toHaveClass( /wp-block-search__button-only/ );
+			await position.selectOption( { label: 'No button' } );
+			await expect(
+				settings.getByRole( 'checkbox', {
+					name: 'Use button with icon',
+				} )
+			).toHaveCount( 0 );
+		}
+
+		// The element of the search stands under Advanced, as in core.
+		await editor.selectBlocks(
+			editor.canvas.locator( '[data-type="easyq/search"]' )
+		);
+		const advanced = page
+			.getByRole( 'region', { name: 'Editor settings' } )
+			.getByRole( 'button', { name: 'Advanced' } );
+		if ( ( await advanced.getAttribute( 'aria-expanded' ) ) !== 'true' ) {
+			await advanced.click();
+		}
+		await page
+			.getByRole( 'region', { name: 'Editor settings' } )
+			.getByRole( 'combobox', { name: 'HTML element' } )
+			.selectOption( 'search' );
+		await expect
+			.poll( () =>
+				page.evaluate(
+					() =>
+						window.wp.data
+							.select( 'core/block-editor' )
+							.getSelectedBlock().attributes.tagName
+				)
+			)
+			.toBe( 'search' );
 	} );
 
 	test( 'edits the tag cloud as the Tag Cloud block of core', async ( {

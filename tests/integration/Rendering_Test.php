@@ -98,7 +98,17 @@ final class Rendering_Test extends Test_Case {
 			// (viewScriptModule of core/search, core/navigation): in a template of its own, without
 			// the question around it, its buttons would do nothing.
 			if ( true === $interactive || true === ( $interactive['interactive'] ?? null ) ) {
-				$this->assertContains( 'easyq-view', $type->view_script_module_ids, "$name has directives and loads the module of the store" );
+				if ( in_array( $name, array( 'easyq/search', 'easyq/ask-box' ), true ) ) {
+					// Their only directives are those of core's Search block for the button that opens the
+					// field, in the store of core, whose view the render enqueues as core's render does
+					// (wp-includes/blocks/search.php); `search.spec.js` opens the field in the browser.
+					$this->assertStringNotContainsString( 'data-wp-', $markup, "$name prints no directive without the button that opens the field" );
+					$opening = do_blocks( '<!-- wp:' . $name . ' {"buttonPosition":"button-only"} /-->' );
+					$this->assertSame( 1, preg_match_all( '/data-wp-interactive="([^"]+)"/', $opening, $stores ) );
+					$this->assertSame( array( 'core/search' ), $stores[1] );
+				} else {
+					$this->assertContains( 'easyq-view', $type->view_script_module_ids, "$name has directives and loads the module of the store" );
+				}
 			}
 			// Every block says whether it can be navigated to in place, as core's blocks do: one that
 			// does not turns off the enhanced pagination of a Query it stands in

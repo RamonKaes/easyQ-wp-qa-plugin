@@ -22,6 +22,8 @@ import {
 	TextControl,
 	ToggleControl,
 } from '@wordpress/components';
+// eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- What the Server Side Render component of core sends.
+import { __experimentalSanitizeBlockAttributes as sanitizeBlockAttributes } from '@wordpress/blocks';
 import { useDebounce, useDisabled } from '@wordpress/compose';
 import { useSelect } from '@wordpress/data';
 import { dateI18n, getSettings as getDateSettings } from '@wordpress/date';
@@ -924,14 +926,29 @@ export default function editFor( metadata ) {
 				return (
 					<>
 						{ inspector }
-						<TagCloudEdit attributes={ attributes } />
+						<ServerElement
+							name={ name }
+							attributes={ attributes }
+							title={ metadata.title }
+							tagName="p"
+						/>
+					</>
+				);
+			case 'easyq/search':
+			case 'easyq/ask-box':
+				return (
+					<>
+						{ inspector }
+						<ServerElement
+							name={ name }
+							attributes={ attributes }
+							title={ metadata.title }
+						/>
 					</>
 				);
 			case 'easyq/tags':
 			case 'easyq/categories':
 			case 'easyq/activity-count':
-			case 'easyq/search':
-			case 'easyq/ask-box':
 			case 'easyq/sort-navigation':
 			case 'easyq/ask-form':
 				return (
@@ -1036,88 +1053,94 @@ function ServerRendered( { name, attributes } ) {
 }
 
 /**
- * Editor of the tag cloud. As the Tag Cloud block of core
- * (`packages/block-library/src/tag-cloud/edit.js`): the element the server renders is the
- * block itself, so that the class of a block style and the design tools stand on the element
- * the style sheet of core and the rules of a theme are written for.
+ * Preview in which the element the server renders is the block itself, as in the Tag Cloud
+ * block of core (`packages/block-library/src/tag-cloud/edit.js`, its `HtmlRenderer`): the
+ * classes of the server, of a block style and of the design tools stand on one element, the
+ * one the style sheet of core and the rules of a theme are written for. A block that sets its
+ * design tools on inner elements, as core's Search block, shows them where the server puts them.
  *
  * @since 1.0.2
  *
  * @param {Object} props            Properties.
+ * @param {string} props.name       Block name.
  * @param {Object} props.attributes Block attributes.
- * @return {Element} Tag cloud.
+ * @param {string} props.title      Block title, shown while the server renders nothing.
+ * @param {string} props.tagName    Element of the block in the editor.
+ * @return {Element} Preview.
  */
-function TagCloudEdit( { attributes } ) {
-	const { numberOfTags, showTagCounts, smallestFontSize, largestFontSize } =
-		attributes;
+function ServerElement( { name, attributes, title, tagName: Tag = 'div' } ) {
 	const [ result, setResult ] = useState( {} );
-	const blockProps = useBlockProps( {
-		ref: useDisabled(),
-		className: 'wp-block-tag-cloud',
-	} );
+	const blockProps = useBlockProps( { ref: useDisabled() } );
 	// Changes that follow each other at once, as from a slider, ask the server once.
-	const render = useDebounce( ( own, isCurrent ) => {
+	const render = useDebounce( ( sent, isCurrent ) => {
 		apiFetch( {
-			path: '/wp/v2/block-renderer/easyq/tag-cloud?context=edit',
+			path: `/wp/v2/block-renderer/${ name }?context=edit`,
 			method: 'POST',
-			data: { attributes: own },
+			data: { attributes: sent },
 		} ).then(
 			( response ) =>
 				isCurrent() && setResult( { html: response?.rendered ?? '' } ),
 			( error ) => isCurrent() && setResult( { error: error.message } )
 		);
 	}, 500 );
+	const sent = JSON.stringify(
+		sanitizeBlockAttributes( name, attributes ?? {} )
+	);
 
 	useEffect( () => {
 		let current = true;
-		render(
-			{
-				numberOfTags,
-				showTagCounts,
-				smallestFontSize,
-				largestFontSize,
-			},
-			() => current
-		);
+		render( JSON.parse( sent ), () => current );
 
 		return () => {
 			current = false;
 		};
-	}, [
-		render,
-		numberOfTags,
-		showTagCounts,
-		smallestFontSize,
-		largestFontSize,
-	] );
+	}, [ render, sent ] );
 
 	if ( result.error ) {
 		return (
-			<p { ...blockProps }>
+			<Tag { ...blockProps }>
 				{ sprintf(
 					/* translators: %s: error message returned when rendering the block. */
 					__( 'Error: %s', 'easyq' ),
 					result.error
 				) }
-			</p>
+			</Tag>
 		);
 	}
 	if ( result.html === undefined ) {
 		return (
-			<p { ...blockProps }>
+			<Tag { ...blockProps }>
 				<Spinner />
-			</p>
+			</Tag>
 		);
 	}
 
-	// What stands inside the paragraph of the server.
-	const inner = result.html
-		.trim()
-		.replace( /^<p\b[^>]*>/, '' )
-		.replace( /<\/p>$/, '' );
+	// The element of the server: its classes go to the block, its content into it.
+	const [ , , rootAttributes = '', inner = '' ] =
+		result.html
+			.trim()
+			.match( /^<([a-z0-9]+)\b([^>]*)>([\s\S]*)<\/\1>$/i ) ?? [];
+	if ( ! inner ) {
+		return (
+			<div { ...blockProps }>
+				<Placeholder label={ title } />
+			</div>
+		);
+	}
+	const classes = new Set( [
+		...( rootAttributes.match( /\sclass="([^"]*)"/ )?.[ 1 ] ?? '' ).split(
+			/\s+/
+		),
+		...blockProps.className.split( /\s+/ ),
+	] );
+	classes.delete( '' );
 
 	return (
-		<p { ...blockProps } dangerouslySetInnerHTML={ { __html: inner } } />
+		<Tag
+			{ ...blockProps }
+			className={ [ ...classes ].join( ' ' ) }
+			dangerouslySetInnerHTML={ { __html: inner } }
+		/>
 	);
 }
 

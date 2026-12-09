@@ -213,11 +213,21 @@ final class Block_Supports_Test extends Test_Case {
 		}
 		$this->assertSame(
 			array(
-				'easyq/ask-box'     => array( 'shadow' ),
-				'easyq/search'      => array( 'shadow' ),
+				// The other supports of the two: Block_Settings_Test::test_search_fields_are_the_search_block_of_core_in_attributes_and_design.
+				'easyq/ask-box'     => array( '__experimentalBorder', 'background', 'color', 'dimensions', 'shadow', 'typography' ),
+				'easyq/search'      => array( '__experimentalBorder', 'background', 'color', 'dimensions', 'shadow', 'typography' ),
 				'easyq/user-avatar' => array( 'shadow' ),
 			),
-			$this->sorted( $skipping ),
+			$this->sorted(
+				array_map(
+					static function ( array $supports ): array {
+						sort( $supports );
+
+						return $supports;
+					},
+					$skipping
+				)
+			),
 			'A new support that skips serialization needs its style printed by the render, and its case here.'
 		);
 
@@ -259,8 +269,8 @@ final class Block_Supports_Test extends Test_Case {
 		$this->assertMatchesRegularExpression( '/class="wp-block-search__inside-wrapper" style="box-shadow/', $inside );
 		$outside = do_blocks( '<!-- wp:easyq/search {"style":{"shadow":"var:preset|shadow|natural"}} /-->' );
 		$this->assertSame( 2, substr_count( $outside, 'box-shadow' ) );
-		$this->assertMatchesRegularExpression( '/<input class="wp-block-search__input"[^>]* style="box-shadow/', $outside );
-		$this->assertMatchesRegularExpression( '/<button type="submit"[^>]* style="box-shadow/', $outside );
+		$this->assertMatchesRegularExpression( '/<input class="wp-block-search__input"[^>]* style="[^"]*box-shadow/', $outside );
+		$this->assertMatchesRegularExpression( '/<button type="submit"[^>]* style="[^"]*box-shadow/', $outside );
 	}
 
 	/**

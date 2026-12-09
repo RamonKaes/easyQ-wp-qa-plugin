@@ -79,6 +79,9 @@ const LABELS = {
 	label: __( 'Label', 'easyq' ),
 	buttonText: __( 'Button text', 'easyq' ),
 	buttonPosition: __( 'Button position', 'easyq' ),
+	buttonUseIcon: __( 'Use button with icon', 'easyq' ),
+	width: __( 'Width', 'easyq' ),
+	tagName: __( 'HTML element', 'easyq' ),
 	midSize: __( 'Number of links', 'easyq' ),
 	showHierarchy: __( 'Show hierarchy', 'easyq' ),
 	showEmpty: __( 'Show empty categories', 'easyq' ),
@@ -217,6 +220,7 @@ const SHOWN_IF = {
 	showHierarchy: ( attributes ) => ! attributes.favorites,
 	showEmpty: ( attributes ) => ! attributes.favorites,
 	displayAsDropdown: ( attributes ) => ! attributes.favorites,
+	buttonUseIcon: ( attributes ) => attributes.buttonPosition !== 'no-button',
 };
 
 /**
@@ -297,6 +301,13 @@ const OPTIONS = {
 		},
 		{ value: 'button-inside', label: __( 'Button inside', 'easyq' ) },
 		{ value: 'no-button', label: __( 'No button', 'easyq' ) },
+		{ value: 'button-only', label: __( 'Button only', 'easyq' ) },
+	],
+	// The elements of core's Search block.
+	tagName: [
+		{ value: '', label: __( 'Default (as the theme asks)', 'easyq' ) },
+		{ value: 'search', label: '<search>' },
+		{ value: 'form', label: '<form>' },
 	],
 	// The options of core's Query Pagination block, with its strings and context.
 	arrow: [
@@ -574,6 +585,39 @@ function AttributeControl( {
 		);
 	}
 
+	if ( name === 'width' ) {
+		// As core's Search block: one control for the width and its unit, percent or pixels.
+		return (
+			<UnitControl
+				__next40pxDefaultSize
+				label={ label }
+				value={
+					attributes.width
+						? `${ attributes.width }${ attributes.widthUnit ?? '%' }`
+						: ''
+				}
+				units={ [
+					{ value: '%', label: '%', default: 50 },
+					{ value: 'px', label: 'px', default: 350 },
+				] }
+				min={ 1 }
+				onChange={ ( next ) => {
+					const number = parseInt( next, 10 );
+					setAttributes(
+						Number.isFinite( number ) && number > 0
+							? {
+									width: number,
+									widthUnit: String( next ).endsWith( 'px' )
+										? 'px'
+										: '%',
+								}
+							: { width: undefined, widthUnit: undefined }
+					);
+				} }
+			/>
+		);
+	}
+
 	if ( name === 'smallestFontSize' || name === 'largestFontSize' ) {
 		return (
 			<FontSizeControl
@@ -742,21 +786,35 @@ export default function Inspector( { metadata, attributes, setAttributes } ) {
 		return null;
 	}
 
+	const control = ( name ) => (
+		<AttributeControl
+			key={ name }
+			blockName={ metadata.name }
+			name={ name }
+			definition={ metadata.attributes[ name ] }
+			value={ attributes[ name ] }
+			attributes={ attributes }
+			setAttributes={ setAttributes }
+		/>
+	);
+
+	// The element of a block stands under Advanced, as in core's blocks.
 	return (
-		<InspectorControls>
-			<PanelBody title={ __( 'Settings', 'easyq' ) }>
-				{ names.map( ( name ) => (
-					<AttributeControl
-						key={ name }
-						blockName={ metadata.name }
-						name={ name }
-						definition={ metadata.attributes[ name ] }
-						value={ attributes[ name ] }
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-					/>
-				) ) }
-			</PanelBody>
-		</InspectorControls>
+		<>
+			{ names.some( ( name ) => name !== 'tagName' ) && (
+				<InspectorControls>
+					<PanelBody title={ __( 'Settings', 'easyq' ) }>
+						{ names
+							.filter( ( name ) => name !== 'tagName' )
+							.map( control ) }
+					</PanelBody>
+				</InspectorControls>
+			) }
+			{ names.includes( 'tagName' ) && (
+				<InspectorControls group="advanced">
+					{ control( 'tagName' ) }
+				</InspectorControls>
+			) }
+		</>
 	);
 }

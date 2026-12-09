@@ -36,36 +36,52 @@
 			"enum": [
 				"button-outside",
 				"button-inside",
-				"no-button"
+				"no-button",
+				"button-only"
 			],
 			"default": "button-outside"
+		},
+		"width": {
+			"type": "number"
+		},
+		"widthUnit": {
+			"type": "string",
+			"enum": [
+				"%",
+				"px"
+			]
+		},
+		"buttonUseIcon": {
+			"type": "boolean",
+			"default": false
 		}
 	},
 	"supports": {
 		"anchor": true,
-		"html": false,
 		"align": [
 			"left",
 			"center",
 			"right"
 		],
+		"background": {
+			"gradient": true,
+			"__experimentalSkipSerialization": true
+		},
 		"color": {
-			"text": true,
-			"background": true,
-			"link": true,
 			"gradients": true,
+			"__experimentalSkipSerialization": true,
 			"__experimentalDefaultControls": {
 				"background": true,
-				"text": true,
-				"link": true
+				"text": true
 			}
 		},
-		"spacing": {
-			"margin": true,
-			"padding": true,
-			"blockGap": true
+		"interactivity": {
+			"clientNavigation": true,
+			"interactive": true
 		},
 		"typography": {
+			"__experimentalSkipSerialization": true,
+			"__experimentalSelector": ".wp-block-search__label, .wp-block-search__input, .wp-block-search__button",
 			"fontSize": true,
 			"lineHeight": true,
 			"__experimentalFontFamily": true,
@@ -79,30 +95,30 @@
 			}
 		},
 		"__experimentalBorder": {
-			"radius": true,
 			"color": true,
-			"width": true,
+			"radius": true,
 			"style": true,
+			"width": true,
+			"__experimentalSkipSerialization": true,
 			"__experimentalDefaultControls": {
-				"radius": true,
 				"color": true,
-				"width": true,
-				"style": true
+				"radius": true,
+				"width": true
 			}
-		},
-		"interactivity": {
-			"clientNavigation": true
-		},
-		"background": {
-			"gradient": true
 		},
 		"shadow": {
 			"__experimentalSkipSerialization": true
 		},
 		"dimensions": {
 			"minHeight": true,
-			"minWidth": true
-		}
+			"minWidth": true,
+			"__experimentalSkipSerialization": true
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"html": false
 	},
 	"example": {},
 	"editorScript": "easyq-editor",
