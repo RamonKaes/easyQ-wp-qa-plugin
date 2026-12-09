@@ -438,7 +438,7 @@ final class Forms {
 		$heading = Render::heading( $attributes, __( 'Your answer', 'easyq' ) );
 		$id      = Render::unique_id( 'easyq-answer-form' );
 		if ( null !== $reason || self::answer_form_open( $question ) ) {
-			return sprintf( '<section %s id="%s">%s%s</section>', get_block_wrapper_attributes(), esc_attr( $id ), $heading, $body );
+			return sprintf( '<section %s>%s%s</section>', get_block_wrapper_attributes( array( 'id' => $id ) ), $heading, $body );
 		}
 		$body_id = Render::unique_id( 'easyq-answer-body' );
 
@@ -452,9 +452,9 @@ final class Forms {
 		);
 
 		return sprintf(
-			'<section %s id="%s" data-wp-interactive="easyq" %s>%s<div id="%s" hidden data-wp-bind--hidden="!context.answerOpen" data-wp-watch="callbacks.focusAnswer">%s%s</div></section>',
-			get_block_wrapper_attributes(),
-			esc_attr( $id ),
+			'<section %s data-wp-interactive="easyq" %s>%s<div id="%s" hidden data-wp-bind--hidden="!context.answerOpen" data-wp-watch="callbacks.focusAnswer">%s%s</div></section>',
+			// The address of the Answer button, also when the block has an anchor: core prints one `id`, and this one wins.
+			get_block_wrapper_attributes( array( 'id' => $id ) ),
 			wp_interactivity_data_wp_context( array( 'answerOpen' => false ) ),
 			// A plain wrapper, as the flex layout of the buttons block would override `hidden`.
 			'<div data-wp-bind--hidden="context.answerOpen">' . Render::buttons( $button ) . '</div>',
@@ -543,15 +543,16 @@ final class Forms {
 		wp_interactivity_state( 'easyq', array( 'commentForms' => array( $key => $open ) ) );
 
 		return sprintf(
-			'<details %s id="easyq-comment-form-%d"%s data-wp-bind--open="state.commentForms.%s" data-wp-on--toggle="actions.toggleComment" data-wp-watch="callbacks.focusComment">%s</details>',
+			'<details %s%s data-wp-bind--open="state.commentForms.%s" data-wp-on--toggle="actions.toggleComment" data-wp-watch="callbacks.focusComment">%s</details>',
 			// A region of its own where it stands outside the question, e.g. below an answer.
 			get_block_wrapper_attributes(
 				array(
 					'class'               => 'wp-block-details',
+					// The Reply buttons and the view script find the form by it, so it stands in the place of an anchor.
+					'id'                  => 'easyq-comment-form-' . $post->id,
 					'data-wp-interactive' => 'easyq',
 				)
 			),
-			$post->id,
 			$open ? ' open' : '',
 			esc_attr( $key ),
 			sprintf( '<summary>%s</summary>%s', esc_html__( 'Add a comment', 'easyq' ), $body )

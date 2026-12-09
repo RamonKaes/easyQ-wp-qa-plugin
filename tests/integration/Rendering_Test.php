@@ -115,6 +115,52 @@ final class Rendering_Test extends Test_Case {
 		$this->assertSame( array(), array_values( array_diff( $labels[1], $ids[1] ) ), 'Every label points to a field.' );
 	}
 
+	/**
+	 * Since WordPress 7.0 core prints the anchor as `id` of the wrapper
+	 * (wp-includes/block-supports/anchor.php). A block that needs an `id` of its own hands it to
+	 * `get_block_wrapper_attributes()`, where it takes the place of the anchor; printed next to
+	 * the wrapper the element had two, and the browser kept the anchor (F-382).
+	 */
+	public function test_no_element_has_two_ids_when_a_block_has_an_anchor(): void {
+		$author   = $this->user();
+		$question = $this->ask( $author );
+		$this->answer( $this->user(), $question );
+		Options::update( 'posting', array( 'comment_on_qs' => true ) );
+		wp_set_current_user( $this->administrator() );
+
+		$seen = array();
+		foreach ( array( new Route( 'question', $question ), new Route( 'user', get_userdata( (int) $author->user_id ) ) ) as $route ) {
+			Block_Context::router()->set_current( $route );
+			foreach ( WP_Block_Type_Registry::get_instance()->get_all_registered() as $name => $type ) {
+				if ( ! str_starts_with( $name, 'easyq/' ) || ! block_has_support( $type, 'anchor' ) ) {
+					continue;
+				}
+				Lists::reset();
+				$markup = ( new WP_Block(
+					array(
+						'blockName'    => $name,
+						'attrs'        => array(
+							'questionId' => $question->id,
+							'anchor'     => 'mine',
+						),
+						'innerBlocks'  => array(),
+						'innerHTML'    => '',
+						'innerContent' => array(),
+					),
+					array( 'easyq/postId' => $question->id )
+				) )->render();
+				$this->assertSame( 0, preg_match( '/<[a-z][^>]*\sid="[^"]*"[^>]*\sid="/', $markup ), "$name prints one id on an element" );
+				if ( '' !== $markup ) {
+					$seen[ $name ] = true;
+				}
+			}
+		}
+
+		foreach ( array( 'easyq/answer-form', 'easyq/comment-form', 'easyq/user-wall', 'easyq/question', 'easyq/comment-list' ) as $name ) {
+			$this->assertArrayHasKey( $name, $seen, "$name was rendered" );
+		}
+	}
+
 	public function test_the_server_renders_the_pressed_vote(): void {
 		$voter    = $this->user();
 		$question = $this->ask( $this->user() );

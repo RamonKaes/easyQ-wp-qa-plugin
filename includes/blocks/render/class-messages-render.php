@@ -93,8 +93,8 @@ final class Messages_Render {
 		}
 
 		return sprintf(
-			'<section %s id="wall">%s%s%s%s</section>',
-			get_block_wrapper_attributes(),
+			'<section %s>%s%s%s%s</section>',
+			get_block_wrapper_attributes( array( 'id' => 'wall' ) ),
 			/* translators: %s: user name. */
 			Render::heading( $attributes, sprintf( __( 'Wall of %s', 'easyq' ), $owner->display_name ) ),
 			$form,
