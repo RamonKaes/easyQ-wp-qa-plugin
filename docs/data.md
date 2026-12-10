@@ -53,6 +53,7 @@ selected answers of a user).
 | `easyq_db_version` | Version of the schema |
 | `easyq_email_templates` | Email templates changed by the site owner |
 | `easyq_counts` | Cached counts of the dashboard, recalculated after a change |
+| `easyq_counts_changed` | Mark of the last change of the counts; a count taken before it is not read again |
 | `easyq_rewrite_rules_hash` | Fingerprint of the rewrite rules of the Q&A addresses |
 | `easyq_removal` | Progress of removing the data from a network (network option) |
 

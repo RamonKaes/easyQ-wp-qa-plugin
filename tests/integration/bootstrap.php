@@ -29,6 +29,7 @@ tests_add_filter(
 		EasyQ\Database\Schema::drop();
 		delete_option( EasyQ\Database\Installer::DB_VERSION_OPTION );
 		delete_option( EasyQ\Stats\Counts::OPTION );
+		delete_option( EasyQ\Stats\Counts::CHANGED_OPTION );
 	}
 );
 

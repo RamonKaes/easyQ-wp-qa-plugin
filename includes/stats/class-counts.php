@@ -34,6 +34,26 @@ final class Counts {
 	public const OPTION = 'easyq_counts';
 
 	/**
+	 * Option with the mark of the last change of the counts, as core keeps `last_changed` for
+	 * its query caches (`wp_cache_set_last_changed()`): the stored counts carry the mark they
+	 * were counted under and are valid only while it is the current one.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @var string
+	 */
+	public const CHANGED_OPTION = 'easyq_counts_changed';
+
+	/**
+	 * Key of the mark in the stored counts.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @var string
+	 */
+	private const MARK = '_changed';
+
+	/**
 	 * Count of visible questions.
 	 *
 	 * @since 1.0.0
@@ -141,11 +161,14 @@ final class Counts {
 	 * @return int
 	 */
 	public static function get( string $name ): int {
-		$counts = self::stored();
+		// The mark is read before the count: a change that comes while this request counts
+		// sets another mark, and what is stored under the old one is not read again.
+		$mark   = self::mark();
+		$counts = self::stored( $mark );
 
 		if ( ! isset( $counts[ $name ] ) ) {
 			$counts[ $name ] = self::calculate( $name );
-			update_option( self::OPTION, $counts, true );
+			update_option( self::OPTION, array( self::MARK => $mark ) + $counts, true );
 		}
 
 		return $counts[ $name ];
@@ -154,20 +177,33 @@ final class Counts {
 	/**
 	 * Marks counts as outdated.
 	 *
+	 * All counts are counted again, also when only some are named: two requests that each
+	 * kept the counts the other one marked would bring both back.
+	 *
 	 * @since 1.0.0
+	 * @since 1.0.2 Sets the mark of the last change, so a count taken meanwhile is not kept.
 	 *
 	 * @param string ...$names Count names; all counts if none are given.
 	 */
 	public static function invalidate( string ...$names ): void {
-		$counts = self::stored();
-		if ( array() === $counts ) {
-			return;
+		unset( $names );
+		update_option( self::CHANGED_OPTION, wp_generate_uuid4(), true );
+		if ( array() !== get_option( self::OPTION ) ) {
+			update_option( self::OPTION, array(), true );
 		}
+	}
 
-		$remaining = array() === $names ? array() : array_diff_key( $counts, array_flip( $names ) );
-		if ( count( $remaining ) !== count( $counts ) ) {
-			update_option( self::OPTION, $remaining, true );
-		}
+	/**
+	 * Returns the mark of the last change of the counts.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @return string Empty before the first change.
+	 */
+	private static function mark(): string {
+		$mark = get_option( self::CHANGED_OPTION, '' );
+
+		return is_string( $mark ) ? $mark : '';
 	}
 
 	/**
@@ -203,18 +239,24 @@ final class Counts {
 	}
 
 	/**
-	 * Returns the cached counts.
+	 * Returns the cached counts that were counted under the current mark.
 	 *
 	 * @since 1.0.0
+	 * @since 1.0.2 Added the `$mark` parameter.
 	 *
+	 * @param string $mark Mark of the last change.
 	 * @return array<string, int>
 	 */
-	private static function stored(): array {
+	private static function stored( string $mark ): array {
 		$stored = get_option( self::OPTION, array() );
 		$counts = array();
+		// Counts stored before 1.0.2 carry no mark; they are valid until the first change.
+		if ( ! is_array( $stored ) || ( $stored[ self::MARK ] ?? '' ) !== $mark ) {
+			return $counts;
+		}
 
-		foreach ( is_array( $stored ) ? $stored : array() as $name => $count ) {
-			if ( is_string( $name ) && is_numeric( $count ) ) {
+		foreach ( $stored as $name => $count ) {
+			if ( is_string( $name ) && self::MARK !== $name && is_numeric( $count ) ) {
 				$counts[ $name ] = (int) $count;
 			}
 		}

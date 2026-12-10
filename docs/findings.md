@@ -49,9 +49,8 @@ finding of its class.
 
 | Class | Suspicion | Worst plausible outcome | Reproducing needs |
 | --- | --- | --- | --- |
-| low | `Counts::get()` reads an empty option, counts, and stores; a post added between the count and the write calls `Counts::invalidate()`, which finds nothing to remove, and the old number is stored (read 2026-12-09). | A count of the dashboard widget, the menu or a list is off by one until the next post. Core's `wp_count_posts()` has the same window with a persistent cache. | Two requests held apart at the count, as `Concurrency_Test` does. |
 
-One since 2026-12-09. The race of `Post_Service::select_answer()` became F-312 and
+None. The race of `Counts::get()` (read 2026-12-09) was reproduced and fixed on 2026-12-10. The race of `Post_Service::select_answer()` became F-312 and
 was fixed on 2026-12-02.
 
 The other suspicions of 2026-11-21 were measured by the cross-check of 2026-11-22: the

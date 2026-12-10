@@ -238,6 +238,16 @@ final class Uninstaller_Test extends Test_Case {
 				continue;
 			}
 			$source = (string) file_get_contents( $file->getPathname() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reads the source of the plugin.
+			// Comments are no calls: a docblock that names a function of core's cache is left out.
+			$code = '';
+			foreach ( token_get_all( $source ) as $token ) {
+				if ( ! is_array( $token ) ) {
+					$code .= $token;
+				} elseif ( ! in_array( $token[0], array( T_COMMENT, T_DOC_COMMENT ), true ) ) {
+					$code .= $token[1];
+				}
+			}
+			$source = $code;
 			preg_match_all( "~const CACHE_GROUP = '([^']+)'~", $source, $constants );
 			preg_match_all( "~wp_cache_[a-z_]+\\([^;]*'(easyq[^']*)'~", $source, $named );
 			$found = array_merge( $found, $constants[1], $named[1] );

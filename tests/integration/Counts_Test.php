@@ -43,6 +43,64 @@ final class Counts_Test extends Test_Case {
 		$this->assertSame( array(), get_option( Counts::OPTION ) );
 	}
 
+	/**
+	 * A count that was taken while a post was added is not kept: the request that counted
+	 * stores its number after the other request marked the counts as outdated, and before the
+	 * fix that number stayed until the next post (suspicion of the review of 2026-12-09).
+	 */
+	public function test_a_count_taken_while_a_post_is_added_is_not_kept(): void {
+		$author = $this->user();
+		$this->ask( $author, 'The first question' );
+		$this->assertSame( array(), get_option( Counts::OPTION, array() ), 'Nothing is stored when the count starts.' );
+
+		// The other request: it adds a question after this one counted and before it stores.
+		$added = false;
+		$other = function ( $value ) use ( &$added, $author ) {
+			if ( ! $added ) {
+				$added = true;
+				$this->ask( $author, 'A question of another request' );
+			}
+
+			return $value;
+		};
+		add_filter( 'pre_update_option_' . Counts::OPTION, $other );
+		$this->assertSame( 1, Counts::get( Counts::QUESTIONS ), 'The number as it was when it was counted.' );
+		remove_filter( 'pre_update_option_' . Counts::OPTION, $other );
+		$this->assertTrue( $added );
+
+		$this->assertSame( 2, Counts::get( Counts::QUESTIONS ) );
+		$this->assertSame( 2, Counts::get( Counts::QUESTIONS ), 'And it is stored: the next read counts nothing.' );
+		$queries = get_num_queries();
+		Counts::get( Counts::QUESTIONS );
+		$this->assertSame( $queries, get_num_queries() );
+	}
+
+	/**
+	 * A request that stores one count does not bring back another count that was marked as
+	 * outdated after it read them.
+	 */
+	public function test_storing_a_count_does_not_bring_back_an_outdated_one(): void {
+		$author = $this->user();
+		$this->ask( $author, 'The first question' );
+		$this->assertSame( 1, Counts::get( Counts::QUESTIONS ) );
+
+		$added = false;
+		$other = function ( $value ) use ( &$added, $author ) {
+			if ( ! $added ) {
+				$added = true;
+				$this->ask( $author, 'A question of another request' );
+			}
+
+			return $value;
+		};
+		add_filter( 'pre_update_option_' . Counts::OPTION, $other );
+		// This request read the questions as 1 and now stores the answers.
+		$this->assertSame( 0, Counts::get( Counts::ANSWERS ) );
+		remove_filter( 'pre_update_option_' . Counts::OPTION, $other );
+
+		$this->assertSame( 2, Counts::get( Counts::QUESTIONS ) );
+	}
+
 	public function test_unknown_counts_are_zero(): void {
 		$this->assertSame( 0, Counts::calculate( 'unknown' ) );
 	}

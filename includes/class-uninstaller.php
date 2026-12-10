@@ -301,6 +301,7 @@ final class Uninstaller {
 		delete_option( Templates::OPTION );
 		delete_option( Installer::DB_VERSION_OPTION );
 		delete_option( Counts::OPTION );
+		delete_option( Counts::CHANGED_OPTION );
 		delete_option( Router::RULES_OPTION );
 		Newsletter::cancel();
 		self::delete_options();
