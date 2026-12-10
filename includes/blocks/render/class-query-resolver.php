@@ -12,7 +12,9 @@ use EasyQ\Blocks\Block_Context;
 use EasyQ\Blocks\Lists;
 use EasyQ\Posts\Activity_Item;
 use EasyQ\Posts\Activity_Query;
+use EasyQ\Posts\Post;
 use EasyQ\Posts\Question_Query;
+use EasyQ\Search\Search;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
 use EasyQ\Util\Number;
@@ -53,6 +55,16 @@ final class Query_Resolver {
 	 * @var string[]
 	 */
 	public const UNANSWERED = array( 'unanswered', 'unselected', 'unupvoted' );
+
+	/**
+	 * Number of related questions without a page size of the block; `page_size_related_qs` of
+	 * Question2Answer has the same default.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @var int
+	 */
+	public const RELATED = 5;
 
 	/**
 	 * Sources that list activity instead of questions, with the kinds of activity they include.
@@ -97,7 +109,14 @@ final class Query_Resolver {
 		$per_page = max( 1, min( Question_Query::MAX_PER_PAGE, $per_page ) );
 		$activity = array();
 
-		if ( 'updates' === $source ) {
+		if ( 'related' === $source ) {
+			// One page, as the widget of Question2Answer; the number is the page size of the block.
+			$question = Block_Context::router()->current()?->question();
+			$ids      = null === $question ? array() : self::related( $question, Number::int_in_range( $query['perPage'] ?? null, 1 ) ?? self::RELATED );
+			$total    = count( $ids );
+			$page     = 1;
+			$per_page = max( 1, $total );
+		} elseif ( 'updates' === $source ) {
 			$activity = self::updates();
 			$ids      = array_map( static fn ( Activity_Item $item ): int => $item->question_id, $activity );
 			$total    = count( $ids );
@@ -130,6 +149,32 @@ final class Query_Resolver {
 			'total'    => $total,
 			'activity' => array() === $activity ? array_map( static fn (): ?Activity_Item => null, $ids ) : $activity,
 		);
+	}
+
+	/**
+	 * Lists the questions most related to a question that the viewer may see, the most related
+	 * first: those that match as closely as the setting `match_related_qs` asks, as the widget
+	 * of Question2Answer (`qa-include/plugins/qa-widget-related-qs.php`).
+	 *
+	 * @since 1.0.2
+	 *
+	 * @param Post $question Question.
+	 * @param int  $count    Maximum number of questions.
+	 * @return list<int> Question IDs.
+	 */
+	public static function related( Post $question, int $count ): array {
+		if ( Post::QUESTION !== $question->base_type() ) {
+			return array();
+		}
+
+		$results = Services::search()->related(
+			$question->id,
+			max( 1, min( Question_Query::MAX_PER_PAGE, $count ) ),
+			Block_Context::viewer()->user_id,
+			Search::min_score( Options::get_int( 'viewing', 'match_related_qs' ) )
+		);
+
+		return array_values( array_map( static fn ( $result ): int => $result->question_id, $results ) );
 	}
 
 	/**

@@ -461,8 +461,126 @@ final class Block_Settings_Test extends Test_Case {
 		Options::update( 'viewing', array( 'match_related_qs' => 5 ) );
 		$this->assertStringContainsString( 'A loosely related question', $related() );
 
+		// Nothing matches closely enough: the heading says so (F-400).
 		Options::update( 'viewing', array( 'match_related_qs' => 1 ) );
-		$this->assertStringNotContainsString( 'related question', $related() );
+		$this->assertStringNotContainsString( 'related question about', $related() );
+		$this->assertStringContainsString( '<h2>No related questions found</h2>', $related() );
+	}
+
+	/**
+	 * The related questions are the Latest Posts block of core with its author, date and excerpt
+	 * (F-406); the number asked for is reached although a closer question may not be seen, and
+	 * without a match the heading says so, as the widget of Question2Answer (F-400).
+	 */
+	public function test_related_questions_show_what_latest_posts_of_core_shows_and_fill_their_number(): void {
+		global $wpdb;
+
+		$registry = \WP_Block_Type_Registry::get_instance();
+		$own      = (array) $registry->get_registered( 'easyq/related-questions' )?->attributes;
+		$core     = (array) $registry->get_registered( 'core/latest-posts' )?->attributes;
+		foreach ( array( 'displayPostContent', 'excerptLength', 'displayAuthor', 'displayPostDate' ) as $attribute ) {
+			$this->assertArrayHasKey( $attribute, $own );
+			$this->assertSame( $core[ $attribute ]['type'], $own[ $attribute ]['type'], $attribute );
+			$this->assertSame( $core[ $attribute ]['default'], $own[ $attribute ]['default'], $attribute );
+		}
+
+		$author   = $this->user();
+		$question = $this->ask( $author, 'Feeding the walrus module', 'x', array( 'walrus' ) );
+		$hidden   = $this->ask( $author, 'The walrus module again', 'x', array( 'walrus' ) );
+		$long     = $this->ask( $author, 'Walrus module in winter', implode( ' ', array_fill( 0, 30, 'word' ) ), array( 'walrus' ) );
+		$short    = $this->ask( $author, 'About tusks', "Short  &\nplain.", array( 'walrus' ) );
+		// A question the index still holds and the viewer may not see: it takes no place in the list.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET type = %s WHERE id = %d', Schema::table( 'posts' ), 'Q_HIDDEN', $hidden->id ) );
+		wp_cache_flush();
+		Services::reset();
+		Options::update( 'viewing', array( 'match_related_qs' => 5 ) );
+		Block_Context::router()->set_current( new Route( 'question', Services::posts()->find( $question->id ) ) );
+		$related = static fn ( string $attrs = '' ): string => do_blocks( '<!-- wp:easyq/question --><!-- wp:easyq/related-questions ' . $attrs . ' /--><!-- /wp:easyq/question -->' );
+
+		$this->assertSame( array( $long->id, $short->id ), Query_Resolver::related( Services::posts()->find( $question->id ), 2 ) );
+		$two = $related( '{"count":2}' );
+		$this->assertSame( 2, substr_count( $two, '<li>' ) );
+		$this->assertStringNotContainsString( 'again', $two );
+		$this->assertStringContainsString( '<ul class="wp-block-latest-posts wp-block-latest-posts__list">', $two );
+		$this->assertStringNotContainsString( 'wp-block-latest-posts__post-', str_replace( 'wp-block-latest-posts__post-title', '', $two ) );
+
+		// Author, date and excerpt, in the markup and order of `render_block_core_latest_posts()`.
+		$name = get_userdata( (int) $author->user_id )->display_name;
+		$full = $related( '{"displayAuthor":true,"displayPostDate":true,"displayPostContent":true,"excerptLength":10}' );
+		$this->assertStringContainsString( '<ul class="wp-block-latest-posts wp-block-latest-posts__list has-dates has-author">', $full );
+		$this->assertMatchesRegularExpression(
+			'~<li><a class="wp-block-latest-posts__post-title" href="[^"]+">Walrus module in winter</a>'
+			. '<div class="wp-block-latest-posts__post-author">by ' . preg_quote( esc_html( $name ), '~' ) . '</div>'
+			. '<time datetime="\d{4}-\d\d-\d\dT[^"]+" class="wp-block-latest-posts__post-date">[^<]+</time>'
+			. '<div class="wp-block-latest-posts__post-excerpt">word( word){9}… <a class="wp-block-latest-posts__read-more" href="[^"]+">Read more<span class="screen-reader-text">: Walrus module in winter</span></a></div></li>~',
+			$full
+		);
+		// A text within the length is whole, escaped, without the link.
+		$this->assertStringContainsString( '<div class="wp-block-latest-posts__post-excerpt">Short &amp; plain.</div></li>', $full );
+		$this->assertSame( 1, substr_count( $full, 'read-more' ) );
+		// A number of words outside the range of block.json gives the default, as core treats an invalid attribute.
+		$this->assertSame( 0, substr_count( $related( '{"displayPostContent":true,"excerptLength":1}' ), 'read-more' ) );
+
+		// Nothing related: the heading says so, as `no_related_qs_title` of Question2Answer; without a heading nothing shows.
+		$alone = $this->ask( $author, 'Entirely different matter', 'x', array( 'other' ) );
+		Block_Context::router()->set_current( new Route( 'question', $alone ) );
+		$this->assertMatchesRegularExpression( '~<section class="[^"]*wp-block-easyq-related-questions[^"]*"><h3>No related questions found</h3></section>~', $related( '{"level":3}' ) );
+		$this->assertStringNotContainsString( 'related-questions', $related( '{"showTitle":false}' ) );
+
+		// Outside a question nothing shows; the editor, which has none, shows the newest questions.
+		Block_Context::router()->set_current( new Route( 'questions' ) );
+		$this->assertSame( '', do_blocks( '<!-- wp:easyq/related-questions /-->' ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$request = new \WP_REST_Request( 'POST', '/wp/v2/block-renderer/easyq/related-questions' );
+		$request->set_param( 'context', 'edit' );
+		$request->set_param( 'attributes', array( 'count' => 2 ) );
+		$preview = rest_get_server()->dispatch( $request )->get_data()['rendered'];
+		$this->assertStringContainsString( '<h2>Related questions</h2>', $preview );
+		$this->assertSame( 2, substr_count( $preview, '<li>' ) );
+		wp_set_current_user( 0 );
+	}
+
+	/**
+	 * The related questions are a source of the question list, so they can be laid out with the
+	 * blocks of a question (F-406).
+	 */
+	public function test_the_question_list_can_list_the_questions_related_to_the_question_of_the_page(): void {
+		$question = $this->ask( $this->user(), 'Feeding the walrus module', 'x', array( 'walrus' ) );
+		$close    = $this->ask( $this->user(), 'The walrus module again', 'x', array( 'walrus' ) );
+		$loose    = $this->ask( $this->user(), 'About tusks', 'x', array( 'walrus' ) );
+		$this->ask( $this->user(), 'Something else entirely', 'x', array( 'other' ) );
+		Options::update( 'viewing', array( 'match_related_qs' => 5 ) );
+		$list = static fn ( string $query ): string => do_blocks( '<!-- wp:easyq/question-query {"query":' . $query . '} --><!-- wp:easyq/question-template --><!-- wp:easyq/post-title /--><!-- wp:easyq/post-date /--><!-- /wp:easyq/question-template --><!-- wp:easyq/query-pagination /--><!-- wp:easyq/query-no-results /--><!-- /wp:easyq/question-query -->' );
+
+		Block_Context::router()->set_current( new Route( 'question', $question ) );
+		$html = $list( '{"source":"related"}' );
+		$this->assertMatchesRegularExpression( '~The walrus module again.*About tusks~s', $html, 'The most related first.' );
+		$this->assertStringNotContainsString( 'Something else', $html );
+		$this->assertStringNotContainsString( 'Feeding the walrus', $html );
+		$this->assertStringContainsString( '<time', $html );
+		$this->assertStringNotContainsString( 'No questions found.', $html );
+		$this->assertSame( array( $close->id, $loose->id ), Query_Resolver::questions( array( 'source' => 'related' ), 'x' )['ids'] );
+
+		// The page size of the block is the number; there is one page.
+		$one = $list( '{"source":"related","perPage":1}' );
+		$this->assertStringContainsString( 'The walrus module again', $one );
+		$this->assertStringNotContainsString( 'About tusks', $one );
+		$this->assertStringNotContainsString( 'easyq_page_', $one );
+		$this->assertSame(
+			1,
+			Query_Resolver::questions(
+				array(
+					'source'  => 'related',
+					'perPage' => 1,
+				),
+				'y'
+			)['total']
+		);
+
+		// Without a question of the page there are none.
+		Block_Context::router()->set_current( new Route( 'questions' ) );
+		$this->assertStringContainsString( 'No questions found.', $list( '{"source":"related"}' ) );
+		Block_Context::router()->set_current( null );
 	}
 
 	public function test_buttons_take_the_font_size_of_their_block(): void {

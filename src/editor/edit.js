@@ -695,6 +695,13 @@ function QueryInspector( { attributes, setAttributes } ) {
 									),
 									value: 'favorites',
 								},
+								{
+									label: __(
+										'Related to the question of the page',
+										'easyq'
+									),
+									value: 'related',
+								},
 							] }
 							onChange={ ( source ) => update( { source } ) }
 						/>
@@ -937,6 +944,7 @@ export default function editFor( metadata ) {
 			case 'easyq/search':
 			case 'easyq/ask-box':
 			case 'easyq/categories':
+			case 'easyq/related-questions':
 				return (
 					<>
 						{ inspector }

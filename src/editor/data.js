@@ -104,8 +104,11 @@ export function useEasyQ( path ) {
 export function questionsPath( query = {}, perPage = 3 ) {
 	const args = { per_page: perPage };
 	if ( ! query.inherit ) {
-		// Activity lists are previewed with the newest questions; the REST API lists questions only.
-		args.source = ACTIVITY_SOURCES.includes( query.source )
+		// Activity lists and the related questions are previewed with the newest questions: the
+		// REST API lists questions only, and the editor has no question of the page.
+		args.source = [ ...ACTIVITY_SOURCES, 'related' ].includes(
+			query.source
+		)
 			? 'recent'
 			: query.source || 'recent';
 		if ( query.author ) {

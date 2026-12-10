@@ -669,6 +669,89 @@ test.describe( 'Block editor', () => {
 		}
 	} );
 
+	test( 'edits the related questions as the Latest Posts block of core', async ( {
+		admin,
+		editor,
+		page,
+		requestUtils,
+	} ) => {
+		const question = await requestUtils.rest( {
+			method: 'POST',
+			path: '/easyq/v1/questions',
+			data: {
+				title: `Editor related ${ Date.now() }`,
+				content:
+					'One two three four five six seven eight nine ten eleven twelve.',
+			},
+		} );
+		await admin.createNewPost();
+		await editor.insertBlock( { name: 'easyq/related-questions' } );
+		await editor.openDocumentSettingsSidebar();
+		const settings = page.getByRole( 'region', {
+			name: 'Editor settings',
+		} );
+
+		// Without a question of the page the newest questions stand in.
+		const block = editor.canvas.locator(
+			'section[data-type="easyq/related-questions"]'
+		);
+		const list = block.locator( 'ul.wp-block-latest-posts__list' );
+		await expect( list.locator( 'li' ).first() ).toContainText(
+			question.title.rendered
+		);
+		await expect(
+			settings.getByRole( 'spinbutton', { name: 'Max number of words' } )
+		).toHaveCount( 0 );
+
+		await settings
+			.getByRole( 'checkbox', { name: 'Display author name' } )
+			.check();
+		await settings
+			.getByRole( 'checkbox', { name: 'Display post date' } )
+			.check();
+		await settings
+			.getByRole( 'checkbox', { name: 'Display excerpt' } )
+			.check();
+		await expect( list ).toHaveClass( /has-dates/ );
+		await expect( list ).toHaveClass( /has-author/ );
+		await expect(
+			list.locator( '.wp-block-latest-posts__post-author' ).first()
+		).toBeVisible();
+		await expect(
+			list.locator( 'time.wp-block-latest-posts__post-date' ).first()
+		).toBeVisible();
+		await expect(
+			list.locator( '.wp-block-latest-posts__post-excerpt' ).first()
+		).toContainText( 'twelve' );
+		await settings
+			.getByRole( 'spinbutton', { name: 'Max number of words' } )
+			.fill( '10' );
+		await expect(
+			list.locator( '.wp-block-latest-posts__post-excerpt' ).first()
+		).not.toContainText( 'twelve' );
+
+		// The related questions are a source of the question list.
+		await editor.insertBlock( {
+			name: 'easyq/question-query',
+			attributes: { query: { source: 'related' } },
+		} );
+		await expect(
+			settings.getByRole( 'combobox', { name: 'Questions' } )
+		).toHaveValue( 'related' );
+
+		// A question is hidden before it can be deleted.
+		await requestUtils.rest( {
+			method: 'POST',
+			path: `/easyq/v1/questions/${ question.id }`,
+			data: { status: 'hidden' },
+		} );
+		await requestUtils.rest( {
+			method: 'DELETE',
+			path: `/easyq/v1/questions/${ question.id }`,
+			params: { force: true },
+		} );
+	} );
+
 	test( 'edits the tag cloud as the Tag Cloud block of core', async ( {
 		admin,
 		editor,

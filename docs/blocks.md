@@ -309,6 +309,17 @@ No attributes of its own.
 | `count` | number 1–100 | `5` |
 | `showTitle` | boolean | `true` |
 | `level` | number 1–6 | `2` |
+| `displayPostContent` | boolean | `false` |
+| `excerptLength` | number 10–100 | `55` |
+| `displayAuthor` | boolean | `false` |
+| `displayPostDate` | boolean | `false` |
+
+The list is the core Latest Posts block for the related questions: its classes and its author,
+date and excerpt of each item, so the style sheet of core and the rules of a theme for that
+block apply. Without a match the heading reads "No related questions found", as in
+Question2Answer. To lay the related questions out with the blocks of a question, choose
+"Related to the question of the page" as the questions of `easyq/question-query` (`query.source`
+`related`); its page size is their number.
 
 ### `easyq/user-avatar`
 

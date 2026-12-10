@@ -51,6 +51,15 @@ final class Search {
 	private array $reported = array();
 
 	/**
+	 * Most questions the index is asked for to fill a list of related questions.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @var int
+	 */
+	private const MAX_RELATED = 400;
+
+	/**
 	 * Converts a "match" setting (1–5, wider to narrower is 5 to 1) into the minimum
 	 * search score, as `qa_match_to_min_score()` in Question2Answer does.
 	 *
@@ -315,17 +324,33 @@ final class Search {
 	 * Question2Answer the related questions are a query of its own on the word index
 	 * (`qa_db_related_qs_selectspec()`), not a search, and no search module is asked for them.
 	 *
+	 * The number asked for is reached where enough questions match: the index is asked for more
+	 * while those the user may not see or that match too little leave room (F-400).
+	 *
 	 * @since 1.0.1
+	 * @since 1.0.2 Added the `$min_score` parameter; questions left out no longer shorten the list.
 	 *
 	 * @param int      $question_id Question ID.
 	 * @param int      $count       Maximum number of results.
 	 * @param int|null $user_id     User viewing, or null for visitors.
+	 * @param float    $min_score   Lowest score of a result, see `min_score()`.
 	 * @return Search_Result[]
 	 */
-	public function related( int $question_id, int $count, ?int $user_id = null ): array {
+	public function related( int $question_id, int $count, ?int $user_id = null, float $min_score = 0.0 ): array {
 		$basic = $this->providers()['basic'];
+		if ( ! $basic instanceof Basic_Search || $count < 1 ) {
+			return array();
+		}
 
-		return $basic instanceof Basic_Search ? $this->shown( $basic->related( $question_id, $count ), $user_id ) : array();
+		for ( $limit = $count; ; $limit *= 4 ) {
+			$found = $basic->related( $question_id, $limit );
+			// The results come best first: below the lowest score no later one counts either.
+			$close = array_values( array_filter( $found, static fn ( Search_Result $result ): bool => $result->score >= $min_score ) );
+			$shown = $this->shown( $close, $user_id );
+			if ( count( $shown ) >= $count || count( $found ) < $limit || count( $close ) < count( $found ) || $limit >= self::MAX_RELATED ) {
+				return array_slice( $shown, 0, $count );
+			}
+		}
 	}
 
 	/**

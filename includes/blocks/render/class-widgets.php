@@ -539,7 +539,13 @@ final class Widgets {
 	 * Renders the questions most related to the current question: by the words of the title,
 	 * the tags and the category, as the widget of Question2Answer (`qa-widget-related-qs.php`).
 	 *
+	 * The list is the Latest Posts block of core (`render_block_core_latest_posts()` in
+	 * wp-includes/blocks/latest-posts.php): its classes, and its author, date and excerpt of each
+	 * item. Without a match the heading says so, as in Question2Answer. In the editor, which has
+	 * no current question, the newest questions stand in.
+	 *
 	 * @since 1.0.0
+	 * @since 1.0.2 Shows author, date and excerpt; says when nothing is related.
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -548,30 +554,75 @@ final class Widgets {
 	 */
 	public static function related_questions( array $attributes, string $content, WP_Block $block ): string {
 		$question = Block_Context::post( $block );
-		if ( null === $question || Post::QUESTION !== $question->base_type() ) {
-			return '';
-		}
-
-		$count     = Number::clamp( $attributes['count'] ?? null, 5, 1 );
-		$min_score = Search::min_score( Options::get_int( 'viewing', 'match_related_qs' ) );
-		$results   = array_filter(
-			Services::search()->related( $question->id, $count, Block_Context::viewer()->user_id ),
-			static fn ( $result ): bool => $result->score >= $min_score
-		);
-		$ids       = array_map( static fn ( $result ): int => $result->question_id, array_values( $results ) );
-		if ( array() === $ids ) {
+		$count    = Number::clamp( $attributes['count'] ?? null, Query_Resolver::RELATED, 1 );
+		if ( null !== $question && Post::QUESTION === $question->base_type() ) {
+			$ids = Query_Resolver::related( $question, $count );
+		} elseif ( null === $question && wp_is_rest_endpoint() ) {
+			$ids = array_map(
+				static fn ( Post $post ): int => $post->id,
+				Services::question_query()->find(
+					array(
+						'source'   => 'recent',
+						'page'     => 1,
+						'per_page' => $count,
+					)
+				)['posts']
+			);
+		} else {
 			return '';
 		}
 
 		$posts = Services::posts()->find_many( $ids );
-		$items = '';
-		foreach ( $ids as $id ) {
-			if ( isset( $posts[ $id ] ) ) {
-				$items .= sprintf( '<li><a class="wp-block-latest-posts__post-title" href="%s">%s</a></li>', esc_url( URLs::question( $posts[ $id ] ) ), esc_html( Services::content_renderer()->text( (string) $posts[ $id ]->title ) ) );
-			}
+		$ids   = array_values( array_filter( $ids, static fn ( int $id ): bool => isset( $posts[ $id ] ) ) );
+		if ( array() === $ids ) {
+			$heading = Render::heading( $attributes, __( 'No related questions found', 'easyq' ) );
+
+			return '' === $heading ? '' : sprintf( '<section %s>%s</section>', get_block_wrapper_attributes(), $heading );
 		}
 
-		return sprintf( '<section %s>%s<ul class="wp-block-latest-posts wp-block-latest-posts__list">%s</ul></section>', get_block_wrapper_attributes(), Render::heading( $attributes, __( 'Related questions', 'easyq' ) ), $items );
+		$author  = ! empty( $attributes['displayAuthor'] );
+		$date    = ! empty( $attributes['displayPostDate'] );
+		$excerpt = ! empty( $attributes['displayPostContent'] );
+		$length  = Number::clamp( $attributes['excerptLength'] ?? null, 55, 10, 100 );
+		$items   = '';
+		foreach ( $ids as $id ) {
+			$post   = $posts[ $id ];
+			$title  = esc_html( Services::content_renderer()->text( (string) $post->title ) );
+			$items .= sprintf( '<li><a class="wp-block-latest-posts__post-title" href="%s">%s</a>', esc_url( URLs::question( $post ) ), $title );
+			if ( $author ) {
+				/* translators: byline. %s: author. */
+				$items .= sprintf( '<div class="wp-block-latest-posts__post-author">%s</div>', esc_html( sprintf( __( 'by %s', 'easyq' ), Render::author_name( $post ) ) ) );
+			}
+			if ( $date ) {
+				$items .= sprintf(
+					'<time datetime="%s" class="wp-block-latest-posts__post-date">%s</time>',
+					esc_attr( (string) wp_date( 'c', (int) strtotime( $post->created . ' UTC' ) ) ),
+					esc_html( Render::date( $post->created, 'absolute' ) )
+				);
+			}
+			$text = $excerpt ? trim( Services::content_renderer()->text( $post->text() ) ) : '';
+			if ( '' !== $text ) {
+				$short = wp_trim_words( $text, $length, '' );
+				// Cut is what has more words; `wp_trim_words()` also tidies the white space.
+				$more = wp_trim_words( $text, PHP_INT_MAX - 1, '' ) === $short ? '' : sprintf(
+					/* translators: 1: URL of a question, 2: question title, hidden accessibility text. */
+					__( '… <a class="wp-block-latest-posts__read-more" href="%1$s">Read more<span class="screen-reader-text">: %2$s</span></a>', 'easyq' ),
+					esc_url( URLs::question( $post ) ),
+					$title
+				);
+				$items .= sprintf( '<div class="wp-block-latest-posts__post-excerpt">%s%s</div>', esc_html( $short ), wp_kses_post( $more ) );
+			}
+			$items .= '</li>';
+		}
+
+		return sprintf(
+			'<section %s>%s<ul class="wp-block-latest-posts wp-block-latest-posts__list%s%s">%s</ul></section>',
+			get_block_wrapper_attributes(),
+			Render::heading( $attributes, __( 'Related questions', 'easyq' ) ),
+			$date ? ' has-dates' : '',
+			$author ? ' has-author' : '',
+			$items
+		);
 	}
 
 	/**

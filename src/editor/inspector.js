@@ -90,6 +90,10 @@ const LABELS = {
 	showAll: __( 'Show "All categories"', 'easyq' ),
 	favorites: __( 'Only favorites of the visitor', 'easyq' ),
 	numberOfTags: __( 'Number of tags', 'easyq' ),
+	displayPostContent: __( 'Display excerpt', 'easyq' ),
+	excerptLength: __( 'Max number of words', 'easyq' ),
+	displayAuthor: __( 'Display author name', 'easyq' ),
+	displayPostDate: __( 'Display post date', 'easyq' ),
 	showTagCounts: __( 'Show tag counts', 'easyq' ),
 	smallestFontSize: __( 'Smallest size', 'easyq' ),
 	largestFontSize: __( 'Largest size', 'easyq' ),
@@ -224,6 +228,7 @@ const SHOWN_IF = {
 	displayAsDropdown: ( attributes ) => ! attributes.favorites,
 	buttonUseIcon: ( attributes ) => attributes.buttonPosition !== 'no-button',
 	showOnlyTopLevel: ( attributes ) => ! attributes.favorites,
+	excerptLength: ( attributes ) => !! attributes.displayPostContent,
 	showAll: ( attributes ) =>
 		! attributes.favorites && ! attributes.displayAsDropdown,
 	// The label of the categories belongs to their dropdown, as in core's Categories block.

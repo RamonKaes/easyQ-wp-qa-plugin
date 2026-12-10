@@ -27,6 +27,24 @@
 			"default": 2,
 			"minimum": 1,
 			"maximum": 6
+		},
+		"displayPostContent": {
+			"type": "boolean",
+			"default": false
+		},
+		"excerptLength": {
+			"type": "number",
+			"default": 55,
+			"minimum": 10,
+			"maximum": 100
+		},
+		"displayAuthor": {
+			"type": "boolean",
+			"default": false
+		},
+		"displayPostDate": {
+			"type": "boolean",
+			"default": false
 		}
 	},
 	"usesContext": [
