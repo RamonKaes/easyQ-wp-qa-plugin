@@ -217,9 +217,12 @@ final class Q2A_Guide_Test extends Test_Case {
 
 	public function test_the_dashboard_tells_those_who_switch_where_things_are(): void {
 		wp_set_current_user( $this->administrator() );
+		// The title of the screen, which the test took from whatever ran before it (F-409).
+		$GLOBALS['title'] = 'Q&A Dashboard'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- As wp-admin/admin.php sets it.
 		ob_start();
 		( new Dashboard_Screen() )->render();
 		$html = (string) ob_get_clean();
+		unset( $GLOBALS['title'] );
 
 		$this->assertStringContainsString( '<h2>Coming from Question2Answer</h2>', $html );
 		$this->assertStringContainsString( 'separate add-on plugin', $html );
