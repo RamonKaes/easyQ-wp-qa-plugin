@@ -140,9 +140,16 @@ test.describe( 'Question page in place', () => {
 		// as core asks (F-230); read from the store itself, so a new action is checked too
 		// (F-278). Core marks a wrapped action with `sync` and hands any other the event late,
 		// warning for currentTarget, preventDefault() and stop*Propagation() only
-		// (wrapEventAsync() of the interactivity module). Two actions read only event.target,
-		// so they stay asynchronous, as core prefers; every other action must be wrapped.
-		const unwrapped = [ 'toggleComment', 'suggestTags' ];
+		// (wrapEventAsync() of the interactivity module). Three actions read only event.target
+		// and one reads no event, so they stay asynchronous, as core prefers; every other
+		// action must be wrapped. The two of the ask form (F-388) are clicked through in
+		// frontend.spec.js, which listens for the same warning (F-410).
+		const unwrapped = [
+			'toggleComment',
+			'suggestTags',
+			'checkTitle',
+			'addExampleTag',
+		];
 		const actions = await page.evaluate( async () => {
 			const interactivity = await import( '@wordpress/interactivity' );
 			if ( ! interactivity.withSyncEvent ) {

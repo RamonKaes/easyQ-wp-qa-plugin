@@ -20,6 +20,13 @@ test.describe( 'Q&A frontend', () => {
 		requestUtils,
 	} ) => {
 		// F-388: the route existed and no page called it.
+		// The two actions of this form are not wrapped in withSyncEvent(): core must not warn (F-410).
+		const warnings = [];
+		page.on( 'console', ( message ) => {
+			if ( message.text().includes( 'withSyncEvent' ) ) {
+				warnings.push( message.text() );
+			}
+		} );
 		const word = `quokka${ Date.now() }`;
 		await requestUtils.rest( {
 			method: 'POST',
@@ -69,6 +76,7 @@ test.describe( 'Q&A frontend', () => {
 			const tags = page.getByRole( 'combobox', { name: 'Tags' } );
 			await expect( tags ).toHaveValue( `${ word }-care` );
 			await expect( tags ).toBeFocused();
+			expect( warnings ).toEqual( [] );
 
 			const results = await new AxeBuilder( { page } )
 				.include( '.wp-block-easyq-ask-form' )
