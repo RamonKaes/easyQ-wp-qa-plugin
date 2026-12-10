@@ -15,6 +15,7 @@ use EasyQ\Frontend\Flash;
 use EasyQ\Frontend\Route;
 use EasyQ\Frontend\Routes;
 use EasyQ\Frontend\URLs;
+use EasyQ\Posts\Content_Renderer;
 use EasyQ\Posts\Post;
 use EasyQ\Posts\Tags;
 use EasyQ\Search\Search;
@@ -628,7 +629,7 @@ final class Widgets {
 					esc_url( URLs::question( $post ) ),
 					$title
 				);
-				$items .= sprintf( '<div class="wp-block-latest-posts__post-excerpt">%s%s</div>', esc_html( $short ), wp_kses_post( $more ) );
+				$items .= sprintf( '<div class="wp-block-latest-posts__post-excerpt">%s%s</div>', esc_html( $short ), Content_Renderer::kses_post( $more ) );
 			}
 			$items .= '</li>';
 		}

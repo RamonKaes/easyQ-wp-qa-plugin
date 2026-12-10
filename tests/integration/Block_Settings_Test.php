@@ -521,6 +521,14 @@ final class Block_Settings_Test extends Test_Case {
 		// A number of words outside the range of block.json gives the default, as core treats an invalid attribute.
 		$this->assertSame( 0, substr_count( $related( '{"displayPostContent":true,"excerptLength":1}' ), 'read-more' ) );
 
+		// A translation of the "Read more" sentence cannot bring a directive into the page.
+		$translated = static fn ( string $text ): string => str_replace( '<a class=', '<a data-wp-on--click="actions.vote" class=', $text );
+		add_filter( 'gettext_easyq', $translated );
+		$read_more  = $related( '{"displayPostContent":true,"excerptLength":10}' );
+		remove_filter( 'gettext_easyq', $translated );
+		$this->assertStringContainsString( 'wp-block-latest-posts__read-more', $read_more );
+		$this->assertStringNotContainsString( 'data-wp-on--click', $read_more );
+
 		// Nothing related: the heading says so, as `no_related_qs_title` of Question2Answer; without a heading nothing shows.
 		$alone = $this->ask( $author, 'Entirely different matter', 'x', array( 'other' ) );
 		Block_Context::router()->set_current( new Route( 'question', $alone ) );
