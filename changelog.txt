@@ -1,5 +1,16 @@
 == Changelog ==
 
+= 1.0.2 =
+* New block Q&A Tag Cloud, built as the Tag Cloud block of WordPress: its settings, its styles "Default" and "Outline" and its style sheet. The tags block is the plain list again; the two can be transformed into each other.
+* The search field and the ask box are built as the Search block of WordPress: width, icon button, a button that opens the field, and colors, typography and border on the field and the button.
+* The categories block is built as the Categories block of WordPress: one list with the classes of core (no `nav` around it), the current category marked, "only top level", "All categories", the label of the dropdown (shown by default) and the description as title of the link.
+* The related questions can show author, date and excerpt, as the Latest Posts block of WordPress, say when nothing is related, and can be chosen as the questions of the question list.
+* Recent activity, recent answers, recent comments and the start list can be opened for a category (`activity/{category}`, `answers/…`, `comments/…`, `qa/…`), as in Question2Answer; the categories block keeps the list of the page.
+* Blocks without a counterpart in WordPress offer alignment, background image, minimum height and shadow.
+* The ask box hands the category of the page to the ask form; the statistics leave the comments out while comments are off.
+* For developers: the filter `easyq_routes` adds Q&A pages, `easyq_profile_fields` and `easyq_profile_errors` change and check the profile a user saves.
+* Fixed: a count taken while a post was added could stay off by one until the next post.
+
 = 1.0.1 =
 * Tested up to WordPress 7.2: the blocks offer the design tools WordPress 7.2 gives its own blocks, and long words wrap on small screens again.
 * Faster on large sites: the lists of questions, the activity lists, the users list, the moderation list, the sitemaps, the dashboard and the REST API read through indexes and kept counts. The update adds an index to the table of the posts (database schema 4).

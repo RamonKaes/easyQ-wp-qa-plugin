@@ -1,6 +1,6 @@
 {
 	"name": "easyq",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"private": true,
 	"description": "Question and answer platform for WordPress, based on Question2Answer.",
 	"author": "Ramon Kaes",

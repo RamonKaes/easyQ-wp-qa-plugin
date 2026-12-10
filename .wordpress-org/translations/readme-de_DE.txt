@@ -8,7 +8,7 @@ Tags: questions, answers, q&a, community, forum
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,7 +103,7 @@ Im Admin-Menü unter easyQ → Kategorien, sobald die Website Kategorien verwend
 
 = Löscht easyQ meine Daten, wenn ich das Plugin lösche? =
 
-Nur wenn du es willst: Mit „Alle Q&A-Daten löschen, wenn das Plugin gelöscht wird“ unter easyQ → Einstellungen → Allgemein entfernt das Löschen des Plugins die Fragen, Antworten, Kommentare, Stimmen, Einstellungen und Benutzerdaten von easyQ. Ohne diese Option bleiben sie in der Datenbank. In einem Netzwerk entscheidet jede Website über ihre eigenen Daten; in einem großen Netzwerk entfernst du die Daten zuerst unter Netzwerkverwaltung → Plugins → Q&A-Daten entfernen, fünf Websites auf einmal, und deaktivierst und löschst danach das Plugin.
+Nur wenn du es willst: Mit „Alle Q&A-Daten löschen, wenn das Plugin gelöscht wird“ unter easyQ → Einstellungen → Allgemein entfernt das Löschen des Plugins die Fragen, Antworten, Kommentare, Stimmen, Einstellungen und Benutzerdaten von easyQ. Hochgeladene Profilbilder bleiben in der Mediathek. Ohne diese Option bleiben alle Daten erhalten. In einem Netzwerk entscheidet jede Website über ihre eigenen Daten; in einem großen Netzwerk entfernst du die Daten zuerst unter Netzwerkverwaltung → Plugins → Q&A-Daten entfernen, fünf Websites auf einmal, und deaktivierst und löschst danach das Plugin.
 
 = Gibt es easyQ in meiner Sprache? =
 
@@ -130,13 +130,13 @@ WordPress 6.7 oder neuer, PHP 8.2 oder neuer, sprechende Permalinks (Einstellung
 
 == Änderungsprotokoll ==
 
-= 1.0.1 =
-* Bereit für WordPress 7.2.
-* Schneller auf großen Websites; legt einen Datenbank-Index an.
-* Grenzen halten bei gleichzeitigen Anfragen.
+= 1.0.2 =
+* Blöcke folgen den Blöcken von Core; neuer Block Schlagwörter-Wolke.
+* Listen in einer Kategorie; verwandte Fragen mit Details.
+* Hooks für Seiten und Profilfelder.
 * Alle Änderungen (englisch): changelog.txt
 
 == Upgrade-Hinweis ==
 
-= 1.0.1 =
-Bereit für WordPress 7.2 und schneller auf großen Websites. Legt einen Datenbank-Index an.
+= 1.0.2 =
+Die Blöcke folgen den Blöcken von Core genauer. Die Kategorienliste ist eine Liste (ul), kein nav.
