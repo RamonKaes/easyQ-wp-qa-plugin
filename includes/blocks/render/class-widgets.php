@@ -84,6 +84,21 @@ final class Widgets {
 		$show = isset( $_GET['show'] ) && is_string( $_GET['show'] ) ? sanitize_key( $_GET['show'] ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
+		// A list in a category, with the titles of Question2Answer (`recent_activity_in_x` and its like).
+		$category = $route->category();
+		if ( null !== $category && isset( Routes::IN_CATEGORY[ $route->name ] ) ) {
+			return match ( $route->name ) {
+				/* translators: %s: category. */
+				'activity' => sprintf( __( 'Recent activity in %s', 'easyq' ), $category->title ),
+				/* translators: %s: category. */
+				'answers'  => sprintf( __( 'Recently answered questions in %s', 'easyq' ), $category->title ),
+				/* translators: %s: category. */
+				'comments' => sprintf( __( 'Recently commented questions in %s', 'easyq' ), $category->title ),
+				/* translators: %s: category. */
+				default    => sprintf( __( 'Recent questions and answers in %s', 'easyq' ), $category->title ),
+			};
+		}
+
 		return match ( $route->name ) {
 			'home'       => __( 'Recent questions and answers', 'easyq' ),
 			'questions'  => self::sort_titles()[ $sort ] ?? __( 'Recent questions', 'easyq' ),
@@ -345,11 +360,12 @@ final class Widgets {
 		$all = '';
 		if ( $options['all'] ) {
 			// "All categories" of Question2Answer (`qa_category_navigation_sub()`), in the markup of `show_option_all` of `wp_list_categories()`.
-			$current = null === Block_Context::router()->current()?->category() && 'questions' === Block_Context::router()->current()?->name;
+			$route   = Block_Context::router()->current();
+			$current = null !== $route && null === $route->category() && ( 'questions' === $route->name || isset( Routes::IN_CATEGORY[ $route->name ] ) );
 			$all     = sprintf(
 				'<li class="cat-item-all%s"><a href="%s"%s>%s</a></li>',
 				$current ? ' current-cat' : '',
-				esc_url( Routes::url( 'questions' ) ),
+				esc_url( self::category_link( null ) ),
 				$current ? ' aria-current="page"' : '',
 				esc_html__( 'All categories', 'easyq' )
 			);
@@ -420,7 +436,7 @@ final class Widgets {
 		}
 
 		return sprintf(
-			'<form method="get" action="%s" %s><label class="wp-block-categories__label%s" for="%s">%s</label><input type="hidden" name="%s" value="category" /><select id="%s" name="%s" required><option value="">%s</option>%s</select> <button type="submit" class="wp-element-button">%s</button></form>',
+			'<form method="get" action="%s" %s><label class="wp-block-categories__label%s" for="%s">%s</label><input type="hidden" name="%s" value="%s" /><select id="%s" name="%s" required><option value="">%s</option>%s</select> <button type="submit" class="wp-element-button">%s</button></form>',
 			esc_url( home_url( '/' ) ),
 			get_block_wrapper_attributes( array( 'class' => 'wp-block-categories wp-block-categories-dropdown' ) ),
 			// The label of core's block: its own text, shown or kept for screen readers.
@@ -428,6 +444,8 @@ final class Widgets {
 			esc_attr( $id ),
 			esc_html( $options['label'] ),
 			esc_attr( Routes::ROUTE_VAR ),
+			// The list of the page stays, as in the links of the list.
+			esc_attr( isset( Routes::IN_CATEGORY[ (string) Block_Context::router()->current()?->name ] ) ? (string) Block_Context::router()->current()?->name : 'category' ),
 			esc_attr( $id ),
 			esc_attr( Routes::ARG_VAR ),
 			esc_html__( 'Select category', 'easyq' ),
@@ -827,6 +845,31 @@ final class Widgets {
 	}
 
 	/**
+	 * Returns the address of a category that keeps the list of the page, as the category
+	 * navigation of Question2Answer does (`qa_category_navigation()` with the path prefix and
+	 * the parameters of the page, `qa-include/app/q-list.php`): recent activity stays recent
+	 * activity, the questions keep their sort order.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @param Category|null $category Category, or null for all categories.
+	 * @return string
+	 */
+	private static function category_link( ?Category $category ): string {
+		$route = Block_Context::router()->current();
+		$path  = null === $category ? null : implode( '/', $category->path_slugs() );
+		if ( null !== $route && isset( Routes::IN_CATEGORY[ $route->name ] ) ) {
+			return Routes::url( $route->name, $path );
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading the sort order of the page.
+		$sort  = isset( $_GET['sort'] ) && is_string( $_GET['sort'] ) ? sanitize_key( wp_unslash( $_GET['sort'] ) ) : '';
+		$query = in_array( $route?->name, array( 'questions', 'category' ), true ) && 'recent' !== $sort && in_array( $sort, Query_Resolver::SORTS, true ) ? array( 'sort' => $sort ) : array();
+
+		return null === $path ? Routes::url( 'questions', null, null, $query ) : Routes::url( 'category', $path, null, $query );
+	}
+
+	/**
 	 * Renders categories as the list items of `wp_list_categories()` (`Walker_Category` in
 	 * wp-includes/class-walker-category.php): `cat-item` with the ID, the current category
 	 * and its ancestors marked, the number of questions after the link, the children in
@@ -882,7 +925,7 @@ final class Widgets {
 				'<li class="%s"><a%s href="%s"%s>%s</a>%s%s',
 				esc_attr( implode( ' ', $classes ) ),
 				$current?->id === $category->id ? ' aria-current="page"' : '',
-				esc_url( URLs::category( $category ) ),
+				esc_url( self::category_link( $category ) ),
 				'' === $title ? '' : sprintf( ' title="%s"', esc_attr( $title ) ),
 				esc_html( $category->title ),
 				$favorite ? sprintf( ' <span class="screen-reader-text">%s</span>', esc_html__( '(favorite)', 'easyq' ) ) : '',

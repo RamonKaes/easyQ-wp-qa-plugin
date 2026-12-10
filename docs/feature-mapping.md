@@ -162,11 +162,12 @@ is only available in block themes.
 | Q2A route | Target | Block template |
 | --- | --- | --- |
 | `/` (home) | **P** | `easyq-home`: the recent questions and answers, one item per question, newest event first, `page_size_home` items without further pages, with the ask box and the feed of questions and answers, as `qa-include/pages/default.php` |
-| `activity/` | **P** | `easyq-activity` |
+| `activity/`, `activity/{category}` | **P** | `easyq-activity`; with the path of a category the list is narrowed to it and titled "Recent activity in …", as `qa-include/pages/activity.php` |
 | `questions/` (sort: newest, hot, votes, answers, views) | **P** | `easyq-questions`: sort links, titles of the sort orders, `page_size_qs` per page; the feed of the recent or hot questions, as `qa-include/pages/questions.php` |
 | `hot/` | **P** | `easyq-hot` |
 | `unanswered/` (no answer, no selected answer, no upvotes) | **P** | `easyq-unanswered` |
-| `answers/`, `comments/` | **P** | `easyq-answers`, `easyq-comments` |
+| `answers/`, `comments/`, each with `/{category}` | **P** | `easyq-answers`, `easyq-comments`; in a category as `qa-include/pages/answers.php` and `comments.php` |
+| `qa/{category}` (home in a category) | **P** | `easyq-home` for the recent questions and answers of a category, as `qa-include/pages/default.php`. `easyq/categories` keeps the list of the page in its links, as `qa_category_navigation()` with the path prefix of the page; on the question lists it keeps the sort order |
 | `{id}/{slug}` (question) | **P** | `easyq-question` |
 | `ask` | **P** | `easyq-ask` |
 | `categories/…` | **P** | `easyq-categories`, `easyq-category` |

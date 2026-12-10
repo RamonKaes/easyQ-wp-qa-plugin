@@ -78,6 +78,23 @@ final class Routes {
 	);
 
 	/**
+	 * Lists that take the path of a category, and their path below the base slug: as in
+	 * Question2Answer, whose pages `activity`, `answers`, `comments` and `qa` read the category
+	 * from the rest of the path (`qa-include/pages/activity.php`, `default.php`). The questions
+	 * of a category are the route `category`.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @var array<string, string>
+	 */
+	public const IN_CATEGORY = array(
+		'home'     => 'qa',
+		'activity' => 'activity',
+		'answers'  => 'answers',
+		'comments' => 'comments',
+	);
+
+	/**
 	 * Sections of user profiles.
 	 *
 	 * @since 1.0.0
@@ -119,6 +136,8 @@ final class Routes {
 			"^{$base}/({$simple})/?$"                => "index.php?{$route}=\$matches[1]",
 			"^{$base}/tag/([^/]+)/?$"                => "index.php?{$route}=tag&{$arg}=\$matches[1]",
 			"^{$base}/categories/(.+?)/?$"           => "index.php?{$route}=category&{$arg}=\$matches[1]",
+			"^{$base}/qa/(.+?)/?$"                   => "index.php?{$route}=home&{$arg}=\$matches[1]",
+			"^{$base}/(activity|answers|comments)/(.+?)/?$" => "index.php?{$route}=\$matches[1]&{$arg}=\$matches[2]",
 			"^{$base}/user/([^/]+)/(" . implode( '|', self::USER_SECTIONS ) . ')/?$' => "index.php?{$route}=user&{$arg}=\$matches[1]&" . self::SECTION_VAR . '=$matches[2]',
 			"^{$base}/user/([^/]+)/?$"               => "index.php?{$route}=user&{$arg}=\$matches[1]",
 			"^{$base}/message/([^/]+)/?$"            => "index.php?{$route}=message&{$arg}=\$matches[1]",
@@ -145,7 +164,7 @@ final class Routes {
 	 * @since 1.0.0
 	 *
 	 * @param string               $route   Route name, e.g. `home`, `question` or `tag`.
-	 * @param string|int|null      $arg     Route argument.
+	 * @param string|int|null      $arg     Route argument; for a list of `IN_CATEGORY` the path of a category.
 	 * @param string|null          $section Second argument, e.g. a profile section.
 	 * @param array<string, mixed> $query   Further query parameters.
 	 * @return string
@@ -176,6 +195,10 @@ final class Routes {
 			'feed'     => 'feed/' . rawurlencode( (string) $arg ) . ( null === $section ? '' : '/' . implode( '/', array_map( 'rawurlencode', explode( '/', $section ) ) ) ),
 			default    => self::SIMPLE[ $route ] ?? '',
 		};
+		// The path of a category behind a list, as `activity/{category}` of Question2Answer.
+		if ( isset( self::IN_CATEGORY[ $route ] ) && null !== $arg && '' !== (string) $arg ) {
+			$path = self::IN_CATEGORY[ $route ] . '/' . implode( '/', array_map( 'rawurlencode', explode( '/', (string) $arg ) ) );
+		}
 
 		$url = home_url( user_trailingslashit( self::base() . ( '' === $path ? '' : '/' . $path ) ) );
 

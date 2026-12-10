@@ -160,6 +160,92 @@ final class Routing_Test extends Test_Case {
 		$this->assertSame( 'home', Block_Context::router()->resolve( 'home', null, null )->name );
 	}
 
+	/**
+	 * The lists of activity, answers and comments and the start list take the path of a
+	 * category, as the pages of Question2Answer read it from the rest of their path, and the
+	 * categories keep the list of the page (F-395).
+	 */
+	public function test_lists_take_the_path_of_a_category_and_the_categories_keep_the_list(): void {
+		$cooking = (int) Services::categories()->create( null, 'Cooking' );
+		$pasta   = (int) Services::categories()->create( $cooking, 'Pasta' );
+		$garden  = (int) Services::categories()->create( null, 'Garden' );
+		Services::reset();
+		$author  = $this->user();
+		$boiled  = $this->ask( $author, 'How long to boil it', 'x', array(), $pasta );
+		$planted = $this->ask( $author, 'When to plant beans', 'x', array(), $garden );
+		$this->answer( $this->user(), $boiled, 'Ten minutes are enough.' );
+		$this->answer( $this->user(), $planted, 'In late spring.' );
+		$this->comment( $this->user(), $boiled, $boiled, 'With salt.' );
+		$this->comment( $this->user(), $planted, $planted, 'After the frost.' );
+		$list = '<!-- wp:easyq/question-query {"query":{"inherit":true}} --><!-- wp:easyq/question-template --><!-- wp:easyq/post-title /--><!-- /wp:easyq/question-template --><!-- /wp:easyq/question-query -->';
+
+		$this->assertSame( home_url( '/questions/activity/cooking/pasta/' ), Routes::url( 'activity', 'cooking/pasta' ) );
+		$this->assertSame( home_url( '/questions/qa/cooking/' ), Routes::url( 'home', 'cooking' ) );
+		$this->assertSame( home_url( '/questions/' ), Routes::url( 'home' ) );
+		// Other routes take no category behind their path.
+		$this->assertSame( Routes::url( 'hot' ), Routes::url( 'hot', 'cooking' ) );
+
+		$titles = array(
+			'home'     => 'Recent questions and answers in Cooking',
+			'activity' => 'Recent activity in Cooking',
+			'answers'  => 'Recently answered questions in Cooking',
+			'comments' => 'Recently commented questions in Cooking',
+		);
+		$this->assertSame( array_keys( Routes::IN_CATEGORY ), array_keys( $titles ) );
+		foreach ( $titles as $name => $title ) {
+			foreach ( array( '/%postname%/', '' ) as $structure ) {
+				$this->set_permalink_structure( $structure );
+				$this->go_to( Routes::url( $name, 'cooking' ) );
+				$route = \EasyQ\Blocks\Block_Context::router()->current();
+				$this->assertSame( $name, $route?->name, "$name $structure" );
+				$this->assertSame( $cooking, $route?->category()?->id, "$name $structure" );
+				$this->assertSame( 'easyq-' . $name, $route?->template_slug() );
+				$this->assertFalse( is_404() );
+			}
+			$this->set_permalink_structure( '/%postname%/' );
+			$this->assertSame( $title, \EasyQ\Blocks\Render\Widgets::title_of_page() );
+
+			// The list holds what the category and those below it hold.
+			$html = do_blocks( $list );
+			$this->assertStringContainsString( 'How long to boil it', $html, $name );
+			$this->assertStringNotContainsString( 'When to plant beans', $html, $name );
+
+			// The categories keep the list; "All categories" leads back to it.
+			$categories = do_blocks( '<!-- wp:easyq/categories {"showAll":true} /-->' );
+			$this->assertStringContainsString( 'href="' . esc_url( Routes::url( $name, 'cooking/pasta' ) ) . '"', $categories, $name );
+			$this->assertStringContainsString( '<li class="cat-item-all"><a href="' . esc_url( Routes::url( $name ) ) . '"', $categories, $name );
+			$this->assertMatchesRegularExpression( '~<li class="cat-item cat-item-' . $cooking . ' current-cat"><a aria-current="page"~', $categories, $name );
+			$dropdown = do_blocks( '<!-- wp:easyq/categories {"displayAsDropdown":true} /-->' );
+			$this->assertStringContainsString( '<input type="hidden" name="easyq_route" value="' . $name . '" />', $dropdown );
+
+			// The feed of the list in the category.
+			$this->assertSame( array( 'home' === $name ? 'qa' : $name, 'cooking' ), \EasyQ\Feeds\Feeds::for_route( $route ) );
+
+			// Without a category the list is whole and "All categories" is the current entry.
+			$this->go_to( Routes::url( $name ) );
+			$this->assertNull( \EasyQ\Blocks\Block_Context::router()->current()?->category() );
+			$this->assertStringContainsString( 'When to plant beans', do_blocks( $list ), $name );
+			$this->assertStringContainsString( '<li class="cat-item-all current-cat">', do_blocks( '<!-- wp:easyq/categories {"showAll":true} /-->' ), $name );
+
+			// A category that does not exist is not found.
+			$this->go_to( Routes::url( $name, 'no-such-category' ) );
+			$this->assertSame( 'not_found', \EasyQ\Blocks\Block_Context::router()->current()?->name, $name );
+		}
+
+		// The questions keep their sort order; elsewhere the categories open their questions.
+		$_GET['sort'] = 'votes';
+		\EasyQ\Blocks\Block_Context::router()->set_current( new \EasyQ\Frontend\Route( 'questions' ) );
+		$sorted = do_blocks( '<!-- wp:easyq/categories {"showAll":true} /-->' );
+		$this->assertStringContainsString( 'href="' . esc_url( Routes::url( 'category', 'cooking', null, array( 'sort' => 'votes' ) ) ) . '"', $sorted );
+		$this->assertStringContainsString( 'href="' . esc_url( Routes::url( 'questions', null, null, array( 'sort' => 'votes' ) ) ) . '"', $sorted );
+		\EasyQ\Blocks\Block_Context::router()->set_current( new \EasyQ\Frontend\Route( 'tags' ) );
+		$this->assertStringContainsString( 'href="' . esc_url( URLs::category( Services::categories()->find( $cooking ) ) ) . '"', do_blocks( '<!-- wp:easyq/categories /-->' ) );
+		$_GET['sort'] = 'bogus';
+		\EasyQ\Blocks\Block_Context::router()->set_current( new \EasyQ\Frontend\Route( 'questions' ) );
+		$this->assertStringNotContainsString( 'bogus', do_blocks( '<!-- wp:easyq/categories /-->' ) );
+		unset( $_GET['sort'] );
+	}
+
 	public function test_unknown_addresses_below_the_base_are_not_found(): void {
 		$this->go_to( home_url( '/questions/999999/missing/' ) );
 

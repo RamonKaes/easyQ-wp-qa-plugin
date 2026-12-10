@@ -10,6 +10,7 @@ namespace EasyQ\Blocks\Render;
 
 use EasyQ\Blocks\Block_Context;
 use EasyQ\Blocks\Lists;
+use EasyQ\Frontend\Routes;
 use EasyQ\Posts\Activity_Item;
 use EasyQ\Posts\Activity_Query;
 use EasyQ\Posts\Post;
@@ -195,15 +196,18 @@ final class Query_Resolver {
 			$q    = isset( $_GET['q'] ) && is_string( $_GET['q'] ) ? Text::plain_text( wp_strip_all_tags( wp_unslash( $_GET['q'] ), true ) ) : '';
 			// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
+			// The lists of `Routes::IN_CATEGORY` are narrowed to the category of their path.
+			$in = isset( Routes::IN_CATEGORY[ $route->name ] ) && null !== $route->category() ? array( 'category_id' => $route->category()->id ) : array();
+
 			return match ( $route->name ) {
 				// Recent questions and answers, as the Question2Answer start page shows them.
-				'home'       => array( 'source' => 'recent_qa' ),
+				'home'       => array( 'source' => 'recent_qa' ) + $in,
 				'updates'    => array( 'source' => 'updates' ),
 				'hot'        => array( 'source' => 'hot' ),
 				'unanswered' => array( 'source' => in_array( $by, self::UNANSWERED, true ) ? $by : 'unanswered' ),
-				'activity'   => array( 'source' => 'activity' ),
-				'answers'    => array( 'source' => 'recent_answers' ),
-				'comments'   => array( 'source' => 'recent_comments' ),
+				'activity'   => array( 'source' => 'activity' ) + $in,
+				'answers'    => array( 'source' => 'recent_answers' ) + $in,
+				'comments'   => array( 'source' => 'recent_comments' ) + $in,
 				'user'       => array(
 					'source'  => match ( $route->section ) {
 						'questions' => 'recent',

@@ -203,6 +203,13 @@ final class Feeds {
 	public static function for_route( Route $route, string $query = '', string $sort = '' ): ?array {
 		$category = $route->category();
 
+		// A list in a category has the feed of that list in the category.
+		if ( null !== $category && isset( Routes::IN_CATEGORY[ $route->name ] ) ) {
+			$type = 'home' === $route->name ? 'qa' : $route->name;
+
+			return self::enabled( $type, true ) ? array( $type, implode( '/', $category->path_slugs() ) ) : null;
+		}
+
 		$feed = match ( $route->name ) {
 			'home'       => array( 'qa', null ),
 			// Like Question2Answer, only the recent and the hot questions have a feed.
@@ -528,11 +535,14 @@ final class Feeds {
 			return URLs::category( $category );
 		}
 
+		$path = null === $category ? null : implode( '/', $category->path_slugs() );
+
 		return match ( $type ) {
-			'hot', 'unanswered', 'answers', 'comments', 'activity', 'questions' => Routes::url( $type ),
+			'answers', 'comments', 'activity' => Routes::url( $type, $path ),
+			'hot', 'unanswered', 'questions' => Routes::url( $type ),
 			'tag'    => Routes::url( 'tag', $argument ),
 			'search' => Routes::url( 'search', null, null, array( 'q' => $argument ) ),
-			default  => Routes::url( 'home' ),
+			default  => Routes::url( 'home', $path ),
 		};
 	}
 

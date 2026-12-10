@@ -299,11 +299,18 @@ final class Router {
 				// The feed checks its argument itself; see Feeds::channel().
 				return null !== $arg && isset( Feeds::TYPES[ $arg ] ) ? new Route( 'feed', $arg, null === $section || '' === $section ? null : $section ) : Route::not_found();
 
-			case 'home':
-				return new Route( 'home' );
-
 			default:
-				return isset( Routes::SIMPLE[ $name ] ) ? new Route( $name ) : Route::not_found();
+				if ( 'home' !== $name && ! isset( Routes::SIMPLE[ $name ] ) ) {
+					return Route::not_found();
+				}
+				// A list in a category, as Question2Answer reads the category from the rest of the path.
+				if ( null !== $arg && '' !== $arg && isset( Routes::IN_CATEGORY[ $name ] ) ) {
+					$category = Services::categories()->find_by_slugs( array_map( 'sanitize_title', explode( '/', $arg ) ) );
+
+					return null === $category ? Route::not_found() : new Route( $name, $category );
+				}
+
+				return new Route( $name );
 		}
 	}
 
