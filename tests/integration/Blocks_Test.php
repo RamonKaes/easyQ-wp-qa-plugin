@@ -1108,6 +1108,44 @@ final class Blocks_Test extends Test_Case {
 		$this->assertMatchesRegularExpression( '#<p[^>]*>Debian 13</p>#', $extra() );
 	}
 
+	/**
+	 * The best answer is chosen among the answers readers see: a hidden or waiting answer has
+	 * no button for it, as in Question2Answer (`qa-include/pages/question-view.php`,
+	 * `!$answer['hidden'] && !$answer['queued']`), and the server refuses it (F-397).
+	 */
+	public function test_a_hidden_or_waiting_answer_cannot_be_selected_as_best(): void {
+		$asker    = $this->user();
+		$question = $this->ask( $asker );
+		$shown    = $this->answer( $this->user(), $question, 'A shown answer.' );
+		$hidden   = $this->answer( $this->user(), $question, 'A hidden answer.' );
+		$waiting  = $this->answer( $this->user(), $question, 'A waiting answer.', true );
+		$this->assertTrue( Services::post_service()->set_answer_status( \EasyQ\Actor::system(), $hidden, $question, Post::STATUS_HIDDEN ) );
+		// An administrator sees all three answers and may select for the asker.
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		Services::reset();
+		$question = Services::posts()->find( $question->id );
+		$html     = $this->render( '<!-- wp:easyq/question --><!-- wp:easyq/answer-list --><!-- wp:easyq/answer-template --><!-- wp:easyq/post-content /--><!-- wp:easyq/post-actions /--><!-- /wp:easyq/answer-template --><!-- /wp:easyq/answer-list --><!-- /wp:easyq/question -->', new Route( 'question', $question ) );
+
+		foreach ( array( 'A shown answer.', 'A hidden answer.', 'A waiting answer.' ) as $text ) {
+			$this->assertStringContainsString( $text, $html );
+		}
+		$this->assertSame( 1, substr_count( $html, 'Select as best answer' ) );
+		$this->assertMatchesRegularExpression( '~name="answer" value="' . $shown->id . '"~', $html );
+		$this->assertStringNotContainsString( 'name="answer" value="' . $hidden->id . '"', $html );
+		$this->assertStringNotContainsString( 'name="answer" value="' . $waiting->id . '"', $html );
+
+		foreach ( array( $hidden, $waiting ) as $answer ) {
+			$request = new \WP_REST_Request( 'POST', '/easyq/v1/questions/' . $question->id );
+			$request->set_param( 'selected_answer', $answer->id );
+			$this->assertGreaterThanOrEqual( 400, rest_get_server()->dispatch( $request )->get_status() );
+			$this->assertNull( Services::posts()->find( $question->id )?->selected_child_id );
+		}
+		$request = new \WP_REST_Request( 'POST', '/easyq/v1/questions/' . $question->id );
+		$request->set_param( 'selected_answer', $shown->id );
+		$this->assertSame( 200, rest_get_server()->dispatch( $request )->get_status() );
+		$this->assertSame( $shown->id, Services::posts()->find( $question->id )?->selected_child_id );
+	}
+
 	public function test_related_questions(): void {
 		$question = $this->ask( $this->user(), 'Configure the walrus module', 'x', array( 'walrus' ) );
 		$related  = $this->ask( $this->user(), 'Another walrus module question', 'x', array( 'walrus' ) );

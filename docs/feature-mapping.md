@@ -87,7 +87,7 @@ Q2A uses 31 tables. The schema is created with `dbDelta()`, versioned through th
 | `pages` | **–** | Replaced by WP pages and navigation |
 | `widgets` | **–** | Replaced by blocks |
 | `cache` | **WP** Transients / object cache | |
-| Cached counts in `options` (`cache_qcount`, …) | **P** option `easyq_counts` | Invalidated on change and recalculated on the next read instead of incremental updates |
+| Cached counts in `options` (`cache_qcount`, …; all of `cache_*`) | **P** option `easyq_counts` | Invalidated on change and recalculated on the next read instead of incremental updates |
 | – | **N** option `easyq_email_templates` | Edited email templates (section 8); no table of its own |
 
 **Uninstall (N):** `uninstall.php` removes tables, options and meta only if this is
@@ -460,7 +460,7 @@ All options are dropped; the block theme and the Site Editor handle layout.
 | `show_when_created` | **WP** placing the Post Date block |
 | `show_user_titles`, `show_user_points` | **P**; the Post Author block can turn each off |
 | `show_post_update_meta`, `show_compact_numbers` | **P** |
-| `use_microdata` | **P** as JSON-LD `QAPage` |
+| `use_microdata` | **–** as a setting: the structured data is always printed, as JSON-LD `QAPage` instead of microdata, unless an SEO plugin prints its own (filter `easyq_print_seo_meta`) |
 | `minify_html` | **–** (job of caching/optimization plugins) |
 | `sort_answers_by`, `show_selected_first`, `page_size_q_as` | **P** as block defaults |
 | `show_a_form_immediate` | **P**; otherwise an Answer button opens the form, in place with JavaScript, as a link without |
@@ -549,11 +549,24 @@ WordPress's conditional GET (based on its own posts) is turned off for these fee
 | Akismet | **N** optional check, available only when the Akismet plugin is active and configured; off by default |
 | IP retention and anonymization | **N** `ip_retention_days` and `ip_anonymize` (section 11) |
 
+### 5.11a Options without a settings page
+
+Question2Answer keeps these in its options table, on no page of its admin or only on
+Admin → Pages; the guide of the admin (easyQ → Settings → Question2Answer) lists each
+with its reason.
+
+| Option | Target |
+| --- | --- |
+| `nav_ask`, `nav_qa_not_home`, `nav_questions`, `nav_tags`, `nav_unanswered`, `nav_users` | **WP** the Navigation block decides which links show (section 3) |
+| `show_a_c_links` | **–** hidden option of the theme; the post actions block shows the links |
+| `max_copy_user_updates`, `max_store_user_updates` | **–** fixed limits of the updates streams (decision 62) |
+| `form_security_salt` | **WP** nonces |
+
 ### 5.12 Settings → Caching (`admin/caching`), Newsletter (`admin/mailing`)
 
 | Option | Target |
 | --- | --- |
-| `caching_enabled`, `caching_driver`, `caching_q_start`, `caching_q_time`, `caching_catwidget_time` | **WP** object cache / transients, internal, no settings |
+| `caching_enabled`, `caching_driver`, `caching_q_start`, `caching_q_time`, `caching_qlist_time`, `caching_catwidget_time` | **WP** object cache / transients, internal, no settings |
 | `mailing_enabled`, `mailing_from_name`, `mailing_from_email`, `mailing_subject`, `mailing_body`, `mailing_per_minute` | **P** "Newsletter" screen; recipients are only users who opted in (section 11) |
 
 ### 5.13 Points, user titles, user fields, tools
@@ -561,7 +574,7 @@ WordPress's conditional GET (based on its own posts) is turned off for these fee
 | Area | Target |
 | --- | --- |
 | Points: `points_base`, `points_post_q`, `points_post_a`, `points_select_a`, `points_a_selected`, `points_vote_up_q`, `points_vote_down_q`, `points_vote_up_a`, `points_vote_down_a`, `points_per_q_voted_up/down`, `points_per_a_voted_up/down`, `points_per_c_voted_up/down`, `points_q_voted_max_gain/loss`, `points_a_voted_max_gain/loss`, `points_c_voted_max_gain/loss`, `points_multiple` | **P**; saving recalculates the stored points of all users right away, with one statement per changed part |
-| User titles (points → title) | **P**, part of the points settings (`user_titles`) |
+| User titles (points → title, `points_to_titles`) | **P**, part of the points settings (`user_titles`) |
 | User fields (name, type, visibility, on registration) | **P**; fields appear in the WP profile, the account block and optionally on the registration form |
 | Tools: rebuild search index, recount posts (with hotness), recalculate points, recalculate categories, delete hidden posts | **P** batches through `POST /easyq/v1/tools/{tool}` with a progress bar; on the command line `wp easyq recalc <tool>…` or `--all` (decision 79) |
 | Tools: refill events | **P** `refill_events`, with the updates page that the events are for |

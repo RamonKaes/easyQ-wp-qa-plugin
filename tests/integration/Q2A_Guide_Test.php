@@ -54,6 +54,52 @@ final class Q2A_Guide_Test extends Test_Case {
 		$this->assertSame( array(), array_diff( array_keys( Q2A_Guide::MAP ), array_keys( $snapshot ) ) );
 	}
 
+	/**
+	 * The mapping names every option of Question2Answer, and marks none as ported that the
+	 * guide of the admin lists as dropped (F-396).
+	 */
+	public function test_the_mapping_names_every_option_and_agrees_with_the_guide(): void {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file in a test.
+		$mapping = (string) file_get_contents( dirname( __DIR__, 2 ) . '/docs/feature-mapping.md' );
+		preg_match_all( '/`([a-z0-9_\/*]+)`/', $mapping, $found );
+		$named = array();
+		foreach ( $found[1] as $token ) {
+			// `points_per_q_voted_up/down` names two options.
+			if ( 1 === preg_match( '/^(.*_)([a-z]+)\/([a-z]+)$/', $token, $parts ) ) {
+				$named[ $parts[1] . $parts[2] ] = true;
+				$named[ $parts[1] . $parts[3] ] = true;
+			}
+			$named[ $token ] = true;
+		}
+		$this->assertGreaterThan( 200, count( $named ) );
+
+		$missing = array();
+		foreach ( array_keys( self::snapshot() ) as $option ) {
+			$covered = isset( $named[ $option ] )
+				// The minimum points of a permission: "`*_points`" beside the permission itself.
+				|| ( isset( $named['*_points'] ) && str_ends_with( $option, '_points' ) && isset( $named[ substr( $option, 0, -7 ) ] ) )
+				// The cached counts: "`cache_*`".
+				|| ( isset( $named['cache_*'] ) && str_starts_with( $option, 'cache_' ) );
+			if ( ! $covered ) {
+				$missing[] = $option;
+			}
+		}
+		$this->assertSame( array(), $missing, 'Options the mapping does not name.' );
+
+		$wrong = array();
+		foreach ( Q2A_Guide::MAP as $option => $target ) {
+			if ( 'dropped' !== $target[0] ) {
+				continue;
+			}
+			foreach ( explode( "\n", $mapping ) as $line ) {
+				if ( str_contains( $line, '`' . $option . '`' ) && str_contains( $line, '**P**' ) && ! str_contains( $line, '**–**' ) && ! str_contains( $line, '**X**' ) ) {
+					$wrong[] = $option;
+				}
+			}
+		}
+		$this->assertSame( array(), $wrong, 'Dropped in the guide, ported in the mapping.' );
+	}
+
 	public function test_every_target_of_the_guide_exists_in_easyq(): void {
 		// The choice of search provider appears once a plugin adds another one.
 		add_filter( 'easyq_search_providers', static fn ( array $providers ): array => array_merge( $providers, array( self::provider() ) ) );
