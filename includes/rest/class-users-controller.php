@@ -444,6 +444,48 @@ final class Users_Controller extends Controller {
 			return REST_Errors::permission( 'confirm' );
 		}
 
+		// The profile fields as other plugins leave them, and their refusals, as a `filter` module
+		// checks a profile in Question2Answer (`qa-include/plugins/qa-filter-basic.php`).
+		$fields = array();
+		$sent   = $request->get_param( 'fields' );
+		$sent   = is_array( $sent ) ? $sent : array();
+		foreach ( Services::user_fields()->all() as $field ) {
+			if ( isset( $sent[ $field->name ] ) && is_string( $sent[ $field->name ] ) ) {
+				$fields[ $field->name ] = $sent[ $field->name ];
+			}
+		}
+
+		/**
+		 * Filters the profile fields a user saves, before they are checked and saved.
+		 *
+		 * @since 1.0.2
+		 *
+		 * @param array<string, string> $fields  Values keyed by the name of the field; only the fields sent.
+		 * @param WP_User               $user    User who saves their profile.
+		 * @param WP_REST_Request       $request Request, from the REST API or the account page.
+		 */
+		$filtered = apply_filters( 'easyq_profile_fields', $fields, $user, $request );
+		// Another plugin may hand back anything: only the fields sent, as text, are kept.
+		foreach ( $fields as $name => $value ) {
+			$fields[ $name ] = is_array( $filtered ) && is_string( $filtered[ $name ] ?? null ) ? $filtered[ $name ] : $value;
+		}
+
+		/**
+		 * Filters the errors of the profile a user saves, before anything is saved, as core's
+		 * `user_profile_update_errors`.
+		 *
+		 * @since 1.0.2
+		 *
+		 * @param WP_Error              $errors  Errors; empty unless a callback adds one. The code of an error is the name of its field.
+		 * @param array<string, string> $fields  Values that will be saved, keyed by the name of the field.
+		 * @param WP_User               $user    User who saves their profile.
+		 * @param WP_REST_Request       $request Request, from the REST API or the account page.
+		 */
+		$errors = apply_filters( 'easyq_profile_errors', new WP_Error(), $fields, $user, $request );
+		if ( $errors instanceof WP_Error && $errors->has_errors() ) {
+			return REST_Errors::invalid( $errors );
+		}
+
 		// Refusals come before anything is saved, as core validates before `wp_update_user()`.
 		$subscribe = $request->has_param( 'newsletter' ) && self::bool_param( $request, 'newsletter' ) && '' === Newsletter::state( $user_id );
 		if ( $subscribe ) {
@@ -478,12 +520,9 @@ final class Users_Controller extends Controller {
 			Avatars::remove( $user_id );
 		}
 
-		$values = $request->get_param( 'fields' );
-		if ( is_array( $values ) ) {
-			foreach ( Services::user_fields()->all() as $field ) {
-				if ( isset( $values[ $field->name ] ) && is_string( $values[ $field->name ] ) ) {
-					Services::user_fields()->set_value( $user_id, $field, $values[ $field->name ] );
-				}
+		foreach ( Services::user_fields()->all() as $field ) {
+			if ( isset( $fields[ $field->name ] ) ) {
+				Services::user_fields()->set_value( $user_id, $field, $fields[ $field->name ] );
 			}
 		}
 

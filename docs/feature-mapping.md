@@ -680,12 +680,12 @@ sent for now: setting the password through core's emailed link confirms the addr
 | Overrides (`qa_to_override`) | **WP** filters at the relevant places |
 | Layers (theme extensions) | **WP** block render filters, custom blocks, block hooks |
 | Theme (`qa-theme`) | **WP** block theme |
-| Module `page` | **P** registration API for additional Q&A routes |
+| Module `page` | **P** filter `easyq_routes`: a page with its address below the base slug, its title and its block template |
 | Module `widget` | **WP** blocks |
 | Modules `editor`, `viewer` | **X**: a rich editor is planned as a separate add-on plugin; 1.0.0 uses the plain textarea of core's comment form |
 | Module `captcha` | **WP** pattern of core: actions and filters of the forms (`easyq_{type}_form`, `easyq_{type}_errors`) instead of a registry, as captcha plugins hook into core's forms |
 | Module `search` | **P** search provider interface |
-| Module `filter` | **P** validation filters for posts and profiles |
+| Module `filter` | **P** filters that check a new post (`easyq_{type}_errors`) and that change and check the profile a user saves (`easyq_profile_fields`, `easyq_profile_errors`) |
 | Module `event` | **WP** actions (section 7) |
 | Module `login` | **WP** login plugins |
 | Module `process` | **WP** actions |

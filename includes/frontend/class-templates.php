@@ -423,8 +423,18 @@ final class Templates {
 	 */
 	public function definitions(): array {
 		$list = Layouts::question_list();
+		// The pages other plugins added (filter `easyq_routes`), each with its own template.
+		$custom = array();
+		foreach ( Routes::custom() as $name => $page ) {
+			$custom[ ( new Route( $name ) )->template_slug() ] = array(
+				/* translators: %s: title of a page. */
+				'title'       => sprintf( __( 'Q&A: %s', 'easyq' ), $page['title'] ),
+				'description' => $page['description'],
+				'content'     => $page['content'],
+			);
+		}
 
-		return array(
+		return $custom + array(
 			'easyq-home'           => array(
 				'title'       => __( 'Q&A: Home', 'easyq' ),
 				'description' => __( 'Start page with the recent questions and answers.', 'easyq' ),

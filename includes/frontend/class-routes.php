@@ -104,6 +104,67 @@ final class Routes {
 	public const USER_SECTIONS = array( 'questions', 'answers', 'activity', 'wall' );
 
 	/**
+	 * Returns the Q&A pages other plugins added, as a `page` module adds a page to
+	 * Question2Answer (a module of type `page`, which matches a request and returns its content).
+	 *
+	 * @since 1.0.2
+	 *
+	 * @return array<string, array{path: string, title: string, description: string, content: string}> Pages keyed by route name.
+	 */
+	public static function custom(): array {
+		/**
+		 * Filters the Q&A pages other plugins add below the base slug.
+		 *
+		 * Each page is keyed by its route name (lowercase letters, digits and underscores) and
+		 * has a `path` (one part of the address: lowercase letters, digits and hyphens), a
+		 * `title` and the block markup of its `content`; a `description` for the template is
+		 * optional. The page gets the block template `easyq-{name}`, which a site owner can
+		 * edit, and its address from `EasyQ\Frontend\Routes::url( $name )`. A name or path
+		 * easyQ uses itself, and an entry that lacks a part, is left out.
+		 *
+		 * @since 1.0.2
+		 *
+		 * @param array<string, array<string, string>> $routes Pages keyed by route name.
+		 */
+		$routes = apply_filters( 'easyq_routes', array() );
+		$taken  = array_merge( array_values( self::SIMPLE ), array( 'tag', 'user', 'message', 'feed', 'qa' ) );
+		$names  = array_merge( array_keys( self::SIMPLE ), array( 'home', 'question', 'tag', 'category', 'user', 'message', 'feed', 'not_found' ) );
+		$custom = array();
+		foreach ( is_array( $routes ) ? $routes : array() as $name => $route ) {
+			if ( ! is_string( $name ) || ! is_array( $route ) || 1 !== preg_match( '/^[a-z][a-z0-9_]*$/', $name ) || in_array( $name, $names, true ) ) {
+				continue;
+			}
+			$path    = $route['path'] ?? null;
+			$title   = $route['title'] ?? null;
+			$content = $route['content'] ?? null;
+			if ( ! is_string( $path ) || ! is_string( $title ) || ! is_string( $content ) || '' === $title || 1 !== preg_match( '/^[a-z][a-z0-9-]*$/', $path ) || in_array( $path, $taken, true ) ) {
+				continue;
+			}
+			$taken[]         = $path;
+			$custom[ $name ] = array(
+				'path'        => $path,
+				'title'       => $title,
+				'description' => is_string( $route['description'] ?? null ) ? $route['description'] : '',
+				'content'     => $content,
+			);
+		}
+
+		return $custom;
+	}
+
+	/**
+	 * Returns the routes without arguments and their path: those of `SIMPLE` and those other
+	 * plugins added.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @return array<string, string>
+	 */
+	public static function simple(): array {
+		return self::SIMPLE + array_map( static fn ( array $route ): string => $route['path'], self::custom() );
+	}
+
+	/**
 	 * Returns the base slug of the Q&A area.
 	 *
 	 * @since 1.0.0
@@ -127,10 +188,18 @@ final class Routes {
 		$base   = preg_quote( self::base(), '#' );
 		$route  = self::ROUTE_VAR;
 		$arg    = self::ARG_VAR;
-		$simple = implode( '|', array_map( static fn ( string $path ): string => preg_quote( $path, '#' ), self::SIMPLE ) );
-		$feeds  = implode( '|', array_keys( Feeds::TYPES ) );
+		$simple = implode( '|', array_map( static fn ( string $path ): string => preg_quote( $path, '#' ), self::simple() ) );
+		// The path of a page another plugin added may differ from its name.
+		$custom = array();
+		foreach ( self::custom() as $name => $page ) {
+			if ( $name !== $page['path'] ) {
+				$custom[ "^{$base}/" . preg_quote( $page['path'], '#' ) . '/?$' ] = "index.php?{$route}={$name}";
+			}
+		}
 
-		return array(
+		$feeds = implode( '|', array_keys( Feeds::TYPES ) );
+
+		return $custom + array(
 			"^{$base}/?$"                            => "index.php?{$route}=home",
 			"^{$base}/([0-9]+)(?:/[^/]*)?/?$"        => "index.php?{$route}=question&{$arg}=\$matches[1]",
 			"^{$base}/({$simple})/?$"                => "index.php?{$route}=\$matches[1]",
@@ -193,7 +262,7 @@ final class Routes {
 			'user'     => 'user/' . rawurlencode( (string) $arg ) . ( null === $section ? '' : '/' . $section ),
 			'message'  => 'message/' . rawurlencode( (string) $arg ),
 			'feed'     => 'feed/' . rawurlencode( (string) $arg ) . ( null === $section ? '' : '/' . implode( '/', array_map( 'rawurlencode', explode( '/', $section ) ) ) ),
-			default    => self::SIMPLE[ $route ] ?? '',
+			default    => self::simple()[ $route ] ?? '',
 		};
 		// The path of a category behind a list, as `activity/{category}` of Question2Answer.
 		if ( isset( self::IN_CATEGORY[ $route ] ) && null !== $arg && '' !== (string) $arg ) {

@@ -246,6 +246,99 @@ final class Routing_Test extends Test_Case {
 		unset( $_GET['sort'] );
 	}
 
+	/**
+	 * Other plugins add Q&A pages, as a `page` module adds one to Question2Answer (F-392).
+	 */
+	public function test_other_plugins_add_pages_with_an_address_a_title_and_a_template(): void {
+		$this->assertSame( array(), Routes::custom() );
+		$this->go_to( home_url( '/questions/rules/' ) );
+		$this->assertNull( \EasyQ\Blocks\Block_Context::router()->current(), 'No Q&A page before a plugin adds it.' );
+
+		$add = static fn ( array $routes ): array => $routes + array(
+			'rules'     => array(
+				'path'    => 'rules',
+				'title'   => 'House rules',
+				'content' => '<!-- wp:easyq/page-title /--><!-- wp:paragraph --><p>Be kind.</p><!-- /wp:paragraph -->',
+			),
+			'top_week'  => array(
+				'path'        => 'best-of-week',
+				'title'       => 'Best of the week',
+				'description' => 'The best questions of the week.',
+				'content'     => '<!-- wp:easyq/page-title /-->',
+			),
+			// Left out: names and paths of easyQ, a path with a slash, a missing part, a path twice.
+			'questions' => array(
+				'path'    => 'mine',
+				'title'   => 'x',
+				'content' => 'x',
+			),
+			'taken'     => array(
+				'path'    => 'ask',
+				'title'   => 'x',
+				'content' => 'x',
+			),
+			'deep'      => array(
+				'path'    => 'a/b',
+				'title'   => 'x',
+				'content' => 'x',
+			),
+			'bare'      => array( 'path' => 'bare' ),
+			'twice'     => array(
+				'path'    => 'rules',
+				'title'   => 'x',
+				'content' => 'x',
+			),
+			'Bad-Name'  => array(
+				'path'    => 'bad',
+				'title'   => 'x',
+				'content' => 'x',
+			),
+		);
+		add_filter( 'easyq_routes', $add );
+		$this->assertSame( array( 'rules', 'top_week' ), array_keys( Routes::custom() ) );
+		// A request registers the rules on `init` and rebuilds them when they changed (`Router::maybe_flush_rules()`).
+		$hash = get_option( \EasyQ\Frontend\Router::RULES_OPTION );
+		Block_Context::router()->add_rewrite_rules();
+		Block_Context::router()->maybe_flush_rules();
+		$this->assertNotSame( $hash, get_option( \EasyQ\Frontend\Router::RULES_OPTION ), 'New pages rebuild the rules.' );
+
+		$this->assertSame( home_url( '/questions/rules/' ), Routes::url( 'rules' ) );
+		$this->assertSame( home_url( '/questions/best-of-week/' ), Routes::url( 'top_week' ) );
+		foreach ( array( '/%postname%/', '' ) as $structure ) {
+			$this->set_permalink_structure( $structure );
+			Block_Context::router()->add_rewrite_rules();
+			flush_rewrite_rules( false );
+			foreach ( array(
+				'rules'    => 'House rules',
+				'top_week' => 'Best of the week',
+			) as $name => $title ) {
+				$this->go_to( Routes::url( $name ) );
+				$this->assertSame( $name, \EasyQ\Blocks\Block_Context::router()->current()?->name, "$name $structure" );
+				$this->assertFalse( is_404(), "$name $structure" );
+				$this->assertSame( $title, \EasyQ\Blocks\Render\Widgets::title_of_page() );
+			}
+		}
+		$this->set_permalink_structure( '/%postname%/' );
+
+		// Each page has its template, which a site owner can edit.
+		$definitions = ( new \EasyQ\Frontend\Templates( \EasyQ\Blocks\Block_Context::router() ) )->definitions();
+		$this->assertSame( 'Q&A: House rules', $definitions['easyq-rules']['title'] );
+		$this->assertStringContainsString( 'Be kind.', $definitions['easyq-rules']['content'] );
+		$this->assertSame( 'The best questions of the week.', $definitions['easyq-top-week']['description'] );
+		$this->assertArrayHasKey( 'easyq-questions', $definitions );
+		$this->assertStringNotContainsString( 'mine', (string) wp_json_encode( Routes::rewrite_rules() ) );
+
+		// The pages of easyQ stay where they are.
+		$this->go_to( Routes::url( 'ask' ) );
+		$this->assertSame( 'ask', \EasyQ\Blocks\Block_Context::router()->current()?->name );
+
+		// A filter that returns no list adds nothing.
+		remove_filter( 'easyq_routes', $add );
+		add_filter( 'easyq_routes', '__return_false' );
+		$this->assertSame( array(), Routes::custom() );
+		remove_filter( 'easyq_routes', '__return_false' );
+	}
+
 	public function test_unknown_addresses_below_the_base_are_not_found(): void {
 		$this->go_to( home_url( '/questions/999999/missing/' ) );
 

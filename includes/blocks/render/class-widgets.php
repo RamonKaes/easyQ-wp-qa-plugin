@@ -126,7 +126,7 @@ final class Widgets {
 			'updates'    => self::update_labels()[ $show ] ?? __( 'Recent updates for me', 'easyq' ),
 			'unsubscribe' => __( 'Stop emails', 'easyq' ),
 			'not_found'  => __( 'Page not found', 'easyq' ),
-			default      => __( 'Questions', 'easyq' ),
+			default      => Routes::custom()[ $route->name ]['title'] ?? __( 'Questions', 'easyq' ),
 		};
 	}
 

@@ -300,7 +300,7 @@ final class Router {
 				return null !== $arg && isset( Feeds::TYPES[ $arg ] ) ? new Route( 'feed', $arg, null === $section || '' === $section ? null : $section ) : Route::not_found();
 
 			default:
-				if ( 'home' !== $name && ! isset( Routes::SIMPLE[ $name ] ) ) {
+				if ( 'home' !== $name && ! isset( Routes::simple()[ $name ] ) ) {
 					return Route::not_found();
 				}
 				// A list in a category, as Question2Answer reads the category from the rest of the path.

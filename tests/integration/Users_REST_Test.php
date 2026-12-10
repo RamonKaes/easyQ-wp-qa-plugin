@@ -157,6 +157,60 @@ final class Users_REST_Test extends REST_Test_Case {
 		$this->assertSame( $user, $this->event_params( 'u_save' )['user_id'] );
 	}
 
+	/**
+	 * Other plugins change and refuse the profile fields a user saves, as a `filter` module of
+	 * Question2Answer does (`qa-include/plugins/qa-filter-basic.php`, F-392).
+	 */
+	public function test_other_plugins_filter_and_refuse_the_profile_fields(): void {
+		$member = $this->user();
+		wp_set_current_user( (int) $member->user_id );
+		$seen   = array();
+		$change = static function ( $fields, $user, $request ) use ( &$seen ) {
+			$seen[] = array( $fields, $user->ID, $request instanceof \WP_REST_Request );
+
+			return array(
+				'location' => strtoupper( $fields['location'] ?? '' ),
+				'unsent'   => 'x',
+			);
+		};
+		add_filter( 'easyq_profile_fields', $change, 10, 3 );
+		$response = $this->request( 'POST', '/users/me', array( 'fields' => array( 'location' => 'Rome' ) ) );
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'ROME', $this->data( $response )['fields'][0]['value'] );
+		$this->assertSame( array( array( array( 'location' => 'Rome' ), (int) $member->user_id, true ) ), $seen );
+
+		// A value that is no text leaves the field as it was sent.
+		remove_filter( 'easyq_profile_fields', $change, 10 );
+		add_filter( 'easyq_profile_fields', static fn (): array => array( 'location' => array( 'x' ) ) );
+		$this->assertSame( 'Paris', $this->data( $this->request( 'POST', '/users/me', array( 'fields' => array( 'location' => 'Paris' ) ) ) )['fields'][0]['value'] );
+		remove_all_filters( 'easyq_profile_fields' );
+
+		// A refusal names the field and nothing is saved, the rest of the profile included.
+		$refuse = static function ( \WP_Error $errors, array $fields ): \WP_Error {
+			if ( 'Atlantis' === ( $fields['location'] ?? '' ) ) {
+				$errors->add( 'location', 'No such place.' );
+			}
+
+			return $errors;
+		};
+		add_filter( 'easyq_profile_errors', $refuse, 10, 2 );
+		$refused = $this->request(
+			'POST',
+			'/users/me',
+			array(
+				'fields'        => array( 'location' => 'Atlantis' ),
+				'notifications' => false,
+			)
+		);
+		$this->assertSame( 400, $refused->get_status() );
+		$this->assertSame( 'rest_invalid_param', $refused->get_data()['code'] );
+		$this->assertSame( 'No such place.', $refused->get_data()['data']['params']['location'] );
+		$this->assertSame( 'Paris', $this->data( $this->request( 'GET', '/users/me' ) )['fields'][0]['value'] );
+		$this->assertTrue( \EasyQ\Mail\Notifications::enabled( (int) $member->user_id ) );
+		$this->assertSame( 200, $this->request( 'POST', '/users/me', array( 'fields' => array( 'location' => 'Oslo' ) ) )->get_status() );
+		remove_filter( 'easyq_profile_errors', $refuse, 10 );
+	}
+
 	public function test_a_value_longer_than_its_field_is_refused_not_cut(): void {
 		$this->login();
 		$long = str_repeat( 'x', \EasyQ\Users\User_Fields::MAX_VALUE_LENGTH + 1 );
