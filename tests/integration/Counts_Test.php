@@ -101,6 +101,45 @@ final class Counts_Test extends Test_Case {
 		$this->assertSame( 2, Counts::get( Counts::QUESTIONS ) );
 	}
 
+	public function test_the_counts_and_their_mark_load_with_the_other_options(): void {
+		// Read on every page: an option that is not autoloaded costs a query of its own. Whichever
+		// call creates the option decides, so each is asked on its own (F-411).
+		delete_option( Counts::OPTION );
+		delete_option( Counts::CHANGED_OPTION );
+		Counts::get( Counts::QUESTIONS );
+		$this->assertArrayHasKey( Counts::OPTION, wp_load_alloptions( true ), 'Created by get().' );
+
+		delete_option( Counts::OPTION );
+		Counts::invalidate();
+		$autoloaded = wp_load_alloptions( true );
+		$this->assertArrayHasKey( Counts::CHANGED_OPTION, $autoloaded, 'Created by invalidate().' );
+		$this->assertArrayHasKey( Counts::OPTION, $autoloaded, 'Created by invalidate().' );
+	}
+
+	public function test_what_is_stored_and_is_no_count_is_counted_again_and_not_kept(): void {
+		// The option may carry what another version or another plugin wrote (F-412).
+		$this->ask( $this->user() );
+		$mark = get_option( Counts::CHANGED_OPTION );
+		$this->assertIsString( $mark );
+		update_option(
+			Counts::OPTION,
+			array(
+				'_changed'        => $mark,
+				Counts::QUESTIONS => 'many',
+				7                 => 5,
+			)
+		);
+
+		$this->assertSame( 1, Counts::get( Counts::QUESTIONS ) );
+		$this->assertSame(
+			array(
+				'_changed'        => $mark,
+				Counts::QUESTIONS => 1,
+			),
+			get_option( Counts::OPTION )
+		);
+	}
+
 	public function test_unknown_counts_are_zero(): void {
 		$this->assertSame( 0, Counts::calculate( 'unknown' ) );
 	}
