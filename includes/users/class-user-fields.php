@@ -13,6 +13,8 @@ use EasyQ\Database\Schema;
 use EasyQ\Settings\Options;
 use EasyQ\Util\Text;
 use WP_Error;
+use WP_REST_Request;
+use WP_User;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -396,5 +398,71 @@ final class User_Fields {
 	 */
 	private function forget(): void {
 		wp_cache_delete( 'all', self::CACHE_GROUP );
+	}
+
+	/**
+	 * Hands the profile fields a user saves to other plugins, on every way a profile is saved:
+	 * the REST API and the account page, the profile screen of WordPress and the registration
+	 * (F-439). Returns the values to save and the refusals, as a `filter` module checks a
+	 * profile in Question2Answer (`qa-include/plugins/qa-filter-basic.php`).
+	 *
+	 * @since 1.0.2
+	 *
+	 * @param array<int|string, mixed> $values  Values sent, keyed by the ID of the field.
+	 * @param WP_User|null             $user    User whose profile is saved; null while a visitor registers.
+	 * @param WP_REST_Request|null     $request Request of the REST API or the account page; null elsewhere.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>>|null $request
+	 * @param User_Field[]|null        $fields  Fields that may be sent; all fields if null.
+	 * @return array{values: array<int, string>, errors: WP_Error} Values to save keyed by the ID of the field, and the refusals.
+	 */
+	public function filter_input( array $values, ?WP_User $user, ?WP_REST_Request $request, ?array $fields = null ): array {
+		$by_name = array();
+		$ids     = array();
+		foreach ( $fields ?? $this->all() as $field ) {
+			if ( is_string( $values[ $field->id ] ?? null ) ) {
+				$by_name[ $field->name ] = $values[ $field->id ];
+				$ids[ $field->name ]     = $field->id;
+			}
+		}
+
+		/**
+		 * Filters the profile fields a user saves, before they are checked and saved.
+		 *
+		 * @since 1.0.2
+		 *
+		 * @param array<string, string> $fields  Values keyed by the name of the field; only the fields sent.
+		 * @param WP_User|null          $user    User who saves their profile; null while a visitor registers.
+		 * @param WP_REST_Request|null  $request Request of the REST API or the account page; null on the
+		 *                                       profile screen of WordPress and the registration form.
+		 */
+		$filtered = apply_filters( 'easyq_profile_fields', $by_name, $user, $request );
+		// Another plugin may hand back anything: only the fields sent, as text, are kept.
+		foreach ( $by_name as $name => $value ) {
+			$by_name[ $name ] = is_array( $filtered ) && is_string( $filtered[ $name ] ?? null ) ? $filtered[ $name ] : $value;
+		}
+
+		/**
+		 * Filters the errors of the profile a user saves, before anything is saved, as core's
+		 * `user_profile_update_errors`.
+		 *
+		 * @since 1.0.2
+		 *
+		 * @param WP_Error              $errors  Errors; empty unless a callback adds one. The code of an error is the name of its field.
+		 * @param array<string, string> $fields  Values that will be saved, keyed by the name of the field.
+		 * @param WP_User|null          $user    User who saves their profile; null while a visitor registers.
+		 * @param WP_REST_Request|null  $request Request of the REST API or the account page; null on the
+		 *                                       profile screen of WordPress and the registration form.
+		 */
+		$errors = apply_filters( 'easyq_profile_errors', new WP_Error(), $by_name, $user, $request );
+
+		$saved = array();
+		foreach ( $by_name as $name => $value ) {
+			$saved[ $ids[ $name ] ] = $value;
+		}
+
+		return array(
+			'values' => $saved,
+			'errors' => $errors instanceof WP_Error ? $errors : new WP_Error(),
+		);
 	}
 }

@@ -50,6 +50,15 @@ final class Profile_Screen {
 	private const NONCE_FIELD = 'easyq_profile_nonce';
 
 	/**
+	 * Refusals of the profile fields of the last save, shown with core's errors.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @var \WP_Error|null
+	 */
+	private ?\WP_Error $errors = null;
+
+	/**
 	 * Hooks the section into the profile screens.
 	 *
 	 * @since 1.0.0
@@ -59,6 +68,7 @@ final class Profile_Screen {
 		add_action( 'edit_user_profile', array( $this, 'render' ) );
 		add_action( 'personal_options_update', array( $this, 'handle_save' ) );
 		add_action( 'edit_user_profile_update', array( $this, 'handle_save' ) );
+		add_action( 'user_profile_update_errors', array( $this, 'add_errors' ) );
 	}
 
 	/**
@@ -195,6 +205,25 @@ final class Profile_Screen {
 	}
 
 	/**
+	 * Adds the refusals of the profile fields to core's errors of the profile, which core shows
+	 * above the form (`edit_user()`, `user_profile_update_errors`).
+	 *
+	 * @since 1.0.2
+	 *
+	 * @param mixed $errors Errors of the profile.
+	 */
+	public function add_errors( mixed $errors ): void {
+		if ( ! $errors instanceof \WP_Error || null === $this->errors ) {
+			return;
+		}
+		foreach ( $this->errors->get_error_codes() as $code ) {
+			foreach ( $this->errors->get_error_messages( $code ) as $message ) {
+				$errors->add( 'easyq_' . $code, $message );
+			}
+		}
+	}
+
+	/**
 	 * Saves the Q&A section after verifying the nonce.
 	 *
 	 * @since 1.0.0
@@ -234,10 +263,18 @@ final class Profile_Screen {
 			return;
 		}
 
+		// The fields go through the hooks of other plugins as on the account page (F-439); a refusal
+		// saves none of them and is shown with core's errors of the profile.
 		$values = is_array( $input['easyq_fields'] ?? null ) ? $input['easyq_fields'] : array();
-		foreach ( Services::user_fields()->all() as $field ) {
-			if ( isset( $values[ $field->id ] ) && is_string( $values[ $field->id ] ) ) {
-				Services::user_fields()->set_value( $user_id, $field, $values[ $field->id ] );
+		$user   = get_userdata( $user_id );
+		$fields = Services::user_fields()->filter_input( $values, false === $user ? null : $user, null );
+		if ( $fields['errors']->has_errors() ) {
+			$this->errors = $fields['errors'];
+		} else {
+			foreach ( Services::user_fields()->all() as $field ) {
+				if ( isset( $fields['values'][ $field->id ] ) ) {
+					Services::user_fields()->set_value( $user_id, $field, $fields['values'][ $field->id ] );
+				}
 			}
 		}
 

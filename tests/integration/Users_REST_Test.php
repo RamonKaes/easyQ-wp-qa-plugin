@@ -211,6 +211,50 @@ final class Users_REST_Test extends REST_Test_Case {
 		remove_filter( 'easyq_profile_errors', $refuse, 10 );
 	}
 
+	public function test_the_profile_hooks_run_on_the_profile_screen_and_the_registration(): void {
+		// Not only the REST API: the profile screen of WordPress and the registration give the fields
+		// to the same hooks, so a check of another plugin is not passed there (F-439).
+		$shout  = static fn ( array $fields ): array => array_map( 'strtoupper', $fields );
+		$refuse = static function ( \WP_Error $errors, array $fields ): \WP_Error {
+			foreach ( $fields as $name => $value ) {
+				if ( 'ATLANTIS' === $value ) {
+					$errors->add( $name, 'No such place.' );
+				}
+			}
+			return $errors;
+		};
+		add_filter( 'easyq_profile_fields', $shout );
+		add_filter( 'easyq_profile_errors', $refuse, 10, 2 );
+
+		$user     = (int) self::factory()->user->create();
+		$location = Services::user_fields()->all()[0];
+		$screen   = new \EasyQ\Admin\Profile_Screen();
+		$screen->save( $user, array( 'easyq_fields' => array( $location->id => 'Paris' ) ), new Actor( $user ) );
+		$this->assertSame( 'PARIS', Services::user_fields()->value( $user, $location ) );
+		$screen->save( $user, array( 'easyq_fields' => array( $location->id => 'Atlantis' ) ), new Actor( $user ) );
+		$this->assertSame( 'PARIS', Services::user_fields()->value( $user, $location ) );
+		$core = new \WP_Error();
+		$screen->add_errors( $core );
+		$this->assertSame( array( 'easyq_' . $location->name ), $core->get_error_codes() );
+
+		$company      = (int) Services::user_fields()->create( 'company', 'Company', \EasyQ\Users\User_Field::FLAG_ON_REGISTER, null );
+		$_POST        = array(
+			'easyq_register' => wp_create_nonce( 'easyq_register' ),
+			'easyq_fields'   => array( $company => 'Atlantis' ),
+		);
+		$registration = new \EasyQ\Users\Registration();
+		$this->assertContains( 'easyq_company', $registration->validate( new \WP_Error() )->get_error_codes() );
+		$_POST['easyq_fields'] = array( $company => 'Lovelace Ltd' );
+		$this->assertSame( array(), $registration->validate( new \WP_Error() )->get_error_codes() );
+		$new = (int) self::factory()->user->create();
+		$registration->save( $new );
+		$_POST = array();
+		$this->assertSame( 'LOVELACE LTD', Services::user_fields()->value( $new, Services::user_fields()->find( $company ) ) );
+
+		remove_filter( 'easyq_profile_fields', $shout );
+		remove_filter( 'easyq_profile_errors', $refuse, 10 );
+	}
+
 	public function test_a_value_longer_than_its_field_is_refused_not_cut(): void {
 		$this->login();
 		$long = str_repeat( 'x', \EasyQ\Users\User_Fields::MAX_VALUE_LENGTH + 1 );
