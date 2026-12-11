@@ -133,7 +133,8 @@ WordPress 6.7 oder neuer, PHP 8.2 oder neuer, sprechende Permalinks (Einstellung
 = 1.0.2 =
 * Blöcke folgen den Blöcken von Core; neuer Block Schlagwörter-Wolke.
 * Listen in einer Kategorie; verwandte Fragen mit Details.
-* Hooks für Seiten und Profilfelder.
+* Hooks für Seiten, Profilfelder und die Suche (`easyq_search_questions`).
+* Korrekturen aus einem Review gegen Core und Question2Answer.
 * Alle Änderungen (englisch): changelog.txt
 
 == Upgrade-Hinweis ==

@@ -8,8 +8,17 @@
 * Recent activity, recent answers, recent comments and the start list can be opened for a category (`activity/{category}`, `answers/…`, `comments/…`, `qa/…`), as in Question2Answer; the categories block keeps the list of the page.
 * Blocks without a counterpart in WordPress offer alignment, background image, minimum height and shadow.
 * The ask box hands the category of the page to the ask form; the statistics leave the comments out while comments are off.
-* For developers: the filter `easyq_routes` adds Q&A pages, `easyq_profile_fields` and `easyq_profile_errors` change and check the profile a user saves.
-* Fixed: a count taken while a post was added could stay off by one until the next post.
+* The ask form checks its title for the same question and shows example tags. The edit form of a question offers its category, and who may only change tags gets a form for tags and category; the edit forms offer the author the emails about the post; an answer is turned into a comment below its edit form.
+* A query address of a Q&A page (`?easyq_route=…`) leads to its pretty address, and a Q&A link turned into a submenu keeps its address and its mark of the current page.
+* The feeds give the HTML of the page in CDATA and pass their own address through `self_link`, as WordPress writes its feeds.
+* A list of posts by IP address needs the right to see addresses, for moderators too; the dashboard shows a moderator of a category the queue of their categories.
+* Privacy: the events of a followed user go with the user, erased or deleted; what a sign-up on a network kept for its fields leaves once saved, erased or uninstalled; text in angle brackets reaches the data export as text.
+* The REST API refuses text that is no UTF-8 instead of dropping it, and a vote that cannot count before it runs; a favorite links its own route.
+* A tag with a blocked word is left out of the tags of a question, as in Question2Answer; the search and the excerpts of related questions keep text in angle brackets as text.
+* Screen readers hear when a favorite is added or a notice closed, and the focus stays on the page; "(solved)" and the points with the rank are one sentence for translators; an avatar without a link names the user, as the Avatar block of WordPress.
+* The editor previews a heading as a heading; the notices block is offered once; a block with an anchor prints one id; the search, the ask box and the avatar print the shadow they take over.
+* For developers: the filter `easyq_routes` adds Q&A pages, `easyq_profile_fields` and `easyq_profile_errors` change and check the profile a user saves, on every way (REST API, account page, profile screen, registration); `easyq_{type}_errors` and `easyq_{type}_form` also check and extend the edit forms; the event `easyq_search_questions` reports a search of the search page or of `GET /questions?search=`, as Question2Answer reports it.
+* Fixed: a count taken while a post was added could stay off by one until the next post; the redirect of a visitor to the login could be cached; a spent hour of a limit could pass while its lock stayed taken; a form shown without the key of the browser expired when a key came in another tab; a page of another plugin could take the template of a profile section; the "Read more" of related questions passed no filter; a field of a form had its rows twice; a screen printed the ID of a nonce field twice; the help named placeholders and limits that do not exist; an uploaded avatar kept the name of the user's file in its address, and showed where WordPress shows the default avatars or none; the tags block counted all tags for one page.
 
 = 1.0.1 =
 * Tested up to WordPress 7.2: the blocks offer the design tools WordPress 7.2 gives its own blocks, and long words wrap on small screens again.

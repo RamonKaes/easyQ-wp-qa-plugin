@@ -430,6 +430,21 @@ final class Docs_Test extends Test_Case {
 		$this->assertMatchesRegularExpression( '/\A== Changelog ==\s+= ' . preg_quote( \EasyQ\VERSION, '/' ) . ' =\n\* \S/', $this->read( self::root() . 'changelog.txt' ), 'changelog.txt starts with an entry for the version.' );
 	}
 
+	public function test_the_changelog_names_every_hook_added_since_the_last_release(): void {
+		$released = require self::root() . 'tests/fixtures/released-hooks.php';
+		$this->assertGreaterThan( 70, count( $released['hooks'] ), 'The hooks of the release are read.' );
+		$this->assertTrue( version_compare( $released['version'], \EasyQ\VERSION, '<' ), 'The fixture holds a release before this version.' );
+
+		preg_match_all( '/^\| `(easyq_[a-z0-9_{}$]+)`/m', $this->read( self::root() . 'docs/hooks.md' ), $rows );
+		$added = array_values( array_diff( array_unique( $rows[1] ), $released['hooks'] ) );
+		preg_match( '/\A== Changelog ==\s+= [^=\n]+ =\n(.*?)(?=\n= |\z)/s', $this->read( self::root() . 'changelog.txt' ), $entry );
+		$this->assertNotEmpty( $entry[1] ?? '' );
+
+		// F-457: the entry of 1.0.2 lacked `easyq_search_questions`.
+		$missing = array_filter( $added, static fn ( string $hook ): bool => ! str_contains( $entry[1], "`$hook`" ) );
+		$this->assertSame( array(), array_values( $missing ), 'changelog.txt names each hook added since ' . $released['version'] . '; after a release, tests/fixtures/released-hooks.php takes its hooks.' );
+	}
+
 	public function test_the_readme_has_the_sections_and_headers_of_the_plugin_directory(): void {
 		// The readme standard of WordPress.org (https://wordpress.org/plugins/readme.txt) and its validator.
 		$readme = $this->read( self::root() . 'readme.txt' );

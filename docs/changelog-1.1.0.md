@@ -13,6 +13,16 @@ changelog of both files, and the upgrade notice to `readme.txt`.
 * The update removes the settings, options and user data of these features once per site. Profile pictures uploaded with easyQ 1.0 stay in the Media Library.
 * Profile fields are stored as typed and escaped where they are shown; a value longer than its field is refused, not cut.
 * The titles in the feeds are without tags, as WordPress writes them.
+* Blocks offer the options of their WordPress counterparts: Breadcrumbs separator, home and current item; Post Author byline, bio, link target; Post Date and Excerpt link and "more" text; Page Title prefix and search term; the HTML element of containers and lists; page changes without reload in the lists of questions and users, as the Query Loop block.
+* The lists of categories, user fields, emails and posts in the admin sort by the columns their WordPress lists sort by.
+* The categories block says "No categories" without any, and its dropdown keeps the sort order of the list.
+* A page behind the last one of a wall or a message box is not found (404).
+* Moderators hide all posts of a blocked user, as in Question2Answer (button on the profile, `POST /users/{id}/hide-all`); hiding all posts of an IP address hides its queued posts too.
+* The Points and User Titles screens keep what another tab saved meanwhile, as the settings tabs; the notice of a bulk action of the users list shows on the users screen only; the search subtitle of the posts screen sets the terms in bold; the bulk delete of user fields does not ask for fields deleted meanwhile.
+* The subject of an email keeps an `&amp;` a user typed in a title.
+* Censored words, blocked usernames and blocked IP addresses take entries of at most 100 and 91 characters: a longer entry made every check warn and match nothing.
+* The tool "Refill events" keeps the events the updates pages already hold, as Question2Answer, instead of emptying them first.
+* `wp easyq recalc` says what is wrong: no tool named, or tools named together with `--all`.
 ```
 
 ## Upgrade notice

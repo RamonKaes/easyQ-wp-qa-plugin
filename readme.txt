@@ -129,7 +129,8 @@ WordPress 6.7 or later, PHP 8.2 or later, pretty permalinks (Settings → Permal
 = 1.0.2 =
 * Blocks follow core's blocks; new Tag Cloud block.
 * Lists per category; richer related questions.
-* New hooks.
+* New hooks, e.g. the search event `easyq_search_questions`.
+* Fixes from a review against core and Question2Answer.
 * All changes: changelog.txt
 
 == Upgrade Notice ==
