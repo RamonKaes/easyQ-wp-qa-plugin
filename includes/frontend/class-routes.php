@@ -129,9 +129,14 @@ final class Routes {
 		$routes = apply_filters( 'easyq_routes', array() );
 		$taken  = array_merge( array_values( self::SIMPLE ), array( 'tag', 'user', 'message', 'feed', 'qa' ) );
 		$names  = array_merge( array_keys( self::SIMPLE ), array( 'home', 'question', 'tag', 'category', 'user', 'message', 'feed', 'not_found' ) );
+		// The template slugs of easyQ: a page named `user_wall` would take `easyq-user-wall` (F-428).
+		$slugs  = array_merge(
+			array_map( static fn ( string $name ): string => ( new Route( $name ) )->template_slug(), $names ),
+			array_map( static fn ( string $section ): string => 'easyq-user-' . $section, self::USER_SECTIONS )
+		);
 		$custom = array();
 		foreach ( is_array( $routes ) ? $routes : array() as $name => $route ) {
-			if ( ! is_string( $name ) || ! is_array( $route ) || 1 !== preg_match( '/^[a-z][a-z0-9_]*$/', $name ) || in_array( $name, $names, true ) ) {
+			if ( ! is_string( $name ) || ! is_array( $route ) || 1 !== preg_match( '/^[a-z][a-z0-9_]*$/', $name ) || in_array( $name, $names, true ) || in_array( ( new Route( $name ) )->template_slug(), $slugs, true ) ) {
 				continue;
 			}
 			$path    = $route['path'] ?? null;

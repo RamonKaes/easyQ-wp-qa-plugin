@@ -294,7 +294,19 @@ final class Routing_Test extends Test_Case {
 				'content' => 'x',
 			),
 		);
+		// Left out too: a name whose template slug is that of a section of the profile (F-428).
+		$sections = static function ( array $routes ): array {
+			foreach ( Routes::USER_SECTIONS as $section ) {
+				$routes[ 'user_' . $section ] = array(
+					'path'    => 'other-' . $section,
+					'title'   => 'x',
+					'content' => '<!-- wp:paragraph --><p>Not the profile.</p><!-- /wp:paragraph -->',
+				);
+			}
+			return $routes;
+		};
 		add_filter( 'easyq_routes', $add );
+		add_filter( 'easyq_routes', $sections );
 		$this->assertSame( array( 'rules', 'top_week' ), array_keys( Routes::custom() ) );
 		// A request registers the rules on `init` and rebuilds them when they changed (`Router::maybe_flush_rules()`).
 		$hash = get_option( \EasyQ\Frontend\Router::RULES_OPTION );
@@ -326,6 +338,9 @@ final class Routing_Test extends Test_Case {
 		$this->assertStringContainsString( 'Be kind.', $definitions['easyq-rules']['content'] );
 		$this->assertSame( 'The best questions of the week.', $definitions['easyq-top-week']['description'] );
 		$this->assertArrayHasKey( 'easyq-questions', $definitions );
+		foreach ( Routes::USER_SECTIONS as $section ) {
+			$this->assertStringNotContainsString( 'Not the profile.', $definitions[ 'easyq-user-' . $section ]['content'], $section );
+		}
 		$this->assertStringNotContainsString( 'mine', (string) wp_json_encode( Routes::rewrite_rules() ) );
 
 		// The pages of easyQ stay where they are.
@@ -334,6 +349,7 @@ final class Routing_Test extends Test_Case {
 
 		// A filter that returns no list adds nothing.
 		remove_filter( 'easyq_routes', $add );
+		remove_filter( 'easyq_routes', $sections );
 		add_filter( 'easyq_routes', '__return_false' );
 		$this->assertSame( array(), Routes::custom() );
 		remove_filter( 'easyq_routes', '__return_false' );
