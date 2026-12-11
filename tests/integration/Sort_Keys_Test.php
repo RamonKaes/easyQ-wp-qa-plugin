@@ -134,6 +134,30 @@ final class Sort_Keys_Test extends Test_Case {
 		$this->assertSame( 'After', $this->keys( $there->id )['author_key'] );
 		restore_current_blog();
 
+		// A site deleted while easyQ was not loaded stays in the list until the daily clean-up;
+		// it is passed over, the others are updated.
+		$gone = $site_id + 1000;
+		$this->assertNull( get_site( $gone ) );
+		Installer::remember_site( $gone );
+		$visited = array();
+		$spy     = static function ( int $new_site ) use ( &$visited ): void {
+			$visited[] = $new_site;
+		};
+		add_action( 'switch_blog', $spy );
+		wp_update_user(
+			array(
+				'ID'           => (int) $user->user_id,
+				'display_name' => 'Again',
+			)
+		);
+		remove_action( 'switch_blog', $spy );
+		$this->assertNotContains( $gone, $visited );
+		$this->assertContains( $site_id, $visited );
+		$this->assertSame( 'Again', $this->keys( $here->id )['author_key'] );
+		switch_to_blog( $site_id );
+		$this->assertSame( 'Again', $this->keys( $there->id )['author_key'] );
+		restore_current_blog();
+
 		// A large network updates the current site only; the tool repairs the others.
 		add_filter( 'wp_is_large_network', '__return_true' );
 		wp_update_user(
@@ -145,7 +169,7 @@ final class Sort_Keys_Test extends Test_Case {
 		remove_filter( 'wp_is_large_network', '__return_true' );
 		$this->assertSame( 'Large', $this->keys( $here->id )['author_key'] );
 		switch_to_blog( $site_id );
-		$this->assertSame( 'After', $this->keys( $there->id )['author_key'] );
+		$this->assertSame( 'Again', $this->keys( $there->id )['author_key'] );
 		$this->run_tool( 'recount_posts' );
 		$this->assertSame( 'Large', $this->keys( $there->id )['author_key'] );
 		restore_current_blog();
