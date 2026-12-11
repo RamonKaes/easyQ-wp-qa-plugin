@@ -206,4 +206,26 @@ final class Help_Test extends Test_Case {
 		unset( $GLOBALS['title'] );
 		$this->assertStringNotContainsString( 'level', $texts );
 	}
+
+	public function test_the_placeholders_and_limits_the_help_names_are_those_of_the_plugin(): void {
+		// F-436: the help of the email templates named ###TITLE###; F-435: the help of the feeds
+		// said at most 100 items where the setting stores at most 50.
+		$placeholders = array_keys( \EasyQ\Mail\Templates::placeholder_descriptions() );
+		$named        = 0;
+		foreach ( Help::screens() as $screen ) {
+			foreach ( Help::tabs( $screen ) as $tab ) {
+				preg_match_all( '/###[A-Z_]+###/', implode( ' ', $tab[1] ), $found );
+				foreach ( $found[0] as $placeholder ) {
+					++$named;
+					$this->assertContains( $placeholder, $placeholders, "$screen: $placeholder" );
+				}
+			}
+		}
+		$this->assertGreaterThan( 0, $named );
+
+		$max  = Fields::section( 'feeds' )['feed_number_items']['max'];
+		$help = implode( ' ', array_merge( ...array_column( Help::tabs( 'settings-feeds' ), 1 ) ) );
+		preg_match_all( '/at most (\d+)/', $help, $limits );
+		$this->assertSame( array( (string) $max ), $limits[1] );
+	}
 }

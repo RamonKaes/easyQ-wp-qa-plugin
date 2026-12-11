@@ -384,7 +384,7 @@ final class Help {
 			'overview'       => array(
 				__( 'Overview', 'easyq' ),
 				array(
-					__( 'The texts of the emails easyQ sends. Placeholders such as ###TITLE### take the details of each email; a test sends the text to you.', 'easyq' ),
+					__( 'The texts of the emails easyQ sends. Placeholders such as ###QUESTION_TITLE### take the details of each email; a test sends the text to you.', 'easyq' ),
 					__( 'Emails about a post also carry links to stop such emails, which cannot be edited. Edited texts are used in every language, unless a translation plugin supplies others.', 'easyq' ),
 					__( 'Which emails about posts and users go to the site owner is set on the Email tab of the settings.', 'easyq' ),
 				),
@@ -548,7 +548,11 @@ final class Help {
 				__( 'Hot questions: the weights say how much the age of a question, the age of its last answer, its answers, votes and views count. Changed weights apply to a question the next time it is answered, voted on or viewed, and to all questions after Tools → Recount posts.', 'easyq' ),
 			),
 			'feeds'       => array(
-				__( 'Each switch turns one feed on or off; the pages of the Q&A area link to their feeds. Feed items sets how many items a feed has, at most 100, and whether they carry the full text.', 'easyq' ),
+				sprintf(
+					/* translators: %s: largest number of items of a feed. */
+					__( 'Each switch turns one feed on or off; the pages of the Q&A area link to their feeds. Feed items sets how many items a feed has, at most %s, and whether they carry the full text.', 'easyq' ),
+					number_format_i18n( (int) ( Fields::section( 'feeds' )['feed_number_items']['max'] ?? 0 ) )
+				),
 			),
 			'spam'        => array(
 				__( 'Users: new users can be asked to confirm their email address, and can be required to before they take part; permissions can then admit only confirmed users. New users can also need approval by a moderator, under Users → All Users.', 'easyq' ),
