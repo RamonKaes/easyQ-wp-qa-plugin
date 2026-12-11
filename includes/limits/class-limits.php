@@ -333,7 +333,9 @@ final class Limits {
 		}
 
 		try {
-			if ( count( $held ) === count( $names ) && $this->remaining( $action, $actor ) <= 0 ) {
+			// Asked also when a lock stayed taken past the wait (or the database has no locks): a
+			// spent hour refuses either way; only the race with room left is not closed then (F-459).
+			if ( $this->remaining( $action, $actor ) <= 0 ) {
 				return REST_Errors::permission( 'limit' );
 			}
 
