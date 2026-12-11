@@ -294,6 +294,12 @@ final class Posts_Controller extends Controller {
 		if ( true === $allowed && ( self::int_param( $request, 'vote' ) ?? 0 ) < 0 ) {
 			$allowed = $this->check( 'permit_vote_down', $actor, $post, null, 'vote' );
 		}
+		// A vote that cannot count (the own post, a hidden or queued post, voting turned off) is
+		// refused here too, so `OPTIONS` offers the method only to whoever may use it, as core asks.
+		if ( true === $allowed ) {
+			$countable = Services::votes()->can_vote( $post, $actor->user_id );
+			$allowed   = true === $countable ? true : REST_Errors::with_status( $countable, 403 );
+		}
 
 		return $allowed;
 	}

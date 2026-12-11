@@ -20,6 +20,7 @@ use WP_REST_Request;
  * @covers \EasyQ\REST\Messages_Controller
  * @covers \EasyQ\REST\Favorites_Controller
  * @covers \EasyQ\Favorites\Favorites
+ * @covers \EasyQ\REST\Posts_Controller
  */
 final class Permission_Callbacks_Test extends REST_Test_Case {
 
@@ -142,5 +143,31 @@ final class Permission_Callbacks_Test extends REST_Test_Case {
 				)
 			)->get_error_data()['status']
 		);
+	}
+
+	public function test_a_vote_that_cannot_count_is_refused_before_the_handler(): void {
+		// The own post, a hidden post and voting turned off (F-423): `OPTIONS` offers the method
+		// to none of them, as core asks for rights in the permission callback.
+		$author   = $this->user();
+		$question = $this->ask( $author );
+		$this->login();
+		$this->assertTrue( $this->permission( 'POST', '/posts/' . $question->id . '/vote', array( 'vote' => 1 ) ) );
+
+		Options::update( 'viewing', array( 'voting_on_qs' => false ) );
+		$off = $this->permission( 'POST', '/posts/' . $question->id . '/vote', array( 'vote' => 1 ) );
+		$this->assertInstanceOf( \WP_Error::class, $off );
+		$this->assertSame( 403, $off->get_error_data()['status'] ?? null );
+		Options::update( 'viewing', array( 'voting_on_qs' => true ) );
+
+		wp_set_current_user( (int) $author->user_id );
+		$own = $this->permission( 'POST', '/posts/' . $question->id . '/vote', array( 'vote' => 1 ) );
+		$this->assertInstanceOf( \WP_Error::class, $own );
+		$this->assertSame( 403, $own->get_error_data()['status'] ?? null );
+
+		wp_set_current_user( $this->administrator() );
+		Services::post_service()->set_question_status( Actor::system(), $question, \EasyQ\Posts\Post::STATUS_HIDDEN );
+		$hidden = $this->permission( 'POST', '/posts/' . $question->id . '/vote', array( 'vote' => 1 ) );
+		$this->assertInstanceOf( \WP_Error::class, $hidden );
+		$this->assertSame( 403, $hidden->get_error_data()['status'] ?? null );
 	}
 }
