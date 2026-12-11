@@ -58,7 +58,8 @@ final class Profile_Data {
 			if ( '' !== $value ) {
 				$fields[] = array(
 					'name'  => $field->display_label(),
-					'value' => $value,
+					// Plain text, rendered by core as HTML (F-438).
+					'value' => esc_html( $value ),
 				);
 			}
 		}

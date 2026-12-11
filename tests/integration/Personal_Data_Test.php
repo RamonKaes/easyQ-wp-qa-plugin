@@ -425,6 +425,37 @@ final class Personal_Data_Test extends Test_Case {
 		unset( $question );
 	}
 
+	public function test_text_in_angle_brackets_reaches_the_export_as_text(): void {
+		// Core renders every value through wp_kses( …, 'personal_data_export' )
+		// (`wp_privacy_generate_personal_data_export_group_html()`): plain text of posts, messages and
+		// profile fields reaches it escaped, so `<section>` stays text (F-438).
+		Options::update(
+			'users',
+			array(
+				'allow_private_messages' => true,
+				'show_message_history'   => true,
+			)
+		);
+		$text   = 'Use <section> where a<b or x>y.';
+		$person = $this->user();
+		$email  = $this->email( $person );
+		Services::post_service()->create_question( $person, 'A question in plain text', $text, '' );
+		$this->take_part( (int) $person->user_id );
+		Services::messages()->send( $person, get_userdata( $this->take_part( (int) $this->user()->user_id ) ), $text );
+
+		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
+		// Profile fields are stored without tags (F-420, waiting for the owner), so they are not seen here.
+		foreach ( array( 'easyq-posts', 'easyq-messages' ) as $exporter ) {
+			$values = array();
+			foreach ( call_user_func( $exporters[ $exporter ]['callback'], $email, 1 )['data'] as $item ) {
+				foreach ( $item['data'] as $pair ) {
+					$values[] = wp_kses( (string) $pair['value'], 'personal_data_export' );
+				}
+			}
+			$this->assertContains( esc_html( $text ), $values, $exporter );
+		}
+	}
+
 	public function test_erasing_votes_recounts_the_best_vote_of_the_answers(): void {
 		$question = $this->ask( $this->user() );
 		$answer   = $this->answer( $this->user(), $question );

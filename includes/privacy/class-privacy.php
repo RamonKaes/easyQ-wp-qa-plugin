@@ -249,7 +249,8 @@ final class Privacy {
 						),
 						array(
 							'name'  => __( 'Text', 'easyq' ),
-							'value' => $message->content,
+							// Plain text, rendered by core as HTML (F-438).
+							'value' => esc_html( $message->content ),
 						),
 						array(
 							'name'  => __( 'Date', 'easyq' ),
