@@ -99,6 +99,16 @@ const LABELS = {
 	largestFontSize: __( 'Largest size', 'easyq' ),
 	rows: __( 'Shown rows', 'easyq' ),
 	showButtons: __( 'Show vote buttons', 'easyq' ),
+	// The options of core's Breadcrumbs, Post Author, Post Excerpt and Query Title blocks.
+	showHomeItem: __( 'Show home breadcrumb', 'easyq' ),
+	showCurrentItem: __( 'Show current breadcrumb', 'easyq' ),
+	showOnHomePage: __( 'Show on home page', 'easyq' ),
+	byline: __( 'Byline', 'easyq' ),
+	showBio: __( 'Show bio', 'easyq' ),
+	moreText: __( 'Read more text', 'easyq' ),
+	showMoreOnNewLine: __( 'Show link on new line', 'easyq' ),
+	showPrefix: __( 'Show archive type in title', 'easyq' ),
+	showSearchTerm: __( 'Show search term in title', 'easyq' ),
 };
 
 /**
@@ -133,6 +143,7 @@ const SEARCH_LABELS = {
 const BLOCK_LABELS = {
 	'easyq/post-date': {
 		display: __( 'Date', 'easyq' ),
+		isLink: __( 'Link to the post', 'easyq' ),
 	},
 	'easyq/post-votes': {
 		display: __( 'Votes', 'easyq' ),
@@ -229,6 +240,7 @@ const SHOWN_IF = {
 	buttonUseIcon: ( attributes ) => attributes.buttonPosition !== 'no-button',
 	showOnlyTopLevel: ( attributes ) => ! attributes.favorites,
 	excerptLength: ( attributes ) => !! attributes.displayPostContent,
+	showMoreOnNewLine: ( attributes ) => !! attributes.moreText,
 	showAll: ( attributes ) =>
 		! attributes.favorites && ! attributes.displayAsDropdown,
 	// The label of the categories belongs to their dropdown, as in core's Categories block.

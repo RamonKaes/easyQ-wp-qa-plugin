@@ -105,6 +105,126 @@ final class Block_Supports_Test extends Test_Case {
 	);
 
 	/**
+	 * Attributes of the counterpart an easyQ block has under its own name (F-432).
+	 */
+	private const RENAMED_ATTRIBUTES = array(
+		'easyq/post-excerpt'      => array( 'excerptLength' => 'length' ),
+		'easyq/query-pagination'  => array( 'paginationArrow' => 'arrow' ),
+		'easyq/categories'        => array( 'showPostCounts' => 'showCounts' ),
+		'easyq/tags'              => array(
+			'numberOfTags'  => 'perPage',
+			'showTagCounts' => 'showCounts',
+		),
+		'easyq/user-avatar'       => array( 'size' => 'avatarSize' ),
+		'easyq/related-questions' => array( 'postsToShow' => 'count' ),
+	);
+
+	/**
+	 * Attributes of the counterpart an easyQ block leaves out, with the reason (F-432).
+	 */
+	private const OMITTED_ATTRIBUTES = array(
+		'easyq/post-title'        => array(
+			'placeholder' => 'The text the editor shows in an empty title; a question always has its title, and answers have none.',
+		),
+		'easyq/post-date'         => array(
+			'datetime' => 'The date of core\'s block can be bound to any source; the date of a post is the date it was written.',
+		),
+		'easyq/post-tags'         => array(
+			'term' => 'The taxonomy core\'s Post Terms shows; tags of questions are no taxonomy.',
+		),
+		'easyq/post-category'     => array(
+			'term'      => 'The taxonomy core\'s Post Terms shows; categories of questions are no taxonomy.',
+			'separator' => 'A question has one category.',
+		),
+		'easyq/question-query'    => array(
+			'namespace' => 'Names the variation of a plugin built on core\'s Query block; easyQ has its own blocks.',
+		),
+		'easyq/user-query'        => array(
+			'namespace' => 'Names the variation of a plugin built on core\'s Query block; easyQ has its own blocks.',
+		),
+		'easyq/search'            => array(
+			'query' => 'The arguments of the Query Loop core\'s Search block sits in; easyQ searches questions.',
+		),
+		'easyq/ask-box'           => array(
+			'query' => 'The arguments of the Query Loop core\'s Search block sits in; the box starts a question.',
+		),
+		'easyq/answer-list'       => array(
+			'legacy' => 'Marks the old Post Comments block core converts; easyQ has no old block.',
+		),
+		'easyq/comment-list'      => array(
+			'legacy' => 'Marks the old Post Comments block core converts; easyQ has no old block.',
+		),
+		'easyq/messages'          => array(
+			'legacy' => 'Marks the old Post Comments block core converts; easyQ has no old block.',
+		),
+		'easyq/user-wall'         => array(
+			'legacy' => 'Marks the old Post Comments block core converts; easyQ has no old block.',
+		),
+		'easyq/page-title'        => array(
+			'type' => 'Core\'s Query Title is one block for archives, search and post types; this one titles every Q&A page by its route.',
+		),
+		'easyq/categories'        => array(
+			'taxonomy' => 'Core\'s Categories lists any taxonomy; this block lists the categories of questions.',
+		),
+		'easyq/tags'              => array(
+			'taxonomy'         => 'Core\'s Tag Cloud shows any taxonomy; this block lists the tags of questions.',
+			'smallestFontSize' => 'A list of tags with their counts, as the tags page of Question2Answer; the cloud is easyq/tag-cloud.',
+			'largestFontSize'  => 'A list of tags with their counts, as the tags page of Question2Answer; the cloud is easyq/tag-cloud.',
+		),
+		'easyq/tag-cloud'         => array(
+			'taxonomy' => 'Core\'s Tag Cloud shows any taxonomy; this block shows the tags of questions.',
+		),
+		'easyq/user-avatar'       => array(
+			'userId' => 'The user comes from the context of easyq/user, which chooses one.',
+		),
+		'easyq/breadcrumbs'       => array(
+			'prefersTaxonomy' => 'Core chooses between the parent pages and the terms of a post; a question has only the path of its category.',
+		),
+		'easyq/related-questions' => array(
+			'categories'              => 'Related questions are those with shared words, tags and category, as in Question2Answer, not a chosen category.',
+			'selectedAuthor'          => 'Related questions are those with shared words, tags and category, as in Question2Answer, not a chosen author.',
+			'order'                   => 'Related questions are ordered by how closely they relate, as in Question2Answer.',
+			'orderBy'                 => 'Related questions are ordered by how closely they relate, as in Question2Answer.',
+			'displayFeaturedImage'    => 'Questions have no featured image.',
+			'featuredImageAlign'      => 'Questions have no featured image.',
+			'featuredImageSizeSlug'   => 'Questions have no featured image.',
+			'featuredImageSizeWidth'  => 'Questions have no featured image.',
+			'featuredImageSizeHeight' => 'Questions have no featured image.',
+			'addLinkToFeaturedImage'  => 'Questions have no featured image.',
+		),
+	);
+
+	/**
+	 * Attributes of the counterpart an easyQ block still lacks, with the finding that is open
+	 * for them: no reason to leave them out, only work not done yet.
+	 */
+	private const OPEN_ATTRIBUTES = array(
+		'easyq/post-content'      => array( 'tagName' => 'F-467' ),
+		'easyq/question-query'    => array(
+			'tagName'            => 'F-467',
+			'enhancedPagination' => 'F-467',
+		),
+		'easyq/user-query'        => array(
+			'tagName'            => 'F-467',
+			'enhancedPagination' => 'F-467',
+		),
+		'easyq/ask-box'           => array( 'tagName' => 'F-467' ),
+		'easyq/answer-list'       => array( 'tagName' => 'F-467' ),
+		'easyq/comment-list'      => array( 'tagName' => 'F-467' ),
+		'easyq/messages'          => array( 'tagName' => 'F-467' ),
+		'easyq/user-wall'         => array( 'tagName' => 'F-467' ),
+		'easyq/question'          => array(
+			'tagName'      => 'F-467',
+			'templateLock' => 'F-467',
+		),
+		'easyq/user'              => array(
+			'tagName'      => 'F-467',
+			'templateLock' => 'F-467',
+		),
+		'easyq/related-questions' => array( 'displayPostContentRadio' => 'F-467' ),
+	);
+
+	/**
 	 * Keys of the supports that are no tool of the site owner: how core applies a support, not whether.
 	 */
 	private const INTERNAL = array(
@@ -361,6 +481,66 @@ final class Block_Supports_Test extends Test_Case {
 
 		$this->assertGreaterThan( 5, $compared );
 		$this->assertSame( array(), $missing );
+	}
+
+	/**
+	 * Every option of the counterpart is an option of the easyQ block, under its name or the
+	 * one RENAMED_ATTRIBUTES gives, unless OMITTED_ATTRIBUTES says why not or OPEN_ATTRIBUTES
+	 * names the open finding (F-432: the supports were compared, the attributes not).
+	 */
+	public function test_each_block_has_the_options_of_its_core_counterpart(): void {
+		$registry = \WP_Block_Type_Registry::get_instance();
+		$missing  = array();
+		$compared = 0;
+		foreach ( self::COUNTERPARTS as $name => $counterpart ) {
+			$block = $registry->get_registered( $name );
+			$this->assertNotNull( $block, $name );
+			$core = $registry->get_registered( $counterpart );
+			if ( null === $core ) {
+				continue;
+			}
+			foreach ( array_keys( (array) $core->attributes ) as $attribute ) {
+				++$compared;
+				$own = self::RENAMED_ATTRIBUTES[ $name ][ $attribute ] ?? $attribute;
+				// A support left out in OMITTED takes its attribute with it (`layout`, `ariaLabel`).
+				if ( isset( $block->attributes[ $own ] ) || isset( self::OMITTED[ $name ][ $attribute ] ) || isset( self::OMITTED_ATTRIBUTES[ $name ][ $attribute ] ) || isset( self::OPEN_ATTRIBUTES[ $name ][ $attribute ] ) ) {
+					continue;
+				}
+				$missing[] = "$name lacks $attribute of $counterpart";
+			}
+		}
+
+		$this->assertGreaterThan( 100, $compared );
+		$this->assertSame( array(), $missing );
+	}
+
+	public function test_every_listed_attribute_is_one_core_has_and_the_block_lacks(): void {
+		// Older versions have fewer attributes; the lists hold for the newest WordPress.
+		if ( version_compare( get_bloginfo( 'version' ), '7.0', '<' ) ) {
+			$this->markTestSkipped( 'The lists name the attributes of WordPress 7.0 and later.' );
+		}
+		$registry = \WP_Block_Type_Registry::get_instance();
+		foreach ( array( self::OMITTED_ATTRIBUTES, self::OPEN_ATTRIBUTES ) as $list ) {
+			foreach ( $list as $name => $attributes ) {
+				$block = $registry->get_registered( $name );
+				$core  = $registry->get_registered( self::COUNTERPARTS[ $name ] );
+				$this->assertNotNull( $block, $name );
+				$this->assertNotNull( $core, $name );
+				foreach ( array_keys( $attributes ) as $attribute ) {
+					$this->assertArrayHasKey( $attribute, (array) $core->attributes, "$name lists $attribute, which core does not have" );
+					if ( ! isset( self::RENAMED_ATTRIBUTES[ $name ][ $attribute ] ) ) {
+						$this->assertArrayNotHasKey( $attribute, (array) $block->attributes, "$name lists $attribute, which it has" );
+					}
+				}
+			}
+		}
+		foreach ( self::RENAMED_ATTRIBUTES as $name => $names ) {
+			$block = $registry->get_registered( $name );
+			$this->assertNotNull( $block, $name );
+			foreach ( $names as $attribute => $own ) {
+				$this->assertArrayHasKey( $own, (array) $block->attributes, "$name has no $own for $attribute" );
+			}
+		}
 	}
 
 	public function test_reads_the_duotone_of_older_cores_as_the_same_tool(): void {

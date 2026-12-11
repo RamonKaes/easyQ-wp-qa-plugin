@@ -36,6 +36,9 @@
 			"type": "string",
 			"default": "",
 			"role": "content"
+		},
+		"levelOptions": {
+			"type": "array"
 		}
 	},
 	"usesContext": [

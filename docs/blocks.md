@@ -95,7 +95,12 @@ No attributes of its own.
 
 - Uses context: easyq/postId
 
-No attributes of its own.
+| Attribute | Type | Default |
+| --- | --- | --- |
+| `separator` | string | `/` |
+| `showHomeItem` | boolean | `true` |
+| `showCurrentItem` | boolean | `true` |
+| `showOnHomePage` | boolean | `false` |
 
 ### `easyq/comment-form`
 
@@ -162,6 +167,10 @@ No attributes of its own.
 | `showTitle` | boolean | `true` |
 | `showPoints` | boolean | `true` |
 | `isLink` | boolean | `true` |
+| `textAlign` | string | — |
+| `byline` | string | — |
+| `showBio` | boolean | `false` |
+| `linkTarget` | string (_self, _blank) | `_self` |
 
 ### `easyq/post-category`
 
@@ -193,6 +202,7 @@ No attributes of its own.
 | `showModified` | boolean | `true` |
 | `display` | string (, relative, absolute) | `""` |
 | `format` | string | `""` |
+| `isLink` | boolean | `false` |
 
 ### `easyq/post-excerpt`
 
@@ -203,6 +213,8 @@ No attributes of its own.
 | Attribute | Type | Default |
 | --- | --- | --- |
 | `length` | number 20– | `200` |
+| `moreText` | string | — |
+| `showMoreOnNewLine` | boolean | `true` |
 
 ### `easyq/post-extra`
 
@@ -244,6 +256,7 @@ No attributes of its own.
 | `isLink` | boolean | `false` |
 | `linkTarget` | string (_self, _blank) | `_self` |
 | `rel` | string | `""` |
+| `levelOptions` | array | — |
 
 ### `easyq/post-view-count`
 
@@ -499,6 +512,9 @@ No attributes of its own.
 | Attribute | Type | Default |
 | --- | --- | --- |
 | `level` | number 1–6 | `1` |
+| `levelOptions` | array | — |
+| `showPrefix` | boolean | `true` |
+| `showSearchTerm` | boolean | `true` |
 
 ### `easyq/question`
 

@@ -11,6 +11,24 @@
 		"navigation"
 	],
 	"textdomain": "easyq",
+	"attributes": {
+		"separator": {
+			"type": "string",
+			"default": "/"
+		},
+		"showHomeItem": {
+			"type": "boolean",
+			"default": true
+		},
+		"showCurrentItem": {
+			"type": "boolean",
+			"default": true
+		},
+		"showOnHomePage": {
+			"type": "boolean",
+			"default": false
+		}
+	},
 	"usesContext": [
 		"easyq/postId"
 	],

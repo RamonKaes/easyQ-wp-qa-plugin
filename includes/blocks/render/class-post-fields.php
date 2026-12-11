@@ -106,13 +106,22 @@ final class Post_Fields {
 			return '';
 		}
 
-		$length = Number::clamp( $attributes['length'] ?? null, 200, 20 );
+		$length  = Number::clamp( $attributes['length'] ?? null, 200, 20 );
+		$excerpt = esc_html( Services::content_renderer()->text( Text::shorten_line( $post->text(), $length ) ) );
 
-		return sprintf(
-			'<p %s>%s</p>',
-			get_block_wrapper_attributes(),
-			esc_html( Services::content_renderer()->text( Text::shorten_line( $post->text(), $length ) ) )
-		);
+		// A link to the post with the text of `moreText`, on its own line or after the excerpt,
+		// as core's Post Excerpt; the text is filtered as other HTML in the region of easyQ.
+		$more = is_string( $attributes['moreText'] ?? null ) && '' !== trim( $attributes['moreText'] )
+			? sprintf( '<a class="wp-block-post-excerpt__more-link" href="%s">%s</a>', esc_url( URLs::post( $post ) ), Content_Renderer::kses_post( $attributes['moreText'] ) )
+			: '';
+		if ( '' === $more ) {
+			return sprintf( '<p %s>%s</p>', get_block_wrapper_attributes(), $excerpt );
+		}
+		if ( $attributes['showMoreOnNewLine'] ?? true ) {
+			return sprintf( '<div %s><p class="wp-block-post-excerpt__excerpt">%s</p><p class="wp-block-post-excerpt__more-text">%s</p></div>', get_block_wrapper_attributes(), $excerpt, $more );
+		}
+
+		return sprintf( '<div %s><p class="wp-block-post-excerpt__excerpt">%s %s</p></div>', get_block_wrapper_attributes(), $excerpt, $more );
 	}
 
 	/**
@@ -345,6 +354,10 @@ final class Post_Fields {
 			esc_attr( mysql_to_rfc3339( $post->created ) ),
 			esc_html( Render::date( $post->created, $display, $format ) )
 		);
+		// As core's Post Date, `isLink` links the date to the post.
+		if ( $attributes['isLink'] ?? false ) {
+			$html = sprintf( '<a href="%s">%s</a>', esc_url( URLs::post( $post ) ), $html );
+		}
 
 		$show_modified = ( $attributes['showModified'] ?? true ) && Options::get_bool( 'viewing', 'show_post_update_meta' );
 		if ( $show_modified && null !== $post->updated && Post::UPDATE_SELECTED !== $post->update_type ) {
@@ -387,7 +400,13 @@ final class Post_Fields {
 			$html .= sprintf( '<div class="wp-block-avatar">%s</div>', Render::avatar( false === $user ? 0 : $user->ID, $size, '' ) );
 		}
 
-		$html .= false === $user || ! ( $attributes['isLink'] ?? true ) ? sprintf( '<span>%s</span>', $name ) : sprintf( '<a href="%s">%s</a>', esc_url( URLs::user( $user ) ), $name );
+		// The byline before the name, as core's Post Author; filtered as other HTML in the region of easyQ.
+		$byline = is_string( $attributes['byline'] ?? null ) ? trim( $attributes['byline'] ) : '';
+		if ( '' !== $byline ) {
+			$html .= sprintf( '<p class="wp-block-post-author__byline">%s</p>', Content_Renderer::kses_post( $byline ) );
+		}
+
+		$html .= false === $user || ! ( $attributes['isLink'] ?? true ) ? sprintf( '<span>%s</span>', $name ) : sprintf( '<a href="%s"%s>%s</a>', esc_url( URLs::user( $user ) ), Render::link_attributes( array( 'linkTarget' => $attributes['linkTarget'] ?? '_self' ) ), $name );
 
 		// The title the user earned with points, as Question2Answer shows it after the name; the level is not shown there (qa-theme-base.php).
 		if ( false !== $user && ( $attributes['showTitle'] ?? true ) && Options::get_bool( 'viewing', 'show_user_titles' ) ) {
@@ -404,7 +423,15 @@ final class Post_Fields {
 			);
 		}
 
-		return sprintf( '<div %s>%s</div>', get_block_wrapper_attributes(), $html );
+		// The biography of the profile, as core's Post Author shows `user_description`.
+		if ( false !== $user && ( $attributes['showBio'] ?? false ) && '' !== $user->description ) {
+			$html .= sprintf( '<p class="wp-block-post-author__bio">%s</p>', nl2br( esc_html( $user->description ) ) );
+		}
+
+		// `textAlign` is an attribute of core's Post Author, not yet a support (WordPress 7.2).
+		$align = in_array( $attributes['textAlign'] ?? null, array( 'left', 'center', 'right' ), true ) ? 'has-text-align-' . $attributes['textAlign'] : '';
+
+		return sprintf( '<div %s>%s</div>', get_block_wrapper_attributes( '' === $align ? array() : array( 'class' => $align ) ), $html );
 	}
 
 	/**

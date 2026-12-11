@@ -6,6 +6,7 @@
 import apiFetch from '@wordpress/api-fetch';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import {
+	AlignmentControl,
 	BlockContextProvider,
 	BlockControls,
 	HeadingLevelDropdown,
@@ -121,6 +122,7 @@ function HeadingLevel( { attributes, setAttributes } ) {
 		<BlockControls group="block">
 			<HeadingLevelDropdown
 				value={ attributes.level }
+				options={ attributes.levelOptions }
 				onChange={ ( level ) => setAttributes( { level } ) }
 			/>
 		</BlockControls>
@@ -140,9 +142,20 @@ function HeadingLevel( { attributes, setAttributes } ) {
  * @return {Element} Preview.
  */
 function FieldPreview( { name, attributes, context, title } ) {
-	const blockProps = useBlockProps();
+	// `textAlign` of the Post Author block is an attribute, as in core.
+	const blockProps = useBlockProps( {
+		className: attributes.textAlign
+			? `has-text-align-${ attributes.textAlign }`
+			: undefined,
+	} );
 	const postId = context[ 'easyq/postId' ];
 	const post = useEasyQ( postId ? `posts/${ postId }` : null );
+	// The bio comes with the profile of the author, as core's Post Author reads it.
+	const author = useEasyQ(
+		name === 'easyq/post-author' && attributes.showBio && post?.author?.id
+			? `users/${ post.author.id }`
+			: null
+	);
 
 	if ( ! post ) {
 		return (
@@ -168,7 +181,27 @@ function FieldPreview( { name, attributes, context, title } ) {
 				</div>
 			);
 		case 'easyq/post-excerpt':
-			return <p { ...blockProps }>{ post.excerpt }</p>;
+			if ( ! attributes.moreText ) {
+				return <p { ...blockProps }>{ post.excerpt }</p>;
+			}
+			// As the server renders `moreText`: on its own line or after the excerpt.
+			return attributes.showMoreOnNewLine === false ? (
+				<div { ...blockProps }>
+					<p className="wp-block-post-excerpt__excerpt">
+						{ post.excerpt }{ ' ' }
+						<PseudoLink>{ attributes.moreText }</PseudoLink>
+					</p>
+				</div>
+			) : (
+				<div { ...blockProps }>
+					<p className="wp-block-post-excerpt__excerpt">
+						{ post.excerpt }
+					</p>
+					<p className="wp-block-post-excerpt__more-text">
+						<PseudoLink>{ attributes.moreText }</PseudoLink>
+					</p>
+				</div>
+			);
 		case 'easyq/post-votes':
 			// The count alone, as the server renders it without buttons.
 			if ( attributes.showButtons === false ) {
@@ -243,14 +276,21 @@ function FieldPreview( { name, attributes, context, title } ) {
 			);
 		case 'easyq/post-date':
 			// The REST API gives the time in UTC without offset.
+			const time = (
+				<time dateTime={ post.date_gmt }>
+					{ dateI18n(
+						attributes.format || getDateSettings().formats.date,
+						`${ post.date_gmt }Z`
+					) }
+				</time>
+			);
 			return (
 				<div { ...blockProps }>
-					<time dateTime={ post.date_gmt }>
-						{ dateI18n(
-							attributes.format || getDateSettings().formats.date,
-							`${ post.date_gmt }Z`
-						) }
-					</time>
+					{ attributes.isLink ? (
+						<PseudoLink>{ time }</PseudoLink>
+					) : (
+						time
+					) }
 				</div>
 			);
 		case 'easyq/post-author':
@@ -264,6 +304,11 @@ function FieldPreview( { name, attributes, context, title } ) {
 							height={ attributes.avatarSize }
 						/>
 					) }
+					{ attributes.byline && (
+						<p className="wp-block-post-author__byline">
+							{ attributes.byline }
+						</p>
+					) }
 					{ attributes.isLink === false || ! post.author.id ? (
 						<span>{ post.author.name }</span>
 					) : (
@@ -274,6 +319,11 @@ function FieldPreview( { name, attributes, context, title } ) {
 						>
 							{ post.author.name }
 						</a>
+					) }
+					{ attributes.showBio && author?.description && (
+						<p className="wp-block-post-author__bio">
+							{ author.description }
+						</p>
 					) }
 				</div>
 			);
@@ -851,6 +901,17 @@ export default function editFor( metadata ) {
 						attributes={ attributes }
 						setAttributes={ setAttributes }
 					/>
+				) }
+				{ metadata.attributes?.textAlign && (
+					// As core's Post Author, whose alignment is still an attribute.
+					<BlockControls group="block">
+						<AlignmentControl
+							value={ attributes.textAlign }
+							onChange={ ( textAlign ) =>
+								setAttributes( { textAlign } )
+							}
+						/>
+					</BlockControls>
 				) }
 				<Inspector
 					metadata={ metadata }

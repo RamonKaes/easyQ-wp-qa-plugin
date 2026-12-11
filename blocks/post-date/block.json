@@ -28,6 +28,11 @@
 		"format": {
 			"type": "string",
 			"default": ""
+		},
+		"isLink": {
+			"type": "boolean",
+			"default": false,
+			"role": "content"
 		}
 	},
 	"usesContext": [

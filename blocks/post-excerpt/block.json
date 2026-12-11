@@ -16,6 +16,14 @@
 			"type": "number",
 			"default": 200,
 			"minimum": 20
+		},
+		"moreText": {
+			"type": "string",
+			"role": "content"
+		},
+		"showMoreOnNewLine": {
+			"type": "boolean",
+			"default": true
 		}
 	},
 	"usesContext": [

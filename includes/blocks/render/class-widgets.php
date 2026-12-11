@@ -54,7 +54,9 @@ final class Widgets {
 	 * @return string
 	 */
 	public static function page_title( array $attributes ): string {
-		$title = self::title_of_page();
+		// As core's Query Title: `showPrefix` leaves the kind of an archive out of its title,
+		// `showSearchTerm` names what was searched for.
+		$title = self::title_of_page( (bool) ( $attributes['showPrefix'] ?? true ), (bool) ( $attributes['showSearchTerm'] ?? true ) );
 		// Not reachable today: every route has a title; an empty one renders no heading.
 		if ( '' === $title ) {
 			return '';
@@ -68,11 +70,17 @@ final class Widgets {
 	/**
 	 * Returns the title of the current Q&A page, also used for the document title.
 	 *
-	 * @since 1.0.0
+	 * Without the prefix, a list of a tag, a category or a user is titled with the name
+	 * alone, as core titles an archive without `get_the_archive_title_prefix`.
 	 *
+	 * @since 1.0.0
+	 * @since 1.0.2 Added the `$prefix` and `$search_term` parameters.
+	 *
+	 * @param bool $prefix      Whether the title says the kind of list, e.g. "Questions tagged".
+	 * @param bool $search_term Whether the title of the search names the search terms.
 	 * @return string
 	 */
-	public static function title_of_page(): string {
+	public static function title_of_page( bool $prefix = true, bool $search_term = true ): string {
 		$route = Block_Context::router()->current();
 		if ( null === $route ) {
 			return __( 'Questions', 'easyq' );
@@ -88,6 +96,10 @@ final class Widgets {
 		// A list in a category, with the titles of Question2Answer (`recent_activity_in_x` and its like).
 		$category = $route->category();
 		if ( null !== $category && isset( Routes::IN_CATEGORY[ $route->name ] ) ) {
+			if ( ! $prefix ) {
+				return $category->title;
+			}
+
 			return match ( $route->name ) {
 				/* translators: %s: category. */
 				'activity' => sprintf( __( 'Recent activity in %s', 'easyq' ), $category->title ),
@@ -100,6 +112,10 @@ final class Widgets {
 			};
 		}
 
+		if ( ! $prefix && in_array( $route->name, array( 'tag', 'user' ), true ) ) {
+			return 'tag' === $route->name ? (string) $route->tag() : (string) $route->user()?->display_name;
+		}
+
 		return match ( $route->name ) {
 			'home'       => __( 'Recent questions and answers', 'easyq' ),
 			'questions'  => self::sort_titles()[ $sort ] ?? __( 'Recent questions', 'easyq' ),
@@ -109,7 +125,7 @@ final class Widgets {
 			'tag'        => sprintf( __( 'Questions tagged “%s”', 'easyq' ), (string) $route->tag() ),
 			'category'   => (string) $route->category()?->title,
 			/* translators: %s: search terms. */
-			'search'     => '' === $q ? __( 'Search', 'easyq' ) : sprintf( __( 'Results for “%s”', 'easyq' ), $q ),
+			'search'     => '' === $q || ! $search_term ? __( 'Search', 'easyq' ) : sprintf( __( 'Results for “%s”', 'easyq' ), $q ),
 			'ask'        => __( 'Ask a question', 'easyq' ),
 			'tags'       => __( 'Tags', 'easyq' ),
 			'categories' => __( 'Categories', 'easyq' ),
@@ -733,21 +749,31 @@ final class Widgets {
 			);
 		}
 
-		if ( count( $items ) < 2 ) {
+		// The Q&A home alone is the home page of the Q&A, shown only on request, as core's
+		// `showOnHomePage`.
+		if ( count( $items ) < 2 && ! ( $attributes['showOnHomePage'] ?? false ) ) {
 			return '';
 		}
 
-		$attributes = get_block_wrapper_attributes(
-			array(
-				'class'      => 'wp-block-breadcrumbs',
-				'aria-label' => __( 'Breadcrumbs', 'easyq' ),
-			)
-		);
-		$last       = count( $items ) - 1;
+		// The options of core/breadcrumbs: without the home item, and without the current page,
+		// whose parent then stays a link (`render_block_core_breadcrumbs()`).
+		if ( ! ( $attributes['showHomeItem'] ?? true ) ) {
+			array_shift( $items );
+		}
+		$show_current = (bool) ( $attributes['showCurrentItem'] ?? true );
+		if ( ! $show_current ) {
+			array_pop( $items );
+		}
+		if ( array() === $items ) {
+			return '';
+		}
+
+		$separator = is_string( $attributes['separator'] ?? null ) ? $attributes['separator'] : '/';
+		$last      = $show_current ? count( $items ) - 1 : -1;
 
 		// As core/breadcrumbs (WordPress 7.0 and later): an ordered list, the last item is the
-		// current page; the separator comes from the style of core, so it follows the direction
-		// of the text.
+		// current page; the separator is a custom property the style of core shows, so it
+		// follows the direction of the text.
 		if ( wp_style_is( 'wp-block-breadcrumbs', 'registered' ) ) {
 			wp_enqueue_style( 'wp-block-breadcrumbs' );
 
@@ -758,20 +784,34 @@ final class Widgets {
 					: '<li><a href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['label'] ) . '</a></li>';
 			}
 
-			return sprintf( '<nav %s><ol>%s</ol></nav>', $attributes, $list );
+			$wrapper = get_block_wrapper_attributes(
+				array(
+					'class'      => 'wp-block-breadcrumbs',
+					'style'      => '--separator: "' . addcslashes( $separator, '\\"' ) . '";',
+					'aria-label' => __( 'Breadcrumbs', 'easyq' ),
+				)
+			);
+
+			return sprintf( '<nav %s><ol>%s</ol></nav>', $wrapper, $list );
 		}
 
 		// Older versions have no style for the list, and easyQ brings none of its own: the items
-		// stand in a line, divided by the default separator of core/breadcrumbs, "/", which reads
-		// the same in both directions and is hidden from screen readers, as its pseudo-element.
+		// stand in a line, divided by the separator, hidden from screen readers as the
+		// pseudo-element of core is.
 		$links = array();
 		foreach ( $items as $index => $item ) {
 			$links[] = $last === $index
 				? '<span aria-current="page">' . esc_html( $item['label'] ) . '</span>'
 				: '<a href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['label'] ) . '</a>';
 		}
+		$wrapper = get_block_wrapper_attributes(
+			array(
+				'class'      => 'wp-block-breadcrumbs',
+				'aria-label' => __( 'Breadcrumbs', 'easyq' ),
+			)
+		);
 
-		return sprintf( '<nav %s><p>%s</p></nav>', $attributes, implode( ' <span aria-hidden="true">/</span> ', $links ) );
+		return sprintf( '<nav %s><p>%s</p></nav>', $wrapper, implode( ' <span aria-hidden="true">' . esc_html( $separator ) . '</span> ', $links ) );
 	}
 
 	/**

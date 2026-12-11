@@ -639,6 +639,91 @@ final class Blocks_Test extends Test_Case {
 		}
 	}
 
+	/**
+	 * The options of the core counterparts, as their render functions apply them (F-432):
+	 * wp-includes/blocks/breadcrumbs.php, post-author.php, post-date.php, post-excerpt.php,
+	 * query-title.php.
+	 */
+	public function test_blocks_offer_the_options_of_their_core_counterparts(): void {
+		$parent = Services::categories()->create( null, 'Software' );
+		$this->assertIsInt( $parent );
+		$author = $this->user();
+		wp_update_user(
+			array(
+				'ID'          => (int) $author->user_id,
+				// Core keeps the bio as filtered HTML (`pre_user_description`); easyQ prints it as text.
+				'description' => "Writes themes & plugins.\nAnd more.",
+			)
+		);
+		$question = $this->ask( $author, 'Which theme fits a shop?', 'A shop needs a theme that shows products well and loads fast.', array( 'themes' ), $parent );
+		$category = Services::categories()->find( $parent );
+		$this->assertNotNull( $category );
+		$in_question = static fn ( string $block ): string => '<!-- wp:easyq/question -->' . $block . '<!-- /wp:easyq/question -->';
+		$core        = wp_style_is( 'wp-block-breadcrumbs', 'registered' );
+
+		// Breadcrumbs: the separator, without the home item, without the current page.
+		$html = $this->render( $in_question( '<!-- wp:easyq/breadcrumbs {"separator":"›"} /-->' ), new Route( 'question', $question ) );
+		$this->assertStringContainsString( $core ? '--separator: &quot;›&quot;' : '<span aria-hidden="true">›</span>', $html );
+		$html = $this->render( $in_question( '<!-- wp:easyq/breadcrumbs {"showHomeItem":false} /-->' ), new Route( 'question', $question ) );
+		$this->assertStringNotContainsString( '>Questions</a>', $html );
+		$this->assertStringContainsString( '>Software</a>', $html );
+		$html = $this->render( $in_question( '<!-- wp:easyq/breadcrumbs {"showCurrentItem":false} /-->' ), new Route( 'question', $question ) );
+		$this->assertStringNotContainsString( 'aria-current', $html );
+		$this->assertStringNotContainsString( 'Which theme fits a shop?', $html );
+		$this->assertStringContainsString( '>Software</a>', $html, 'The parent of the current page stays a link.' );
+		// The Q&A home alone is shown only on request, as core's `showOnHomePage`.
+		$this->assertSame( '', $this->render( '<!-- wp:easyq/breadcrumbs /-->', new Route( 'home' ) ) );
+		$this->assertStringContainsString( '<span aria-current="page">Questions</span>', $this->render( '<!-- wp:easyq/breadcrumbs {"showOnHomePage":true} /-->', new Route( 'home' ) ) );
+
+		// Post Author: byline, bio, link target and alignment; the byline loses directives.
+		$html = $this->render_for_post(
+			'easyq/post-author',
+			$question->id,
+			array(),
+			array(
+				'byline'     => 'Asked by <em data-wp-on--click="actions.vote">us</em>',
+				'showBio'    => true,
+				'linkTarget' => '_blank',
+				'textAlign'  => 'center',
+			)
+		);
+		$this->assertMatchesRegularExpression( '/<p class="wp-block-post-author__byline">Asked by <em\s*>us<\/em><\/p>/', $html );
+		$this->assertStringContainsString( '<p class="wp-block-post-author__bio">Writes themes &amp; plugins.<br />' . "\n" . 'And more.</p>', $html );
+		$this->assertMatchesRegularExpression( '/<a href="[^"]+" target="_blank">/', $html );
+		$this->assertStringContainsString( 'has-text-align-center', $html );
+		$plain = $this->render_for_post( 'easyq/post-author', $question->id );
+		$this->assertStringNotContainsString( 'wp-block-post-author__', $plain );
+		$this->assertStringNotContainsString( 'target=', $plain );
+
+		// Post Date: `isLink` links the date to the post.
+		$this->assertMatchesRegularExpression( '/<a href="' . preg_quote( esc_url( URLs::post( $question ) ), '/' ) . '"><time /', $this->render_for_post( 'easyq/post-date', $question->id, array(), array( 'isLink' => true ) ) );
+		$this->assertStringNotContainsString( '<a ', $this->render_for_post( 'easyq/post-date', $question->id ) );
+
+		// Post Excerpt: the link with `moreText`, on its own line or after the excerpt.
+		$more = '<a class="wp-block-post-excerpt__more-link" href="' . esc_url( URLs::post( $question ) ) . '">Read on</a>';
+		$html = $this->render_for_post( 'easyq/post-excerpt', $question->id, array(), array( 'moreText' => 'Read on' ) );
+		$this->assertStringContainsString( '</p><p class="wp-block-post-excerpt__more-text">' . $more . '</p></div>', $html );
+		$html = $this->render_for_post(
+			'easyq/post-excerpt',
+			$question->id,
+			array(),
+			array(
+				'moreText'          => 'Read on',
+				'showMoreOnNewLine' => false,
+			)
+		);
+		$this->assertStringContainsString( 'loads fast. ' . $more . '</p></div>', $html );
+
+		// Page title: without the kind of list, and the search without its terms.
+		$this->assertStringContainsString( '>Questions tagged “themes”</h1>', $this->render( '<!-- wp:easyq/page-title /-->', new Route( 'tag', 'themes' ) ) );
+		$this->assertStringContainsString( '>themes</h1>', $this->render( '<!-- wp:easyq/page-title {"showPrefix":false} /-->', new Route( 'tag', 'themes' ) ) );
+		$this->assertStringContainsString( '>Software</h1>', $this->render( '<!-- wp:easyq/page-title {"showPrefix":false} /-->', new Route( 'activity', $category ) ) );
+		$this->assertStringContainsString( '>' . esc_html( get_userdata( (int) $author->user_id )->display_name ) . '</h1>', $this->render( '<!-- wp:easyq/page-title {"showPrefix":false} /-->', new Route( 'user', get_userdata( (int) $author->user_id ), 'questions' ) ) );
+		$_GET['q'] = 'theme';
+		$this->assertStringContainsString( '>Results for “theme”</h1>', $this->render( '<!-- wp:easyq/page-title /-->', new Route( 'search' ) ) );
+		$this->assertStringContainsString( '>Search</h1>', $this->render( '<!-- wp:easyq/page-title {"showSearchTerm":false} /-->', new Route( 'search' ) ) );
+	}
+
 	public function test_ask_form_follows_the_category_settings(): void {
 		$parent = Services::categories()->create( null, 'Software' );
 		$this->assertIsInt( $parent );
