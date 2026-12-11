@@ -36,7 +36,6 @@ with a reason.
 
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
-| F-425 | should | The titles of the feed keep typed tags; core strips them (`the_title_rss`). `Feeds_Test::test_builds_valid_rss` holds the deviation (`Fish & chips <script>`), so changing it needs the owner's word. | L Guidelines | Review of 2026-12-11, old | The test asserts the current behaviour. |
 | F-432 | should | Blocks lack options of their core counterpart: Breadcrumbs (`separator`, `showHomeItem`, `showCurrentItem`), post-author (`linkTarget`, `byline`), post-date (`isLink`), post-excerpt (`moreText`), page-title (`showPrefix`). | D Guidelines | Review of 2026-12-11, old | `Block_Supports_Test` compares supports, not attributes. |
 | F-434 | should | None of the four list tables has sortable columns, unlike their core counterparts (`get_sortable_columns()`). | F Guidelines | Review of 2026-12-11, old | `Admin_Design_Test` does not compare columns with core. |
 | F-442 | low | `POST /ips/{ip}/hide-all` leaves the queued posts of the address waiting; Question2Answer hides them too (`qa_db_get_ip_visible_postids()`). | A State | Review of 2026-12-11, old | The test asserts that queued posts stay queued. |

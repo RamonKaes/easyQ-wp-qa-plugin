@@ -657,7 +657,8 @@ final class Feeds {
 	 */
 	private function item( Post $question, Post $post, ?Activity_Item $activity ): array {
 		$renderer = Services::content_renderer();
-		$title    = $renderer->text( (string) $question->title );
+		// Without tags, as core filters `the_title_rss` (`strip_tags`, `wp-includes/default-filters.php`, F-425).
+		$title = wp_strip_all_tags( $renderer->text( (string) $question->title ) );
 
 		// A new question needs no label; everything else says what happened, e.g. "answered".
 		if ( null !== $activity && ( Post::QUESTION !== $activity->base_type || null !== $activity->update_type ) ) {

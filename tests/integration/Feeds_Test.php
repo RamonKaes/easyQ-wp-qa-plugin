@@ -192,13 +192,14 @@ final class Feeds_Test extends Test_Case {
 	}
 
 	public function test_builds_valid_rss(): void {
-		$this->ask( $this->user(), 'Fish & chips <script>', 'Content' );
+		// The title without tags, as core filters `the_title_rss` (F-425); `&` stays a character.
+		$this->ask( $this->user(), 'Fish & chips <b>fresh</b> a < b <script>', 'Content' );
 
 		$xml = simplexml_load_string( $this->feeds->xml( $this->feeds->channel( 'questions', null, new Actor() ) ?? array() ) );
 
 		$this->assertNotFalse( $xml );
 		$this->assertSame( '2.0', (string) $xml['version'] );
-		$this->assertSame( 'Fish & chips <script>', (string) $xml->channel->item[0]->title );
+		$this->assertSame( 'Fish & chips fresh a < b', (string) $xml->channel->item[0]->title );
 		$this->assertNotSame( '', (string) $xml->channel->item[0]->pubDate );
 	}
 
