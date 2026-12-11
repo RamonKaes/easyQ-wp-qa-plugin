@@ -99,6 +99,10 @@ final class Installer_Test extends Test_Case {
 		$user       = (int) self::factory()->user->create();
 		$attachment = (int) self::factory()->attachment->create();
 		$users      = (array) get_option( Options::option_name( 'users' ) );
+		// Stored as easyQ 1.0 stored them: the sanitizing of 1.1 would drop the removed keys and
+		// templates before the upgrade sees them, and the upgrade would have nothing to do (F-476).
+		remove_all_filters( 'sanitize_option_' . Options::option_name( 'users' ) );
+		remove_all_filters( 'sanitize_option_' . \EasyQ\Mail\Templates::OPTION );
 		update_option(
 			Options::option_name( 'users' ),
 			array(
@@ -150,6 +154,8 @@ final class Installer_Test extends Test_Case {
 		}
 		wp_schedule_single_event( time() + 60, 'easyq_newsletter_batch' );
 		update_option( Installer::DB_VERSION_OPTION, 4 );
+		$this->assertArrayHasKey( 'avatar_allow_upload', (array) get_option( Options::option_name( 'users' ) ), 'The removed setting is stored before the upgrade.' );
+		$this->assertArrayHasKey( 'welcome', (array) get_option( \EasyQ\Mail\Templates::OPTION ), 'The removed template is stored before the upgrade.' );
 
 		Installer::install_site();
 
