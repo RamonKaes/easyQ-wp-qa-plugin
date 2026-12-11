@@ -16,7 +16,6 @@ use EasyQ\Mail\Templates;
 use EasyQ\Privacy\IP_Retention;
 use EasyQ\Settings\Options;
 use EasyQ\Stats\Counts;
-use EasyQ\Users\Avatars;
 use EasyQ\Users\Registration;
 use EasyQ\Users\Site_Meta;
 
@@ -310,8 +309,8 @@ final class Uninstaller {
 		self::delete_options();
 		self::delete_transients();
 		self::delete_site_user_meta();
-		// The mark of uploaded avatars; the images stay in the Media Library, like other uploads.
-		delete_post_meta_by_key( Avatars::ATTACHMENT_META );
+		// The mark of avatars uploaded with easyQ 1.0; the images stay in the Media Library, like other uploads.
+		delete_post_meta_by_key( Installer::REMOVED_ATTACHMENT_META );
 		Installer::forget_site( get_current_blog_id() );
 	}
 

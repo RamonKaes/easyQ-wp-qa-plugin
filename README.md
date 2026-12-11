@@ -38,7 +38,7 @@ your theme decides how it looks.
 - A text and terms to accept on the WordPress registration form, and blocked
   usernames
 - Posting without an account, if you allow it
-- User profiles with custom fields, uploaded avatars and activity lists
+- User profiles with custom fields and activity lists
 - Private messages, a wall on each profile, favorite questions, users, tags and
   categories, and a page of updates
 - Email notifications with templates editable in the admin

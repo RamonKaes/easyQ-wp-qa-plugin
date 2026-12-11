@@ -758,15 +758,11 @@ final class REST_Roles_Test extends REST_Test_Case {
 	}
 
 	public function test_every_rate_limit_stops_the_action_through_the_rest_api(): void {
-		$limits = (array) ( new \ReflectionClassConstant( \EasyQ\Limits\Limits::class, 'SETTINGS' ) )->getValue();
-		// Limits of actions outside the REST API, held by the tests named.
-		$elsewhere = array(
-			\EasyQ\Limits\Limits::UPLOADS => 'Users_REST_Test::test_uploads_can_be_disabled_and_are_rate_limited',
-		);
-		$owner     = $this->take_part( (int) $this->user()->user_id );
-		$question  = $this->ask( $this->user() );
-		$answer    = $this->answer( $this->user(), $question );
-		$recipes   = array(
+		$limits   = (array) ( new \ReflectionClassConstant( \EasyQ\Limits\Limits::class, 'SETTINGS' ) )->getValue();
+		$owner    = $this->take_part( (int) $this->user()->user_id );
+		$question = $this->ask( $this->user() );
+		$answer   = $this->answer( $this->user(), $question );
+		$recipes  = array(
 			\EasyQ\Limits\Limits::QUESTIONS  => fn ( int $round ): array => array(
 				'POST',
 				'/questions',
@@ -789,7 +785,7 @@ final class REST_Roles_Test extends REST_Test_Case {
 			),
 			\EasyQ\Limits\Limits::WALL_POSTS => fn ( int $round ): array => array( 'POST', "/users/$owner/wall", array( 'content' => "A wall post near the limit, round $round." ) ),
 		);
-		$this->assertSame( array(), array_diff( array_keys( $limits ), array_keys( $recipes ), array_keys( $elsewhere ) ), 'A limit without a request here.' );
+		$this->assertSame( array(), array_diff( array_keys( $limits ), array_keys( $recipes ) ), 'A limit without a request here.' );
 
 		$settings = array( 'confirm_user_emails' => false );
 		foreach ( $limits as $names ) {

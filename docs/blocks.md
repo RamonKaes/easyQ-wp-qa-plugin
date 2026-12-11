@@ -416,7 +416,7 @@ Forms, lists and navigation that work anywhere on a Q&A page.
 
 ### `easyq/account`
 
-**Account.** Form for visitors to edit their profile fields and avatar.
+**Account.** Form for visitors to edit their profile fields and the emails and messages they get.
 
 No attributes of its own.
 

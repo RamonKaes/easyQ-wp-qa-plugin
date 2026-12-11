@@ -88,15 +88,6 @@ final class Blocks_Test extends Test_Case {
 		$this->assertSame( array(), $missing );
 	}
 
-	public function test_the_account_form_offers_to_remove_an_uploaded_avatar(): void {
-		Options::update( 'users', array( 'avatar_allow_upload' => true ) );
-		$user = (int) $this->user()->user_id;
-		wp_set_current_user( $user );
-		$this->assertStringNotContainsString( 'name="remove_avatar"', $this->render( '<!-- wp:easyq/account /-->' ) );
-
-		\EasyQ\Users\Site_Meta::update( $user, \EasyQ\Users\Avatars::META, self::factory()->attachment->create() );
-		$this->assertStringContainsString( 'name="remove_avatar" value="1"', $this->render( '<!-- wp:easyq/account /-->' ) );
-	}
 
 	public function test_forms_say_why_they_are_refused(): void {
 		$messages = array(

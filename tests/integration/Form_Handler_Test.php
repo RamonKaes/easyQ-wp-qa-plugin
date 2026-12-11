@@ -91,7 +91,7 @@ final class Form_Handler_Test extends REST_Test_Case {
 		\EasyQ\Blocks\Block_Context::router()->set_current( new \EasyQ\Frontend\Route( 'account' ) );
 		$this->assertNull( ( new Form_Handler() )->process() );
 		$this->assertSame( 'error', Flash::current()['type'] ?? '' );
-		$this->assertStringContainsString( size_format( wp_max_upload_size() ), Flash::current()['message'] ?? '' );
+		$this->assertStringContainsString( (string) size_format( $limit ), Flash::current()['message'] ?? '' );
 
 		// Within the limit, an empty request is no form.
 		( new \ReflectionProperty( Flash::class, 'now' ) )->setValue( null, null );
@@ -959,25 +959,21 @@ final class Form_Handler_Test extends REST_Test_Case {
 	}
 
 	public function test_account_errors_keep_the_values(): void {
-		// Uploads are off by default; the site owner allows them.
-		\EasyQ\Settings\Options::update( 'users', array( 'avatar_allow_upload' => true ) );
+		// A plugin refuses the value, as it may refuse a profile field (`easyq_profile_errors`).
+		$refuse = static function ( \WP_Error $errors ): \WP_Error {
+			$errors->add( 'location', 'No such place.' );
+			return $errors;
+		};
+		add_filter( 'easyq_profile_errors', $refuse );
 		$this->login();
-		$file = wp_tempnam( 'avatar' );
-		file_put_contents( $file, 'not an image' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Test fixture.
-		$_FILES['avatar'] = array(
-			'name'     => 'avatar.png',
-			'type'     => 'image/png',
-			'tmp_name' => $file,
-			'size'     => 12,
-			'error'    => UPLOAD_ERR_OK,
-		);
 
 		$this->submit( 'account', array( 'field_location' => 'Oslo' ) );
-		unset( $_FILES['avatar'] );
+		remove_filter( 'easyq_profile_errors', $refuse );
 
 		$this->assertSame( 'error', Flash::current()['type'] ?? '' );
 		$this->assertSame( 'Oslo', Flash::value( 'account', 'field_location' ) );
-		$this->assertNotSame( '', Flash::error( 'account', 'avatar' ) );
+		$this->assertStringContainsString( 'No such place.', (string) wp_json_encode( Flash::current() ) );
+		$this->assertSame( '', Services::user_fields()->value( get_current_user_id(), Services::user_fields()->all()[0] ) );
 	}
 
 	public function test_reports_permission_errors(): void {

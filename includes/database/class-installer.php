@@ -85,6 +85,16 @@ final class Installer {
 	public const REMOVED_CRON_HOOKS = array( 'easyq_newsletter_batch' );
 
 	/**
+	 * Post meta with which easyQ 1.0 marked the images users uploaded as their avatar, with the
+	 * user ID; the images stay in the Media Library, like other uploads.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @var string
+	 */
+	public const REMOVED_ATTACHMENT_META = '_easyq_avatar_user';
+
+	/**
 	 * Hooks the installer into WordPress.
 	 *
 	 * @since 1.0.0

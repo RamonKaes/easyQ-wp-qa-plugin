@@ -10,7 +10,6 @@ namespace EasyQ\REST;
 
 use EasyQ\Events\Events;
 use EasyQ\Frontend\URLs;
-use EasyQ\Limits\Limits;
 use EasyQ\Mail\Notifications;
 use EasyQ\Messages\Messages;
 use EasyQ\Points\Points;
@@ -38,7 +37,7 @@ defined( 'ABSPATH' ) || exit;
  * - `GET /easyq/v1/users/{id}`
  * - `PUT|PATCH /easyq/v1/users/{id}`: approves, blocks or unblocks the user (`awaiting_approval`, `blocked`)
  * - `GET|POST /easyq/v1/users/me`: the profile of the current user; POST changes
- *   profile fields and the avatar (multipart upload in the field `avatar`)
+ *   profile fields and the choices of emails and messages
  *
  * Profiles contain only public information: name, avatar, points, level,
  * activity counts and the profile fields the viewer may see; and, for those who may approve,
@@ -123,11 +122,6 @@ final class Users_Controller extends Controller {
 							),
 							// A value that is no UTF-8 is refused, not stored as empty (which deleted the value).
 							'validate_callback'    => array( Post_Input::class, 'validate_text' ),
-						),
-						'remove_avatar' => array(
-							'description' => __( 'Whether to remove the uploaded avatar.', 'easyq' ),
-							'type'        => 'boolean',
-							'default'     => false,
 						),
 						'notifications' => array(
 							'description' => __( 'Whether the user gets emails about their posts.', 'easyq' ),
@@ -402,11 +396,11 @@ final class Users_Controller extends Controller {
 			return REST_Errors::permission( 'login', 'own' );
 		}
 
-		return $this->check( null, $actor, null, null === $this->avatar_file( $request ) ? null : Limits::UPLOADS, 'own' );
+		return $this->check( null, $actor, null, null, 'own' );
 	}
 
 	/**
-	 * Changes the profile fields and the avatar of the current user.
+	 * Changes the profile fields and the choices of the current user.
 	 *
 	 * @since 1.0.0
 	 *
@@ -421,24 +415,6 @@ final class Users_Controller extends Controller {
 		// Not reachable: the route asks for a signed-in user, so the user exists; the check keeps the type.
 		if ( false === $user ) {
 			return REST_Errors::not_found( 'user' );
-		}
-
-		// Several files under the name (`avatar[]`) are refused as a list in any other parameter is,
-		// and as core's media endpoint refuses them (wp_handle_upload() fails the upload test).
-		$sent = $request->get_file_params()['avatar'] ?? null;
-		if ( is_array( $sent ) && is_array( $sent['name'] ?? null ) ) {
-			$errors = new WP_Error();
-			$errors->add( 'avatar', __( 'The image could not be uploaded.', 'easyq' ) );
-
-			return REST_Errors::invalid( $errors );
-		}
-
-		$file = $this->avatar_file( $request );
-		if ( null !== $file && ! Options::get_bool( 'users', 'avatar_allow_upload' ) ) {
-			return REST_Errors::permission( 'avatar', 'own' );
-		}
-		if ( null !== $file && Avatars::needs_confirmation( $user_id ) ) {
-			return REST_Errors::permission( 'confirm' );
 		}
 
 		// The profile fields as other plugins leave them, and their refusals (`User_Fields::filter_values()`).
@@ -462,31 +438,6 @@ final class Users_Controller extends Controller {
 			if ( isset( $input['values'][ $field->id ] ) ) {
 				$fields[ $field->name ] = $input['values'][ $field->id ];
 			}
-		}
-
-		if ( null !== $file ) {
-			// Every attempt counts, also one that is refused, as `qa_limits_increment()` comes before
-			// the checks of the image in Question2Answer: decoding an image costs the server either way.
-			$counted = Services::limits()->within(
-				Limits::UPLOADS,
-				$actor,
-				static function () use ( $actor ): bool {
-					Services::limits()->increment( Limits::UPLOADS, $actor );
-					return true;
-				}
-			);
-			if ( $counted instanceof WP_Error && Limits::refused( $counted ) ) {
-				return $counted;
-			}
-			$uploaded = Avatars::upload( $user_id, $file );
-			if ( $uploaded instanceof WP_Error ) {
-				$errors = new WP_Error();
-				$errors->add( 'avatar', $uploaded->get_error_message() );
-
-				return REST_Errors::invalid( $errors );
-			}
-		} elseif ( self::bool_param( $request, 'remove_avatar' ) ) {
-			Avatars::remove( $user_id );
 		}
 
 		foreach ( Services::user_fields()->all() as $field ) {
@@ -579,20 +530,6 @@ final class Users_Controller extends Controller {
 			'messages'      => Messages::accepts_messages( $user->ID ),
 			'wall'          => Messages::accepts_wall_posts( $user->ID ),
 		) : array() );
-	}
-
-	/**
-	 * Returns the uploaded avatar of a request.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param WP_REST_Request $request Request.
-	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
-	 * @return array|null The file entry, or null if no file was sent.
-	 * @phpstan-return array{name: string, type: string, tmp_name: string, size: int<0, max>, error: int<0, 8>}|null
-	 */
-	private function avatar_file( WP_REST_Request $request ): ?array {
-		return Avatars::file_entry( $request->get_file_params()['avatar'] ?? null );
 	}
 
 	/**

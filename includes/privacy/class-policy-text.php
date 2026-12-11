@@ -79,15 +79,11 @@ final class Policy_Text {
 			$strings[] = '<p>' . __( 'If you post without an account, we store the name you enter, if any, and your email address only if you ask to be notified of answers or comments. We then send one request to confirm the address at most every hour; for that hour a hash of the address is kept, which WordPress removes within a day after that, not the address itself.', 'easyq' ) . '</p>';
 		}
 
-		$profile = __( 'If you have an account, your profile on the question and answer pages shows your user name, your points, your activity and the profile fields you fill in.', 'easyq' );
-		if ( Options::get_bool( 'users', 'avatar_allow_upload' ) ) {
-			$profile .= ' ' . __( 'A profile picture you upload is stored in the media library of the site.', 'easyq' );
-		}
-		$strings[] = '<p>' . $profile . '</p>';
+		$strings[] = '<p>' . __( 'If you have an account, your profile on the question and answer pages shows your user name, your points, your activity and the profile fields you fill in.', 'easyq' ) . '</p>';
 
 		// The pictures come from Gravatar while the site shows avatars, as core says it for comments.
 		if ( get_option( 'show_avatars' ) ) {
-			$strings[] = '<p>' . __( 'Unless a profile picture was uploaded, the question and answer pages show the picture of the Gravatar service: an anonymized string created from the email address (also called a hash) is part of the address of the picture, and your browser loads it from Gravatar, which receives your IP address. The Gravatar service privacy policy is available here: https://automattic.com/privacy/.', 'easyq' ) . '</p>';
+			$strings[] = '<p>' . __( 'Unless a plugin of the site provides another picture, the question and answer pages show the picture of the Gravatar service: an anonymized string created from the email address (also called a hash) is part of the address of the picture, and your browser loads it from Gravatar, which receives your IP address. The Gravatar service privacy policy is available here: https://automattic.com/privacy/.', 'easyq' ) . '</p>';
 		}
 
 		if ( Registration::asks_for_terms() ) {
@@ -144,7 +140,7 @@ final class Policy_Text {
 			$walls ? array( __( 'posts on walls', 'easyq' ) ) : array()
 		);
 		$erased   = array_merge(
-			array( __( 'your votes, flags, profile fields and uploaded profile picture', 'easyq' ), __( 'your favorites, updates and notices', 'easyq' ) ),
+			array( __( 'your votes, flags and profile fields', 'easyq' ), __( 'your favorites, updates and notices', 'easyq' ) ),
 			$messages ? array( __( 'the private messages you wrote or received', 'easyq' ) ) : array(),
 			$walls ? array( __( 'the posts on your wall', 'easyq' ) ) : array()
 		);
@@ -153,7 +149,7 @@ final class Policy_Text {
 		$strings[] = '<p>' . ( 'delete' === Options::get_string( 'general', 'erase_posts' )
 			? __( 'If you request the erasure of your personal data, your questions, answers and comments are deleted; those others have replied to stay without your name and with shortened IP addresses.', 'easyq' )
 			: __( 'If you request the erasure of your personal data, your questions, answers and comments stay without your name and with shortened IP addresses.', 'easyq' ) )
-			/* translators: %l: list of kinds of data, such as "your votes, flags, profile fields and uploaded profile picture, and your favorites". */
+			/* translators: %l: list of kinds of data, such as "your votes, flags and profile fields, and your favorites". */
 			. ' ' . wp_sprintf( __( 'We delete %l.', 'easyq' ), $erased ) . '</p>';
 
 		return implode( "\n", $strings );

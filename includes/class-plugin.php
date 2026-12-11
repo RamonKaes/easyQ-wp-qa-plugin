@@ -44,7 +44,6 @@ final class Plugin {
 		Services::points()->register();
 		( new Users\User_Status() )->register();
 		( new Users\User_Events( Services::posts(), Services::points() ) )->register();
-		( new Users\Avatars() )->register();
 		( new Users\Registration() )->register();
 		( new Users\Blocked_Names() )->register();
 		( new Users\Visitor_Key() )->register();

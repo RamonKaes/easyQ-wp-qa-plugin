@@ -37,7 +37,7 @@ easyQ bringt den bewährten Funktionsumfang der Open-Source-Plattform [Question2
 * Meldungen, eine Freigabe-Warteschlange, Freigabe und Sperren von Benutzern, Limits, gesperrte Wörter
 * Ein Text und zu akzeptierende Nutzungsbedingungen im Registrierungsformular; gesperrte Benutzernamen
 * Beiträge ohne Benutzerkonto, wenn du es erlaubst
-* Benutzerprofile mit eigenen Feldern, hochgeladenen Avataren und Aktivitätslisten
+* Benutzerprofile mit eigenen Feldern und Aktivitätslisten
 * Private Nachrichten, eine Pinnwand in jedem Profil, Favoriten für Fragen, Benutzer, Schlagwörter und Kategorien sowie eine Seite mit Neuigkeiten
 * E-Mail-Benachrichtigungen mit bearbeitbaren Vorlagen
 
@@ -103,7 +103,7 @@ Im Admin-Menü unter easyQ → Kategorien, sobald die Website Kategorien verwend
 
 = Löscht easyQ meine Daten, wenn ich das Plugin lösche? =
 
-Nur wenn du es willst: Mit „Alle Q&A-Daten löschen, wenn das Plugin gelöscht wird“ unter easyQ → Einstellungen → Allgemein entfernt das Löschen des Plugins die Fragen, Antworten, Kommentare, Stimmen, Einstellungen und Benutzerdaten von easyQ. Hochgeladene Profilbilder bleiben in der Mediathek. Ohne diese Option bleiben alle Daten erhalten. In einem Netzwerk entscheidet jede Website über ihre eigenen Daten; in einem großen Netzwerk entfernst du die Daten zuerst unter Netzwerkverwaltung → Plugins → Q&A-Daten entfernen, fünf Websites auf einmal, und deaktivierst und löschst danach das Plugin.
+Nur wenn du es willst: Mit „Alle Q&A-Daten löschen, wenn das Plugin gelöscht wird“ unter easyQ → Einstellungen → Allgemein entfernt das Löschen des Plugins die Fragen, Antworten, Kommentare, Stimmen, Einstellungen und Benutzerdaten von easyQ. Mit easyQ 1.0 hochgeladene Profilbilder bleiben in der Mediathek. Ohne diese Option bleiben alle Daten erhalten. In einem Netzwerk entscheidet jede Website über ihre eigenen Daten; in einem großen Netzwerk entfernst du die Daten zuerst unter Netzwerkverwaltung → Plugins → Q&A-Daten entfernen, fünf Websites auf einmal, und deaktivierst und löschst danach das Plugin.
 
 = Gibt es easyQ in meiner Sprache? =
 

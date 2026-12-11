@@ -14,7 +14,6 @@ use EasyQ\Events\Activity_Tracker;
 use EasyQ\Mail\Notifications;
 use EasyQ\Messages\Messages;
 use EasyQ\Services;
-use EasyQ\Users\Avatars;
 use EasyQ\Users\Levels;
 use EasyQ\Users\Registration;
 use EasyQ\Users\Site_Meta;
@@ -26,8 +25,7 @@ defined( 'ABSPATH' ) || exit;
  * Exports and erases the Q&A profile of a user.
  *
  * Follows `wp_user_personal_data_exporter()`, which exports the profile of the account.
- * Erasing removes what the user entered or uploaded: the profile fields, the avatar
- * and the time of the last post. Points, the level, the approval or block and the
+ * Erasing removes what the user entered: the profile fields and the time of the last post. Points, the level, the approval or block and the
  * email settings belong to the account like its role and stay; core keeps the
  * account itself as well.
  *
@@ -62,15 +60,6 @@ final class Profile_Data {
 					'value' => esc_html( $value ),
 				);
 			}
-		}
-
-		$avatar = Avatars::attachment_id( $user->ID );
-		$url    = null === $avatar ? false : wp_get_attachment_url( $avatar );
-		if ( is_string( $url ) ) {
-			$fields[] = array(
-				'name'  => __( 'Uploaded avatar', 'easyq' ),
-				'value' => sprintf( '<a href="%s" target="_blank">%s</a>', esc_url( $url ), esc_html( $url ) ),
-			);
 		}
 
 		$fields[] = array(
@@ -154,7 +143,7 @@ final class Profile_Data {
 	}
 
 	/**
-	 * Erases the profile fields, the uploaded avatar and the activity times of a user.
+	 * Erases the profile fields and the activity times of a user.
 	 *
 	 * @since 1.0.0
 	 *
@@ -180,11 +169,6 @@ final class Profile_Data {
 				Services::user_fields()->set_value( $user->ID, $field, '' );
 				$removed = true;
 			}
-		}
-
-		if ( null !== Avatars::attachment_id( $user->ID ) ) {
-			Avatars::remove( $user->ID );
-			$removed = true;
 		}
 
 		if ( '' !== Site_Meta::get( $user->ID, Activity_Tracker::LAST_WRITE_META ) ) {

@@ -144,33 +144,6 @@ final class Model_Paths_Test extends Test_Case {
 		$this->assertNotNull( Services::categories()->find( $id ) );
 	}
 
-	public function test_an_avatar_the_image_editor_cannot_handle_leaves_no_file(): void {
-		Options::update( 'users', array( 'avatar_allow_upload' => true ) );
-		$user   = (int) $this->user()->user_id;
-		$tmp    = wp_tempnam( 'avatar' );
-		$dir    = wp_upload_dir()['path'];
-		$files  = static fn (): array => (array) glob( $dir . '/' . \EasyQ\Users\Avatars::FILE_NAME . '*' );
-		copy( DIR_TESTDATA . '/images/canola.jpg', $tmp );
-		$before = $files();
-		// No editor can open the image, as on a host without GD and ImageMagick.
-		$none = static fn (): array => array();
-		add_filter( 'wp_image_editors', $none, 99 );
-
-		$result = \EasyQ\Users\Avatars::upload(
-			$user,
-			array(
-				'name'     => 'canola.jpg',
-				'type'     => 'image/jpeg',
-				'tmp_name' => $tmp,
-				'size'     => (int) filesize( $tmp ),
-				'error'    => UPLOAD_ERR_OK,
-			)
-		);
-		remove_filter( 'wp_image_editors', $none, 99 );
-
-		$this->assertInstanceOf( \WP_Error::class, $result );
-		$this->assertSame( $before, $files(), 'The uploaded original is deleted.' );
-	}
 
 	/**
 	 * @group ms-required

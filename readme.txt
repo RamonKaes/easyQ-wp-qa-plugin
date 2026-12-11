@@ -33,7 +33,7 @@ Translations into German (informal and formal), Dutch, French, Italian, Japanese
 * Flags, an approval queue, user approval and blocking, rate limits, censored words
 * A text and terms to accept on the registration form; blocked usernames
 * Posting without an account, if you allow it
-* User profiles with custom fields, uploaded avatars and activity lists
+* User profiles with custom fields and activity lists
 * Private messages, a wall on each profile, favorite questions, users, tags and categories, and a page of updates
 * Email notifications with editable templates
 
@@ -99,7 +99,7 @@ In the admin menu under easyQ → Categories, once the site uses categories (eas
 
 = Does easyQ delete my data when I delete the plugin? =
 
-Only on request: with "Delete all Q&A data when the plugin is deleted" under easyQ → Settings → General, deleting the plugin removes the questions, answers, comments, votes, settings and user data of easyQ. Uploaded profile pictures stay in the Media Library. Without it, all data stays. On a network, each site decides for itself; on a large network, remove the data first under Network Admin → Plugins → Remove Q&A Data, five sites at a time, then deactivate and delete the plugin.
+Only on request: with "Delete all Q&A data when the plugin is deleted" under easyQ → Settings → General, deleting the plugin removes the questions, answers, comments, votes, settings and user data of easyQ. Profile pictures uploaded with easyQ 1.0 stay in the Media Library. Without it, all data stays. On a network, each site decides for itself; on a large network, remove the data first under Network Admin → Plugins → Remove Q&A Data, five sites at a time, then deactivate and delete the plugin.
 
 = Is easyQ available in my language? =
 

@@ -4,12 +4,11 @@
 	"name": "easyq/account",
 	"title": "Account",
 	"category": "easyq",
-	"description": "Form for visitors to edit their profile fields and avatar.",
+	"description": "Form for visitors to edit their profile fields and the emails and messages they get.",
 	"keywords": [
 		"profile",
 		"account",
-		"settings",
-		"avatar"
+		"settings"
 	],
 	"textdomain": "easyq",
 	"supports": {

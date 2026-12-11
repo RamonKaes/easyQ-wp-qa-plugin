@@ -187,7 +187,6 @@ final class User_Events {
 		foreach ( $deleted as $user_id ) {
 			Events::dispatch( 'u_delete_before', array( 'user_id' => $user_id ), Actor::system() );
 			$this->remove_data( $user_id, null );
-			Avatars::remove( $user_id );
 			Events::dispatch( 'u_delete', array( 'user_id' => $user_id ), Actor::system() );
 		}
 

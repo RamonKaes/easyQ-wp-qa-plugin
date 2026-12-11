@@ -82,7 +82,7 @@ final class Unsubscribe_REST_Test extends REST_Test_Case {
 		$this->assertFalse( Notifications::enabled( $user ) );
 
 		// Saving the profile without the field changes nothing.
-		$this->assertFalse( $this->data( $this->request( 'POST', '/users/me', array( 'remove_avatar' => false ) ) )['notifications'] );
+		$this->assertFalse( $this->data( $this->request( 'POST', '/users/me', array( 'fields' => array() ) ) )['notifications'] );
 
 		$this->assertTrue( $this->data( $this->request( 'POST', '/users/me', array( 'notifications' => true ) ) )['notifications'] );
 		$this->assertTrue( Notifications::enabled( $user ) );

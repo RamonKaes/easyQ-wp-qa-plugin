@@ -184,8 +184,6 @@ final class Options {
 				'flagging_notify_every' => 2,
 			),
 			'users'       => array(
-				'avatar_allow_upload'    => false,
-				'avatar_store_size'      => 400,
 				'show_custom_register'   => false,
 				'custom_register'        => '',
 				'show_register_terms'    => false,
@@ -345,8 +343,6 @@ final class Options {
 				'max_rate_user_votes'    => 300,
 				'max_rate_ip_flags'      => 10,
 				'max_rate_user_flags'    => 5,
-				'max_rate_ip_uploads'    => 20,
-				'max_rate_user_uploads'  => 10,
 				'max_rate_ip_messages'   => 10,
 				'max_rate_user_messages' => 5,
 				'ip_retention_days'      => 30,

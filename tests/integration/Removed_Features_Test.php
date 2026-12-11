@@ -98,6 +98,74 @@ final class Removed_Features_Test extends Test_Case {
 		$this->assertStringContainsString( 'easyq_{$type}_form', (string) file_get_contents( \EasyQ\PLUGIN_DIR . '/includes/blocks/render/class-forms.php' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A file of the plugin.
 	}
 
+	public function test_easyq_takes_no_avatar_uploads_and_shows_the_avatar_of_core(): void {
+		$this->assertFalse( class_exists( 'EasyQ\\Users\\Avatar_Editor_Imagick' ) );
+		$this->assertSame( array( 'url' ), get_class_methods( \EasyQ\Users\Avatars::class ) );
+		$this->assertSame( array(), self::callbacks_of_easyq( 'pre_get_avatar_data' ) );
+		$this->assertSame( array(), self::callbacks_of_easyq( 'wp_image_editors' ) );
+		$this->assertNotContains( 'U', ( new \ReflectionClass( \EasyQ\Limits\Limits::class ) )->getConstants() );
+		$settings = array_merge( ...array_values( \EasyQ\Settings\Options::defaults() ) );
+		foreach ( array( 'avatar_allow_upload', 'avatar_store_size', 'max_rate_ip_uploads', 'max_rate_user_uploads' ) as $key ) {
+			$this->assertArrayNotHasKey( $key, $settings, $key );
+		}
+
+		// A file sent with the own profile stores nothing; the account form asks for none.
+		$user = self::factory()->user->create();
+		wp_set_current_user( $user );
+		$tmp = wp_tempnam( 'avatar' );
+		copy( DIR_TESTDATA . '/images/canola.jpg', $tmp );
+		$before  = count(
+			get_posts(
+				array(
+					'post_type'   => 'attachment',
+					'post_status' => 'any',
+					'fields'      => 'ids',
+					'numberposts' => -1,
+				)
+			)
+		);
+		$request = new \WP_REST_Request( 'POST', '/easyq/v1/users/me' );
+		$request->set_file_params(
+			array(
+				'avatar' => array(
+					'name'     => 'canola.jpg',
+					'type'     => 'image/jpeg',
+					'tmp_name' => $tmp,
+					'size'     => (int) filesize( $tmp ),
+					'error'    => UPLOAD_ERR_OK,
+				),
+			)
+		);
+		$this->assertSame( 200, rest_get_server()->dispatch( $request )->get_status() );
+		wp_delete_file( $tmp );
+		$this->assertSame(
+			$before,
+			count(
+				get_posts(
+					array(
+						'post_type'   => 'attachment',
+						'post_status' => 'any',
+						'fields'      => 'ids',
+						'numberposts' => -1,
+					)
+				)
+			)
+		);
+		$form = do_blocks( '<!-- wp:easyq/account /-->' );
+		$this->assertStringContainsString( 'name="notifications"', $form );
+		$this->assertStringNotContainsString( 'type="file"', $form );
+		$this->assertStringNotContainsString( 'multipart/form-data', $form );
+
+		// The picture is the one core gives, also from an avatar plugin.
+		update_option( 'show_avatars', '1' );
+		$plugin = static fn ( array $args ): array => array( 'url' => 'https://example.org/own-picture.png' ) + $args;
+		add_filter( 'pre_get_avatar_data', $plugin );
+		$url    = \EasyQ\Users\Avatars::url( $user, 96 );
+		remove_filter( 'pre_get_avatar_data', $plugin );
+		$this->assertSame( 'https://example.org/own-picture.png', $url );
+		$this->assertStringContainsString( 'gravatar.com', (string) \EasyQ\Users\Avatars::url( $user, 96 ) );
+	}
+
 	public function test_wordpress_sets_the_sender_of_the_emails(): void {
 		// A sender address that version 1.0 stored is not used: core sets the sender.
 		update_option( \EasyQ\Settings\Options::option_name( 'emails' ), array( 'from_email' => 'old-sender@example.org' ) + \EasyQ\Settings\Options::get_section( 'emails' ) );

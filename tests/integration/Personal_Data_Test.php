@@ -16,7 +16,6 @@ use EasyQ\Privacy\Profile_Data;
 use EasyQ\Services;
 use EasyQ\Settings\Fields;
 use EasyQ\Settings\Options;
-use EasyQ\Users\Avatars;
 use EasyQ\Users\Registration;
 use EasyQ\Users\Site_Meta;
 use EasyQ\Util\IP;
@@ -245,9 +244,6 @@ final class Personal_Data_Test extends Test_Case {
 		$field   = Services::user_fields()->all()[0] ?? null;
 		$this->assertNotNull( $field );
 		Services::user_fields()->set_value( $user_id, $field, 'Berlin' );
-		$attachment_id = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
-		Avatars::set( $user_id, $attachment_id );
-		update_post_meta( $attachment_id, Avatars::ATTACHMENT_META, $user_id );
 		$this->ask( $person );
 		$this->assertNotSame( '', Site_Meta::get( $user_id, Activity_Tracker::LAST_WRITE_META ) );
 		Site_Meta::update(
@@ -262,7 +258,6 @@ final class Personal_Data_Test extends Test_Case {
 		$fields = array_column( Profile_Data::export( $email )['data'][0]['data'], 'value', 'name' );
 		$this->assertSame( '2023-11-14 22:13:20 UTC: I accept the terms of this site.', $fields['Terms accepted on registration'] );
 		$this->assertSame( 'Berlin', $fields[ $field->display_label() ] );
-		$this->assertStringContainsString( 'canola', $fields['Uploaded avatar'] );
 		$this->assertArrayHasKey( 'Points', $fields );
 		$this->assertArrayHasKey( 'Last post, vote or message', $fields );
 
@@ -271,8 +266,6 @@ final class Personal_Data_Test extends Test_Case {
 		$this->assertTrue( $result['items_removed'] );
 		$this->assertTrue( $result['items_retained'] );
 		$this->assertSame( '', Services::user_fields()->value( $user_id, $field ) );
-		$this->assertNull( Avatars::attachment_id( $user_id ) );
-		$this->assertNull( get_post( $attachment_id ), 'The uploaded image is deleted.' );
 		$this->assertSame( '', Site_Meta::get( $user_id, Activity_Tracker::LAST_WRITE_META ) );
 		$this->assertGreaterThan( 0, Services::points()->get( $user_id ), 'Points stay with the account.' );
 		$this->assertNotNull( Registration::accepted_terms( $user_id ), 'The proof of consent stays with the account.' );

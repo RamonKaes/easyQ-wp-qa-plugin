@@ -11,17 +11,15 @@ use EasyQ\Actor;
 use EasyQ\Database\Schema;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
-use EasyQ\Users\Avatars;
 
 /**
- * A failing insert can be made with the filter `query` of core, and a failing attachment with
- * `wp_insert_post_empty_content`; each path then stores nothing and says so (F-239).
+ * A failing insert can be made with the filter `query` of core; each path then stores nothing
+ * and says so (F-239).
  *
  * @covers \EasyQ\Posts\Post_Service
  * @covers \EasyQ\REST\Questions_Controller
  * @covers \EasyQ\REST\Answers_Controller
  * @covers \EasyQ\REST\Comments_Controller
- * @covers \EasyQ\Users\Avatars
  */
 final class Failed_Insert_Test extends REST_Test_Case {
 
@@ -95,31 +93,5 @@ final class Failed_Insert_Test extends REST_Test_Case {
 			$this->assertSame( 'easyq_not_created', $error->get_error_code(), $route );
 			$this->assertSame( 500, $error->get_error_data()['status'] ?? null, $route );
 		}
-	}
-
-	public function test_an_avatar_whose_attachment_fails_leaves_no_file(): void {
-		Options::update( 'users', array( 'avatar_allow_upload' => true ) );
-		$tmp    = wp_tempnam( 'avatar' );
-		$dir    = wp_upload_dir()['path'];
-		$files  = static fn (): array => (array) glob( $dir . '/' . \EasyQ\Users\Avatars::FILE_NAME . '*' );
-		copy( DIR_TESTDATA . '/images/canola.jpg', $tmp );
-		$before = $files();
-		// Core refuses an attachment with this filter (`wp_insert_post()`).
-		add_filter( 'wp_insert_post_empty_content', '__return_true' );
-
-		$result = Avatars::upload(
-			(int) $this->user()->user_id,
-			array(
-				'name'     => 'canola.jpg',
-				'type'     => 'image/jpeg',
-				'tmp_name' => $tmp,
-				'size'     => (int) filesize( $tmp ),
-				'error'    => UPLOAD_ERR_OK,
-			)
-		);
-		remove_filter( 'wp_insert_post_empty_content', '__return_true' );
-
-		$this->assertInstanceOf( \WP_Error::class, $result );
-		$this->assertSame( $before, $files(), 'The cropped copy is deleted.' );
 	}
 }

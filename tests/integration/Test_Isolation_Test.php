@@ -72,10 +72,7 @@ final class Test_Isolation_Test extends Test_Case {
 			if ( 1 !== preg_match( '/^namespace ([\w\\\\]+);/m', $source, $space ) || 1 !== preg_match( '/^(?:final |abstract )*class (\w+)/m', $source, $name ) ) {
 				continue;
 			}
-			$class = $space[1] . '\\' . $name[1];
-			if ( 'EasyQ\Users\Avatar_Editor_Imagick' === $class && ! class_exists( \Imagick::class ) ) {
-				continue;
-			}
+			$class      = $space[1] . '\\' . $name[1];
 			$reflection = new \ReflectionClass( $class );
 			foreach ( $reflection->getProperties( \ReflectionProperty::IS_STATIC ) as $property ) {
 				if ( $property->getDeclaringClass()->getName() === $class ) {

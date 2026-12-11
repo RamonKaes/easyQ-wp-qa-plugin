@@ -122,7 +122,7 @@ final class Policy_Text_Test extends Test_Case {
 		foreach ( array( 'favorites', 'updates', 'notices', 'private messages', 'posts on walls' ) as $group ) {
 			$this->assertStringContainsString( $group, $content, $group );
 		}
-		$this->assertStringContainsString( 'We delete your votes, flags, profile fields and uploaded profile picture, your favorites, updates and notices, the private messages you wrote or received', $content );
+		$this->assertStringContainsString( 'We delete your votes, flags and profile fields, your favorites, updates and notices, the private messages you wrote or received', $content );
 
 		// The cookie of the notice only while there is a notice, as the cookie is set only then.
 		$this->assertStringNotContainsString( 'close the notice for new visitors', $content );
@@ -132,7 +132,6 @@ final class Policy_Text_Test extends Test_Case {
 
 	public function test_describes_only_the_features_that_are_on(): void {
 		$features = array(
-			array( 'users', 'avatar_allow_upload', false, 'media library' ),
 			array( 'users', 'allow_user_walls', true, 'wall of a profile' ),
 		);
 

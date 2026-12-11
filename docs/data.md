@@ -65,8 +65,9 @@ Values that belong to a site, such as the values of profile fields, are user met
 with the table prefix of the site in front, as core keeps capabilities
 (`EasyQ\Users\Site_Meta`): `wp_easyq_field_<name>` on a single site,
 `wp_2_easyq_field_<name>` on site 2 of a network. Values of a user for all sites
-start with `easyq_`. An avatar uploaded to the Media
-Library is an attachment with the post meta `_easyq_avatar_user`.
+start with `easyq_`. easyQ 1.0 marked an avatar uploaded to the Media Library with the
+post meta `_easyq_avatar_user` (`Installer::REMOVED_ATTACHMENT_META`); the image stays,
+the mark goes with the update to 1.1.0.
 
 ## Scheduled events
 
@@ -81,6 +82,6 @@ It is cleared on deactivation, together with `easyq_newsletter_batch`, the event
 Deleting the plugin keeps everything unless the site owner chose "Delete all Q&A
 data when the plugin is deleted" (easyQ → Settings → General). Then `uninstall.php`
 drops the tables and removes the options, transients, user meta, the avatar post
-meta and the scheduled events above (`EasyQ\Uninstaller`). On a network each site
+meta of easyQ 1.0 and the scheduled events above (`EasyQ\Uninstaller`). On a network each site
 decides for its own data; a large network removes it first under Network Admin →
 Plugins → Remove Q&A Data, five sites a request.

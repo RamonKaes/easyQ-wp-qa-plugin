@@ -9,7 +9,6 @@ namespace EasyQ\Tests\Integration;
 
 use EasyQ\Actor;
 use EasyQ\Database\Schema;
-use EasyQ\Limits\Limits;
 use EasyQ\Posts\Post;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
@@ -18,7 +17,7 @@ use WP_REST_Response;
 
 /**
  * The permission check and the callback of a route are two steps of a request. Between them
- * another request may hide the post, take the role of the user, reach the limit or delete the
+ * another request may hide the post, take the role of the user or delete the
  * item: the callback then answers with the refusal of its own second look, and stores nothing.
  *
  * The other request is played by the filter `rest_dispatch_request` of core, which runs
@@ -80,18 +79,6 @@ final class REST_Meanwhile_Test extends REST_Test_Case {
 		$user->set_role( 'subscriber' );
 	}
 
-	/**
-	 * Uses up the limit of an action for a user, as the requests that came first did.
-	 *
-	 * @param string $action  Action.
-	 * @param int    $user_id User.
-	 */
-	private static function use_up( string $action, int $user_id ): void {
-		$actor = Actor::user( $user_id );
-		for ( $i = Services::limits()->remaining( $action, $actor ); $i > 0; $i-- ) {
-			Services::limits()->increment( $action, $actor );
-		}
-	}
 
 	/**
 	 * Data: the routes that read a post or the replies to it, with the post the route names.
@@ -405,39 +392,5 @@ final class REST_Meanwhile_Test extends REST_Test_Case {
 
 		$this->assertSame( 404, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
 		$this->assertSame( 'rest_user_invalid_id', $response->as_error()?->get_error_code() );
-	}
-
-	public function test_an_avatar_is_refused_when_the_limit_of_uploads_is_reached_after_the_check(): void {
-		Options::update( 'users', array( 'avatar_allow_upload' => true ) );
-		$user_id = $this->login();
-		$tmp     = wp_tempnam( 'avatar' );
-		copy( DIR_TESTDATA . '/images/canola.jpg', $tmp );
-		$request = new WP_REST_Request( 'POST', '/easyq/v1/users/me' );
-		$request->set_file_params(
-			array(
-				'avatar' => array(
-					'name'     => 'canola.jpg',
-					'type'     => 'image/jpeg',
-					'tmp_name' => $tmp,
-					'size'     => (int) filesize( $tmp ),
-					'error'    => UPLOAD_ERR_OK,
-				),
-			)
-		);
-
-		$response = $this->request_while(
-			static function () use ( $user_id ): void {
-				self::use_up( Limits::UPLOADS, $user_id );
-			},
-			'POST',
-			'/users/me',
-			array(),
-			$request
-		);
-		wp_delete_file( $tmp );
-
-		$this->assertSame( 429, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
-		$this->assertSame( 'easyq_limit', $response->as_error()?->get_error_code() );
-		$this->assertNull( \EasyQ\Users\Avatars::attachment_id( $user_id ), 'No avatar is stored.' );
 	}
 }

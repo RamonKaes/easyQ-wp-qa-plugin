@@ -387,7 +387,6 @@ final class Rendering_Test extends Test_Case {
 				'permit_post_c' => \EasyQ\Users\Permits::ALL,
 			)
 		);
-		Options::update( 'users', array( 'avatar_allow_upload' => true ) );
 		$author   = $this->user();
 		$other    = $this->user();
 		$question = $this->ask( $author );

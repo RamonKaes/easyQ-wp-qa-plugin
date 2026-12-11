@@ -117,7 +117,6 @@ final class Filter_Values_Test extends REST_Test_Case {
 			'classic_comments'      => static fn () => \EasyQ\Frontend\Templates::classic_comments( $foreign ),
 			'classic_comment_query' => static fn () => \EasyQ\Frontend\Templates::classic_comment_query( $foreign ),
 			'classic_edit_link'     => static fn () => \EasyQ\Frontend\Templates::classic_edit_link( $foreign, 1 ),
-			'image_editors'         => static fn () => \EasyQ\Users\Avatars::image_editors( $foreign ),
 			'rest_value'            => static fn () => ( new \EasyQ\Settings\Registry() )->rest_value( $foreign, 'easyq_settings_unknown' ),
 		);
 		foreach ( $calls as $name => $call ) {
@@ -127,12 +126,6 @@ final class Filter_Values_Test extends REST_Test_Case {
 		$this->assertNull( ( new \EasyQ\Settings\Registry() )->rest_value( null, 'easyq_settings_unknown' ) );
 	}
 
-	public function test_the_avatar_of_an_address_without_an_account_is_left_to_core(): void {
-		Options::update( 'users', array( 'avatar_allow_upload' => true ) );
-		$args = array( 'size' => 96 );
-
-		$this->assertSame( $args, ( new \EasyQ\Users\Avatars() )->avatar_data( $args, 'nobody-' . wp_generate_password( 6, false ) . '@example.org' ) );
-	}
 
 	public function test_emails_keep_their_headers_when_a_filter_returns_lines(): void {
 		$sent = array();

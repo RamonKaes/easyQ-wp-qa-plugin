@@ -142,7 +142,6 @@ final class Settings_Layout {
 				),
 			),
 			'users'       => array(
-				self::section( '', array( self::row( __( 'Avatars', 'easyq' ), array( 'avatar_allow_upload', 'avatar_store_size' ) ) ) ),
 				self::section(
 					__( 'Registration', 'easyq' ),
 					array(
@@ -281,7 +280,6 @@ final class Settings_Layout {
 						self::row( __( 'Comments', 'easyq' ), array( 'max_rate_ip_cs', 'max_rate_user_cs' ) ),
 						self::row( __( 'Votes', 'easyq' ), array( 'max_rate_ip_votes', 'max_rate_user_votes' ) ),
 						self::row( __( 'Flags', 'easyq' ), array( 'max_rate_ip_flags', 'max_rate_user_flags' ) ),
-						self::row( __( 'Uploads', 'easyq' ), array( 'max_rate_ip_uploads', 'max_rate_user_uploads' ) ),
 						self::row( __( 'Messages', 'easyq' ), array( 'max_rate_ip_messages', 'max_rate_user_messages' ) ),
 					),
 					__( 'How often each IP address or user may do something, per hour; 0 blocks it.', 'easyq' )

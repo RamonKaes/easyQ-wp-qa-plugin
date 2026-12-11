@@ -524,7 +524,6 @@ final class Help {
 				__( 'Emails to the site owner tell about new questions, posts awaiting approval and flagged posts, from a number of flags and then again with every so many further flags. The texts of all emails are on the Email Templates screen.', 'easyq' ),
 			),
 			'users'       => array(
-				__( 'Avatars: users may upload an avatar, which is stored at most at the size set here.', 'easyq' ),
 				__( 'Registration adds a text above the registration form of WordPress, a checkbox for the terms, whose consent is stored with its time and text, and usernames that cannot be registered.', 'easyq' ),
 				__( 'Walls and private messages: with the inbox, private messages are kept and users find them on their messages page; without it, they are only sent by email.', 'easyq' ),
 				__( 'Notices show their text to visitors on their first visit until they close it, and to new users.', 'easyq' ),

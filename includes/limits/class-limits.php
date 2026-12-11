@@ -66,15 +66,6 @@ final class Limits {
 	public const VOTES = 'V';
 
 	/**
-	 * Rate limit of uploads.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @var string
-	 */
-	public const UPLOADS = 'U';
-
-	/**
 	 * Rate limit of flagging posts.
 	 *
 	 * @since 1.0.0
@@ -113,7 +104,6 @@ final class Limits {
 		self::ANSWERS    => array( 'max_rate_user_as', 'max_rate_ip_as' ),
 		self::COMMENTS   => array( 'max_rate_user_cs', 'max_rate_ip_cs' ),
 		self::VOTES      => array( 'max_rate_user_votes', 'max_rate_ip_votes' ),
-		self::UPLOADS    => array( 'max_rate_user_uploads', 'max_rate_ip_uploads' ),
 		self::FLAGS      => array( 'max_rate_user_flags', 'max_rate_ip_flags' ),
 		self::MESSAGES   => array( 'max_rate_user_messages', 'max_rate_ip_messages' ),
 		self::WALL_POSTS => array( 'max_rate_user_messages', 'max_rate_ip_messages' ),

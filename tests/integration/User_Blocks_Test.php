@@ -14,7 +14,6 @@ use EasyQ\Frontend\Flash;
 use EasyQ\Frontend\Route;
 use EasyQ\Frontend\Templates;
 use EasyQ\Services;
-use EasyQ\Settings\Options;
 use EasyQ\Users\Levels;
 use WP_User;
 
@@ -277,22 +276,14 @@ final class User_Blocks_Test extends Test_Case {
 	}
 
 	public function test_account_page_shows_the_profile_form(): void {
-		// Uploads are off by default; the site owner allows them.
-		\EasyQ\Settings\Options::update( 'users', array( 'avatar_allow_upload' => true ) );
 		$user = self::factory()->user->create();
 		wp_set_current_user( $user );
 		Services::user_fields()->set_value( $user, Services::user_fields()->all()[0], 'Paris' );
 
 		$html = $this->render_template( 'easyq-account', new Route( 'account' ) );
 
-		$this->assertStringContainsString( 'enctype="multipart/form-data"', $html );
 		$this->assertStringContainsString( 'name="field_location"', $html );
 		$this->assertStringContainsString( 'value="Paris"', $html );
-		$this->assertStringContainsString( 'type="file"', $html );
-		$this->assertStringNotContainsString( 'name="remove_avatar"', $html );
-
-		Options::update( 'users', array( 'avatar_allow_upload' => false ) );
-		$this->assertStringNotContainsString( 'type="file"', do_blocks( '<!-- wp:easyq/account /-->' ) );
 	}
 
 	public function test_success_messages_appear_on_every_page(): void {

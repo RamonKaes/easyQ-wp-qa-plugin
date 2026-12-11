@@ -14,7 +14,6 @@ use EasyQ\REST\Controller;
 use EasyQ\REST\Post_Actions;
 use EasyQ\REST\REST_Errors;
 use EasyQ\Services;
-use EasyQ\Users\Avatars;
 use EasyQ\Users\Visitor_Key;
 use EasyQ\Util\Number;
 use WP_REST_Request;
@@ -55,7 +54,7 @@ final class Form_Handler {
 		'edit'           => array( 'title', 'content', 'tags', 'category', 'extra', 'silent', 'easyq_author', 'notify', 'email' ),
 		'vote'           => array( 'vote' ),
 		'action'         => array( 'answer', 'duplicate_of', 'note', 'parent', 'category' ),
-		'account'        => array( 'remove_avatar', 'notifications', 'messages', 'wall' ),
+		'account'        => array( 'notifications', 'messages', 'wall' ),
 		'unsubscribe'    => array( 'post', 'token', 'notify' ),
 		'favorite'       => array( 'type', 'id', 'favorite' ),
 		'user_action'    => array(),
@@ -201,8 +200,8 @@ final class Form_Handler {
 		}
 
 		Flash::keep(
-			/* translators: %s: largest size of a file, e.g. 2 MB. */
-			sprintf( __( 'The form was too large to be sent. Files can be at most %s.', 'easyq' ), size_format( wp_max_upload_size() ) ),
+			/* translators: %s: largest size of a form, e.g. 8 MB. */
+			sprintf( __( 'The form was too large to be sent. It can be at most %s.', 'easyq' ), size_format( wp_convert_hr_to_bytes( (string) ini_get( 'post_max_size' ) ) ) ),
 			'',
 			0
 		);
@@ -490,7 +489,7 @@ final class Form_Handler {
 	}
 
 	/**
-	 * Adds the profile fields and the uploaded avatar of the account form to a request.
+	 * Adds the profile fields of the account form to a request.
 	 *
 	 * @since 1.0.0
 	 *
@@ -511,13 +510,6 @@ final class Form_Handler {
 			}
 		}
 		$request->set_param( 'fields', $fields );
-
-		// The entry is checked here; the REST API validates the file itself (wp_handle_sideload() with image types only).
-		$file = Avatars::file_entry( $_FILES['avatar'] ?? null ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verified in process(); file_entry() checks every field.
-		if ( null !== $file ) {
-			// @phpstan-ignore argument.type (The stub of core wants the parts non-empty; with an upload error PHP sends the type and the temporary name empty, and `Avatars::upload()` reports the error.)
-			$request->set_file_params( array( 'avatar' => $file ) );
-		}
 
 		return $inputs;
 	}

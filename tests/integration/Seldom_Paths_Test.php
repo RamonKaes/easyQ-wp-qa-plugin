@@ -14,13 +14,11 @@ use EasyQ\Points\Points;
 use EasyQ\Posts\Post;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
-use EasyQ\Users\Avatar_Editor_Imagick;
-use EasyQ\Users\Avatars;
 
 /**
  * Each test takes one path that no other test took: a refusal of walls and messages
  * with its code and words, the comment a visitor wrote and claims as a user, data stored before
- * a rule existed, a file that only begins like an image, a registration in another language
+ * a rule existed, a registration in another language
  * than the request.
  *
  * @covers \EasyQ\Messages\Messages
@@ -29,8 +27,6 @@ use EasyQ\Users\Avatars;
  * @covers \EasyQ\Posts\Post_Repository
  * @covers \EasyQ\Posts\Question_Query
  * @covers \EasyQ\Users\Permissions
- * @covers \EasyQ\Users\Avatars
- * @covers \EasyQ\Users\Avatar_Editor_Imagick
  * @covers \EasyQ\Users\Registration
  */
 final class Seldom_Paths_Test extends REST_Test_Case {
@@ -260,58 +256,8 @@ final class Seldom_Paths_Test extends REST_Test_Case {
 		$this->assertSame( 2, $total( 'unupvoted' ) );
 	}
 
-	public function test_a_file_that_only_begins_like_a_png_is_refused_as_no_image(): void {
-		$user_id = (int) $this->user()->user_id;
-		$tmp     = wp_tempnam( 'avatar' );
-		// The signature of PNG, which core reads the type from, and nothing an image has after it.
-		file_put_contents( $tmp, "\x89PNG\r\n\x1a\n" . str_repeat( 'x', 8 ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A file of the test.
-		$uploads = wp_upload_dir();
-		$before  = glob( $uploads['path'] . '/broken*' );
 
-		$result = Avatars::upload(
-			$user_id,
-			array(
-				'name'     => 'broken.png',
-				'type'     => 'image/png',
-				'tmp_name' => $tmp,
-				'size'     => (int) filesize( $tmp ),
-				'error'    => UPLOAD_ERR_OK,
-			)
-		);
 
-		$this->assertInstanceOf( \WP_Error::class, $result );
-		$this->assertSame( 'easyq_avatar_type', $result->get_error_code(), 'Not the number of pixels: the file has none to count.' );
-		$this->assertNull( Avatars::attachment_id( $user_id ) );
-		$this->assertSame( $before, glob( $uploads['path'] . '/broken*' ), 'No file is left behind.' );
-	}
-
-	public function test_an_avatar_asked_for_something_that_names_no_user_stays_the_one_of_core(): void {
-		Options::update( 'users', array( 'avatar_allow_upload' => true ) );
-		$args = array(
-			'size'  => 48,
-			'extra' => 'kept',
-		);
-
-		foreach ( array( new \stdClass(), array( 'no', 'user' ), null, true ) as $key => $nobody ) {
-			$this->assertSame( $args, apply_filters( 'pre_get_avatar_data', $args, $nobody ), "Value $key" ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- The filter of core the plugin answers.
-		}
-		$this->assertStringContainsString( 'gravatar.com', (string) get_avatar_url( new \stdClass() ) );
-	}
-
-	public function test_stripping_the_profiles_of_an_image_imagemagick_cannot_read_is_an_error_result(): void {
-		$tmp = wp_tempnam( 'avatar' );
-		file_put_contents( $tmp, 'This is no image.' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A file of the test.
-		$editor = new Avatar_Editor_Imagick( $tmp );
-		// ImageMagick cannot read the file, and core's editor keeps the empty image it tried with.
-		$this->assertInstanceOf( \WP_Error::class, $editor->load() );
-
-		$result = $editor->strip_profiles();
-		wp_delete_file( $tmp );
-
-		$this->assertInstanceOf( \WP_Error::class, $result );
-		$this->assertSame( 'image_strip_meta_error', $result->get_error_code() );
-		$this->assertNotSame( '', $result->get_error_message() );
-	}
 
 	public function test_the_site_form_of_a_sign_up_carries_nothing_without_the_nonce_of_the_user_form(): void {
 		Options::update( 'users', array( 'show_register_terms' => true ) );

@@ -15,7 +15,6 @@ use EasyQ\Services;
 use EasyQ\Settings\Options;
 use EasyQ\Stats\Counts;
 use EasyQ\Uninstaller;
-use EasyQ\Users\Avatars;
 use EasyQ\Users\Site_Meta;
 
 /**
@@ -104,17 +103,17 @@ final class Uninstaller_Test extends Test_Case {
 	 *
 	 * @group ms-required
 	 */
-	public function test_uninstalling_a_site_removes_the_mark_of_avatar_images(): void {
+	public function test_uninstalling_a_site_removes_the_mark_of_avatar_images_of_easyq_1_0(): void {
 		$this->activate_network_wide();
 		$site_id = self::factory()->blog->create();
 
 		switch_to_blog( $site_id );
 		$attachment = self::factory()->attachment->create();
 		$other      = self::factory()->attachment->create();
-		update_post_meta( $attachment, Avatars::ATTACHMENT_META, 1 );
+		update_post_meta( $attachment, Installer::REMOVED_ATTACHMENT_META, 1 );
 		update_post_meta( $other, '_other_plugin_meta', 'keep' );
 		Uninstaller::uninstall_site();
-		$mark  = get_post_meta( $attachment, Avatars::ATTACHMENT_META, true );
+		$mark  = get_post_meta( $attachment, Installer::REMOVED_ATTACHMENT_META, true );
 		$kept  = get_post_meta( $other, '_other_plugin_meta', true );
 		$image = get_post( $attachment );
 		restore_current_blog();

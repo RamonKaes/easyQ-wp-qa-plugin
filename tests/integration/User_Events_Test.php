@@ -152,8 +152,6 @@ final class User_Events_Test extends Test_Case {
 		$answer   = $this->answer( $voter, $question );
 		Services::votes()->vote( $voter, $question, 1 );
 		Services::user_levels()->set_category_level( Actor::system(), (int) $voter->user_id, 1, Levels::EXPERT );
-		$avatar = self::factory()->post->create( array( 'post_type' => 'attachment' ) );
-		update_post_meta( $avatar, \EasyQ\Users\Avatars::ATTACHMENT_META, (string) $voter->user_id );
 		$points = static fn ( int $user_id ): int => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE user_id = %d', \EasyQ\Database\Schema::table( 'userpoints' ), $user_id ) );
 		$this->assertSame( 1, $points( (int) $voter->user_id ) );
 
@@ -168,7 +166,6 @@ final class User_Events_Test extends Test_Case {
 		$this->assertSame( 0, $this->post( $question->id )->upvotes );
 		$this->assertSame( 0, $points( (int) $voter->user_id ) );
 		$this->assertSame( array(), Services::user_levels()->category_levels( (int) $voter->user_id ) );
-		$this->assertNull( get_post( $avatar ), 'The uploaded avatar goes too.' );
 		$this->assertContains( 'u_delete', $this->event_names() );
 		// The users who exist keep theirs.
 		$this->assertSame( $author->user_id, $this->post( $question->id )->user_id );

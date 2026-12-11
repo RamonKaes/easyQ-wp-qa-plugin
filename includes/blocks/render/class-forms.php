@@ -23,7 +23,6 @@ use EasyQ\Posts\Post_Service;
 use EasyQ\REST\Post_Input;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
-use EasyQ\Users\Avatars;
 use EasyQ\Users\User_Fields;
 use EasyQ\Util\Number;
 use EasyQ\Util\Text;
@@ -280,13 +279,6 @@ final class Forms {
 			$fields .= self::field( 'account', $name, $field->display_label(), $type, $value, array( 'maxlength' => (string) User_Fields::MAX_VALUE_LENGTH ) );
 		}
 
-		if ( Options::get_bool( 'users', 'avatar_allow_upload' ) ) {
-			// Until the email address is confirmed, the form says so instead, as Question2Answer hides the upload.
-			$fields .= Avatars::needs_confirmation( $viewer->user_id )
-				? sprintf( '<p>%s</p>', esc_html__( 'You can upload a profile picture once you have confirmed your email address.', 'easyq' ) )
-				: self::avatar_fields( $viewer->user_id );
-		}
-
 		$fields .= sprintf(
 			'<input type="hidden" name="notifications" value="0" /><p><label><input type="checkbox" name="notifications" value="1"%s /> %s</label></p>',
 			checked( Notifications::enabled( $viewer->user_id ), true, false ),
@@ -362,34 +354,6 @@ final class Forms {
 				'token' => $token,
 			)
 		);
-	}
-
-	/**
-	 * Returns the avatar upload of the account form.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param int $user_id User ID.
-	 * @return string
-	 */
-	private static function avatar_fields( int $user_id ): string {
-		$current = (string) get_avatar( $user_id, 96, '', __( 'Your current avatar', 'easyq' ) );
-		$remove  = null === Avatars::attachment_id( $user_id ) ? '' : sprintf(
-			'<p><label><input type="checkbox" name="remove_avatar" value="1" /> %s</label></p>',
-			esc_html__( 'Remove the uploaded image and use the default avatar', 'easyq' )
-		);
-
-		return sprintf( '<p>%s</p>', $current )
-			. self::field(
-				'account',
-				'avatar',
-				__( 'Upload a new avatar', 'easyq' ),
-				'file',
-				'',
-				array( 'accept' => implode( ',', array_values( Avatars::MIME_TYPES ) ) ),
-				__( 'JPEG, PNG, GIF or WebP. The image is cropped to a square.', 'easyq' )
-			)
-			. $remove;
 	}
 
 	/**
@@ -965,9 +929,8 @@ final class Forms {
 		}
 
 		return sprintf(
-			'<div %s><form method="post" class="comment-form"%s%s>%s%s%s<p class="form-submit wp-block-button"><button type="submit" class="wp-block-button__link wp-element-button">%s</button></p>%s</form></div>',
+			'<div %s><form method="post" class="comment-form"%s>%s%s%s<p class="form-submit wp-block-button"><button type="submit" class="wp-block-button__link wp-element-button">%s</button></p>%s</form></div>',
 			$wrapper,
-			'account' === $form ? ' enctype="multipart/form-data"' : '',
 			$in_place ? ' data-wp-on--submit="actions.submit" ' . wp_interactivity_data_wp_context( array( 'formKey' => $form . '-' . $post_id ) ) : '',
 			$notice,
 			$hidden_html,

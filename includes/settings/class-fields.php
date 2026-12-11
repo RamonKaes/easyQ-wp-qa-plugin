@@ -768,8 +768,6 @@ final class Fields {
 	 */
 	private static function users(): array {
 		return array(
-			'avatar_allow_upload'    => self::bool( __( 'Allow users to upload an avatar', 'easyq' ) ),
-			'avatar_store_size'      => self::int( __( 'Largest stored avatar size, in pixels', 'easyq' ), 16, 1000 ),
 			'show_custom_register'   => self::bool( __( 'Show a text above the registration form', 'easyq' ) ),
 			'custom_register'        => array(
 				'type'  => 'html',
@@ -1042,8 +1040,6 @@ final class Fields {
 			'max_rate_user_votes'    => __( 'Votes per user', 'easyq' ),
 			'max_rate_ip_flags'      => __( 'Flags per IP address', 'easyq' ),
 			'max_rate_user_flags'    => __( 'Flags per user', 'easyq' ),
-			'max_rate_ip_uploads'    => __( 'Uploads per IP address', 'easyq' ),
-			'max_rate_user_uploads'  => __( 'Uploads per user', 'easyq' ),
 			'max_rate_ip_messages'   => __( 'Messages per IP address', 'easyq' ),
 			'max_rate_user_messages' => __( 'Messages per user', 'easyq' ),
 		);

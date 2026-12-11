@@ -83,7 +83,7 @@ Q2A uses 31 tables. The schema is created with `dbDelta()`, versioned through th
 | `cookies` | **P** `easyq_cookies` | Anonymous posting only (section 11) |
 | `users`, `userlogins` | **WP** `wp_users`, `wp_usermeta` | |
 | `options` | **WP** `wp_options` | Grouped per settings section (`easyq_settings_<section>`) |
-| `blobs` | **WP** Media Library | Avatar uploads and attachments |
+| `blobs` | **WP** Media Library | easyQ stores no files since 1.1.0 (decision 92) |
 | `pages` | **–** | Replaced by WP pages and navigation |
 | `widgets` | **–** | Replaced by blocks |
 | `cache` | **WP** Transients / object cache | |
@@ -176,7 +176,7 @@ is only available in block themes.
 | `users`, `users/new`, `users/special` | **P** | `easyq-users` |
 | `users/blocked` | **WP** | View in the WP users list |
 | `user/{name}` (+ `/questions`, `/answers`, `/activity`, `/wall`) | **P** | `easyq-user`, `easyq-user-questions`, `easyq-user-answers`, `easyq-user-activity`; and `easyq-user-wall` |
-| `account` | **P/WP** | `easyq-account` for Q&A data (profile fields, avatar, notifications, privacy choices); email and password via the WP profile |
+| `account` | **P/WP** | `easyq-account` for Q&A data (profile fields, notifications, privacy choices); the avatar comes from core's `get_avatar()`; email and password via the WP profile |
 | `favorites`, `favorites/{questions,users,tags}` | **P** | `easyq-favorites` on one route: every list has its own pagination, so the sub-pages Q2A needs to page further are not needed. Visitors go to the login form, as in Q2A (decision 61) |
 | `updates` | **P** | `easyq-updates`, with `?show=favorites` and `?show=content` as in Q2A; visitors go to the login form |
 | `messages/`, `message/{name}` | **P** | `easyq-messages` (with `?box=sent` for Q2A's `messages/sent`), `easyq-message`; visitors go to the login form |
@@ -427,7 +427,7 @@ checks that every setting, block attribute, place and reason it names exists.
 | `allow_private_messages`, `show_message_history`, `page_size_pms` | **P** |
 | `allow_user_walls`, `page_size_wall` | **P** |
 | `avatar_allow_gravatar`, `avatar_default_show` | **WP** Settings → Discussion (avatars) |
-| `avatar_allow_upload`, `avatar_store_size` | **P** local avatar upload (Media Library), hooked into `pre_get_avatar_data`; off by default, unlike Q2A (decision 84) |
+| `avatar_allow_upload`, `avatar_store_size` | **WP** an avatar plugin, which lets users upload their own picture; core's `get_avatar()` shows it. Removed in 1.1.0 (decisions 84 and 92) |
 | `avatar_profile_size`, `avatar_users_size`, `avatar_q_page_q_size`, `avatar_q_page_a_size`, `avatar_q_page_c_size`, `avatar_q_list_size`, `avatar_message_list_size` | **WP** `avatarSize` of the author and avatar blocks, with the defaults of their core counterparts (decision 72) |
 
 ### 5.5 Settings → Layout (`admin/layout`)
@@ -544,7 +544,8 @@ WordPress's conditional GET (based on its own posts) is turned off for these fee
 | `block_ips_write` | **P** |
 | `max_rate_ip_registers`, `max_rate_ip_logins` | **–** left to WordPress and the plugins the site chooses: easyQ does not hook into core's login and registration (`authenticate`, `registration_errors`, `wpmu_validate_user_signup`). Removed in 1.1.0 by the owner's decision of 2026-12-11 (decision 92); before, easyQ counted and refused them per IP address (decision 78) |
 | `max_rate_ip_qs`, `max_rate_user_qs`, `max_rate_ip_as`, `max_rate_user_as`, `max_rate_ip_cs`, `max_rate_user_cs` | **P** |
-| `max_rate_ip_votes`, `max_rate_user_votes`, `max_rate_ip_flags`, `max_rate_user_flags`, `max_rate_ip_uploads`, `max_rate_user_uploads`, `max_rate_ip_messages`, `max_rate_user_messages` | **P** |
+| `max_rate_ip_votes`, `max_rate_user_votes`, `max_rate_ip_flags`, `max_rate_user_flags`, `max_rate_ip_messages`, `max_rate_user_messages` | **P** |
+| `max_rate_ip_uploads`, `max_rate_user_uploads` | **WP** the avatar plugin that takes the uploads; easyQ takes none since 1.1.0 (decision 92) |
 | Akismet | **N** optional check, available only when the Akismet plugin is active and configured; off by default |
 | IP retention and anonymization | **N** `ip_retention_days` and `ip_anonymize` (section 11) |
 
@@ -736,7 +737,7 @@ All public hooks and interfaces are documented in `docs/hooks.md`.
 | Newsletter | None since 1.1.0 (decision 92): a newsletter plugin asks for and keeps the consent |
 | Registration | Optional terms checkbox (`EasyQ\Users\Registration`); time and text of the consent stored with the user, in the profile export, kept on erasure as proof; described in the suggested privacy policy text when on |
 | Public profile | Visibility per profile field; users can hide themselves from user lists if the site owner allows it |
-| Avatars | Gravatar governed by the core setting; local upload as an alternative, once the email address is confirmed while addresses are confirmed (below experts, as `pages/account.php` hides the upload). An uploaded avatar is turned upright and keeps no metadata: GD writes none, and with ImageMagick `EasyQ\Users\Avatar_Editor_Imagick` removes every profile but the colour profiles, the comment and the text chunks of PNG, where core keeps EXIF, IPTC and XMP in its sizes (F-53, F-234) |
+| Avatars | Through core's `get_avatar()`: Gravatar governed by the core setting, or an avatar plugin. The local upload of easyQ 1.0 went in 1.1.0 (decision 92); the images stay in the Media Library |
 | Cookies | Documented in the privacy guide; easyQ sets no cookies for visitors who only read. A page that shows a visitor a form they can send (posting without an account) sets the session cookie `easyq_key` with a random key, which binds the nonces of the forms to the browser (`EasyQ\Users\Visitor_Key`, as `qa_key` of Q2A); it is strictly necessary for the form, so it asks no consent. Such pages are personal for visitors and belong out of a shared page cache, as with Q2A |
 | Fonts, scripts, assets | All bundled locally; no CDNs |
 
@@ -800,7 +801,7 @@ All public hooks and interfaces are documented in `docs/hooks.md`.
 | 18 | Blocks reuse core class names and core block style handles (buttons, search, pagination, post template, post terms) and the core flex layout support, so the theme styles them | 2026-10-13 |
 | 19 | Views are counted once per visitor and hour using a salted hash in a transient; no IP address is stored | 2026-10-13 |
 | 20 | The users list "by points" shows users who took part (as in Q2A); on multisite, users of other sites get a profile only once they took part here | 2026-10-26 |
-| 21 | Uploaded avatars are cropped to a square, stored in the Media Library and replaced or deleted with the user's choice; the avatar is stored per site | 2026-10-26 |
+| 21 | Uploaded avatars are cropped to a square, stored in the Media Library and replaced or deleted with the user's choice; the avatar is stored per site. Removed in 1.1.0 (decision 92) | 2026-10-26 |
 | 22 | The account page is excluded from search engines; profile sections have their own canonical address | 2026-10-26 |
 | 23 | Q&A pages are added to menus as variations of the core Navigation Link block instead of a REST search handler, which the link search does not query | 2026-10-26 |
 | 24 | User profiles are left out of the sitemaps unless the site owner enables `sitemap_users` (privacy by default; Q2A lists them by default) | 2026-10-26 |
@@ -863,7 +864,7 @@ All public hooks and interfaces are documented in `docs/hooks.md`.
 | 81 | The forms of the Q&A pages answer a failure with the page itself, in the same request, as `wp-login.php` answers a failed login: the message, the field errors and what the user typed live in that request only (`Flash::keep()`), also after an expired nonce, and each form that appears once per post shows only its own. A refused request stores nothing. A success redirects, and only its message is stored for the next page, in a transient under a token of letters and digits that is read with its case. Forms sent in the background get that page as HTML and show it with the Interactivity Router. Replaces the redirect with a stored message after failures (F-5, F-6, F-16, F-17) | 2026-11-15 |
 | 82 | The read-only mode follows the maintenance mode of Q2A (`qa-include/app/page.php`) in what it refuses: every change by users who do not manage easyQ, favorites, deleting, feedback, notices and the links that stop emails included. It is checked once, in `rest_request_before_callbacks` for every request of the easyQ API that is not GET, HEAD or OPTIONS, so the forms and new routes are covered, and in the Q&A section of the profile screen, which is shown disabled. Unlike Q2A, reading stays open (F-12) | 2026-11-15 |
 | 83 | Profiles follow core, not Q2A, which shows every account: as `WP_REST_Users_Controller` shows users, a profile, its wall and its page are public once the user took part in the Q&A area (a row of points, which only an action there writes); until then only the user and those who may list or edit users see them. The date of the registration is in the edit context of the REST API and in the row "Member for" only for them (F-13) | 2026-11-15 |
-| 84 | Avatar uploads stay a feature, as in Q2A, without the core capability `upload_files`, but the setting is off by default, unlike Q2A (`avatar_allow_upload` is 1 there), so a site owner allows uploads to the Media Library on purpose. The attachment is the file the image editor saved, also when `image_editor_output_format` maps it to another type, and the original with its metadata is deleted (F-34) | 2026-11-15 |
+| 84 | Avatar uploads stay a feature, as in Q2A, without the core capability `upload_files`, but the setting is off by default, unlike Q2A (`avatar_allow_upload` is 1 there), so a site owner allows uploads to the Media Library on purpose. The attachment is the file the image editor saved, also when `image_editor_output_format` maps it to another type, and the original with its metadata is deleted (F-34). Removed in 1.1.0 (decision 92) | 2026-11-15 |
 | 85 | Decision 31 reviewed before the release: the minimum stays PHP 8.2. Security fixes of PHP 8.2 end in December 2026, but the code needs nothing newer than PHP 8.1, and raising the minimum would leave about a third of WordPress sites without updates; it is reviewed again with the next minor version | 2026-12-01 |
 | 86 | Decision 2 is met through translate.wordpress.org: `de_DE` and `de_DE_formal` are imported there and reach sites as language packs, which core loads just in time from `wp-content/languages/plugins/` (`_load_textdomain_just_in_time()`, `load_script_textdomain()` in `wp-includes/l10n.php`). Nothing is bundled: `load_plugin_textdomain()` is discouraged since WordPress 4.6 (Plugin Check warns), and bundled JSON files would take precedence over newer language packs. `languages/easyq.pot` and `Domain Path` stay for translators outside WordPress.org | 2026-12-01 |
 | 87 | The first release is 1.0.0, tagged `1.0.0` as core and the Subversion `tags/` folder name versions; `@since` names 1.0.0, the first published version, since 0.1.0 was never released | 2026-12-01 |
