@@ -202,14 +202,10 @@ final class Options {
 				'moderate_notify_admin' => true,
 				'flagging_notify_first' => 1,
 				'flagging_notify_every' => 2,
-				// Core sends this email by default, so the setting keeps it on, unlike Question2Answer.
-				'register_notify_admin' => true,
 			),
 			'users'       => array(
 				'avatar_allow_upload'    => false,
 				'avatar_store_size'      => 400,
-				'show_custom_welcome'    => false,
-				'custom_welcome'         => '',
 				'show_custom_register'   => false,
 				'custom_register'        => '',
 				'show_register_terms'    => false,

@@ -106,7 +106,7 @@ test.describe( 'Email templates', () => {
 	test( 'has no accessibility violations', async ( { admin, page } ) => {
 		for ( const query of [
 			'page=easyq-email-templates',
-			'page=easyq-email-templates&template=welcome',
+			'page=easyq-email-templates&template=u_approved',
 			'page=easyq-settings&tab=emails',
 		] ) {
 			await admin.visitAdminPage( 'admin.php', query );

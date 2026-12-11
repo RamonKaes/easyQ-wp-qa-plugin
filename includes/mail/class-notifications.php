@@ -19,7 +19,6 @@ use EasyQ\Settings\Options;
 use EasyQ\Users\Levels;
 use EasyQ\Users\Site_Meta;
 use EasyQ\Util\Number;
-use WP_User;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -75,9 +74,6 @@ final class Notifications {
 		}
 
 		add_action( 'init', array( Templates::class, 'register_setting' ) );
-		add_filter( 'wp_send_new_user_notification_to_admin', array( $this, 'send_registration_to_admin' ) );
-		add_filter( 'wp_new_user_notification_email_admin', array( $this, 'registration_email_to_admin' ), 10, 2 );
-		add_filter( 'wp_new_user_notification_email', array( $this, 'welcome_email' ), 10, 2 );
 	}
 
 	/**
@@ -355,118 +351,6 @@ final class Notifications {
 			array( new Recipient( $user->user_email, $user->ID, $user->display_name ) ),
 			static fn (): array => array( '###URL###' => URLs::user( $user ) )
 		);
-	}
-
-	/**
-	 * Applies the setting to core's email about a new user to the site owner.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param mixed $send Whether to send the email.
-	 * @return mixed
-	 */
-	public function send_registration_to_admin( mixed $send ): mixed {
-		// Another filter may hand on any type; it is passed on unchanged, as core does.
-		if ( ! is_bool( $send ) ) {
-			return $send;
-		}
-
-		return $send && Options::get_bool( 'emails', 'register_notify_admin' );
-	}
-
-	/**
-	 * Changes core's email about a new user to the site owner.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param mixed   $email Core's email.
-	 * @param WP_User $user  New user.
-	 * @return mixed Core's email with the text of easyQ; any other value as it came.
-	 */
-	public function registration_email_to_admin( mixed $email, WP_User $user ): mixed {
-		// Another filter may hand on any type; it is passed on unchanged, as core does.
-		if ( ! is_array( $email ) ) {
-			return $email;
-		}
-
-		$to_approve = Options::get_bool( 'spam', 'moderate_users' );
-		$name       = $to_approve ? 'u_to_approve' : 'u_registered';
-		$owner      = $this->site_owner();
-		$content    = Mailer::content(
-			$name,
-			array(
-				// Display names are stored escaped; plain text shows them as typed.
-				'###USER###'      => wp_specialchars_decode( $user->display_name, ENT_QUOTES ),
-				'###URL###'       => URLs::user( $user ),
-				'###ADMIN_URL###' => admin_url( 'users.php' ),
-			),
-			$owner
-		);
-
-		return $this->core_email(
-			$name,
-			array(
-				'to'      => $owner->email,
-				'subject' => $content['subject'],
-				'message' => $content['message'],
-			) + $email
-		);
-	}
-
-	/**
-	 * Changes core's email to a new user, which keeps core's link to set the password.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param mixed   $email Core's email.
-	 * @param WP_User $user  New user.
-	 * @return mixed Core's email with the text of easyQ; any other value as it came.
-	 */
-	public function welcome_email( mixed $email, WP_User $user ): mixed {
-		// Another filter may hand on any type; it is passed on unchanged, as core does.
-		if ( ! is_array( $email ) ) {
-			return $email;
-		}
-
-		$custom  = Options::get_bool( 'users', 'show_custom_welcome' ) ? trim( Options::get_string( 'users', 'custom_welcome' ) ) : '';
-		$link    = trim( is_string( $email['message'] ?? null ) ? $email['message'] : '' );
-		$content = Mailer::content(
-			'welcome',
-			array(
-				'###CUSTOM###'     => '' === $custom ? '' : $custom . "\n\n",
-				'###LOGIN_LINK###' => $link,
-				'###USERNAME###'   => $user->user_login,
-				'###EMAIL###'      => $user->user_email,
-			)
-		);
-
-		// Without core's link a new user cannot set a password, so an edited text cannot lose it.
-		$message = str_contains( $content['message'], $link ) ? $content['message'] : $content['message'] . "\n\n" . $link;
-
-		return $this->core_email(
-			'welcome',
-			array(
-				'subject' => $content['subject'],
-				'message' => $message,
-			) + $email
-		);
-	}
-
-	/**
-	 * Finishes an email that core sends: core runs the subject through `sprintf()`, so a percent sign is escaped.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param string       $name  Template name.
-	 * @param array<mixed> $email The email, as filters of core and others hand it on.
-	 * @return array<mixed>
-	 */
-	private function core_email( string $name, array $email ): array {
-		$email = Mailer::filter_email( $name, $email );
-
-		$email['subject'] = str_replace( '%', '%%', is_string( $email['subject'] ?? null ) ? $email['subject'] : '' );
-
-		return $email;
 	}
 
 	/**

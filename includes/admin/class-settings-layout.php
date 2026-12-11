@@ -143,7 +143,6 @@ final class Settings_Layout {
 					array(
 						self::row( __( 'Posts', 'easyq' ), array( 'notify_admin_q_post', 'moderate_notify_admin' ) ),
 						self::row( __( 'Flags', 'easyq' ), array( 'flagging_notify_first', 'flagging_notify_every' ) ),
-						self::row( __( 'Users', 'easyq' ), array( 'register_notify_admin' ) ),
 					)
 				),
 			),
@@ -159,7 +158,6 @@ final class Settings_Layout {
 						'block_bad_usernames',
 					)
 				),
-				self::section( __( 'Welcome email', 'easyq' ), array( self::row( __( 'Own text', 'easyq' ), array( 'show_custom_welcome' ) ), 'custom_welcome' ) ),
 				self::section(
 					__( 'Walls and private messages', 'easyq' ),
 					array(

@@ -203,7 +203,7 @@ final class Q2A_Guide_Test extends Test_Case {
 			$this->assertStringContainsString( esc_html( $name ), $contents[ Dashboard_Screen::PAGE . '[]' ] );
 		}
 		// Options that moved to another screen of easyQ are listed where they are now, too.
-		$this->assertStringContainsString( 'Email the site owner about new users', $contents[ 'easyq-settings' . wp_json_encode( array( 'tab' => 'emails' ) ) ] );
+		$this->assertStringContainsString( 'Email the site owner about posts that wait for approval', $contents[ 'easyq-settings' . wp_json_encode( array( 'tab' => 'emails' ) ) ] );
 	}
 
 	public function test_a_screen_without_anything_from_question2answer_says_so(): void {

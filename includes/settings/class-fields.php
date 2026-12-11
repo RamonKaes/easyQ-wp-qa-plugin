@@ -772,11 +772,6 @@ final class Fields {
 		return array(
 			'avatar_allow_upload'    => self::bool( __( 'Allow users to upload an avatar', 'easyq' ) ),
 			'avatar_store_size'      => self::int( __( 'Largest stored avatar size, in pixels', 'easyq' ), 16, 1000 ),
-			'show_custom_welcome'    => self::bool( __( 'Add a text to the welcome email', 'easyq' ) ),
-			'custom_welcome'         => array(
-				'type'  => 'lines',
-				'label' => __( 'Text in the welcome email', 'easyq' ),
-			),
 			'show_custom_register'   => self::bool( __( 'Show a text above the registration form', 'easyq' ) ),
 			'custom_register'        => array(
 				'type'  => 'html',
@@ -875,7 +870,6 @@ final class Fields {
 			'moderate_notify_admin' => self::bool( __( 'Email the site owner about posts that wait for approval', 'easyq' ) ),
 			'flagging_notify_first' => self::int( __( 'Email the site owner about a post from this many flags', 'easyq' ), 1 ) + array( 'short' => __( 'From this many flags', 'easyq' ) ),
 			'flagging_notify_every' => self::int( __( 'Then with every so many further flags', 'easyq' ), 1 ) + array( 'short' => __( 'Then every so many', 'easyq' ) ),
-			'register_notify_admin' => self::bool( __( 'Email the site owner about new users', 'easyq' ) ),
 		);
 	}
 

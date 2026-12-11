@@ -28,6 +28,29 @@ final class Removed_Features_Test extends Test_Case {
 		$this->assertFalse( defined( 'EasyQ\\Limits\\Limits::REGISTRATIONS' ) );
 	}
 
+	public function test_wordpress_writes_and_sends_its_own_emails_about_new_users(): void {
+		foreach ( array( 'wp_send_new_user_notification_to_admin', 'wp_new_user_notification_email_admin', 'wp_new_user_notification_email' ) as $hook ) {
+			$this->assertSame( array(), self::callbacks_of_easyq( $hook ), $hook );
+		}
+		$this->assertSame( array(), array_intersect( array( 'welcome', 'u_registered', 'u_to_approve' ), array_keys( \EasyQ\Mail\Templates::defaults() ) ) );
+
+		$user = self::factory()->user->create( array( 'user_email' => 'newcomer@example.com' ) );
+		// The test site runs on localhost, and PHPMailer refuses core's default sender wordpress@localhost.
+		add_filter( 'wp_mail_from', static fn ( string $from ): string => str_ends_with( $from, '@localhost' ) ? 'wordpress@example.com' : $from );
+		reset_phpmailer_instance();
+		wp_new_user_notification( $user, null, 'both' );
+		$mailer = tests_retrieve_phpmailer_instance();
+		$this->assertCount( 2, $mailer->mock_sent );
+		$this->assertSame( get_option( 'admin_email' ), $mailer->get_recipient( 'to', 0 )->address, 'Core emails the site owner.' );
+		$this->assertSame( 'newcomer@example.com', $mailer->get_recipient( 'to', 1 )->address );
+		foreach ( array( 0, 1 ) as $index ) {
+			$sent = $mailer->get_sent( $index );
+			$this->assertStringNotContainsString( 'has a new registered user', (string) $sent->subject );
+			$this->assertStringNotContainsString( 'Welcome to', (string) $sent->subject );
+			$this->assertStringNotContainsString( 'Thank you for registering', (string) $sent->body );
+		}
+	}
+
 	/**
 	 * Returns the callbacks of easyQ on a hook as `Class::method`, sorted.
 	 *

@@ -418,12 +418,12 @@ checks that every setting, block attribute, place and reason it names exists.
 | --- | --- |
 | `show_notice_visitor`, `notice_visitor` | **P** |
 | `show_notice_welcome`, `notice_welcome` | **P** |
-| `show_custom_welcome`, `custom_welcome` | **P** in phase 7a, in the welcome mail through `wp_new_user_notification_email` |
+| `show_custom_welcome`, `custom_welcome` | **–** left to WordPress: core writes the welcome email; a plugin changes its text. Removed in 1.1.0 (decision 92) |
 | `show_custom_register`, `custom_register` | **P** above the WP registration form, as a notice added through `login_message` on `login_form_register` (Q2A puts it first in its form) |
 | `show_register_terms`, `register_terms` | **P** required checkbox on the WP registration form (`register_form`, checked in `registration_errors`); an empty text links the WP privacy policy page. Time and text of the consent are stored with the user, exported and kept on erasure |
 | `allow_login_email_only` | **WP** |
 | `allow_change_usernames` | **–** (section 2) |
-| `register_notify_admin` | **P** via `wp_send_new_user_notification_to_admin`, on the Email tab, on by default as in core |
+| `register_notify_admin` | **–** left to WordPress: core sends its email about new users to the site owner; a plugin turns it off. Removed in 1.1.0 (decision 92) |
 | `suspend_register_users` | **WP** "Anyone can register" |
 | `block_bad_usernames` | **P** (`EasyQ\Users\Blocked_Names`), matched as Q2A's `filter_handle()` matches block words; default `anonymous` as in Q2A. Q2A shows the handle, WordPress the display name, so the words are checked in the username on registration (`registration_errors`, `wpmu_validate_user_signup`) and in the display name and nickname when users change them (`user_profile_update_errors`, `rest_request_before_callbacks` for the handlers of `WP_REST_Users_Controller` that create or update users, as the REST server matches routes regardless of case); an unchanged older name can still be saved. Users who may edit or create users are not checked |
 | `allow_private_messages`, `show_message_history`, `page_size_pms` | **P** |
@@ -644,22 +644,21 @@ the language of its recipient, with the text read after switching; the decoded s
 name; plain text with `blog_charset`; `From` only if a sender address is set. Unlike
 core it sets no `Reply-To` with the address of the author, as addresses stay private,
 and adds neither the IP address and host name of the author nor links to delete, as
-Q2A does not either; a host name would also be an external request. Registration emails
-change core's emails through `wp_send_new_user_notification_to_admin`,
-`wp_new_user_notification_email_admin` and `wp_new_user_notification_email`; the
-welcome email keeps core's link to set the password. Unlike Q2A, the email about new
-users stays on by default, as core sends it.
+Q2A does not either; a host name would also be an external request. The emails about
+new users are core's own, as core writes and sends them; easyQ does not change them
+(decision 92).
 
 **Stopping emails (N):** emails about a post carry a signed link and the
 `List-Unsubscribe` headers. The link opens a page with a form, as mail programs and
 scanners open links; the header posts directly (RFC 8058). Users can also turn off all
 emails about their posts on their account page. Emails to the site owner have neither.
 
-Q2A ships 20 templates; 18 are kept and sent through `wp_mail()`:
+Q2A ships 20 templates; 15 are kept and sent through `wp_mail()`:
 `a_commented`, `a_followed`, `a_selected`, `c_commented`, `confirm`, `feedback`,
 `flagged`, `moderate`, `remoderate`, `private_message`, `q_answered`, `q_commented`,
-`q_posted`, `u_registered`, `u_to_approve`, `u_approved`, `wall_post`, `welcome`.
-`new_password` and `reset` are dropped in favour of the core emails. `confirm` is not
+`q_posted`, `u_approved`, `wall_post`. `new_password` and `reset` are dropped in favour
+of the core emails, and so are `u_registered`, `u_to_approve` and `welcome` since 1.1.0
+(decision 92). `confirm` is not
 sent for now: setting the password through core's emailed link confirms the address
 (section 2), so nothing triggers it.
 
@@ -675,9 +674,7 @@ sent for now: setting the password through core's emailed link confirms the addr
   multilingual sites the edited text is passed through the WPML/Polylang string
   translation hooks where available.
 - Placeholders use the format of core's own emails, `###SITENAME###`, not Q2A's `^site_title`.
-- Placeholders unknown to a template are saved with a warning. If the welcome email
-  loses `###LOGIN_LINK###`, core's link is added at the end, as a new user cannot set a
-  password without it.
+- Placeholders unknown to a template are saved with a warning.
 - Placeholders are replaced with escaped values; bodies are plain text (as in Q2A),
   optional HTML through a filter.
 - Filter `easyq_email_{name}` for programmatic changes.

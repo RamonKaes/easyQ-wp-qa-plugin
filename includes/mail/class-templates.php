@@ -64,10 +64,7 @@ final class Templates {
 		'q_posted'        => array( '###AUTHOR###', '###QUESTION_TITLE###', '###QUESTION###', '###URL###' ),
 		'remoderate'      => array( '###AUTHOR###', '###POST###', '###URL###', '###ADMIN_URL###' ),
 		'u_approved'      => array( '###URL###' ),
-		'u_registered'    => array( '###USER###', '###URL###' ),
-		'u_to_approve'    => array( '###USER###', '###URL###', '###ADMIN_URL###' ),
 		'wall_post'       => array( '###AUTHOR###', '###MESSAGE###', '###URL###' ),
-		'welcome'         => array( '###CUSTOM###', '###LOGIN_LINK###' ),
 	);
 
 	/**
@@ -297,24 +294,12 @@ final class Templates {
 				'label'    => __( 'Feedback', 'easyq' ),
 				'audience' => $owner,
 			),
-			'u_registered'    => array(
-				'label'    => __( 'New user', 'easyq' ),
-				'audience' => $owner,
-			),
-			'u_to_approve'    => array(
-				'label'    => __( 'New user waits for approval', 'easyq' ),
-				'audience' => $owner,
-			),
 			'private_message' => array(
 				'label'    => __( 'Private message', 'easyq' ),
 				'audience' => $user,
 			),
 			'wall_post'       => array(
 				'label'    => __( 'Post on the wall', 'easyq' ),
-				'audience' => $user,
-			),
-			'welcome'         => array(
-				'label'    => __( 'Welcome', 'easyq' ),
 				'audience' => $user,
 			),
 			'u_approved'      => array(
@@ -357,15 +342,12 @@ final class Templates {
 			'###CONTEXT###'        => __( 'Title of the question or text of the answer the comment is on', 'easyq' ),
 			'###POST###'           => __( 'Title and text of the post', 'easyq' ),
 			'###FLAGS###'          => __( 'Number of flags', 'easyq' ),
-			'###USER###'           => __( 'Name of the new user', 'easyq' ),
 			'###URL###'            => __( 'Address of the post or the profile', 'easyq' ),
 			'###ADMIN_URL###'      => __( 'Address of the screen to review it', 'easyq' ),
 			'###MESSAGE###'        => __( 'Text of the message, wall post or feedback', 'easyq' ),
 			'###NAME###'           => __( 'Name the sender of the feedback gave', 'easyq' ),
 			'###PREVIOUS###'       => __( 'Page the sender of the feedback came from', 'easyq' ),
 			'###IP###'             => __( 'IP address of the sender', 'easyq' ),
-			'###CUSTOM###'         => __( 'Own text from the settings', 'easyq' ),
-			'###LOGIN_LINK###'     => __( 'Link to set the password; added at the end if left out', 'easyq' ),
 		);
 	}
 
@@ -391,11 +373,8 @@ final class Templates {
 			'###IP###'             => '198.51.100.7',
 			/* translators: %s: number of flags. */
 			'###FLAGS###'          => sprintf( _n( '%s flag', '%s flags', 2, 'easyq' ), number_format_i18n( 2 ) ),
-			'###USER###'           => __( 'Alex Example', 'easyq' ),
 			'###URL###'            => Routes::url( 'home' ),
 			'###ADMIN_URL###'      => admin_url(),
-			'###CUSTOM###'         => '',
-			'###LOGIN_LINK###'     => __( 'To set your password, visit the following address:', 'easyq' ) . "\n\n" . wp_login_url(),
 		);
 	}
 
@@ -538,21 +517,9 @@ final class Templates {
 				'subject' => __( 'Your ###SITENAME### user has been approved', 'easyq' ),
 				'body'    => __( "You can see your new user profile here:\n\n###URL###\n\nThank you,\n\n###SITENAME###", 'easyq' ),
 			),
-			'u_registered'    => array(
-				'subject' => __( '###SITENAME### has a new registered user', 'easyq' ),
-				'body'    => __( "A new user has registered as ###USER###.\n\nClick below to view the user profile:\n\n###URL###\n\nThank you,\n\n###SITENAME###", 'easyq' ),
-			),
-			'u_to_approve'    => array(
-				'subject' => __( '###SITENAME### has a new registered user', 'easyq' ),
-				'body'    => __( "A new user has registered as ###USER###.\n\nClick below to approve the user:\n\n###URL###\n\nClick below to review all users waiting for approval:\n\n###ADMIN_URL###\n\nThank you,\n\n###SITENAME###", 'easyq' ),
-			),
 			'wall_post'       => array(
 				'subject' => __( 'Post on your ###SITENAME### wall', 'easyq' ),
 				'body'    => __( "###AUTHOR### has posted on your user wall at ###SITENAME###:\n\n###MESSAGE###\n\nYou may respond to the post here:\n\n###URL###\n\nThank you,\n\n###SITENAME###", 'easyq' ),
-			),
-			'welcome'         => array(
-				'subject' => __( 'Welcome to ###SITENAME###!', 'easyq' ),
-				'body'    => __( "Thank you for registering for ###SITENAME###.\n\n###CUSTOM######LOGIN_LINK###\n\nYour login details are as follows:\n\nUsername: ###USERNAME###\nEmail: ###EMAIL###\n\nPlease keep this information safe for future reference.\n\nThank you,\n\n###SITENAME###\n###SITEURL###", 'easyq' ),
 			),
 		);
 	}

@@ -89,7 +89,9 @@ final class Q2A_Guide {
 		// Admin → Users.
 		'allow_login_email_only'                => array( 'wp', 'login_email' ),
 		'allow_change_usernames'                => array( 'wp', 'usernames' ),
-		'register_notify_admin'                 => array( 'field', 'emails.register_notify_admin' ),
+		'register_notify_admin'                 => array( 'dropped', 'new_user_emails' ),
+		'show_custom_welcome'                   => array( 'dropped', 'new_user_emails' ),
+		'custom_welcome'                        => array( 'dropped', 'new_user_emails' ),
 		'suspend_register_users'                => array( 'wp', 'registration' ),
 		'avatar_allow_gravatar'                 => array( 'wp', 'avatars' ),
 		'avatar_default_show'                   => array( 'wp', 'avatars' ),
@@ -986,6 +988,7 @@ final class Q2A_Guide {
 			'captcha'         => __( 'Left to a captcha plugin: easyQ has none of its own; such a plugin adds its field to the forms to ask, answer, comment and send feedback, and to the login and registration forms of WordPress, and decides when to ask', 'easyq' ),
 			'never_shown'     => __( 'Dropped: Question2Answer never shows it, as these lists need a level, not points', 'easyq' ),
 			'message_avatars' => __( 'Dropped: messages and wall posts are listed without avatars', 'easyq' ),
+			'new_user_emails' => __( 'Left to WordPress: core writes and sends the emails about new users; a plugin changes their text or turns them off', 'easyq' ),
 			'login_limits'    => __( 'Left to WordPress: easyQ does not change how users log in or register; limits of logins and registrations come from a security plugin', 'easyq' ),
 		);
 	}

@@ -167,18 +167,6 @@ final class Email_Templates_Test extends REST_Test_Case {
 		$this->assertSame( Templates::defaults()['flagged'], Templates::get( 'flagged' ), 'Defaults are translated as usual.' );
 	}
 
-	public function test_an_edited_welcome_email_keeps_the_link_to_set_the_password(): void {
-		Templates::save( 'welcome', 'Hello', 'Welcome without a link.' );
-		$user = self::factory()->user->create( array( 'user_email' => 'new@example.com' ) );
-		reset_phpmailer_instance();
-
-		wp_new_user_notification( $user, null, 'user' );
-
-		$body = tests_retrieve_phpmailer_instance()->get_sent()->body;
-		$this->assertStringContainsString( 'Welcome without a link.', $body );
-		$this->assertStringContainsString( 'action=rp', str_replace( "=\n", '', $body ) );
-	}
-
 	public function test_the_screen_lists_the_emails_and_edits_one(): void {
 		wp_set_current_user( $this->administrator() );
 		set_current_screen( 'dashboard' );
