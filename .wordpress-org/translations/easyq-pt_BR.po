@@ -847,10 +847,6 @@ msgstr "Aberta a partir de um endereço IP, a tela lista os posts desse endereç
 msgid "Moderators and administrators who may view IP addresses can block the address: it is added to the blocked IP addresses on the Spam tab of the settings, and visitors from it can read but not post or vote. Unblocking removes every rule that matches the address, also a range or wildcard that covers other addresses."
 msgstr "Moderadores e administradores que podem ver endereços IP podem bloquear o endereço: ele é adicionado aos endereços IP bloqueados na aba Spam das configurações, e os visitantes vindos dele podem ler, mas não publicar nem votar. Desbloquear remove todas as regras que correspondem ao endereço, inclusive um intervalo ou curinga que abranja outros endereços."
 
-#: includes/admin/class-help.php:241
-msgid "While the address is blocked, “Hide all posts from this IP address” hides its visible posts at once."
-msgstr "Enquanto o endereço estiver bloqueado, “Ocultar todos os posts deste endereço IP” oculta de uma vez os posts visíveis dele."
-
 #: includes/admin/class-help.php:259
 msgid "Categories sort the questions. Each has a slug for its address and may have subcategories; deleting a category moves its questions to the category you choose."
 msgstr "As categorias organizam as perguntas. Cada uma tem um slug para o seu endereço e pode ter subcategorias; ao excluir uma categoria, as perguntas dela são movidas para a categoria que você escolher."
@@ -5250,10 +5246,6 @@ msgstr "Já existe outra categoria com este slug aqui."
 msgctxt "category slug"
 msgid "category-%s"
 msgstr "categoria-%s"
-
-#: includes/cli/class-command.php:88
-msgid "Name the tools to run, or use --all."
-msgstr "Informe as ferramentas a executar ou use --all."
 
 #: includes/cli/class-command.php:101
 msgid "Delete all hidden questions, answers and comments without answers or comments of their own? This cannot be undone."
@@ -10108,10 +10100,6 @@ msgstr "Somente favoritos do visitante"
 msgid "Number of tags"
 msgstr "Número de tags"
 
-#: src/editor/inspector.js:93
-msgid "Display excerpt"
-msgstr "Mostrar resumo"
-
 #: src/editor/inspector.js:94
 msgid "Max number of words"
 msgstr "Número máximo de palavras"
@@ -11706,3 +11694,170 @@ msgstr "%1$s pode ter no máximo %2$s caracteres."
 msgctxt "block description"
 msgid "Form for visitors to edit their profile fields and the emails and messages they get."
 msgstr "Formulário para os visitantes editarem seus campos de perfil e os e-mails e mensagens que recebem."
+
+#: includes/admin/class-categories-list-table.php:139
+#: includes/admin/class-user-fields-list-table.php:97
+msgid "Table ordered by Name."
+msgstr "Tabela ordenada por nome."
+
+#: includes/admin/class-categories-list-table.php:139
+msgid "Table ordered hierarchically."
+msgstr "Tabela ordenada hierarquicamente."
+
+#: includes/admin/class-categories-list-table.php:143
+msgid "Table ordered by Description."
+msgstr "Tabela ordenada por descrição."
+
+#: includes/admin/class-categories-list-table.php:144
+msgid "Table ordered by Slug."
+msgstr "Tabela ordenada por slug."
+
+#: includes/admin/class-categories-list-table.php:145
+msgid "Table ordered by Questions Count."
+msgstr "Tabela ordenada por número de perguntas."
+
+#: includes/admin/class-email-templates-list-table.php:70
+msgid "Table ordered by Email."
+msgstr "Tabela ordenada por e-mail."
+
+#: includes/admin/class-email-templates-list-table.php:71
+msgid "Table ordered by Recipient."
+msgstr "Tabela ordenada por destinatário."
+
+#: includes/admin/class-help.php:241
+msgid "While the address is blocked, “Hide all posts from this IP address” hides its visible posts and those awaiting approval at once."
+msgstr "Enquanto o endereço estiver bloqueado, “Ocultar todos os posts deste endereço IP” oculta de uma vez os posts visíveis dele e os que aguardam aprovação."
+
+#: includes/admin/class-posts-list-table.php:165
+msgid "Table ordered by Post Author."
+msgstr "Tabela ordenada por autor do post."
+
+#: includes/admin/class-posts-list-table.php:166
+msgid "Table ordered by Question Replied To."
+msgstr "Tabela ordenada por pergunta respondida."
+
+#: includes/admin/class-posts-list-table.php:167
+msgid "Table ordered by Date."
+msgstr "Tabela ordenada por data."
+
+#: includes/admin/class-user-fields-list-table.php:96
+msgid "Table ordered by Label."
+msgstr "Tabela ordenada por rótulo."
+
+#: includes/blocks/render/class-users-render.php:460
+msgid "Hide all posts"
+msgstr "Ocultar todos os posts"
+
+#: includes/blocks/render/class-widgets.php:377
+msgid "No categories"
+msgstr "Nenhuma categoria"
+
+#: includes/cli/class-command.php:90
+msgid "Tool names and --all cannot be used together."
+msgstr "Nomes de ferramentas e --all não podem ser usados juntos."
+
+#: includes/cli/class-command.php:93
+msgid "Please specify one or more tools, or use --all."
+msgstr "Informe uma ou mais ferramentas ou use --all."
+
+#: includes/rest/class-rest-errors.php:92
+msgid "Sorry, you are not allowed to hide the posts of this user."
+msgstr "Sem permissão para ocultar os posts deste usuário."
+
+#: includes/rest/class-schemas.php:142
+msgid "Whether the current user may hide all posts of the user; only for those who may approve, block and unblock the user."
+msgstr "Se o usuário atual pode ocultar todos os posts do usuário; somente para quem pode aprovar, bloquear e desbloquear o usuário."
+
+#. translators: 1: label of a setting, 2: number of characters.
+#: includes/settings/class-fields.php:450
+#, php-format
+msgid "%1$s takes entries of at most %2$s characters each; the previous value is kept."
+msgstr "%1$s aceita entradas de no máximo %2$s caracteres cada; o valor anterior foi mantido."
+
+#. translators: %s: A list of block titles.
+#: src/editor/edit.js:616
+#, js-format
+msgid "\"Reload full page\" was enabled because some blocks inside the list aren't supported: %s."
+msgstr "“Recarregar a página inteira” foi ativado porque alguns blocos dentro da lista não são compatíveis: %s."
+
+#. translators: Used between list items, there is a space after the comma.
+#: src/editor/edit.js:621
+#: src/editor/inspector.js:952
+msgid ", "
+msgstr ", "
+
+#: src/editor/inspector.js:96
+msgid "Display post content"
+msgstr "Mostrar o conteúdo do post"
+
+#: src/editor/inspector.js:97
+msgid "Content length"
+msgstr "Tamanho do conteúdo"
+
+#: src/editor/inspector.js:98
+msgid "Reload full page"
+msgstr "Recarregar a página inteira"
+
+#: src/editor/inspector.js:108
+msgid "Show home breadcrumb"
+msgstr "Mostrar a página inicial no caminho de navegação"
+
+#: src/editor/inspector.js:109
+msgid "Show current breadcrumb"
+msgstr "Mostrar a página atual no caminho de navegação"
+
+#: src/editor/inspector.js:110
+msgid "Show on home page"
+msgstr "Mostrar na página inicial"
+
+#: src/editor/inspector.js:111
+msgid "Byline"
+msgstr "Linha de autoria"
+
+#: src/editor/inspector.js:112
+msgid "Show bio"
+msgstr "Mostrar biografia"
+
+#: src/editor/inspector.js:113
+msgid "Read more text"
+msgstr "Texto de “Leia mais”"
+
+#: src/editor/inspector.js:114
+msgid "Show link on new line"
+msgstr "Mostrar link em nova linha"
+
+#: src/editor/inspector.js:115
+msgid "Show archive type in title"
+msgstr "Mostrar tipo de arquivo no título"
+
+#: src/editor/inspector.js:116
+msgid "Show search term in title"
+msgstr "Mostrar termo de pesquisa no título"
+
+#: src/editor/inspector.js:151
+msgid "Link to the post"
+msgstr "Link para o post"
+
+#. translators: %s: HTML element, e.g. <div>.
+#: src/editor/inspector.js:312
+#, js-format
+msgid "Default (%s)"
+msgstr "Padrão (%s)"
+
+#: src/editor/inspector.js:418
+msgid "Excerpt"
+msgstr "Resumo"
+
+#: src/editor/inspector.js:419
+msgid "Full post"
+msgstr "Post completo"
+
+#. translators: %s: A list of block titles.
+#: src/editor/inspector.js:947
+#, js-format
+msgid "Some blocks aren't supported: %s. Remove them to change this setting."
+msgstr "Alguns blocos não são compatíveis: %s. Remova-os para alterar esta configuração."
+
+#: src/editor/inspector.js:954
+msgid "Reload the full page—instead of just the list—when visitors navigate between pages."
+msgstr "Recarregar a página inteira, em vez de apenas a lista, quando os visitantes navegarem entre as páginas."

@@ -847,10 +847,6 @@ msgstr "Wanneer het scherm vanaf een IP-adres wordt geopend, toont het de berich
 msgid "Moderators and administrators who may view IP addresses can block the address: it is added to the blocked IP addresses on the Spam tab of the settings, and visitors from it can read but not post or vote. Unblocking removes every rule that matches the address, also a range or wildcard that covers other addresses."
 msgstr "Moderators en beheerders die IP-adressen mogen bekijken, kunnen het adres blokkeren: het wordt toegevoegd aan de geblokkeerde IP-adressen op de tab Spam van de instellingen, en bezoekers vanaf dat adres kunnen lezen, maar niet plaatsen of stemmen. Deblokkeren verwijdert elke regel die bij het adres past, ook een bereik of wildcard die andere adressen omvat."
 
-#: includes/admin/class-help.php:241
-msgid "While the address is blocked, “Hide all posts from this IP address” hides its visible posts at once."
-msgstr "Zolang het adres geblokkeerd is, verbergt “Alle berichten van dit IP-adres verbergen” in één keer de zichtbare berichten van dat adres."
-
 #: includes/admin/class-help.php:259
 msgid "Categories sort the questions. Each has a slug for its address and may have subcategories; deleting a category moves its questions to the category you choose."
 msgstr "Categorieën ordenen de vragen. Elke categorie heeft een slug voor haar adres en kan subcategorieën hebben; bij het verwijderen van een categorie gaan haar vragen naar de categorie die je kiest."
@@ -5250,10 +5246,6 @@ msgstr "Er bestaat hier al een andere categorie met deze slug."
 msgctxt "category slug"
 msgid "category-%s"
 msgstr "categorie-%s"
-
-#: includes/cli/class-command.php:88
-msgid "Name the tools to run, or use --all."
-msgstr "Geef de tools op die moeten worden uitgevoerd, of gebruik --all."
 
 #: includes/cli/class-command.php:101
 msgid "Delete all hidden questions, answers and comments without answers or comments of their own? This cannot be undone."
@@ -10108,10 +10100,6 @@ msgstr "Alleen favorieten van de bezoeker"
 msgid "Number of tags"
 msgstr "Aantal tags"
 
-#: src/editor/inspector.js:93
-msgid "Display excerpt"
-msgstr "Samenvatting tonen"
-
 #: src/editor/inspector.js:94
 msgid "Max number of words"
 msgstr "Maximaal aantal woorden"
@@ -11706,3 +11694,170 @@ msgstr "%1$s mag maximaal %2$s tekens bevatten."
 msgctxt "block description"
 msgid "Form for visitors to edit their profile fields and the emails and messages they get."
 msgstr "Formulier waarmee bezoekers hun profielvelden en de e-mails en berichten die ze krijgen bewerken."
+
+#: includes/admin/class-categories-list-table.php:139
+#: includes/admin/class-user-fields-list-table.php:97
+msgid "Table ordered by Name."
+msgstr "Tabel gesorteerd op naam."
+
+#: includes/admin/class-categories-list-table.php:139
+msgid "Table ordered hierarchically."
+msgstr "Tabel hiërarchisch gesorteerd."
+
+#: includes/admin/class-categories-list-table.php:143
+msgid "Table ordered by Description."
+msgstr "Tabel gesorteerd op beschrijving."
+
+#: includes/admin/class-categories-list-table.php:144
+msgid "Table ordered by Slug."
+msgstr "Tabel gesorteerd op slug."
+
+#: includes/admin/class-categories-list-table.php:145
+msgid "Table ordered by Questions Count."
+msgstr "Tabel gesorteerd op aantal vragen."
+
+#: includes/admin/class-email-templates-list-table.php:70
+msgid "Table ordered by Email."
+msgstr "Tabel gesorteerd op e-mail."
+
+#: includes/admin/class-email-templates-list-table.php:71
+msgid "Table ordered by Recipient."
+msgstr "Tabel gesorteerd op ontvanger."
+
+#: includes/admin/class-help.php:241
+msgid "While the address is blocked, “Hide all posts from this IP address” hides its visible posts and those awaiting approval at once."
+msgstr "Zolang het adres geblokkeerd is, verbergt “Alle berichten van dit IP-adres verbergen” in één keer de zichtbare berichten van dat adres en de berichten die op goedkeuring wachten."
+
+#: includes/admin/class-posts-list-table.php:165
+msgid "Table ordered by Post Author."
+msgstr "Tabel gesorteerd op auteur van het bericht."
+
+#: includes/admin/class-posts-list-table.php:166
+msgid "Table ordered by Question Replied To."
+msgstr "Tabel gesorteerd op beantwoorde vraag."
+
+#: includes/admin/class-posts-list-table.php:167
+msgid "Table ordered by Date."
+msgstr "Tabel gesorteerd op datum."
+
+#: includes/admin/class-user-fields-list-table.php:96
+msgid "Table ordered by Label."
+msgstr "Tabel gesorteerd op label."
+
+#: includes/blocks/render/class-users-render.php:460
+msgid "Hide all posts"
+msgstr "Alle berichten verbergen"
+
+#: includes/blocks/render/class-widgets.php:377
+msgid "No categories"
+msgstr "Geen categorieën"
+
+#: includes/cli/class-command.php:90
+msgid "Tool names and --all cannot be used together."
+msgstr "Toolnamen en --all kunnen niet samen worden gebruikt."
+
+#: includes/cli/class-command.php:93
+msgid "Please specify one or more tools, or use --all."
+msgstr "Geef een of meer tools op, of gebruik --all."
+
+#: includes/rest/class-rest-errors.php:92
+msgid "Sorry, you are not allowed to hide the posts of this user."
+msgstr "Je hebt geen toestemming om de berichten van deze gebruiker te verbergen."
+
+#: includes/rest/class-schemas.php:142
+msgid "Whether the current user may hide all posts of the user; only for those who may approve, block and unblock the user."
+msgstr "Of de huidige gebruiker alle berichten van de gebruiker mag verbergen; alleen voor wie de gebruiker mag goedkeuren, blokkeren en deblokkeren."
+
+#. translators: 1: label of a setting, 2: number of characters.
+#: includes/settings/class-fields.php:450
+#, php-format
+msgid "%1$s takes entries of at most %2$s characters each; the previous value is kept."
+msgstr "%1$s accepteert items van elk maximaal %2$s tekens; de vorige waarde blijft behouden."
+
+#. translators: %s: A list of block titles.
+#: src/editor/edit.js:616
+#, js-format
+msgid "\"Reload full page\" was enabled because some blocks inside the list aren't supported: %s."
+msgstr "“Volledige pagina herladen” is ingeschakeld omdat sommige blokken in de lijst niet worden ondersteund: %s."
+
+#. translators: Used between list items, there is a space after the comma.
+#: src/editor/edit.js:621
+#: src/editor/inspector.js:952
+msgid ", "
+msgstr ", "
+
+#: src/editor/inspector.js:96
+msgid "Display post content"
+msgstr "Berichtinhoud tonen"
+
+#: src/editor/inspector.js:97
+msgid "Content length"
+msgstr "Lengte van de inhoud"
+
+#: src/editor/inspector.js:98
+msgid "Reload full page"
+msgstr "Volledige pagina herladen"
+
+#: src/editor/inspector.js:108
+msgid "Show home breadcrumb"
+msgstr "Home in kruimelpad tonen"
+
+#: src/editor/inspector.js:109
+msgid "Show current breadcrumb"
+msgstr "Huidige pagina in kruimelpad tonen"
+
+#: src/editor/inspector.js:110
+msgid "Show on home page"
+msgstr "Op de homepage tonen"
+
+#: src/editor/inspector.js:111
+msgid "Byline"
+msgstr "Naamregel"
+
+#: src/editor/inspector.js:112
+msgid "Show bio"
+msgstr "Bio tonen"
+
+#: src/editor/inspector.js:113
+msgid "Read more text"
+msgstr "Tekst voor “Lees meer”"
+
+#: src/editor/inspector.js:114
+msgid "Show link on new line"
+msgstr "Link op nieuwe regel tonen"
+
+#: src/editor/inspector.js:115
+msgid "Show archive type in title"
+msgstr "Archieftype in titel tonen"
+
+#: src/editor/inspector.js:116
+msgid "Show search term in title"
+msgstr "Zoekterm in titel tonen"
+
+#: src/editor/inspector.js:151
+msgid "Link to the post"
+msgstr "Link naar het bericht"
+
+#. translators: %s: HTML element, e.g. <div>.
+#: src/editor/inspector.js:312
+#, js-format
+msgid "Default (%s)"
+msgstr "Standaard (%s)"
+
+#: src/editor/inspector.js:418
+msgid "Excerpt"
+msgstr "Samenvatting"
+
+#: src/editor/inspector.js:419
+msgid "Full post"
+msgstr "Volledig bericht"
+
+#. translators: %s: A list of block titles.
+#: src/editor/inspector.js:947
+#, js-format
+msgid "Some blocks aren't supported: %s. Remove them to change this setting."
+msgstr "Sommige blokken worden niet ondersteund: %s. Verwijder ze om deze instelling te wijzigen."
+
+#: src/editor/inspector.js:954
+msgid "Reload the full page—instead of just the list—when visitors navigate between pages."
+msgstr "Laad de volledige pagina opnieuw, in plaats van alleen de lijst, wanneer bezoekers tussen pagina's navigeren."

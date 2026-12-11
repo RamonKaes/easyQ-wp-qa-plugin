@@ -847,10 +847,6 @@ msgstr "Bir IP adresinden açıldığında ekran, o adresten gelen gönderileri 
 msgid "Moderators and administrators who may view IP addresses can block the address: it is added to the blocked IP addresses on the Spam tab of the settings, and visitors from it can read but not post or vote. Unblocking removes every rule that matches the address, also a range or wildcard that covers other addresses."
 msgstr "IP adreslerini görebilen moderatörler ve yöneticiler adresi engelleyebilir: adres, ayarların İstenmeyen sekmesindeki engellenen IP adreslerine eklenir ve bu adresten gelen ziyaretçiler okuyabilir ama gönderi yazamaz ve oy veremez. Engeli kaldırmak, adresle eşleşen tüm kuralları kaldırır; başka adresleri de kapsayan bir aralık ya da genel arama karakterli bir kural da buna dahildir."
 
-#: includes/admin/class-help.php:241
-msgid "While the address is blocked, “Hide all posts from this IP address” hides its visible posts at once."
-msgstr "Adres engelliyken “Bu IP adresinden gelen tüm gönderileri gizle”, adresin görünür gönderilerini hemen gizler."
-
 #: includes/admin/class-help.php:259
 msgid "Categories sort the questions. Each has a slug for its address and may have subcategories; deleting a category moves its questions to the category you choose."
 msgstr "Kategoriler soruları sınıflandırır. Her kategorinin adresinde kullanılan bir adres son eki vardır ve alt kategorileri olabilir. Bir kategori silindiğinde soruları seçtiğiniz kategoriye taşınır."
@@ -5250,10 +5246,6 @@ msgstr "Burada bu adres son ekine sahip başka bir kategori zaten var."
 msgctxt "category slug"
 msgid "category-%s"
 msgstr "kategori-%s"
-
-#: includes/cli/class-command.php:88
-msgid "Name the tools to run, or use --all."
-msgstr "Çalıştırılacak araçları belirtin ya da --all kullanın."
 
 #: includes/cli/class-command.php:101
 msgid "Delete all hidden questions, answers and comments without answers or comments of their own? This cannot be undone."
@@ -10108,10 +10100,6 @@ msgstr "Yalnızca ziyaretçinin favorileri"
 msgid "Number of tags"
 msgstr "Etiket sayısı"
 
-#: src/editor/inspector.js:93
-msgid "Display excerpt"
-msgstr "Özeti göster"
-
 #: src/editor/inspector.js:94
 msgid "Max number of words"
 msgstr "En fazla sözcük sayısı"
@@ -11706,3 +11694,170 @@ msgstr "%1$s en fazla %2$s karakter olabilir."
 msgctxt "block description"
 msgid "Form for visitors to edit their profile fields and the emails and messages they get."
 msgstr "Ziyaretçilerin profil alanlarını ve aldıkları e-postaları ve iletileri düzenlemesi için form."
+
+#: includes/admin/class-categories-list-table.php:139
+#: includes/admin/class-user-fields-list-table.php:97
+msgid "Table ordered by Name."
+msgstr "Tablo, ada göre sıralandı."
+
+#: includes/admin/class-categories-list-table.php:139
+msgid "Table ordered hierarchically."
+msgstr "Tablo hiyerarşik olarak sıralandı."
+
+#: includes/admin/class-categories-list-table.php:143
+msgid "Table ordered by Description."
+msgstr "Tablo, açıklamaya göre sıralandı."
+
+#: includes/admin/class-categories-list-table.php:144
+msgid "Table ordered by Slug."
+msgstr "Tablo, adres son ekine göre sıralandı."
+
+#: includes/admin/class-categories-list-table.php:145
+msgid "Table ordered by Questions Count."
+msgstr "Tablo, soru sayısına göre sıralandı."
+
+#: includes/admin/class-email-templates-list-table.php:70
+msgid "Table ordered by Email."
+msgstr "Tablo, e-postaya göre sıralandı."
+
+#: includes/admin/class-email-templates-list-table.php:71
+msgid "Table ordered by Recipient."
+msgstr "Tablo, alıcıya göre sıralandı."
+
+#: includes/admin/class-help.php:241
+msgid "While the address is blocked, “Hide all posts from this IP address” hides its visible posts and those awaiting approval at once."
+msgstr "Adres engelliyken “Bu IP adresinden gelen tüm gönderileri gizle”, adresin görünür gönderilerini ve onay bekleyen gönderilerini hemen gizler."
+
+#: includes/admin/class-posts-list-table.php:165
+msgid "Table ordered by Post Author."
+msgstr "Tablo, gönderi yazarına göre sıralandı."
+
+#: includes/admin/class-posts-list-table.php:166
+msgid "Table ordered by Question Replied To."
+msgstr "Tablo, yanıtlanan soruya göre sıralandı."
+
+#: includes/admin/class-posts-list-table.php:167
+msgid "Table ordered by Date."
+msgstr "Tablo, tarihe göre sıralandı."
+
+#: includes/admin/class-user-fields-list-table.php:96
+msgid "Table ordered by Label."
+msgstr "Tablo, etikete göre sıralandı."
+
+#: includes/blocks/render/class-users-render.php:460
+msgid "Hide all posts"
+msgstr "Tüm gönderileri gizle"
+
+#: includes/blocks/render/class-widgets.php:377
+msgid "No categories"
+msgstr "Kategori yok"
+
+#: includes/cli/class-command.php:90
+msgid "Tool names and --all cannot be used together."
+msgstr "Araç adları ve --all birlikte kullanılamaz."
+
+#: includes/cli/class-command.php:93
+msgid "Please specify one or more tools, or use --all."
+msgstr "Bir veya daha fazla araç belirtin ya da --all kullanın."
+
+#: includes/rest/class-rest-errors.php:92
+msgid "Sorry, you are not allowed to hide the posts of this user."
+msgstr "Ne yazık ki, bu kullanıcının gönderilerini gizleme izniniz yok."
+
+#: includes/rest/class-schemas.php:142
+msgid "Whether the current user may hide all posts of the user; only for those who may approve, block and unblock the user."
+msgstr "Geçerli kullanıcının, bu kullanıcının tüm gönderilerini gizleyip gizleyemeyeceği; yalnızca kullanıcıyı onaylayabilen, engelleyebilen ve engelini kaldırabilenler için."
+
+#. translators: 1: label of a setting, 2: number of characters.
+#: includes/settings/class-fields.php:450
+#, php-format
+msgid "%1$s takes entries of at most %2$s characters each; the previous value is kept."
+msgstr "%1$s, her biri en fazla %2$s karakterlik girdiler alır; önceki değer korundu."
+
+#. translators: %s: A list of block titles.
+#: src/editor/edit.js:616
+#, js-format
+msgid "\"Reload full page\" was enabled because some blocks inside the list aren't supported: %s."
+msgstr "Listedeki bazı bloklar desteklenmediği için “Tam sayfayı yeniden yükle” etkinleştirildi: %s."
+
+#. translators: Used between list items, there is a space after the comma.
+#: src/editor/edit.js:621
+#: src/editor/inspector.js:952
+msgid ", "
+msgstr ", "
+
+#: src/editor/inspector.js:96
+msgid "Display post content"
+msgstr "Gönderi içeriğini göster"
+
+#: src/editor/inspector.js:97
+msgid "Content length"
+msgstr "İçerik uzunluğu"
+
+#: src/editor/inspector.js:98
+msgid "Reload full page"
+msgstr "Tam sayfayı yeniden yükle"
+
+#: src/editor/inspector.js:108
+msgid "Show home breadcrumb"
+msgstr "Sayfa yolunda ana sayfayı göster"
+
+#: src/editor/inspector.js:109
+msgid "Show current breadcrumb"
+msgstr "Sayfa yolunda geçerli sayfayı göster"
+
+#: src/editor/inspector.js:110
+msgid "Show on home page"
+msgstr "Ana sayfada göster"
+
+#: src/editor/inspector.js:111
+msgid "Byline"
+msgstr "Yazar satırı"
+
+#: src/editor/inspector.js:112
+msgid "Show bio"
+msgstr "Biyografiyi göster"
+
+#: src/editor/inspector.js:113
+msgid "Read more text"
+msgstr "“Devamını oku” metni"
+
+#: src/editor/inspector.js:114
+msgid "Show link on new line"
+msgstr "Bağlantıyı yeni satırda göster"
+
+#: src/editor/inspector.js:115
+msgid "Show archive type in title"
+msgstr "Başlıkta arşiv türünü göster"
+
+#: src/editor/inspector.js:116
+msgid "Show search term in title"
+msgstr "Başlıkta arama terimini göster"
+
+#: src/editor/inspector.js:151
+msgid "Link to the post"
+msgstr "Gönderiye bağlantı"
+
+#. translators: %s: HTML element, e.g. <div>.
+#: src/editor/inspector.js:312
+#, js-format
+msgid "Default (%s)"
+msgstr "Varsayılan (%s)"
+
+#: src/editor/inspector.js:418
+msgid "Excerpt"
+msgstr "Özet"
+
+#: src/editor/inspector.js:419
+msgid "Full post"
+msgstr "Gönderinin tamamı"
+
+#. translators: %s: A list of block titles.
+#: src/editor/inspector.js:947
+#, js-format
+msgid "Some blocks aren't supported: %s. Remove them to change this setting."
+msgstr "Bazı bloklar desteklenmiyor: %s. Bu ayarı değiştirmek için onları kaldırın."
+
+#: src/editor/inspector.js:954
+msgid "Reload the full page—instead of just the list—when visitors navigate between pages."
+msgstr "Ziyaretçiler sayfalar arasında gezindiğinde yalnızca listeyi değil tüm sayfayı yeniden yükle."

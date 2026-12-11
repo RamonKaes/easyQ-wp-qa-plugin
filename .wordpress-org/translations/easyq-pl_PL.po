@@ -860,10 +860,6 @@ msgstr "Otwarty z odnośnika adresu IP ekran wyświetla wpisy z tego adresu i in
 msgid "Moderators and administrators who may view IP addresses can block the address: it is added to the blocked IP addresses on the Spam tab of the settings, and visitors from it can read but not post or vote. Unblocking removes every rule that matches the address, also a range or wildcard that covers other addresses."
 msgstr "Moderatorzy i administratorzy, którzy mogą wyświetlać adresy IP, mogą zablokować adres: zostaje on dodany do zablokowanych adresów IP w zakładce Spam w ustawieniach, a odwiedzający z tego adresu mogą czytać, ale nie mogą publikować ani głosować. Odblokowanie usuwa każdą regułę pasującą do adresu, także zakres lub symbol wieloznaczny obejmujący inne adresy."
 
-#: includes/admin/class-help.php:241
-msgid "While the address is blocked, “Hide all posts from this IP address” hides its visible posts at once."
-msgstr "Gdy adres jest zablokowany, „Ukryj wszystkie wpisy z tego adresu IP” od razu ukrywa jego widoczne wpisy."
-
 #: includes/admin/class-help.php:259
 msgid "Categories sort the questions. Each has a slug for its address and may have subcategories; deleting a category moves its questions to the category you choose."
 msgstr "Kategorie porządkują pytania. Każda ma uproszczoną nazwę, która tworzy jej adres, i może mieć podkategorie; usunięcie kategorii przenosi jej pytania do wybranej przez Ciebie kategorii."
@@ -5292,10 +5288,6 @@ msgstr "Inna kategoria o tej uproszczonej nazwie już tu istnieje."
 msgctxt "category slug"
 msgid "category-%s"
 msgstr "kategoria-%s"
-
-#: includes/cli/class-command.php:88
-msgid "Name the tools to run, or use --all."
-msgstr "Podaj nazwy narzędzi do uruchomienia lub użyj --all."
 
 #: includes/cli/class-command.php:101
 msgid "Delete all hidden questions, answers and comments without answers or comments of their own? This cannot be undone."
@@ -10157,10 +10149,6 @@ msgstr "Tylko ulubione odwiedzającego"
 msgid "Number of tags"
 msgstr "Liczba tagów"
 
-#: src/editor/inspector.js:93
-msgid "Display excerpt"
-msgstr "Wyświetl zajawkę"
-
 #: src/editor/inspector.js:94
 msgid "Max number of words"
 msgstr "Maksymalna liczba słów"
@@ -11757,3 +11745,170 @@ msgstr "%1$s może mieć najwyżej %2$s znaków."
 msgctxt "block description"
 msgid "Form for visitors to edit their profile fields and the emails and messages they get."
 msgstr "Formularz, w którym odwiedzający edytują swoje pola profilu oraz otrzymywane wiadomości email i wiadomości."
+
+#: includes/admin/class-categories-list-table.php:139
+#: includes/admin/class-user-fields-list-table.php:97
+msgid "Table ordered by Name."
+msgstr "Tabela posortowana według nazwy."
+
+#: includes/admin/class-categories-list-table.php:139
+msgid "Table ordered hierarchically."
+msgstr "Tabela posortowana hierarchicznie."
+
+#: includes/admin/class-categories-list-table.php:143
+msgid "Table ordered by Description."
+msgstr "Tabela posortowana według opisu."
+
+#: includes/admin/class-categories-list-table.php:144
+msgid "Table ordered by Slug."
+msgstr "Tabela posortowana według uproszczonej nazwy."
+
+#: includes/admin/class-categories-list-table.php:145
+msgid "Table ordered by Questions Count."
+msgstr "Tabela posortowana według liczby pytań."
+
+#: includes/admin/class-email-templates-list-table.php:70
+msgid "Table ordered by Email."
+msgstr "Tabela posortowana według e-maila."
+
+#: includes/admin/class-email-templates-list-table.php:71
+msgid "Table ordered by Recipient."
+msgstr "Tabela posortowana według odbiorcy."
+
+#: includes/admin/class-help.php:241
+msgid "While the address is blocked, “Hide all posts from this IP address” hides its visible posts and those awaiting approval at once."
+msgstr "Gdy adres jest zablokowany, „Ukryj wszystkie wpisy z tego adresu IP” od razu ukrywa jego widoczne wpisy oraz te oczekujące na zatwierdzenie."
+
+#: includes/admin/class-posts-list-table.php:165
+msgid "Table ordered by Post Author."
+msgstr "Tabela posortowana według autora wpisu."
+
+#: includes/admin/class-posts-list-table.php:166
+msgid "Table ordered by Question Replied To."
+msgstr "Tabela posortowana według pytania, na które odpowiedziano."
+
+#: includes/admin/class-posts-list-table.php:167
+msgid "Table ordered by Date."
+msgstr "Tabela posortowana według daty."
+
+#: includes/admin/class-user-fields-list-table.php:96
+msgid "Table ordered by Label."
+msgstr "Tabela posortowana według etykiety."
+
+#: includes/blocks/render/class-users-render.php:460
+msgid "Hide all posts"
+msgstr "Ukryj wszystkie wpisy"
+
+#: includes/blocks/render/class-widgets.php:377
+msgid "No categories"
+msgstr "Brak kategorii"
+
+#: includes/cli/class-command.php:90
+msgid "Tool names and --all cannot be used together."
+msgstr "Nazw narzędzi i --all nie można używać razem."
+
+#: includes/cli/class-command.php:93
+msgid "Please specify one or more tools, or use --all."
+msgstr "Podaj co najmniej jedno narzędzie lub użyj --all."
+
+#: includes/rest/class-rest-errors.php:92
+msgid "Sorry, you are not allowed to hide the posts of this user."
+msgstr "Brak uprawnień do ukrywania wpisów tego użytkownika."
+
+#: includes/rest/class-schemas.php:142
+msgid "Whether the current user may hide all posts of the user; only for those who may approve, block and unblock the user."
+msgstr "Czy bieżący użytkownik może ukryć wszystkie wpisy użytkownika; tylko dla osób, które mogą zatwierdzać, blokować i odblokowywać użytkownika."
+
+#. translators: 1: label of a setting, 2: number of characters.
+#: includes/settings/class-fields.php:450
+#, php-format
+msgid "%1$s takes entries of at most %2$s characters each; the previous value is kept."
+msgstr "%1$s przyjmuje elementy o długości najwyżej %2$s znaków każdy; zachowano poprzednią wartość."
+
+#. translators: %s: A list of block titles.
+#: src/editor/edit.js:616
+#, js-format
+msgid "\"Reload full page\" was enabled because some blocks inside the list aren't supported: %s."
+msgstr "Włączono „Przeładuj całą stronę”, ponieważ niektóre bloki na liście nie są obsługiwane: %s."
+
+#. translators: Used between list items, there is a space after the comma.
+#: src/editor/edit.js:621
+#: src/editor/inspector.js:952
+msgid ", "
+msgstr ", "
+
+#: src/editor/inspector.js:96
+msgid "Display post content"
+msgstr "Wyświetl treść wpisu"
+
+#: src/editor/inspector.js:97
+msgid "Content length"
+msgstr "Długość treści"
+
+#: src/editor/inspector.js:98
+msgid "Reload full page"
+msgstr "Przeładuj całą stronę"
+
+#: src/editor/inspector.js:108
+msgid "Show home breadcrumb"
+msgstr "Pokaż okruszek strony głównej"
+
+#: src/editor/inspector.js:109
+msgid "Show current breadcrumb"
+msgstr "Pokaż bieżący okruszek"
+
+#: src/editor/inspector.js:110
+msgid "Show on home page"
+msgstr "Pokaż na stronie głównej"
+
+#: src/editor/inspector.js:111
+msgid "Byline"
+msgstr "Podpis"
+
+#: src/editor/inspector.js:112
+msgid "Show bio"
+msgstr "Pokaż biogram"
+
+#: src/editor/inspector.js:113
+msgid "Read more text"
+msgstr "Tekst „Czytaj więcej”"
+
+#: src/editor/inspector.js:114
+msgid "Show link on new line"
+msgstr "Pokaż odnośnik w nowej linii"
+
+#: src/editor/inspector.js:115
+msgid "Show archive type in title"
+msgstr "Pokaż typ archiwum w tytule"
+
+#: src/editor/inspector.js:116
+msgid "Show search term in title"
+msgstr "Pokaż wyszukiwaną frazę w tytule"
+
+#: src/editor/inspector.js:151
+msgid "Link to the post"
+msgstr "Odnośnik do wpisu"
+
+#. translators: %s: HTML element, e.g. <div>.
+#: src/editor/inspector.js:312
+#, js-format
+msgid "Default (%s)"
+msgstr "Domyślnie (%s)"
+
+#: src/editor/inspector.js:418
+msgid "Excerpt"
+msgstr "Zajawka"
+
+#: src/editor/inspector.js:419
+msgid "Full post"
+msgstr "Cały wpis"
+
+#. translators: %s: A list of block titles.
+#: src/editor/inspector.js:947
+#, js-format
+msgid "Some blocks aren't supported: %s. Remove them to change this setting."
+msgstr "Niektóre bloki nie są obsługiwane: %s. Usuń je, aby zmienić to ustawienie."
+
+#: src/editor/inspector.js:954
+msgid "Reload the full page—instead of just the list—when visitors navigate between pages."
+msgstr "Przeładuj całą stronę, a nie tylko listę, gdy odwiedzający przechodzą między stronami."

@@ -834,10 +834,6 @@ msgstr "IP アドレスから開くと、この画面にはそのアドレスか
 msgid "Moderators and administrators who may view IP addresses can block the address: it is added to the blocked IP addresses on the Spam tab of the settings, and visitors from it can read but not post or vote. Unblocking removes every rule that matches the address, also a range or wildcard that covers other addresses."
 msgstr "IP アドレスを閲覧できるモデレーターと管理者は、そのアドレスをブロックできます。アドレスは設定の「スパム」タブの「ブロックする IP アドレス」に追加され、そこからの訪問者は閲覧はできますが、投稿や投票はできなくなります。ブロックを解除すると、そのアドレスに一致するすべてのルールが削除されます。他のアドレスも含む範囲やワイルドカードも削除されます。"
 
-#: includes/admin/class-help.php:241
-msgid "While the address is blocked, “Hide all posts from this IP address” hides its visible posts at once."
-msgstr "アドレスがブロックされている間は、「この IP アドレスからのすべての投稿を非表示にする」で、表示中の投稿を一度に非表示にできます。"
-
 #: includes/admin/class-help.php:259
 msgid "Categories sort the questions. Each has a slug for its address and may have subcategories; deleting a category moves its questions to the category you choose."
 msgstr "カテゴリーは質問を分類します。各カテゴリーにはアドレス用のスラッグがあり、サブカテゴリーを持つこともできます。カテゴリーを削除すると、その質問は選択したカテゴリーに移動します。"
@@ -5208,10 +5204,6 @@ msgstr "この場所には同じスラッグのカテゴリーがすでに存在
 msgctxt "category slug"
 msgid "category-%s"
 msgstr "category-%s"
-
-#: includes/cli/class-command.php:88
-msgid "Name the tools to run, or use --all."
-msgstr "実行するツールを指定するか、--all を使用してください。"
 
 #: includes/cli/class-command.php:101
 msgid "Delete all hidden questions, answers and comments without answers or comments of their own? This cannot be undone."
@@ -10059,10 +10051,6 @@ msgstr "訪問者のお気に入りのみ"
 msgid "Number of tags"
 msgstr "タグの数"
 
-#: src/editor/inspector.js:93
-msgid "Display excerpt"
-msgstr "抜粋を表示"
-
 #: src/editor/inspector.js:94
 msgid "Max number of words"
 msgstr "最大単語数"
@@ -11655,3 +11643,170 @@ msgstr "%1$s は最大 %2$s 文字までです。"
 msgctxt "block description"
 msgid "Form for visitors to edit their profile fields and the emails and messages they get."
 msgstr "訪問者がプロフィール項目と、受け取るメールやメッセージを編集するフォーム。"
+
+#: includes/admin/class-categories-list-table.php:139
+#: includes/admin/class-user-fields-list-table.php:97
+msgid "Table ordered by Name."
+msgstr "表は名前で並べ替えられています。"
+
+#: includes/admin/class-categories-list-table.php:139
+msgid "Table ordered hierarchically."
+msgstr "表は階層順に並べ替えられています。"
+
+#: includes/admin/class-categories-list-table.php:143
+msgid "Table ordered by Description."
+msgstr "表は説明で並べ替えられています。"
+
+#: includes/admin/class-categories-list-table.php:144
+msgid "Table ordered by Slug."
+msgstr "表はスラッグで並べ替えられています。"
+
+#: includes/admin/class-categories-list-table.php:145
+msgid "Table ordered by Questions Count."
+msgstr "表は質問数で並べ替えられています。"
+
+#: includes/admin/class-email-templates-list-table.php:70
+msgid "Table ordered by Email."
+msgstr "表はメールで並べ替えられています。"
+
+#: includes/admin/class-email-templates-list-table.php:71
+msgid "Table ordered by Recipient."
+msgstr "表は送信先で並べ替えられています。"
+
+#: includes/admin/class-help.php:241
+msgid "While the address is blocked, “Hide all posts from this IP address” hides its visible posts and those awaiting approval at once."
+msgstr "アドレスがブロックされている間は、「この IP アドレスからのすべての投稿を非表示にする」で、表示中の投稿と承認待ちの投稿を一度に非表示にできます。"
+
+#: includes/admin/class-posts-list-table.php:165
+msgid "Table ordered by Post Author."
+msgstr "表は投稿者で並べ替えられています。"
+
+#: includes/admin/class-posts-list-table.php:166
+msgid "Table ordered by Question Replied To."
+msgstr "表は返信先の質問で並べ替えられています。"
+
+#: includes/admin/class-posts-list-table.php:167
+msgid "Table ordered by Date."
+msgstr "表は日付で並べ替えられています。"
+
+#: includes/admin/class-user-fields-list-table.php:96
+msgid "Table ordered by Label."
+msgstr "表はラベルで並べ替えられています。"
+
+#: includes/blocks/render/class-users-render.php:460
+msgid "Hide all posts"
+msgstr "すべての投稿を非表示にする"
+
+#: includes/blocks/render/class-widgets.php:377
+msgid "No categories"
+msgstr "カテゴリーなし"
+
+#: includes/cli/class-command.php:90
+msgid "Tool names and --all cannot be used together."
+msgstr "ツール名と --all は同時に使用できません。"
+
+#: includes/cli/class-command.php:93
+msgid "Please specify one or more tools, or use --all."
+msgstr "1 つ以上のツールを指定するか、--all を使用してください。"
+
+#: includes/rest/class-rest-errors.php:92
+msgid "Sorry, you are not allowed to hide the posts of this user."
+msgstr "このユーザーの投稿を非表示にする権限がありません。"
+
+#: includes/rest/class-schemas.php:142
+msgid "Whether the current user may hide all posts of the user; only for those who may approve, block and unblock the user."
+msgstr "現在のユーザーがそのユーザーのすべての投稿を非表示にできるかどうか。ユーザーを承認・ブロック・ブロック解除できる人のみ。"
+
+#. translators: 1: label of a setting, 2: number of characters.
+#: includes/settings/class-fields.php:450
+#, php-format
+msgid "%1$s takes entries of at most %2$s characters each; the previous value is kept."
+msgstr "%1$s の各項目は最大 %2$s 文字までです。以前の値を保持しました。"
+
+#. translators: %s: A list of block titles.
+#: src/editor/edit.js:616
+#, js-format
+msgid "\"Reload full page\" was enabled because some blocks inside the list aren't supported: %s."
+msgstr "リスト内の一部のブロックがサポートされていないため、「ページ全体を再読み込み」が有効になりました: %s。"
+
+#. translators: Used between list items, there is a space after the comma.
+#: src/editor/edit.js:621
+#: src/editor/inspector.js:952
+msgid ", "
+msgstr "、"
+
+#: src/editor/inspector.js:96
+msgid "Display post content"
+msgstr "投稿コンテンツを表示"
+
+#: src/editor/inspector.js:97
+msgid "Content length"
+msgstr "コンテンツの長さ"
+
+#: src/editor/inspector.js:98
+msgid "Reload full page"
+msgstr "ページ全体を再読み込み"
+
+#: src/editor/inspector.js:108
+msgid "Show home breadcrumb"
+msgstr "ホームのパンくずを表示"
+
+#: src/editor/inspector.js:109
+msgid "Show current breadcrumb"
+msgstr "現在のパンくずを表示"
+
+#: src/editor/inspector.js:110
+msgid "Show on home page"
+msgstr "ホームページに表示"
+
+#: src/editor/inspector.js:111
+msgid "Byline"
+msgstr "署名欄"
+
+#: src/editor/inspector.js:112
+msgid "Show bio"
+msgstr "プロフィール情報を表示"
+
+#: src/editor/inspector.js:113
+msgid "Read more text"
+msgstr "「続きを読む」のテキスト"
+
+#: src/editor/inspector.js:114
+msgid "Show link on new line"
+msgstr "新しい行にリンクを表示"
+
+#: src/editor/inspector.js:115
+msgid "Show archive type in title"
+msgstr "タイトルにアーカイブタイプを表示"
+
+#: src/editor/inspector.js:116
+msgid "Show search term in title"
+msgstr "タイトルに検索キーワードを表示"
+
+#: src/editor/inspector.js:151
+msgid "Link to the post"
+msgstr "投稿へのリンク"
+
+#. translators: %s: HTML element, e.g. <div>.
+#: src/editor/inspector.js:312
+#, js-format
+msgid "Default (%s)"
+msgstr "デフォルト (%s)"
+
+#: src/editor/inspector.js:418
+msgid "Excerpt"
+msgstr "抜粋"
+
+#: src/editor/inspector.js:419
+msgid "Full post"
+msgstr "投稿全体"
+
+#. translators: %s: A list of block titles.
+#: src/editor/inspector.js:947
+#, js-format
+msgid "Some blocks aren't supported: %s. Remove them to change this setting."
+msgstr "一部のブロックはサポートされていません: %s。この設定を変更するには、それらを削除してください。"
+
+#: src/editor/inspector.js:954
+msgid "Reload the full page—instead of just the list—when visitors navigate between pages."
+msgstr "訪問者がページ間を移動するときに、リストだけでなくページ全体を再読み込みします。"

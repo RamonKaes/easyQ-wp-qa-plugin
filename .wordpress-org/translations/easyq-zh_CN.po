@@ -834,10 +834,6 @@ msgstr "从某个 IP 地址打开时，此页面会列出来自该地址的帖�
 msgid "Moderators and administrators who may view IP addresses can block the address: it is added to the blocked IP addresses on the Spam tab of the settings, and visitors from it can read but not post or vote. Unblocking removes every rule that matches the address, also a range or wildcard that covers other addresses."
 msgstr "有权查看 IP 地址的版主和管理员可以屏蔽该地址：它会被添加到设置“垃圾内容”选项卡中已屏蔽的 IP 地址，来自该地址的访客可以阅读，但不能发帖或投票。解除屏蔽会移除与该地址匹配的所有规则，包括同时覆盖其他地址的范围或通配符。"
 
-#: includes/admin/class-help.php:241
-msgid "While the address is blocked, “Hide all posts from this IP address” hides its visible posts at once."
-msgstr "地址被屏蔽期间，“隐藏来自此 IP 地址的所有帖子”会立即隐藏其所有可见帖子。"
-
 #: includes/admin/class-help.php:259
 msgid "Categories sort the questions. Each has a slug for its address and may have subcategories; deleting a category moves its questions to the category you choose."
 msgstr "分类用于整理问题。每个分类都有一个用于其网址的别名，并可包含子分类；删除分类时，其中的问题会移至您选择的分类。"
@@ -5208,10 +5204,6 @@ msgstr "此处已存在使用该别名的另一个分类。"
 msgctxt "category slug"
 msgid "category-%s"
 msgstr "category-%s"
-
-#: includes/cli/class-command.php:88
-msgid "Name the tools to run, or use --all."
-msgstr "请指定要运行的工具，或使用 --all。"
 
 #: includes/cli/class-command.php:101
 msgid "Delete all hidden questions, answers and comments without answers or comments of their own? This cannot be undone."
@@ -10059,10 +10051,6 @@ msgstr "仅访客的收藏"
 msgid "Number of tags"
 msgstr "标签数量"
 
-#: src/editor/inspector.js:93
-msgid "Display excerpt"
-msgstr "显示摘要"
-
 #: src/editor/inspector.js:94
 msgid "Max number of words"
 msgstr "最大字数"
@@ -11655,3 +11643,170 @@ msgstr "%1$s 最多可包含 %2$s 个字符。"
 msgctxt "block description"
 msgid "Form for visitors to edit their profile fields and the emails and messages they get."
 msgstr "供访客编辑其资料字段以及所收到的邮件和消息的表单。"
+
+#: includes/admin/class-categories-list-table.php:139
+#: includes/admin/class-user-fields-list-table.php:97
+msgid "Table ordered by Name."
+msgstr "表格按名称排序。"
+
+#: includes/admin/class-categories-list-table.php:139
+msgid "Table ordered hierarchically."
+msgstr "表格按层级排序。"
+
+#: includes/admin/class-categories-list-table.php:143
+msgid "Table ordered by Description."
+msgstr "表格按描述排序。"
+
+#: includes/admin/class-categories-list-table.php:144
+msgid "Table ordered by Slug."
+msgstr "表格按别名排序。"
+
+#: includes/admin/class-categories-list-table.php:145
+msgid "Table ordered by Questions Count."
+msgstr "表格按问题数排序。"
+
+#: includes/admin/class-email-templates-list-table.php:70
+msgid "Table ordered by Email."
+msgstr "表格按邮件排序。"
+
+#: includes/admin/class-email-templates-list-table.php:71
+msgid "Table ordered by Recipient."
+msgstr "表格按收件人排序。"
+
+#: includes/admin/class-help.php:241
+msgid "While the address is blocked, “Hide all posts from this IP address” hides its visible posts and those awaiting approval at once."
+msgstr "地址被屏蔽期间，“隐藏来自此 IP 地址的所有帖子”会立即隐藏其所有可见帖子和等待批准的帖子。"
+
+#: includes/admin/class-posts-list-table.php:165
+msgid "Table ordered by Post Author."
+msgstr "表格按帖子作者排序。"
+
+#: includes/admin/class-posts-list-table.php:166
+msgid "Table ordered by Question Replied To."
+msgstr "表格按所回复的问题排序。"
+
+#: includes/admin/class-posts-list-table.php:167
+msgid "Table ordered by Date."
+msgstr "表格按日期排序。"
+
+#: includes/admin/class-user-fields-list-table.php:96
+msgid "Table ordered by Label."
+msgstr "表格按标签排序。"
+
+#: includes/blocks/render/class-users-render.php:460
+msgid "Hide all posts"
+msgstr "隐藏所有帖子"
+
+#: includes/blocks/render/class-widgets.php:377
+msgid "No categories"
+msgstr "暂无分类"
+
+#: includes/cli/class-command.php:90
+msgid "Tool names and --all cannot be used together."
+msgstr "工具名称和 --all 不能同时使用。"
+
+#: includes/cli/class-command.php:93
+msgid "Please specify one or more tools, or use --all."
+msgstr "请指定一个或多个工具，或使用 --all。"
+
+#: includes/rest/class-rest-errors.php:92
+msgid "Sorry, you are not allowed to hide the posts of this user."
+msgstr "抱歉，您不能隐藏此用户的帖子。"
+
+#: includes/rest/class-schemas.php:142
+msgid "Whether the current user may hide all posts of the user; only for those who may approve, block and unblock the user."
+msgstr "当前用户是否可以隐藏该用户的所有帖子；仅对可批准、禁止和解除禁止该用户的用户提供。"
+
+#. translators: 1: label of a setting, 2: number of characters.
+#: includes/settings/class-fields.php:450
+#, php-format
+msgid "%1$s takes entries of at most %2$s characters each; the previous value is kept."
+msgstr "%1$s 的每个条目最多可包含 %2$s 个字符；已保留之前的值。"
+
+#. translators: %s: A list of block titles.
+#: src/editor/edit.js:616
+#, js-format
+msgid "\"Reload full page\" was enabled because some blocks inside the list aren't supported: %s."
+msgstr "由于列表中的部分区块不受支持，已启用“重新加载整个页面”：%s。"
+
+#. translators: Used between list items, there is a space after the comma.
+#: src/editor/edit.js:621
+#: src/editor/inspector.js:952
+msgid ", "
+msgstr "、"
+
+#: src/editor/inspector.js:96
+msgid "Display post content"
+msgstr "显示帖子内容"
+
+#: src/editor/inspector.js:97
+msgid "Content length"
+msgstr "内容长度"
+
+#: src/editor/inspector.js:98
+msgid "Reload full page"
+msgstr "重新加载整个页面"
+
+#: src/editor/inspector.js:108
+msgid "Show home breadcrumb"
+msgstr "显示首页面包屑"
+
+#: src/editor/inspector.js:109
+msgid "Show current breadcrumb"
+msgstr "显示当前面包屑"
+
+#: src/editor/inspector.js:110
+msgid "Show on home page"
+msgstr "在首页显示"
+
+#: src/editor/inspector.js:111
+msgid "Byline"
+msgstr "署名"
+
+#: src/editor/inspector.js:112
+msgid "Show bio"
+msgstr "显示个人简介"
+
+#: src/editor/inspector.js:113
+msgid "Read more text"
+msgstr "“阅读更多”文本"
+
+#: src/editor/inspector.js:114
+msgid "Show link on new line"
+msgstr "在新行显示链接"
+
+#: src/editor/inspector.js:115
+msgid "Show archive type in title"
+msgstr "在标题中显示归档类型"
+
+#: src/editor/inspector.js:116
+msgid "Show search term in title"
+msgstr "在标题中显示搜索词"
+
+#: src/editor/inspector.js:151
+msgid "Link to the post"
+msgstr "链接到帖子"
+
+#. translators: %s: HTML element, e.g. <div>.
+#: src/editor/inspector.js:312
+#, js-format
+msgid "Default (%s)"
+msgstr "默认（%s）"
+
+#: src/editor/inspector.js:418
+msgid "Excerpt"
+msgstr "摘要"
+
+#: src/editor/inspector.js:419
+msgid "Full post"
+msgstr "完整帖子"
+
+#. translators: %s: A list of block titles.
+#: src/editor/inspector.js:947
+#, js-format
+msgid "Some blocks aren't supported: %s. Remove them to change this setting."
+msgstr "部分区块不受支持：%s。移除它们以更改此设置。"
+
+#: src/editor/inspector.js:954
+msgid "Reload the full page—instead of just the list—when visitors navigate between pages."
+msgstr "访客在页面之间导航时重新加载整个页面，而不仅仅是列表。"
