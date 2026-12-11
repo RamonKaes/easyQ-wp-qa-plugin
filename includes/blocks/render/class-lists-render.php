@@ -9,6 +9,7 @@
 namespace EasyQ\Blocks\Render;
 
 use EasyQ\Blocks\Block_Context;
+use EasyQ\Blocks\Enhanced_Pagination;
 use EasyQ\Blocks\Lists;
 use EasyQ\Blocks\Render;
 use EasyQ\Posts\Post;
@@ -45,7 +46,7 @@ final class Lists_Render {
 	 * @return string
 	 */
 	public static function question_query( array $attributes, string $content ): string {
-		return sprintf( '<div %s>%s</div>', get_block_wrapper_attributes(), $content );
+		return Enhanced_Pagination::region( sprintf( '<%1$s %2$s>%3$s</%1$s>', Render::tag_name( 'question-query', $attributes ), get_block_wrapper_attributes(), $content ), $attributes );
 	}
 
 	/**
@@ -148,7 +149,7 @@ final class Lists_Render {
 			$numbers = sprintf( '<div class="wp-block-query-pagination-numbers">%s</div>', is_string( $links ) ? $links : '' );
 		}
 
-		return sprintf(
+		$html = sprintf(
 			'<nav %s aria-label="%s">%s%s%s</nav>',
 			get_block_wrapper_attributes( array( 'class' => 'wp-block-query-pagination' ) ),
 			esc_attr__( 'Pagination', 'easyq' ),
@@ -156,6 +157,9 @@ final class Lists_Render {
 			$numbers,
 			$next
 		);
+
+		// In a list that pages without a reload the links load the page into it, as core's links do.
+		return true === ( $block->context['easyq/enhancedPagination'] ?? null ) ? Enhanced_Pagination::links( $html ) : $html;
 	}
 
 	/**
@@ -201,7 +205,7 @@ final class Lists_Render {
 		// Without the permission to view questions the block gives the reason, as the REST API does.
 		$reason = Services::permissions()->view_error( $question, Block_Context::viewer() );
 		if ( null !== $reason ) {
-			return sprintf( '<div %s>%s</div>', get_block_wrapper_attributes(), Forms::permission_message( $reason ) );
+			return sprintf( '<%1$s %2$s>%3$s</%1$s>', Render::tag_name( 'question', $attributes ), get_block_wrapper_attributes(), Forms::permission_message( $reason ) );
 		}
 
 		// The blocks of the question, its answers and comments ask for their children, the authors
@@ -218,7 +222,8 @@ final class Lists_Render {
 
 		// A router region: answering and loading comments update it in place, see src/view.
 		return sprintf(
-			'<article %s data-wp-interactive="easyq" data-wp-router-region="%s">%s</article>',
+			'<%1$s %2$s data-wp-interactive="easyq" data-wp-router-region="%3$s">%4$s</%1$s>',
+			Render::tag_name( 'question', $attributes ),
 			get_block_wrapper_attributes( array( 'id' => Render::unique_id( 'easyq-post-' . $question->id ) ) ),
 			esc_attr( 'easyq/question-' . $question->id ),
 			Render::inner_blocks( $block, array( 'easyq/postId' => $question->id ) )
@@ -248,7 +253,7 @@ final class Lists_Render {
 			number_format_i18n( $count )
 		);
 
-		return sprintf( '<section %s>%s%s</section>', get_block_wrapper_attributes(), Render::heading( $attributes, $title ), $content );
+		return sprintf( '<%1$s %2$s>%3$s%4$s</%1$s>', Render::tag_name( 'answer-list', $attributes ), get_block_wrapper_attributes(), Render::heading( $attributes, $title ), $content );
 	}
 
 	/**
@@ -315,7 +320,7 @@ final class Lists_Render {
 	public static function comment_list( array $attributes, string $content, WP_Block $block ): string {
 		$post = Block_Context::post( $block );
 
-		return null === $post ? '' : sprintf( '<div %s>%s</div>', get_block_wrapper_attributes( array( 'id' => Render::unique_id( 'easyq-comments-' . $post->id ) ) ), $content );
+		return null === $post ? '' : sprintf( '<%1$s %2$s>%3$s</%1$s>', Render::tag_name( 'comment-list', $attributes ), get_block_wrapper_attributes( array( 'id' => Render::unique_id( 'easyq-comments-' . $post->id ) ) ), $content );
 	}
 
 	/**

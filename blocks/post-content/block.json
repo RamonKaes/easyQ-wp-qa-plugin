@@ -11,6 +11,18 @@
 		"text"
 	],
 	"textdomain": "easyq",
+	"attributes": {
+		"tagName": {
+			"type": "string",
+			"enum": [
+				"div",
+				"main",
+				"section",
+				"article"
+			],
+			"default": "div"
+		}
+	},
 	"usesContext": [
 		"easyq/postId"
 	],

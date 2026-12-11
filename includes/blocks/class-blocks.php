@@ -47,6 +47,7 @@ final class Blocks {
 		add_action( 'init', array( $this, 'register_blocks' ) );
 		add_filter( 'block_categories_all', array( $this, 'add_category' ) );
 		add_filter( 'render_block_data', array( $this, 'give_list_an_id' ) );
+		Enhanced_Pagination::register();
 	}
 
 	/**

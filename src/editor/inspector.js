@@ -3,9 +3,10 @@
  *
  * @since 1.0.0
  */
-import { __, _x } from '@wordpress/i18n';
+import { __, _x, sprintf } from '@wordpress/i18n';
 import {
 	InspectorControls,
+	store as blockEditorStore,
 	useSettings,
 	// The core Date block uses the same picker; it has no stable export yet (WordPress 6.7 to 7.1).
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
@@ -26,7 +27,9 @@ import {
 	__experimentalUseCustomUnits as useCustomUnits,
 } from '@wordpress/components';
 
+import { store as blocksStore } from '@wordpress/blocks';
 import { useDebounce } from '@wordpress/compose';
+import { useSelect } from '@wordpress/data';
 import { getSettings as getDateSettings } from '@wordpress/date';
 import { useState } from '@wordpress/element';
 import { decodeEntities } from '@wordpress/html-entities';
@@ -90,7 +93,9 @@ const LABELS = {
 	showAll: __( 'Show "All categories"', 'easyq' ),
 	favorites: __( 'Only favorites of the visitor', 'easyq' ),
 	numberOfTags: __( 'Number of tags', 'easyq' ),
-	displayPostContent: __( 'Display excerpt', 'easyq' ),
+	displayPostContent: __( 'Display post content', 'easyq' ),
+	displayPostContentRadio: __( 'Content length', 'easyq' ),
+	enhancedPagination: __( 'Reload full page', 'easyq' ),
 	excerptLength: __( 'Max number of words', 'easyq' ),
 	displayAuthor: __( 'Display author name', 'easyq' ),
 	displayPostDate: __( 'Display post date', 'easyq' ),
@@ -239,7 +244,11 @@ const SHOWN_IF = {
 	displayAsDropdown: ( attributes ) => ! attributes.favorites,
 	buttonUseIcon: ( attributes ) => attributes.buttonPosition !== 'no-button',
 	showOnlyTopLevel: ( attributes ) => ! attributes.favorites,
-	excerptLength: ( attributes ) => !! attributes.displayPostContent,
+	// As core's Latest Posts: the length of the content, and the words of an excerpt.
+	displayPostContentRadio: ( attributes ) => !! attributes.displayPostContent,
+	excerptLength: ( attributes ) =>
+		!! attributes.displayPostContent &&
+		attributes.displayPostContentRadio !== 'full_post',
 	showMoreOnNewLine: ( attributes ) => !! attributes.moreText,
 	showAll: ( attributes ) =>
 		! attributes.favorites && ! attributes.displayAsDropdown,
@@ -283,6 +292,39 @@ const ROWS = {
 };
 
 const SITE_DEFAULT = { value: '', label: __( 'Site default', 'easyq' ) };
+
+/**
+ * Returns the options of an HTML element control, as core's blocks list them: the default
+ * element first, then the others.
+ *
+ * @since 1.1.0
+ *
+ * @param {string}   fallback The element of the block without a choice.
+ * @param {string[]} others   The other elements offered.
+ * @return {Array<{value: string, label: string}>} Options.
+ */
+function elements( fallback, others ) {
+	return [
+		{
+			value: fallback,
+			label: sprintf(
+				/* translators: %s: HTML element, e.g. <div>. */
+				__( 'Default (%s)', 'easyq' ),
+				`<${ fallback }>`
+			),
+		},
+		...others.map( ( tag ) => ( { value: tag, label: `<${ tag }>` } ) ),
+	];
+}
+
+/**
+ * Attributes that stand under Advanced, as in core's blocks.
+ *
+ * @since 1.1.0
+ *
+ * @type {string[]}
+ */
+const ADVANCED = [ 'tagName', 'enhancedPagination' ];
 
 /**
  * Readable options of the attributes with a fixed set of values.
@@ -335,6 +377,46 @@ const OPTIONS = {
 		{ value: '', label: __( 'Default (as the theme asks)', 'easyq' ) },
 		{ value: 'search', label: '<search>' },
 		{ value: 'form', label: '<form>' },
+	],
+	// The elements core's blocks offer: Post Content, Query Loop, Comments and Group.
+	'easyq/post-content:tagName': elements( 'div', [
+		'main',
+		'section',
+		'article',
+	] ),
+	'easyq/question-query:tagName': elements( 'div', [
+		'main',
+		'section',
+		'aside',
+	] ),
+	'easyq/user-query:tagName': elements( 'div', [
+		'main',
+		'section',
+		'aside',
+	] ),
+	'easyq/answer-list:tagName': elements( 'section', [ 'div', 'aside' ] ),
+	'easyq/comment-list:tagName': elements( 'div', [ 'section', 'aside' ] ),
+	'easyq/messages:tagName': elements( 'div', [ 'section', 'aside' ] ),
+	'easyq/user-wall:tagName': elements( 'section', [ 'div', 'aside' ] ),
+	'easyq/question:tagName': elements( 'article', [
+		'div',
+		'header',
+		'main',
+		'section',
+		'aside',
+		'footer',
+	] ),
+	'easyq/user:tagName': elements( 'div', [
+		'header',
+		'main',
+		'section',
+		'article',
+		'aside',
+		'footer',
+	] ),
+	displayPostContentRadio: [
+		{ value: 'excerpt', label: __( 'Excerpt', 'easyq' ) },
+		{ value: 'full_post', label: __( 'Full post', 'easyq' ) },
 	],
 	// The options of core's Query Pagination block, with its strings and context.
 	arrow: [
@@ -527,6 +609,7 @@ function RowsControl( { blockName, label, value, onChange } ) {
  *
  * @param {Object}                       props               Properties.
  * @param {string}                       props.blockName     Block name.
+ * @param {string}                       props.clientId      Client ID of the block.
  * @param {string}                       props.name          Attribute name.
  * @param {Object}                       props.definition    Attribute definition from block.json.
  * @param {string|number|boolean}        props.value         Current value.
@@ -535,6 +618,7 @@ function RowsControl( { blockName, label, value, onChange } ) {
  * @return {Element|null} Control.
  */
 function AttributeControl( {
+	clientId,
 	blockName,
 	name,
 	definition,
@@ -565,6 +649,17 @@ function AttributeControl( {
 					onChange={ ( next ) => onChange( next ?? '' ) }
 				/>
 			</BaseControl>
+		);
+	}
+
+	if ( name === 'enhancedPagination' ) {
+		return (
+			<EnhancedPaginationControl
+				clientId={ clientId }
+				label={ label }
+				value={ value }
+				onChange={ onChange }
+			/>
 		);
 	}
 
@@ -794,6 +889,86 @@ function FontSizeControl( { label, value, onChange } ) {
 }
 
 /**
+ * Returns the titles of the blocks inside a block that do not support client navigation, as
+ * core's Query Loop finds them (`useUnsupportedBlocks()` in
+ * `packages/block-library/src/query/utils.js`).
+ *
+ * @since 1.1.0
+ *
+ * @param {string} clientId Client ID of the list.
+ * @return {string[]} Block titles.
+ */
+export function useUnsupportedBlocks( clientId ) {
+	// One string, so the selector returns an equal value while the blocks stay the same.
+	const titles = useSelect(
+		( select ) => {
+			const { getClientIdsOfDescendants, getBlockName } =
+				select( blockEditorStore );
+			const { getBlockSupport, getBlockType } = select( blocksStore );
+			const found = new Set();
+			getClientIdsOfDescendants( clientId ).forEach( ( id ) => {
+				const name = getBlockName( id );
+				if (
+					! Object.is(
+						getBlockSupport( name, 'interactivity' ),
+						true
+					) &&
+					! getBlockSupport( name, 'interactivity.clientNavigation' )
+				) {
+					found.add( getBlockType( name )?.title || name );
+				}
+			} );
+			return [ ...found ].join( '\n' );
+		},
+		[ clientId ]
+	);
+
+	return titles ? titles.split( '\n' ) : [];
+}
+
+/**
+ * The switch of `enhancedPagination`, as core's Query Loop shows it: "Reload full page", off
+ * when the list pages without a reload, and locked while a block inside does not support it.
+ *
+ * @since 1.1.0
+ *
+ * @param {Object}                   props          Properties.
+ * @param {string}                   props.clientId Client ID of the list.
+ * @param {string}                   props.label    Label.
+ * @param {boolean}                  props.value    Whether the list pages without a reload.
+ * @param {(value: boolean) => void} props.onChange Called with the new value.
+ * @return {Element} Control.
+ */
+function EnhancedPaginationControl( { clientId, label, value, onChange } ) {
+	const unsupported = useUnsupportedBlocks( clientId );
+	const help = unsupported.length
+		? sprintf(
+				/* translators: %s: A list of block titles. */
+				__(
+					"Some blocks aren't supported: %s. Remove them to change this setting.",
+					'easyq'
+				),
+				/* translators: Used between list items, there is a space after the comma. */
+				unsupported.join( __( ', ', 'easyq' ) ) // eslint-disable-line @wordpress/i18n-no-flanking-whitespace
+			)
+		: __(
+				'Reload the full page—instead of just the list—when visitors navigate between pages.',
+				'easyq'
+			);
+
+	return (
+		<ToggleControl
+			__nextHasNoMarginBottom
+			label={ label }
+			help={ help }
+			checked={ ! value }
+			disabled={ unsupported.length > 0 }
+			onChange={ ( reload ) => onChange( ! reload ) }
+		/>
+	);
+}
+
+/**
  * Sidebar with a control for every simple attribute of a block.
  *
  * @since 1.0.0
@@ -802,9 +977,15 @@ function FontSizeControl( { label, value, onChange } ) {
  * @param {Object}                       props.metadata      Block metadata.
  * @param {Object}                       props.attributes    Block attributes.
  * @param {(attributes: Object) => void} props.setAttributes Updates attributes.
+ * @param {string}                       props.clientId      Client ID of the block.
  * @return {Element|null} Sidebar.
  */
-export default function Inspector( { metadata, attributes, setAttributes } ) {
+export default function Inspector( {
+	metadata,
+	attributes,
+	setAttributes,
+	clientId,
+} ) {
 	const names = Object.keys( metadata.attributes ?? {} ).filter(
 		( name ) =>
 			LABELS[ name ] && ( SHOWN_IF[ name ]?.( attributes ) ?? true )
@@ -816,6 +997,7 @@ export default function Inspector( { metadata, attributes, setAttributes } ) {
 	const control = ( name ) => (
 		<AttributeControl
 			key={ name }
+			clientId={ clientId }
 			blockName={ metadata.name }
 			name={ name }
 			definition={ metadata.attributes[ name ] }
@@ -824,22 +1006,22 @@ export default function Inspector( { metadata, attributes, setAttributes } ) {
 			setAttributes={ setAttributes }
 		/>
 	);
+	const settings = names.filter( ( name ) => ! ADVANCED.includes( name ) );
+	const advanced = names.filter( ( name ) => ADVANCED.includes( name ) );
 
-	// The element of a block stands under Advanced, as in core's blocks.
+	// The element of a block and the reload of a list stand under Advanced, as in core's blocks.
 	return (
 		<>
-			{ names.some( ( name ) => name !== 'tagName' ) && (
+			{ settings.length > 0 && (
 				<InspectorControls>
 					<PanelBody title={ __( 'Settings', 'easyq' ) }>
-						{ names
-							.filter( ( name ) => name !== 'tagName' )
-							.map( control ) }
+						{ settings.map( control ) }
 					</PanelBody>
 				</InspectorControls>
 			) }
-			{ names.includes( 'tagName' ) && (
+			{ advanced.length > 0 && (
 				<InspectorControls group="advanced">
-					{ control( 'tagName' ) }
+					{ advanced.map( control ) }
 				</InspectorControls>
 			) }
 		</>

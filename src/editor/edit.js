@@ -26,12 +26,12 @@ import {
 // eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- What the Server Side Render component of core sends.
 import { __experimentalSanitizeBlockAttributes as sanitizeBlockAttributes } from '@wordpress/blocks';
 import { useDebounce, useDisabled } from '@wordpress/compose';
-import { useSelect } from '@wordpress/data';
+import { useDispatch, useSelect } from '@wordpress/data';
 import { dateI18n, getSettings as getDateSettings } from '@wordpress/date';
 import { RawHTML, useEffect, useState } from '@wordpress/element';
 import ServerSideRender from '@wordpress/server-side-render';
 
-import Inspector, { UserPicker } from './inspector';
+import Inspector, { UserPicker, useUnsupportedBlocks } from './inspector';
 import { questionsPath, usersPath, useEasyQ } from './data';
 import {
 	ANSWER_LIST,
@@ -57,19 +57,21 @@ import {
  * @param {string}  props.label   Text.
  * @param {number}  props.level   Heading level, if the block renders a heading.
  * @param {boolean} props.element Whether the block itself is the heading.
+ * @param {string}  props.tagName Element of the block.
  * @return {Element} Placeholder.
  */
-function Placeholder( { label, level, element = false } ) {
+function Placeholder( { label, level, element = false, tagName = 'div' } ) {
 	const blockProps = useBlockProps();
 	const Heading = level >= 1 && level <= 6 ? `h${ level }` : null;
+	const Tag = tagName;
 	if ( Heading && element ) {
 		return <Heading { ...blockProps }>{ label }</Heading>;
 	}
 
 	return (
-		<div { ...blockProps }>
+		<Tag { ...blockProps }>
 			{ Heading ? <Heading>{ label }</Heading> : <p>{ label }</p> }
-		</div>
+		</Tag>
 	);
 }
 
@@ -174,12 +176,14 @@ function FieldPreview( { name, attributes, context, title } ) {
 				</Tag>
 			) : null;
 		}
-		case 'easyq/post-content':
+		case 'easyq/post-content': {
+			const Tag = attributes.tagName || 'div';
 			return (
-				<div { ...blockProps }>
+				<Tag { ...blockProps }>
 					<RawHTML>{ post.content.rendered }</RawHTML>
-				</div>
+				</Tag>
 			);
+		}
 		case 'easyq/post-excerpt':
 			if ( ! attributes.moreText ) {
 				return <p { ...blockProps }>{ post.excerpt }</p>;
@@ -506,19 +510,28 @@ function UserFieldPreview( { name, attributes, context, title } ) {
  *
  * @since 1.0.0
  *
- * @param {Object}           props          Properties.
- * @param {number|undefined} props.userId   User ID for the context.
- * @param {Array}            props.template Default inner blocks.
+ * @param {Object}           props              Properties.
+ * @param {number|undefined} props.userId       User ID for the context.
+ * @param {Array}            props.template     Default inner blocks.
+ * @param {string}           props.tagName      Element of the wrapper.
+ * @param {string|boolean}   props.templateLock Lock of the inner blocks, as core's Group block passes it.
  * @return {Element} Inner blocks.
  */
-function UserContextBlocks( { userId, template } ) {
+function UserContextBlocks( {
+	userId,
+	template,
+	tagName = 'div',
+	templateLock,
+} ) {
 	const innerBlocksProps = useInnerBlocksProps( useBlockProps(), {
 		template,
+		templateLock,
 	} );
+	const Tag = tagName;
 
 	return (
 		<BlockContextProvider value={ { 'easyq/userId': userId } }>
-			<div { ...innerBlocksProps } />
+			<Tag { ...innerBlocksProps } />
 		</BlockContextProvider>
 	);
 }
@@ -528,15 +541,22 @@ function UserContextBlocks( { userId, template } ) {
  *
  * @since 1.0.0
  *
- * @param {Object}           props          Properties.
- * @param {number|undefined} props.postId   Post ID for the context.
- * @param {Array}            props.template Default inner blocks.
- * @param {string}           props.tagName  Element of the wrapper.
+ * @param {Object}           props              Properties.
+ * @param {number|undefined} props.postId       Post ID for the context.
+ * @param {Array}            props.template     Default inner blocks.
+ * @param {string}           props.tagName      Element of the wrapper.
+ * @param {string|boolean}   props.templateLock Lock of the inner blocks, as core's Group block passes it.
  * @return {Element} Inner blocks.
  */
-function PostContextBlocks( { postId, template, tagName = 'div' } ) {
+function PostContextBlocks( {
+	postId,
+	template,
+	tagName = 'div',
+	templateLock,
+} ) {
 	const innerBlocksProps = useInnerBlocksProps( useBlockProps(), {
 		template,
+		templateLock,
 	} );
 	const Tag = tagName;
 
@@ -576,6 +596,40 @@ const LIST_TYPES = [
  * @return {Element} Container.
  */
 function ListContainer( { clientId, attributes, setAttributes, template } ) {
+	const unsupported = useUnsupportedBlocks( clientId );
+	// The store by its name: the editor always loads it, and the plugin does not bundle the package.
+	const { createNotice } = useDispatch( 'core/notices' );
+	const { __unstableMarkNextChangeAsNotPersistent: markNotPersistent } =
+		useDispatch( blockEditorStore );
+
+	// As core's Query Loop: a block inside without client navigation switches the reload back on.
+	useEffect( () => {
+		if ( ! attributes.enhancedPagination || ! unsupported.length ) {
+			return;
+		}
+		markNotPersistent();
+		setAttributes( { enhancedPagination: false } );
+		createNotice(
+			'info',
+			sprintf(
+				/* translators: %s: A list of block titles. */
+				__(
+					'"Reload full page" was enabled because some blocks inside the list aren\'t supported: %s.',
+					'easyq'
+				),
+				/* translators: Used between list items, there is a space after the comma. */
+				unsupported.join( __( ', ', 'easyq' ) ) // eslint-disable-line @wordpress/i18n-no-flanking-whitespace
+			),
+			{ type: 'snackbar', id: 'easyq-enhanced-pagination-disabled' }
+		);
+	}, [
+		attributes.enhancedPagination,
+		unsupported,
+		markNotPersistent,
+		setAttributes,
+		createNotice,
+	] );
+
 	// One string, so the selector returns an equal value while the lists stay the same:
 	// the IDs in use, and the lists still without one.
 	const lists = useSelect( ( select ) => {
@@ -617,7 +671,9 @@ function ListContainer( { clientId, attributes, setAttributes, template } ) {
 		setAttributes( { queryId } );
 	}, [ attributes.queryId, clientId, lists, setAttributes ] );
 
-	return <div { ...useInnerBlocksProps( useBlockProps(), { template } ) } />;
+	const Tag = attributes.tagName || 'div';
+
+	return <Tag { ...useInnerBlocksProps( useBlockProps(), { template } ) } />;
 }
 
 /**
@@ -917,6 +973,7 @@ export default function editFor( metadata ) {
 					metadata={ metadata }
 					attributes={ attributes }
 					setAttributes={ setAttributes }
+					clientId={ props.clientId }
 				/>
 			</>
 		);
@@ -925,6 +982,7 @@ export default function editFor( metadata ) {
 			case 'easyq/question-query':
 				return (
 					<>
+						{ inspector }
 						<QueryInspector { ...props } />
 						<ListContainer
 							{ ...props }
@@ -938,7 +996,11 @@ export default function editFor( metadata ) {
 				return (
 					<>
 						{ inspector }
-						<QuestionEdit questionId={ attributes.questionId } />
+						<QuestionEdit
+							questionId={ attributes.questionId }
+							tagName={ attributes.tagName }
+							templateLock={ attributes.templateLock }
+						/>
 					</>
 				);
 			case 'easyq/answer-list':
@@ -954,7 +1016,7 @@ export default function editFor( metadata ) {
 				return (
 					<>
 						{ inspector }
-						<CommentListEdit />
+						<CommentListEdit tagName={ attributes.tagName } />
 					</>
 				);
 			case 'easyq/comment-template':
@@ -964,6 +1026,7 @@ export default function editFor( metadata ) {
 			case 'easyq/user-query':
 				return (
 					<>
+						{ inspector }
 						<UserQueryInspector { ...props } />
 						<ListContainer { ...props } template={ USER_LIST } />
 					</>
@@ -974,7 +1037,11 @@ export default function editFor( metadata ) {
 				return (
 					<>
 						{ inspector }
-						<UserEdit userId={ attributes.userId } />
+						<UserEdit
+							userId={ attributes.userId }
+							tagName={ attributes.tagName }
+							templateLock={ attributes.templateLock }
+						/>
 					</>
 				);
 			// These blocks need the visitor, a question or a signed link, so the server renders nothing in the editor.
@@ -985,7 +1052,10 @@ export default function editFor( metadata ) {
 				return (
 					<>
 						{ inspector }
-						<Placeholder label={ metadata.title } />
+						<Placeholder
+							label={ metadata.title }
+							tagName={ attributes.tagName }
+						/>
 					</>
 				);
 			case 'easyq/account':
@@ -1080,11 +1150,15 @@ export default function editFor( metadata ) {
  *
  * @since 1.0.0
  *
+ * @param {Object} props         Properties.
+ * @param {string} props.tagName Element of the list.
  * @return {Element} Comment list.
  */
-function CommentListEdit() {
+function CommentListEdit( { tagName = 'div' } ) {
+	const Tag = tagName;
+
 	return (
-		<div
+		<Tag
 			{ ...useInnerBlocksProps( useBlockProps(), {
 				template: COMMENT_LIST,
 			} ) }
@@ -1242,16 +1316,25 @@ function QuestionTemplateEdit( { context } ) {
  *
  * @since 1.0.0
  *
- * @param {Object} props            Properties.
- * @param {number} props.questionId Chosen question, 0 for the question of the page.
+ * @param {Object}         props              Properties.
+ * @param {number}         props.questionId   Chosen question, 0 for the question of the page.
+ * @param {string}         props.tagName      Element of the block.
+ * @param {string|boolean} props.templateLock Lock of the inner blocks.
  * @return {Element} Question.
  */
-function QuestionEdit( { questionId } ) {
+function QuestionEdit( { questionId, tagName, templateLock } ) {
 	const latest = useEasyQ( questionId ? null : questionsPath( {}, 1 ) );
 	const postId =
 		questionId || ( Array.isArray( latest ) ? latest[ 0 ]?.id : undefined );
 
-	return <PostContextBlocks postId={ postId } template={ QUESTION_PAGE } />;
+	return (
+		<PostContextBlocks
+			postId={ postId }
+			template={ QUESTION_PAGE }
+			tagName={ tagName || 'article' }
+			templateLock={ templateLock }
+		/>
+	);
 }
 
 /**
@@ -1298,14 +1381,21 @@ function UserTemplateEdit( { context } ) {
  *
  * @since 1.0.0
  *
- * @param {Object} props        Properties.
- * @param {number} props.userId Chosen user, 0 for the user of the page.
+ * @param {Object}         props              Properties.
+ * @param {number}         props.userId       Chosen user, 0 for the user of the page.
+ * @param {string}         props.tagName      Element of the block.
+ * @param {string|boolean} props.templateLock Lock of the inner blocks.
  * @return {Element} User.
  */
-function UserEdit( { userId } ) {
+function UserEdit( { userId, tagName, templateLock } ) {
 	const me = useEasyQ( userId ? null : 'users/me' );
 
 	return (
-		<UserContextBlocks userId={ userId || me?.id } template={ USER_PAGE } />
+		<UserContextBlocks
+			userId={ userId || me?.id }
+			template={ USER_PAGE }
+			tagName={ tagName || 'div' }
+			templateLock={ templateLock }
+		/>
 	);
 }

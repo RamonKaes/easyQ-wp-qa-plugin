@@ -146,7 +146,8 @@ final class Block_Supports_Test extends Test_Case {
 			'query' => 'The arguments of the Query Loop core\'s Search block sits in; easyQ searches questions.',
 		),
 		'easyq/ask-box'           => array(
-			'query' => 'The arguments of the Query Loop core\'s Search block sits in; the box starts a question.',
+			'query'   => 'The arguments of the Query Loop core\'s Search block sits in; the box starts a question.',
+			'tagName' => 'Chooses between the search landmark and a search form; the box starts a question, which is no search, so it stays a form.',
 		),
 		'easyq/answer-list'       => array(
 			'legacy' => 'Marks the old Post Comments block core converts; easyQ has no old block.',
@@ -198,31 +199,7 @@ final class Block_Supports_Test extends Test_Case {
 	 * Attributes of the counterpart an easyQ block still lacks, with the finding that is open
 	 * for them: no reason to leave them out, only work not done yet.
 	 */
-	private const OPEN_ATTRIBUTES = array(
-		'easyq/post-content'      => array( 'tagName' => 'F-467' ),
-		'easyq/question-query'    => array(
-			'tagName'            => 'F-467',
-			'enhancedPagination' => 'F-467',
-		),
-		'easyq/user-query'        => array(
-			'tagName'            => 'F-467',
-			'enhancedPagination' => 'F-467',
-		),
-		'easyq/ask-box'           => array( 'tagName' => 'F-467' ),
-		'easyq/answer-list'       => array( 'tagName' => 'F-467' ),
-		'easyq/comment-list'      => array( 'tagName' => 'F-467' ),
-		'easyq/messages'          => array( 'tagName' => 'F-467' ),
-		'easyq/user-wall'         => array( 'tagName' => 'F-467' ),
-		'easyq/question'          => array(
-			'tagName'      => 'F-467',
-			'templateLock' => 'F-467',
-		),
-		'easyq/user'              => array(
-			'tagName'      => 'F-467',
-			'templateLock' => 'F-467',
-		),
-		'easyq/related-questions' => array( 'displayPostContentRadio' => 'F-467' ),
-	);
+	private const OPEN_ATTRIBUTES = array();
 
 	/**
 	 * Keys of the supports that are no tool of the site owner: how core applies a support, not whether.

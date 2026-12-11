@@ -29,6 +29,8 @@ use EasyQ\Settings\Options;
  * @covers \EasyQ\Blocks\Render\Forms
  * @covers \EasyQ\Blocks\Render\Widgets
  * @covers \EasyQ\Blocks\Render\Query_Resolver
+ * @covers \EasyQ\Blocks\Render\Users_Render
+ * @covers \EasyQ\Blocks\Enhanced_Pagination
  */
 final class Blocks_Test extends Test_Case {
 
@@ -722,6 +724,145 @@ final class Blocks_Test extends Test_Case {
 		$_GET['q'] = 'theme';
 		$this->assertStringContainsString( '>Results for “theme”</h1>', $this->render( '<!-- wp:easyq/page-title /-->', new Route( 'search' ) ) );
 		$this->assertStringContainsString( '>Search</h1>', $this->render( '<!-- wp:easyq/page-title {"showSearchTerm":false} /-->', new Route( 'search' ) ) );
+	}
+
+	public function test_containers_offer_the_elements_of_their_core_counterparts(): void {
+		$author   = $this->user();
+		$question = $this->ask( $author, 'Which element wraps a question?' );
+		$answer   = $this->answer( $this->user(), $question );
+		$this->comment( $this->user(), $question, $answer );
+		$route       = new Route( 'question', $question );
+		$element     = static function ( string $html, string $class_name ): string {
+			preg_match( '/<([a-z]+)\b[^>]*class="[^"]*\b' . preg_quote( $class_name, '/' ) . '\b/', $html, $match );
+
+			return $match[1] ?? '';
+		};
+		$in_question = static fn ( string $inner, string $attrs = '' ): string => '<!-- wp:easyq/question ' . $attrs . ' -->' . $inner . '<!-- /wp:easyq/question -->';
+
+		// Each keeps its element without a choice, takes one core offers, and ignores any other.
+		$this->assertSame( 'article', $element( $this->render( $in_question( '<!-- wp:easyq/post-title /-->' ), $route ), 'wp-block-easyq-question' ) );
+		$this->assertSame( 'section', $element( $this->render( $in_question( '<!-- wp:easyq/post-title /-->', '{"tagName":"section"}' ), $route ), 'wp-block-easyq-question' ) );
+		$this->assertSame( 'article', $element( $this->render( $in_question( '<!-- wp:easyq/post-title /-->', '{"tagName":"script"}' ), $route ), 'wp-block-easyq-question' ) );
+		$this->assertSame( 'div', $element( $this->render( $in_question( '<!-- wp:easyq/post-content /-->' ), $route ), 'wp-block-easyq-post-content' ) );
+		$this->assertSame( 'main', $element( $this->render( $in_question( '<!-- wp:easyq/post-content {"tagName":"main"} /-->' ), $route ), 'wp-block-easyq-post-content' ) );
+		$list = '<!-- wp:easyq/answer-list %s --><!-- wp:easyq/answer-template --><!-- wp:easyq/post-content /--><!-- wp:easyq/comment-list %s --><!-- wp:easyq/comment-template --><!-- wp:easyq/post-content /--><!-- /wp:easyq/comment-template --><!-- /wp:easyq/comment-list --><!-- /wp:easyq/answer-template --><!-- /wp:easyq/answer-list -->';
+		$html = $this->render( $in_question( sprintf( $list, '', '' ) ), $route );
+		$this->assertSame( 'section', $element( $html, 'wp-block-easyq-answer-list' ) );
+		$this->assertSame( 'div', $element( $html, 'wp-block-easyq-comment-list' ) );
+		$html = $this->render( $in_question( sprintf( $list, '{"tagName":"aside"}', '{"tagName":"section"}' ) ), $route );
+		$this->assertSame( 'aside', $element( $html, 'wp-block-easyq-answer-list' ) );
+		$this->assertSame( 'section', $element( $html, 'wp-block-easyq-comment-list' ) );
+		$this->assertStringContainsString( '</aside>', $html );
+
+		$user = get_userdata( (int) $author->user_id );
+		$this->assertInstanceOf( \WP_User::class, $user );
+		$profile = new Route( 'user', $user );
+		$this->assertSame( 'div', $element( $this->render( '<!-- wp:easyq/user --><!-- wp:easyq/user-name /--><!-- /wp:easyq/user -->', $profile ), 'wp-block-easyq-user' ) );
+		$this->assertSame( 'header', $element( $this->render( '<!-- wp:easyq/user {"tagName":"header"} --><!-- wp:easyq/user-name /--><!-- /wp:easyq/user -->', $profile ), 'wp-block-easyq-user' ) );
+
+		$query = '<!-- wp:easyq/question-query %s --><!-- wp:easyq/question-template --><!-- wp:easyq/post-title /--><!-- /wp:easyq/question-template --><!-- /wp:easyq/question-query -->';
+		$this->assertSame( 'div', $element( $this->render( sprintf( $query, '' ), new Route( 'questions' ) ), 'wp-block-easyq-question-query' ) );
+		$this->assertSame( 'main', $element( $this->render( sprintf( $query, '{"tagName":"main"}' ), new Route( 'questions' ) ), 'wp-block-easyq-question-query' ) );
+		$users = '<!-- wp:easyq/user-query %s --><!-- wp:easyq/user-template --><!-- wp:easyq/user-name /--><!-- /wp:easyq/user-template --><!-- /wp:easyq/user-query -->';
+		$this->assertSame( 'div', $element( $this->render( sprintf( $users, '' ), new Route( 'users' ) ), 'wp-block-easyq-user-query' ) );
+		$this->assertSame( 'aside', $element( $this->render( sprintf( $users, '{"tagName":"aside"}' ), new Route( 'users' ) ), 'wp-block-easyq-user-query' ) );
+	}
+
+	public function test_lists_page_without_a_reload_as_core_query_loop(): void {
+		$config = new \ReflectionProperty( \WP_Interactivity_API::class, 'config_data' );
+		$config->setValue( wp_interactivity(), array() );
+		Options::update( 'lists', array( 'page_size_qs' => 1 ) );
+		$author = $this->user();
+		$this->ask( $author, 'First question to page through' );
+		$this->ask( $author, 'Second question to page through' );
+		$query = static fn ( string $attrs, string $inner = '' ): string => '<!-- wp:easyq/question-query ' . $attrs . ' --><!-- wp:easyq/question-template --><!-- wp:easyq/post-title /-->' . $inner . '<!-- /wp:easyq/question-template --><!-- wp:easyq/query-pagination /--><!-- /wp:easyq/question-query -->';
+
+		// Without the option the list reloads the page, as core's default.
+		$html = $this->render( $query( '{"queryId":7}' ), new Route( 'questions' ) );
+		$this->assertStringContainsString( 'wp-block-query-pagination', $html );
+		$this->assertStringNotContainsString( 'data-wp-router-region', $html );
+		$this->assertStringNotContainsString( 'navigateList', $html );
+
+		// With it the list is a region of the router, as render_block_core_query() makes it,
+		// and the links carry the directives of core's pagination links.
+		$html = $this->render( $query( '{"queryId":7,"enhancedPagination":true}' ), new Route( 'questions' ) );
+		$tag  = static function ( string $html, string $class_name ): array {
+			$tags = new \WP_HTML_Tag_Processor( $html );
+			$tags->next_tag( array( 'class_name' => $class_name ) );
+			$found = array();
+			foreach ( (array) $tags->get_attribute_names_with_prefix( 'data-wp-' ) as $name ) {
+				$found[ $name ] = $tags->get_attribute( $name );
+			}
+
+			return $found;
+		};
+		$this->assertSame(
+			array(
+				'data-wp-context'       => '{}',
+				'data-wp-interactive'   => 'easyq',
+				'data-wp-key'           => '7',
+				'data-wp-router-region' => 'easyq/query-7',
+			),
+			$tag( $html, 'wp-block-easyq-question-query' )
+		);
+		$this->assertSame(
+			array(
+				'data-wp-key'            => 'query-pagination-next',
+				'data-wp-on--click'      => 'actions.navigateList',
+				'data-wp-on--mouseenter' => 'actions.prefetchList',
+				'data-wp-watch'          => 'callbacks.prefetchList',
+			),
+			$tag( $html, 'wp-block-query-pagination-next' )
+		);
+		$this->assertSame( array( 'data-wp-key' => 'index-0' ), $tag( $html, 'current' ) );
+		$this->assertMatchesRegularExpression( '/<a data-wp-key="index-1" data-wp-on--click="actions.navigateList" class="page-numbers"/', $html );
+		$this->assertArrayNotHasKey( 'clientNavigationDisabled', wp_interactivity()->config( 'core/router' ) );
+		$this->assertContains( 'easyq-view', $this->enqueued_modules() );
+
+		// A block inside without client navigation makes the router load whole pages, as
+		// block_core_query_disable_enhanced_pagination() does for core's Query Loop.
+		$this->render( $query( '{"queryId":7,"enhancedPagination":true}', '<!-- wp:shortcode -->[gallery]<!-- /wp:shortcode -->' ), new Route( 'questions' ) );
+		$this->assertTrue( wp_interactivity()->config( 'core/router' )['clientNavigationDisabled'] ?? false );
+		$config->setValue( wp_interactivity(), array() );
+
+		// The same for users; only `true` turns it on, as in core.
+		$this->take_part( (int) $author->user_id );
+		$users = '<!-- wp:easyq/user-query %s --><!-- wp:easyq/user-template --><!-- wp:easyq/user-name /--><!-- /wp:easyq/user-template --><!-- /wp:easyq/user-query -->';
+		$this->assertStringContainsString( 'data-wp-router-region="easyq/query-8"', $this->render( sprintf( $users, '{"queryId":8,"enhancedPagination":true}' ), new Route( 'users' ) ) );
+		$this->assertStringNotContainsString( 'data-wp-router-region', $this->render( sprintf( $users, '{"queryId":8,"enhancedPagination":"true"}' ), new Route( 'users' ) ) );
+		$this->assertArrayNotHasKey( 'clientNavigationDisabled', wp_interactivity()->config( 'core/router' ) );
+	}
+
+	/**
+	 * Returns the IDs of the script modules enqueued on the page: a queue since WordPress 6.9,
+	 * a flag of each registered module before.
+	 *
+	 * @return string[]
+	 */
+	private function enqueued_modules(): array {
+		$modules = wp_script_modules();
+		if ( property_exists( $modules, 'queue' ) ) {
+			$queue = ( new \ReflectionProperty( $modules, 'queue' ) )->getValue( $modules );
+
+			return is_array( $queue ) ? array_map( 'strval', $queue ) : array();
+		}
+		$registered = ( new \ReflectionProperty( $modules, 'registered' ) )->getValue( $modules );
+
+		return array_map( 'strval', array_keys( array_filter( is_array( $registered ) ? $registered : array(), static fn ( $module ): bool => is_array( $module ) && ! empty( $module['enqueue'] ) ) ) );
+	}
+
+	public function test_related_questions_show_the_whole_post_as_core_latest_posts(): void {
+		$question = $this->ask( $this->user(), 'Configure the walrus module', 'x', array( 'walrus' ) );
+		$this->ask( $this->user(), 'Another walrus module question', "The whole text of the walrus question.\n\nWith a second paragraph.", array( 'walrus' ) );
+		$related = static fn ( string $attrs ): string => '<!-- wp:easyq/question --><!-- wp:easyq/related-questions ' . $attrs . ' /--><!-- /wp:easyq/question -->';
+
+		$html = $this->render( $related( '{"displayPostContent":true,"displayPostContentRadio":"full_post","excerptLength":10}' ), new Route( 'question', $question ) );
+		$this->assertMatchesRegularExpression( '/<div class="wp-block-latest-posts__post-full-content"><p>The whole text of the walrus question.<\/p>\s*<p>With a second paragraph.<\/p>/', $html );
+		$this->assertStringNotContainsString( 'wp-block-latest-posts__post-excerpt', $html );
+		$html = $this->render( $related( '{"displayPostContent":true}' ), new Route( 'question', $question ) );
+		$this->assertStringContainsString( 'wp-block-latest-posts__post-excerpt', $html );
+		$this->assertStringNotContainsString( 'wp-block-latest-posts__post-full-content', $html );
+		$this->assertStringNotContainsString( 'wp-block-latest-posts__post-full-content', $this->render( $related( '{"displayPostContentRadio":"full_post"}' ), new Route( 'question', $question ) ) );
 	}
 
 	public function test_ask_form_follows_the_category_settings(): void {

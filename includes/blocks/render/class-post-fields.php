@@ -78,12 +78,15 @@ final class Post_Fields {
 			return '';
 		}
 
+		// The element of core's Post Content block: `div`, `main`, `section` or `article`.
+		$tag = Render::tag_name( 'post-content', $attributes );
 		if ( Forms::editing( $post ) && ( Render::rules( $post )['editable'] || Render::rules( $post )['retaggable'] ) ) {
-			return sprintf( '<div %s>%s%s</div>', get_block_wrapper_attributes( array( 'data-wp-interactive' => 'easyq' ) ), Forms::edit_form( $post ), Forms::convert_form( $post ) );
+			return sprintf( '<%1$s %2$s>%3$s%4$s</%1$s>', $tag, get_block_wrapper_attributes( array( 'data-wp-interactive' => 'easyq' ) ), Forms::edit_form( $post ), Forms::convert_form( $post ) );
 		}
 
 		return sprintf(
-			'<div %s>%s%s</div>',
+			'<%1$s %2$s>%3$s%4$s</%1$s>',
+			$tag,
 			get_block_wrapper_attributes(),
 			Services::content_renderer()->html( (string) $post->content, $post->format, $post->base_type() ),
 			Forms::closing( $post ) && Render::rules( $post )['closeable'] ? Forms::close_form( $post ) : ''

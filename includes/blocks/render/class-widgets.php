@@ -580,6 +580,7 @@ final class Widgets {
 	 *
 	 * @since 1.0.0
 	 * @since 1.0.2 Shows author, date and excerpt; says when nothing is related.
+	 * @since 1.1.0 Shows the whole post with `displayPostContentRadio` set to `full_post`.
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @param string               $content    Inner blocks.
@@ -614,9 +615,11 @@ final class Widgets {
 			return '' === $heading ? '' : sprintf( '<section %s>%s</section>', get_block_wrapper_attributes(), $heading );
 		}
 
-		$author  = ! empty( $attributes['displayAuthor'] );
-		$date    = ! empty( $attributes['displayPostDate'] );
-		$excerpt = ! empty( $attributes['displayPostContent'] );
+		$author = ! empty( $attributes['displayAuthor'] );
+		$date   = ! empty( $attributes['displayPostDate'] );
+		// The content as core's Latest Posts shows it: an excerpt, or with `full_post` the whole post.
+		$full    = ! empty( $attributes['displayPostContent'] ) && 'full_post' === ( $attributes['displayPostContentRadio'] ?? null );
+		$excerpt = ! empty( $attributes['displayPostContent'] ) && ! $full;
 		$length  = Number::clamp( $attributes['excerptLength'] ?? null, 55, 10, 100 );
 		$items   = '';
 		foreach ( $ids as $id ) {
@@ -647,6 +650,9 @@ final class Widgets {
 					$title
 				);
 				$items .= sprintf( '<div class="wp-block-latest-posts__post-excerpt">%s%s</div>', $short, Content_Renderer::kses_post( $more ) );
+			}
+			if ( $full ) {
+				$items .= sprintf( '<div class="wp-block-latest-posts__post-full-content">%s</div>', Services::content_renderer()->html( (string) $post->content, $post->format, $post->base_type() ) );
 			}
 			$items .= '</li>';
 		}

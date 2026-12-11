@@ -83,6 +83,25 @@ final class Messages_Test extends REST_Test_Case {
 		$this->assertMatchesRegularExpression( '/<textarea[^>]*\srows="6"/', $pages['message'] );
 	}
 
+	public function test_the_wall_and_the_messages_offer_the_elements_of_core_comments(): void {
+		Options::update( 'users', array( 'allow_private_messages' => true ) );
+		$owner = get_userdata( $this->take_part( (int) $this->user()->user_id ) );
+		wp_set_current_user( $this->take_part( (int) $this->user()->user_id ) );
+		$render = static function ( string $markup, Route $route ): string {
+			Block_Context::router()->set_current( $route );
+
+			return do_blocks( $markup );
+		};
+		$wall   = new Route( 'user', $owner, 'wall' );
+
+		// Without a choice they keep their element; they take those core's Comments block offers.
+		$this->assertMatchesRegularExpression( '/^<section [^>]*class="wp-block-easyq-user-wall/', trim( $render( '<!-- wp:easyq/user-wall /-->', $wall ) ) );
+		$this->assertMatchesRegularExpression( '/^<aside [^>]*class="wp-block-easyq-user-wall.*<\/aside>$/s', trim( $render( '<!-- wp:easyq/user-wall {"tagName":"aside"} /-->', $wall ) ) );
+		$this->assertMatchesRegularExpression( '/^<div [^>]*class="wp-block-easyq-messages/', trim( $render( '<!-- wp:easyq/messages /-->', new Route( 'messages' ) ) ) );
+		$this->assertMatchesRegularExpression( '/^<section [^>]*class="wp-block-easyq-messages.*<\/section>$/s', trim( $render( '<!-- wp:easyq/messages {"tagName":"section"} /-->', new Route( 'messages' ) ) ) );
+		$this->assertMatchesRegularExpression( '/^<aside [^>]*class="wp-block-easyq-messages.*<\/aside>$/s', trim( $render( '<!-- wp:easyq/messages {"tagName":"aside"} /-->', new Route( 'message', $owner ) ) ) );
+	}
+
 	public function test_posts_lists_and_deletes_on_a_wall(): void {
 		$owner  = get_userdata( $this->take_part( (int) $this->user()->user_id ) );
 		$author = (int) $this->user()->user_id;

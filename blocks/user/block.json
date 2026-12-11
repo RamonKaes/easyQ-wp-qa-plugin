@@ -15,6 +15,31 @@
 		"userId": {
 			"type": "number",
 			"default": 0
+		},
+		"tagName": {
+			"type": "string",
+			"enum": [
+				"div",
+				"header",
+				"main",
+				"section",
+				"article",
+				"aside",
+				"footer"
+			],
+			"default": "div"
+		},
+		"templateLock": {
+			"type": [
+				"string",
+				"boolean"
+			],
+			"enum": [
+				"all",
+				"insert",
+				"contentOnly",
+				false
+			]
 		}
 	},
 	"supports": {

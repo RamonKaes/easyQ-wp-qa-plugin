@@ -142,6 +142,33 @@ function* navigateTo(
 }
 
 /**
+ * The router region of a list that pages without a reload.
+ *
+ * @since 1.1.0
+ */
+const LIST_REGION = '[data-wp-router-region^="easyq/query-"]';
+
+/**
+ * Whether an element is a link the router may load into a list, as core's Query Loop checks
+ * its links (`isValidLink()` of `core/query`), and stands in such a list: a directive in other
+ * HTML never loads a page.
+ *
+ * @since 1.1.0
+ *
+ * @param {Element|null} ref Element of the directive.
+ * @return {boolean} Whether to load it.
+ */
+function listLink( ref ) {
+	return (
+		ref instanceof window.HTMLAnchorElement &&
+		!! ref.href &&
+		( ! ref.target || ref.target === '_self' ) &&
+		ref.origin === window.location.origin &&
+		!! ref.closest( LIST_REGION )
+	);
+}
+
+/**
  * Announces a message to screen readers with core's `speak()`; the message stays on the
  * page when the module cannot be loaded.
  *
@@ -288,6 +315,25 @@ const { state } = store( 'easyq', {
 	},
 	callbacks: {
 		/**
+		 * Prefetches the next and previous page of a list once a page was loaded into
+		 * it, as core's Query Loop does (`callbacks.prefetch` of `core/query`).
+		 *
+		 * @since 1.1.0
+		 */
+		*prefetchList() {
+			const { url } = getContext();
+			const { ref } = getElement();
+			if ( url && listLink( ref ) ) {
+				const router = yield orNull(
+					import( '@wordpress/interactivity-router' )
+				);
+				yield orNull(
+					Promise.resolve( router?.actions.prefetch( ref.href ) )
+				);
+			}
+		},
+
+		/**
 		 * Moves the focus into the answer form once the Answer button opened it,
 		 * as the button disappears.
 		 *
@@ -314,6 +360,65 @@ const { state } = store( 'easyq', {
 		},
 	},
 	actions: {
+		/**
+		 * Loads a page of a list that pages without a reload (`enhancedPagination`)
+		 * into the list, as core's Query Loop does (`actions.navigate` of
+		 * `core/query`): the list is replaced, the router announces the page, and the
+		 * first link of the list gets the focus. Without the router the page loads.
+		 *
+		 * @since 1.1.0
+		 *
+		 * @param {MouseEvent} event Click event of the link.
+		 */
+		navigateList: withSyncEvent( function* ( event ) {
+			const { ref } = getElement();
+			if (
+				! listLink( ref ) ||
+				event.button !== 0 ||
+				event.metaKey ||
+				event.ctrlKey ||
+				event.altKey ||
+				event.shiftKey ||
+				event.defaultPrevented
+			) {
+				return;
+			}
+			event.preventDefault();
+			const router = yield orNull(
+				import( '@wordpress/interactivity-router' )
+			);
+			if ( ! router ) {
+				window.location.assign( ref.href );
+				return;
+			}
+			// Read before the page changes, as core does: the router replaces what is inside the list.
+			const context = getContext();
+			const list = ref.closest( LIST_REGION );
+			yield orNull(
+				Promise.resolve( router.actions.navigate( ref.href ) )
+			);
+			context.url = ref.href;
+			list.querySelector( '.wp-block-post-template a[href]' )?.focus();
+		} ),
+
+		/**
+		 * Prefetches a page of a list when the pointer rests on its link, as core's
+		 * Query Loop does (`actions.prefetch` of `core/query`).
+		 *
+		 * @since 1.1.0
+		 */
+		*prefetchList() {
+			const { ref } = getElement();
+			if ( listLink( ref ) ) {
+				const router = yield orNull(
+					import( '@wordpress/interactivity-router' )
+				);
+				yield orNull(
+					Promise.resolve( router?.actions.prefetch( ref.href ) )
+				);
+			}
+		},
+
 		/**
 		 * Follows a link within the Q&A area without reloading the page, e.g.
 		 * "Show previous comments". Links opened in a new tab work as usual.

@@ -106,6 +106,15 @@ final class Rendering_Test extends Test_Case {
 					$opening = do_blocks( '<!-- wp:' . $name . ' {"buttonPosition":"button-only"} /-->' );
 					$this->assertSame( 1, preg_match_all( '/data-wp-interactive="([^"]+)"/', $opening, $stores ) );
 					$this->assertSame( array( 'core/search' ), $stores[1] );
+				} elseif ( in_array( $name, array( 'easyq/question-query', 'easyq/user-query' ), true ) ) {
+					// Their directives come with `enhancedPagination`, and the render enqueues the module
+					// then, as core's Query Loop enqueues its view (render_block_core_query()).
+					$this->assertStringNotContainsString( 'data-wp-', $markup, "$name prints no directive without enhancedPagination" );
+					$enhanced = do_blocks( '<!-- wp:' . $name . ' {"queryId":5,"enhancedPagination":true} /-->' );
+					$this->assertStringContainsString( 'data-wp-interactive="easyq"', $enhanced );
+					$modules = wp_script_modules();
+					$queue   = property_exists( $modules, 'queue' ) ? ( new \ReflectionProperty( $modules, 'queue' ) )->getValue( $modules ) : array_keys( array_filter( (array) ( new \ReflectionProperty( $modules, 'registered' ) )->getValue( $modules ), static fn ( $module ): bool => is_array( $module ) && ! empty( $module['enqueue'] ) ) );
+					$this->assertContains( 'easyq-view', (array) $queue, "$name has directives and loads the module of the store" );
 				} else {
 					$this->assertContains( 'easyq-view', $type->view_script_module_ids, "$name has directives and loads the module of the store" );
 				}

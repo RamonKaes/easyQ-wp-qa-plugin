@@ -28,6 +28,7 @@ Blocks that load posts or users and hand them to the blocks inside them through 
 | `perPage` | number 0–100 | `0` |
 | `showTitle` | boolean | `true` |
 | `level` | number 1–6 | `2` |
+| `tagName` | string (div, section, aside) | `section` |
 
 ### `easyq/comment-list`
 
@@ -40,30 +41,48 @@ Blocks that load posts or users and hand them to the blocks inside them through 
 | --- | --- | --- |
 | `showFewerFrom` | number 0–100 | `0` |
 | `showFewerCount` | number 0–100 | `0` |
+| `tagName` | string (div, section, aside) | `div` |
 
 ### `easyq/question-query`
 
 **Question List.** A list of questions with its own layout. Shows the questions of the current page or a fixed selection.
 
-- Provides context: easyq/listId, easyq/query
+- Provides context: easyq/listId, easyq/query, easyq/enhancedPagination
 - Variations: `recent`, `hot`, `unanswered`, `activity`, `favorites`
 
 | Attribute | Type | Default |
 | --- | --- | --- |
 | `queryId` | number | — |
 | `query` | object | `{"source": "recent", "category": 0, "tag": "", "perPage": 0, "inherit": true}` |
+| `tagName` | string (div, main, section, aside) | `div` |
+| `enhancedPagination` | boolean | `false` |
 
 ### `easyq/user-query`
 
 **User List.** A list of users with its own layout: top users by points, newest users or users with special levels.
 
-- Provides context: easyq/listId, easyq/userQuery
+- Provides context: easyq/listId, easyq/userQuery, easyq/enhancedPagination
 - Variations: `points`, `newest`, `special`, `favorites`
 
 | Attribute | Type | Default |
 | --- | --- | --- |
 | `queryId` | number | — |
 | `query` | object | `{"sort": "points", "perPage": 0, "inherit": true}` |
+| `tagName` | string (div, main, section, aside) | `div` |
+| `enhancedPagination` | boolean | `false` |
+
+Both lists offer the options core's Query Loop has under Advanced: the HTML element and
+`enhancedPagination`, shown as "Reload full page". Without the reload the list is a region of
+the Interactivity API router, as core's Query Loop (`render_block_core_query()`): its pagination
+links load the next page into the list, the next and previous page are prefetched, and the first
+link of the list gets the focus. A block inside that does not support client navigation turns
+the reload back on in the editor, and on the page the router loads whole pages, as
+`block_core_query_disable_enhanced_pagination()` does.
+
+The containers, `easyq/post-content`, `easyq/question`, `easyq/user`, `easyq/messages` and
+`easyq/user-wall` offer the HTML elements of their core counterpart (`tagName`); the default
+is the element they rendered before. `easyq/question` and `easyq/user` take `templateLock` as
+core's Group block, for patterns and templates that lock their inner blocks.
 
 ## Fields
 
@@ -189,7 +208,9 @@ No attributes of its own.
 
 - Uses context: easyq/postId
 
-No attributes of its own.
+| Attribute | Type | Default |
+| --- | --- | --- |
+| `tagName` | string (div, main, section, article) | `div` |
 
 ### `easyq/post-date`
 
@@ -293,7 +314,7 @@ No attributes of its own.
 **Q&A Pagination.** Links to the other pages of a question or answer list.
 
 - Ancestor: `easyq/question-query`, `easyq/answer-list`, `easyq/user-query`
-- Uses context: easyq/listId
+- Uses context: easyq/listId, easyq/enhancedPagination
 
 | Attribute | Type | Default |
 | --- | --- | --- |
@@ -323,13 +344,14 @@ No attributes of its own.
 | `showTitle` | boolean | `true` |
 | `level` | number 1–6 | `2` |
 | `displayPostContent` | boolean | `false` |
+| `displayPostContentRadio` | string (excerpt, full_post) | `excerpt` |
 | `excerptLength` | number 10–100 | `55` |
 | `displayAuthor` | boolean | `false` |
 | `displayPostDate` | boolean | `false` |
 
 The list is the core Latest Posts block for the related questions: its classes and its author,
-date and excerpt of each item, so the style sheet of core and the rules of a theme for that
-block apply. Without a match the heading reads "No related questions found", as in
+date and excerpt of each item, or with `displayPostContentRadio` `full_post` the whole
+question, so the style sheet of core and the rules of a theme for that block apply. Without a match the heading reads "No related questions found", as in
 Question2Answer. To lay the related questions out with the blocks of a question, choose
 "Related to the question of the page" as the questions of `easyq/question-query` (`query.source`
 `related`); its page size is their number.
@@ -422,6 +444,7 @@ No attributes of its own.
 | --- | --- | --- |
 | `showTitle` | boolean | `true` |
 | `level` | number 1–6 | `2` |
+| `tagName` | string (div, section, aside) | `section` |
 
 ## Standalone blocks
 
@@ -498,6 +521,7 @@ of its link, and a favorite of the visitor carries the class `is-favorite`.
 | --- | --- | --- |
 | `showTitle` | boolean | `true` |
 | `level` | number 1–6 | `2` |
+| `tagName` | string (div, section, aside) | `div` |
 
 ### `easyq/notices`
 
@@ -523,6 +547,8 @@ No attributes of its own.
 | Attribute | Type | Default |
 | --- | --- | --- |
 | `questionId` | number | `0` |
+| `tagName` | string (div, header, main, section, article, aside, footer) | `article` |
+| `templateLock` | string or boolean (all, insert, contentOnly, false) | — |
 
 ### `easyq/search`
 
@@ -586,3 +612,5 @@ No attributes of its own.
 | Attribute | Type | Default |
 | --- | --- | --- |
 | `userId` | number | `0` |
+| `tagName` | string (div, header, main, section, article, aside, footer) | `div` |
+| `templateLock` | string or boolean (all, insert, contentOnly, false) | — |

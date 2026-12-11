@@ -22,6 +22,15 @@
 			"default": 2,
 			"minimum": 1,
 			"maximum": 6
+		},
+		"tagName": {
+			"type": "string",
+			"enum": [
+				"div",
+				"section",
+				"aside"
+			],
+			"default": "div"
 		}
 	},
 	"supports": {

@@ -23,11 +23,26 @@
 				"perPage": 0,
 				"inherit": true
 			}
+		},
+		"tagName": {
+			"type": "string",
+			"enum": [
+				"div",
+				"main",
+				"section",
+				"aside"
+			],
+			"default": "div"
+		},
+		"enhancedPagination": {
+			"type": "boolean",
+			"default": false
 		}
 	},
 	"providesContext": {
 		"easyq/listId": "queryId",
-		"easyq/userQuery": "query"
+		"easyq/userQuery": "query",
+		"easyq/enhancedPagination": "enhancedPagination"
 	},
 	"supports": {
 		"anchor": true,
@@ -78,9 +93,7 @@
 			"full"
 		],
 		"layout": true,
-		"interactivity": {
-			"clientNavigation": true
-		}
+		"interactivity": true
 	},
 	"example": {
 		"attributes": {

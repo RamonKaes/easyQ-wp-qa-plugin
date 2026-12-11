@@ -451,6 +451,28 @@ final class Render {
 	}
 
 	/**
+	 * Returns the element of a block's wrapper from its `tagName`, as core's Post Content block
+	 * reads it (`render_block_core_post_content()`): lowercase, and only one of the elements the
+	 * editor offers, which `block.json` lists; any other value gives the default of the block.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param string               $name       Block name without namespace.
+	 * @param array<string, mixed> $attributes Block attributes.
+	 * @return string Element name.
+	 */
+	public static function tag_name( string $name, array $attributes ): string {
+		$type       = \WP_Block_Type_Registry::get_instance()->get_registered( 'easyq/' . $name );
+		$definition = null === $type ? null : ( $type->attributes['tagName'] ?? null );
+		$definition = is_array( $definition ) ? $definition : array();
+		$allowed    = is_array( $definition['enum'] ?? null ) ? $definition['enum'] : array();
+		$default    = is_string( $definition['default'] ?? null ) ? $definition['default'] : 'div';
+		$tag        = is_string( $attributes['tagName'] ?? null ) ? strtolower( $attributes['tagName'] ) : $default;
+
+		return in_array( $tag, $allowed, true ) ? $tag : $default;
+	}
+
+	/**
 	 * Formats a count compactly if configured, e.g. 1.2k.
 	 *
 	 * @since 1.0.0

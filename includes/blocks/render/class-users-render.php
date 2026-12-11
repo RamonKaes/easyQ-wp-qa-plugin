@@ -10,6 +10,7 @@ namespace EasyQ\Blocks\Render;
 
 use EasyQ\Actor;
 use EasyQ\Blocks\Block_Context;
+use EasyQ\Blocks\Enhanced_Pagination;
 use EasyQ\Blocks\Lists;
 use EasyQ\Blocks\Render;
 use EasyQ\Frontend\Routes;
@@ -57,7 +58,8 @@ final class Users_Render {
 		}
 
 		return sprintf(
-			'<div %s>%s</div>',
+			'<%1$s %2$s>%3$s</%1$s>',
+			Render::tag_name( 'user', $attributes ),
 			get_block_wrapper_attributes(),
 			Render::inner_blocks( $block, array( 'easyq/userId' => $user->ID ) )
 		);
@@ -76,7 +78,7 @@ final class Users_Render {
 		$query  = is_array( $attributes['query'] ?? null ) ? $attributes['query'] : array();
 		$reason = self::permission_error( self::sort( $query ) );
 
-		return sprintf( '<div %s>%s</div>', get_block_wrapper_attributes(), null === $reason ? $content : Forms::permission_message( $reason ) );
+		return Enhanced_Pagination::region( sprintf( '<%1$s %2$s>%3$s</%1$s>', Render::tag_name( 'user-query', $attributes ), get_block_wrapper_attributes(), null === $reason ? $content : Forms::permission_message( $reason ) ), $attributes );
 	}
 
 	/**

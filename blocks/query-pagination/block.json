@@ -43,7 +43,8 @@
 		}
 	},
 	"usesContext": [
-		"easyq/listId"
+		"easyq/listId",
+		"easyq/enhancedPagination"
 	],
 	"supports": {
 		"anchor": true,

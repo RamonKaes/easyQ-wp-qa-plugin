@@ -93,7 +93,8 @@ final class Messages_Render {
 		}
 
 		return sprintf(
-			'<section %s>%s%s%s%s</section>',
+			'<%1$s %2$s>%3$s%4$s%5$s%6$s</%1$s>',
+			Render::tag_name( 'user-wall', $attributes ),
 			get_block_wrapper_attributes( array( 'id' => 'wall' ) ),
 			/* translators: %s: user name. */
 			Render::heading( $attributes, sprintf( __( 'Wall of %s', 'easyq' ), $owner->display_name ) ),
@@ -118,7 +119,7 @@ final class Messages_Render {
 			return '';
 		}
 
-		return 'message' === $route?->name ? self::conversation( (int) $viewer->user_id, $route->user(), $attributes ) : self::box( (int) $viewer->user_id );
+		return 'message' === $route?->name ? self::conversation( (int) $viewer->user_id, $route->user(), $attributes ) : self::box( (int) $viewer->user_id, $attributes );
 	}
 
 	/**
@@ -166,7 +167,8 @@ final class Messages_Render {
 		}
 
 		return sprintf(
-			'<div %s>%s%s</div>',
+			'<%1$s %2$s>%3$s%4$s</%1$s>',
+			Render::tag_name( 'messages', $attributes ),
 			get_block_wrapper_attributes(),
 			$form,
 			'' === $items ? '' : sprintf(
@@ -183,10 +185,11 @@ final class Messages_Render {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param int $user_id Reader.
+	 * @param int                  $user_id    Reader.
+	 * @param array<string, mixed> $attributes Attributes of the block, for its element.
 	 * @return string
 	 */
-	private static function box( int $user_id ): string {
+	private static function box( int $user_id, array $attributes ): string {
 		if ( ! Options::get_bool( 'users', 'show_message_history' ) ) {
 			return '';
 		}
@@ -218,7 +221,8 @@ final class Messages_Render {
 		);
 
 		return sprintf(
-			'<div %s>%s%s%s</div>',
+			'<%1$s %2$s>%3$s%4$s%5$s</%1$s>',
+			Render::tag_name( 'messages', $attributes ),
 			get_block_wrapper_attributes(),
 			$nav,
 			'' === $items ? sprintf( '<p>%s</p>', esc_html__( 'No messages.', 'easyq' ) ) : '<ol class="wp-block-comment-template">' . $items . '</ol>',
