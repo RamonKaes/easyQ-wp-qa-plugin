@@ -97,7 +97,7 @@ final class Post_Data {
 			if ( self::is_author( $post, $user_id, $email ) ) {
 				$fields[] = array(
 					'name'  => __( 'Text', 'easyq' ),
-					// Core renders the value as HTML (wp_kses( …, 'personal_data_export' )): plain text is escaped (F-438).
+					// Core renders the value as HTML with the allowed tags of `personal_data_export`: plain text is escaped (F-438).
 					'value' => 'html' === $post->format ? (string) $post->content : esc_html( (string) $post->content ),
 				);
 				$fields[] = array(
