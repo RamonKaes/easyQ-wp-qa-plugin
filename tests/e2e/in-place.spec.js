@@ -535,11 +535,18 @@ test.describe( 'Question page in place', () => {
 			storageState: requestUtils.storageStatePath,
 		} );
 		const plain = await context.newPage();
-		const address = new URL(
-			`${ questionUrl( question.id ) }&easyq_comment=${ answer.id }`,
-			requestUtils.baseURL
-		).href;
-		await plain.goto( address );
+		await plain.goto(
+			new URL(
+				`${ questionUrl( question.id ) }&easyq_comment=${ answer.id }`,
+				requestUtils.baseURL
+			).href
+		);
+		// With permalinks (as earlier specs may leave them) the query address leads to the pretty
+		// one, as core's redirect_canonical() (F-431); the form is sent from where the page is.
+		const address = plain.url();
+		expect( new URL( address ).searchParams.get( 'easyq_comment' ) ).toBe(
+			String( answer.id )
+		);
 
 		const form = plain.locator( `#easyq-comment-form-${ answer.id }` );
 		await form.getByLabel( 'Your comment' ).fill( 'x' );
