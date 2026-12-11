@@ -214,18 +214,6 @@ final class Posts_List_Table extends WP_List_Table {
 	}
 
 	/**
-	 * Returns the classes of the table; without fixed column widths, so that author
-	 * names fit, as core gives that column only a tenth of the width.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @return string[]
-	 */
-	protected function get_table_classes(): array {
-		return array_values( array_diff( parent::get_table_classes(), array( 'fixed' ) ) );
-	}
-
-	/**
 	 * Returns the text shown when no post matches.
 	 *
 	 * @since 1.0.0
