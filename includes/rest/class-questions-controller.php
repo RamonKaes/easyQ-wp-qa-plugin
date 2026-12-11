@@ -493,8 +493,9 @@ final class Questions_Controller extends Post_Item_Controller {
 				'type'        => array( 'integer', 'null' ),
 			),
 			'extra'    => array(
-				'description' => __( 'Value of the extra question field.', 'easyq' ),
-				'type'        => 'string',
+				'description'       => __( 'Value of the extra question field.', 'easyq' ),
+				'type'              => 'string',
+				'validate_callback' => array( Post_Input::class, 'validate_text' ),
 			),
 		) + ( $is_new ? Post_Input::content_args( required: false ) : Post_Input::edit_args() );
 

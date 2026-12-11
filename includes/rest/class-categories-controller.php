@@ -355,17 +355,20 @@ final class Categories_Controller extends Controller {
 	private function category_args( bool $create ): array {
 		return array(
 			'title'       => array(
-				'description' => __( 'Name.', 'easyq' ),
-				'type'        => 'string',
-				'required'    => $create,
+				'description'       => __( 'Name.', 'easyq' ),
+				'type'              => 'string',
+				'validate_callback' => array( Post_Input::class, 'validate_text' ),
+				'required'          => $create,
 			),
 			'slug'        => array(
-				'description' => $create ? __( 'Slug; derived from the name if omitted.', 'easyq' ) : __( 'Slug; derived from the name if empty.', 'easyq' ),
-				'type'        => 'string',
+				'description'       => $create ? __( 'Slug; derived from the name if omitted.', 'easyq' ) : __( 'Slug; derived from the name if empty.', 'easyq' ),
+				'type'              => 'string',
+				'validate_callback' => array( Post_Input::class, 'validate_text' ),
 			),
 			'description' => array(
-				'description' => __( 'Description.', 'easyq' ),
-				'type'        => 'string',
+				'description'       => __( 'Description.', 'easyq' ),
+				'type'              => 'string',
+				'validate_callback' => array( Post_Input::class, 'validate_text' ),
 			),
 			'parent'      => array(
 				'description' => $create ? __( 'Parent category; 0 or omitted for the top level.', 'easyq' ) : __( 'Parent category; 0 for the top level. A moved category goes to the end of its new siblings unless a position is given.', 'easyq' ),

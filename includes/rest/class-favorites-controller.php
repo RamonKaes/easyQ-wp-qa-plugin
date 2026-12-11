@@ -55,9 +55,10 @@ final class Favorites_Controller extends Controller {
 		$item = array(
 			'type' => $type,
 			'id'   => array(
-				'description' => __( 'ID of the question, user or category, or the name of the tag.', 'easyq' ),
-				'type'        => array( 'integer', 'string' ),
-				'required'    => true,
+				'description'       => __( 'ID of the question, user or category, or the name of the tag.', 'easyq' ),
+				'type'              => array( 'integer', 'string' ),
+				'validate_callback' => array( Post_Input::class, 'validate_text' ),
+				'required'          => true,
 			),
 		);
 

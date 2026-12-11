@@ -162,8 +162,9 @@ abstract class Post_Item_Controller extends Controller {
 					'type'        => 'integer',
 				),
 				'note'            => array(
-					'description' => __( 'Reason when closing for another reason.', 'easyq' ),
-					'type'        => 'string',
+					'description'       => __( 'Reason when closing for another reason.', 'easyq' ),
+					'type'              => 'string',
+					'validate_callback' => array( Post_Input::class, 'validate_text' ),
 				),
 			);
 		}

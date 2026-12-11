@@ -95,14 +95,16 @@ final class Email_Templates_Controller extends Controller {
 					'permission_callback' => array( $this, 'get_items_permissions_check' ),
 					'args'                => array(
 						'subject' => array(
-							'description' => __( 'Subject of the email.', 'easyq' ),
-							'type'        => 'string',
-							'required'    => true,
+							'description'       => __( 'Subject of the email.', 'easyq' ),
+							'type'              => 'string',
+							'validate_callback' => array( Post_Input::class, 'validate_text' ),
+							'required'          => true,
 						),
 						'body'    => array(
-							'description' => __( 'Text of the email.', 'easyq' ),
-							'type'        => 'string',
-							'required'    => true,
+							'description'       => __( 'Text of the email.', 'easyq' ),
+							'type'              => 'string',
+							'validate_callback' => array( Post_Input::class, 'validate_text' ),
+							'required'          => true,
 						),
 					),
 				),

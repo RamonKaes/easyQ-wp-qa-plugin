@@ -309,6 +309,9 @@ final class Request_Bounds_Test extends Test_Case {
 					$request = new \WP_REST_Request( $methods[0], $route );
 					$request->set_attributes( $handler );
 					$refused = false;
+					if ( ! array_key_exists( 'sanitize_callback', $arg ) ) {
+						$arg['sanitize_callback'] = 'rest_parse_request_arg';
+					}
 					foreach ( array( 'validate_callback', 'sanitize_callback' ) as $callback ) {
 						if ( isset( $arg[ $callback ] ) && is_callable( $arg[ $callback ] ) ) {
 							$result  = call_user_func( $arg[ $callback ], $value, $request, (string) $name );
@@ -326,9 +329,6 @@ final class Request_Bounds_Test extends Test_Case {
 
 		$this->assertGreaterThan( 15, count( $checked ) );
 		$this->assertContains( '/easyq/v1/users/me POST fields', $checked );
-		foreach ( array( '/easyq/v1/users/me POST fields', '/easyq/v1/questions POST tags' ) as $key ) {
-			$this->assertContains( $key, $checked );
-			$this->assertNotContains( $key, $missing );
-		}
+		$this->assertSame( array(), $missing );
 	}
 }

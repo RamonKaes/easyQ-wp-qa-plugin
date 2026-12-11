@@ -77,9 +77,10 @@ final class Unsubscribe_Controller extends Controller {
 							'type'        => 'integer',
 						),
 						'token'  => array(
-							'description' => __( 'Token from the email.', 'easyq' ),
-							'type'        => 'string',
-							'required'    => true,
+							'description'       => __( 'Token from the email.', 'easyq' ),
+							'type'              => 'string',
+							'validate_callback' => array( Post_Input::class, 'validate_text' ),
+							'required'          => true,
 						),
 						'notify' => array(
 							'description' => __( 'confirm: the author of the post without an account confirms the address for the emails, instead of stopping them.', 'easyq' ),

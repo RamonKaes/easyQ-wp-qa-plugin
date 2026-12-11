@@ -117,9 +117,10 @@ final class Newsletter_Controller extends Controller {
 							'required'    => true,
 						),
 						'key'  => array(
-							'description' => __( 'Key from the confirmation email.', 'easyq' ),
-							'type'        => 'string',
-							'required'    => true,
+							'description'       => __( 'Key from the confirmation email.', 'easyq' ),
+							'type'              => 'string',
+							'validate_callback' => array( Post_Input::class, 'validate_text' ),
+							'required'          => true,
 						),
 					),
 				),

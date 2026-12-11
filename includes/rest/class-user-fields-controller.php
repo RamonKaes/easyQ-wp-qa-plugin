@@ -346,9 +346,10 @@ final class User_Fields_Controller extends Controller {
 	private function field_args( bool $create ): array {
 		$args = array(
 			'label'       => array(
-				'description' => __( 'Label shown to users.', 'easyq' ),
-				'type'        => 'string',
-				'required'    => $create,
+				'description'       => __( 'Label shown to users.', 'easyq' ),
+				'type'              => 'string',
+				'validate_callback' => array( Post_Input::class, 'validate_text' ),
+				'required'          => $create,
 			),
 			'type'        => array(
 				'description' => __( 'One line of text, several lines, or a web address.', 'easyq' ),

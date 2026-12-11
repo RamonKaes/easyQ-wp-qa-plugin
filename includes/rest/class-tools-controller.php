@@ -48,9 +48,10 @@ final class Tools_Controller extends Controller {
 							'enum'        => array_keys( Tools::STEPS ),
 						),
 						'step'  => array(
-							'description' => __( 'Step from the previous response; omit to start.', 'easyq' ),
-							'type'        => 'string',
-							'default'     => '',
+							'description'       => __( 'Step from the previous response; omit to start.', 'easyq' ),
+							'type'              => 'string',
+							'validate_callback' => array( Post_Input::class, 'validate_text' ),
+							'default'           => '',
 						),
 						'after' => array(
 							'description' => __( 'Last item handled, from the previous response.', 'easyq' ),
@@ -70,9 +71,10 @@ final class Tools_Controller extends Controller {
 							'minimum'     => 0,
 						),
 						'run'   => array(
-							'description' => __( 'Token of the run, from the previous response; empty to start one. While a run goes on, another one is refused.', 'easyq' ),
-							'type'        => 'string',
-							'default'     => '',
+							'description'       => __( 'Token of the run, from the previous response; empty to start one. While a run goes on, another one is refused.', 'easyq' ),
+							'type'              => 'string',
+							'validate_callback' => array( Post_Input::class, 'validate_text' ),
+							'default'           => '',
 						),
 					),
 				),
