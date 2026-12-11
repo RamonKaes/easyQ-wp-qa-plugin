@@ -122,6 +122,8 @@ final class Users_Controller extends Controller {
 								'type'      => 'string',
 								'maxLength' => User_Fields::MAX_VALUE_LENGTH,
 							),
+							// A value that is no UTF-8 is refused, not stored as empty (which deleted the value).
+							'validate_callback'    => array( Post_Input::class, 'validate_text' ),
 						),
 						'remove_avatar' => array(
 							'description' => __( 'Whether to remove the uploaded avatar.', 'easyq' ),

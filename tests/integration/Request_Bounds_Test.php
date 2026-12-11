@@ -274,4 +274,61 @@ final class Request_Bounds_Test extends Test_Case {
 
 		$this->assertSame( array(), $found );
 	}
+
+	public function test_every_text_a_write_route_takes_is_refused_when_it_is_no_utf8(): void {
+		// Bytes that are no UTF-8 cannot be stored; sanitizing drops the text and stores an empty
+		// value as a success (F-421: a profile field was deleted, a tag dropped). Every argument of
+		// every route that writes, read from the server, that takes text, alone or in a list or object.
+		$invalid = "Caf\xe9 \xff";
+		$checked = array();
+		$missing = array();
+		foreach ( rest_get_server()->get_routes( 'easyq/v1' ) as $route => $handlers ) {
+			foreach ( $handlers as $handler ) {
+				$methods = array_keys( array_filter( (array) ( $handler['methods'] ?? array() ) ) );
+				if ( array( 'GET' ) === $methods || in_array( 'GET', $methods, true ) ) {
+					continue;
+				}
+				foreach ( (array) ( $handler['args'] ?? array() ) as $name => $arg ) {
+					$types = (array) ( $arg['type'] ?? array() );
+					$value = match ( true ) {
+						isset( $arg['enum'] ) || isset( $arg['format'] ) => null,
+						in_array( 'string', $types, true ) => $invalid,
+						in_array( 'array', $types, true ) && 'string' === ( $arg['items']['type'] ?? null ) => array( $invalid ),
+						in_array( 'object', $types, true ) && 'string' === ( $arg['additionalProperties']['type'] ?? null ) => array( 'key' => $invalid ),
+						default => null,
+					};
+					if ( null === $value ) {
+						continue;
+					}
+					// A part of the path is held by the pattern of the route.
+					if ( str_contains( $route, "(?P<$name>" ) ) {
+						continue;
+					}
+					// The checks of the argument, as core runs them (`WP_REST_Request::has_valid_params()`,
+					// `sanitize_params()`).
+					$request = new \WP_REST_Request( $methods[0], $route );
+					$request->set_attributes( $handler );
+					$refused = false;
+					foreach ( array( 'validate_callback', 'sanitize_callback' ) as $callback ) {
+						if ( isset( $arg[ $callback ] ) && is_callable( $arg[ $callback ] ) ) {
+							$result  = call_user_func( $arg[ $callback ], $value, $request, (string) $name );
+							$refused = $refused || false === $result || is_wp_error( $result );
+						}
+					}
+					$key       = "$route $methods[0] $name";
+					$checked[] = $key;
+					if ( ! $refused ) {
+						$missing[] = $key;
+					}
+				}
+			}
+		}
+
+		$this->assertGreaterThan( 15, count( $checked ) );
+		$this->assertContains( '/easyq/v1/users/me POST fields', $checked );
+		foreach ( array( '/easyq/v1/users/me POST fields', '/easyq/v1/questions POST tags' ) as $key ) {
+			$this->assertContains( $key, $checked );
+			$this->assertNotContains( $key, $missing );
+		}
+	}
 }

@@ -483,9 +483,10 @@ final class Questions_Controller extends Post_Item_Controller {
 				'validate_callback' => array( Post_Input::class, 'validate_text' ),
 			),
 			'tags'     => array(
-				'description' => __( 'Tags, as an array or as text entered by a user.', 'easyq' ),
-				'type'        => array( 'array', 'string' ),
-				'items'       => array( 'type' => 'string' ),
+				'description'       => __( 'Tags, as an array or as text entered by a user.', 'easyq' ),
+				'type'              => array( 'array', 'string' ),
+				'items'             => array( 'type' => 'string' ),
+				'validate_callback' => array( Post_Input::class, 'validate_text' ),
 			),
 			'category' => array(
 				'description' => __( 'Category ID.', 'easyq' ),

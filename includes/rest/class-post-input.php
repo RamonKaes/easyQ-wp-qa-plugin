@@ -73,8 +73,9 @@ final class Post_Input {
 
 	/**
 	 * Refuses bytes in a text that are no UTF-8: they cannot be stored, and dropping them
-	 * silently would store an empty post as a success. The schema is checked as well, by the
-	 * default sanitizer of core (`rest_parse_request_arg()`).
+	 * silently would store an empty post as a success. In a list or an object, such as tags
+	 * or profile fields, every text is checked. The schema is checked as well, by the default
+	 * sanitizer of core (`rest_parse_request_arg()`).
 	 *
 	 * @since 1.0.0
 	 *
@@ -85,6 +86,16 @@ final class Post_Input {
 		// As `wp_check_invalid_utf8()` checks without mbstring; `wp_is_valid_utf8()` came with WordPress 6.9.
 		if ( is_string( $value ) && 1 !== preg_match( '//u', $value ) ) {
 			return new WP_Error( 'rest_invalid_param', __( 'The text has characters that are not valid. Please type it again.', 'easyq' ) );
+		}
+		if ( is_array( $value ) ) {
+			foreach ( $value as $key => $item ) {
+				foreach ( array( $key, $item ) as $part ) {
+					$valid = self::validate_text( $part );
+					if ( true !== $valid ) {
+						return $valid;
+					}
+				}
+			}
 		}
 
 		return true;
