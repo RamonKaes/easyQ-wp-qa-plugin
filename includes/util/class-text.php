@@ -40,6 +40,19 @@ final class Text {
 	private const BLOCK_WORD_SEPARATOR = '[\n\r\t\ \!\"\\\'\(\)\+\,\.\/\:\;\<\=\>\?\[\\\\\]\^\`\{\|\}\~\$\&\-\_\#\%\@]';
 
 	/**
+	 * Longest block word in characters, wildcards included.
+	 *
+	 * PCRE refuses the expression of one word of about 20,000 characters ("regular expression
+	 * is too large"); no word a site needs to block comes near the bound, which keeps the
+	 * expression of each word far below `MAX_REGEX_PART`. The settings refuse a longer word.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @var int
+	 */
+	public const MAX_BLOCK_WORD_LENGTH = 100;
+
+	/**
 	 * Largest part of an expression of block words, in bytes, that PCRE compiles with room to spare.
 	 *
 	 * @since 1.0.0
@@ -324,6 +337,9 @@ final class Text {
 	/**
 	 * Builds a regular expression fragment that matches the block words.
 	 *
+	 * A word longer than `MAX_BLOCK_WORD_LENGTH`, stored before the settings refused it, is left
+	 * out: its expression may not compile, and every check would warn.
+	 *
 	 * @since 1.0.0
 	 *
 	 * @param string $words Block words, see block_words_explode().
@@ -333,6 +349,10 @@ final class Text {
 		$patterns = array();
 
 		foreach ( self::block_words_explode( $words ) as $word ) {
+			if ( self::length( $word ) > self::MAX_BLOCK_WORD_LENGTH ) {
+				continue;
+			}
+
 			$pattern = self::wildcard_pattern( self::lowercase( $word ) );
 
 			// Require word boundaries unless the word starts or ends with an ideograph.
@@ -403,8 +423,13 @@ final class Text {
 
 		$found = array();
 		foreach ( self::regex_parts( $regex ) as $part ) {
+			// Each part compiles: words are bounded (MAX_BLOCK_WORD_LENGTH) and parts too (regex_parts()).
+			// Matching can still stop at the backtrack or JIT limit of PCRE, which warns of nothing;
+			// that part then finds nothing, as preg_match_all() does in Question2Answer
+			// (`qa_block_words_match_all()`), and the other parts still censor. Failing closed instead
+			// would hide every post or refuse every name over a limit the site owner cannot see.
 			if ( false === preg_match_all( '/' . $part . '/', ' ' . $text . ' ', $matches, PREG_OFFSET_CAPTURE ) ) {
-				// Not covered: preg_match_all() only fails here beyond PCRE's limits, which regex_parts() keeps every part below.
+				// Not covered: no test reaches a limit of PCRE with words of this length.
 				continue;
 			}
 			foreach ( $matches[0] as $match ) {

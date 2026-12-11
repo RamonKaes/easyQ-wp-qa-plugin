@@ -20,6 +20,17 @@ defined( 'ABSPATH' ) || exit;
 final class IP {
 
 	/**
+	 * Longest rule of the block list that can match an address: a range of two IPv6 addresses
+	 * with an IPv4 part, 45 characters each, and the hyphen. A wildcard stands for at least one
+	 * digit, so no rule with wildcards is longer than the address it matches.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @var int
+	 */
+	public const MAX_RULE_LENGTH = 91;
+
+	/**
 	 * Returns the IP address of the current request.
 	 *
 	 * Only REMOTE_ADDR is trusted. Sites behind a proxy can use the filter to
@@ -175,7 +186,8 @@ final class IP {
 			return $ip === $rule;
 		}
 
-		if ( false === filter_var( $ip, FILTER_VALIDATE_IP ) || '' === $rule ) {
+		// A longer rule matches no address, and its expression may not compile (F-453).
+		if ( false === filter_var( $ip, FILTER_VALIDATE_IP ) || '' === $rule || strlen( $rule ) > self::MAX_RULE_LENGTH ) {
 			return false;
 		}
 

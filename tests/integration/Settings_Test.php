@@ -18,6 +18,8 @@ use EasyQ\Settings\Fields;
 use EasyQ\Settings\Options;
 use EasyQ\Users\Levels;
 use EasyQ\Users\Permits;
+use EasyQ\Util\IP;
+use EasyQ\Util\Text;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -113,6 +115,31 @@ final class Settings_Test extends Test_Case {
 		global $wp_settings_errors;
 		$this->assertNotSame( array(), get_settings_errors( Options::option_name( 'emails' ) ) );
 		$wp_settings_errors = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Resets what the test added.
+	}
+
+	public function test_a_list_with_an_entry_too_long_for_pcre_keeps_the_stored_list_and_says_so(): void {
+		$longest_range = 'ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255-ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255';
+		$this->assertSame( IP::MAX_RULE_LENGTH, strlen( $longest_range ) );
+		$lists = array(
+			array( 'posting', 'block_bad_words', str_repeat( 'ä', Text::MAX_BLOCK_WORD_LENGTH ), Text::MAX_BLOCK_WORD_LENGTH ),
+			array( 'users', 'block_bad_usernames', str_repeat( 'x*', Text::MAX_BLOCK_WORD_LENGTH / 2 ), Text::MAX_BLOCK_WORD_LENGTH ),
+			array( 'spam', 'block_ips_write', $longest_range, IP::MAX_RULE_LENGTH ),
+		);
+
+		global $wp_settings_errors;
+		foreach ( $lists as list( $section, $key, $longest, $bound ) ) {
+			Options::update( $section, array( $key => 'stored' ) );
+			$option = Options::option_name( $section );
+
+			// The longest entry is taken, one character more keeps the stored list.
+			$this->assertSame( "a, {$longest}", Fields::sanitize( $section, array( $key => "a, {$longest}" ) )[ $key ], $key );
+			$this->assertSame( array(), get_settings_errors( $option ), $key );
+			$this->assertSame( 'stored', Fields::sanitize( $section, array( $key => "a, {$longest}1" ) )[ $key ], $key );
+			$errors = get_settings_errors( $option );
+			$this->assertSame( array( 'easyq_' . $key ), array_column( $errors, 'code' ), $key );
+			$this->assertStringContainsString( 'at most ' . number_format_i18n( $bound ) . ' characters', $errors[0]['message'], $key );
+			$wp_settings_errors = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Resets what the test added.
+		}
 	}
 
 	public function test_every_field_belongs_to_a_setting_and_accepts_its_default(): void {

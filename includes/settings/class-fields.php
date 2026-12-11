@@ -12,7 +12,9 @@ use EasyQ\Privacy\IP_Retention;
 use EasyQ\Services;
 use EasyQ\Users\Levels;
 use EasyQ\Users\Permits;
+use EasyQ\Util\IP;
 use EasyQ\Util\Number;
+use EasyQ\Util\Text;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,7 +28,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * @since 1.0.0
  *
- * @phpstan-type Field array{type: string, label: string, description?: string, min?: int, max?: int, choices?: array<int|string, string>, parent?: string, owner?: bool, short?: string}
+ * @phpstan-type Field array{type: string, label: string, description?: string, min?: int, max?: int, choices?: array<int|string, string>, parent?: string, owner?: bool, short?: string, split?: callable(string): string[], max_item?: int}
  */
 final class Fields {
 
@@ -352,7 +354,14 @@ final class Fields {
 				return '' === $slug ? $current : $slug;
 
 			case 'lines':
-				return is_string( $value ) ? sanitize_textarea_field( $value ) : $current;
+				if ( ! is_string( $value ) ) {
+					return $current;
+				}
+				$lines = sanitize_textarea_field( $value );
+
+				// A list with an entry beyond its bound keeps the stored list, as core keeps a value
+				// sanitize_option() refuses; problem() says so.
+				return self::has_long_item( $field, $lines ) ? $current : $lines;
 
 			case 'html':
 				return is_string( $value ) ? wp_kses_post( $value ) : $current;
@@ -436,6 +445,13 @@ final class Fields {
 				return is_bool( $value ) || is_int( $value ) || is_string( $value ) ? null : sprintf( __( '%s needs to be on or off; the previous value is kept.', 'easyq' ), $label );
 
 			case 'lines':
+				if ( is_string( $value ) && self::has_long_item( $field, sanitize_textarea_field( $value ) ) ) {
+					/* translators: 1: label of a setting, 2: number of characters. */
+					return sprintf( __( '%1$s takes entries of at most %2$s characters each; the previous value is kept.', 'easyq' ), $label, number_format_i18n( is_int( $field['max_item'] ?? null ) ? $field['max_item'] : 0 ) );
+				}
+				/* translators: %s: label of a setting. */
+				return is_string( $value ) ? null : sprintf( __( '%s needs text; the previous value is kept.', 'easyq' ), $label );
+
 			case 'html':
 			case 'text':
 				/* translators: %s: label of a setting. */
@@ -444,6 +460,34 @@ final class Fields {
 			default:
 				return null;
 		}
+	}
+
+	/**
+	 * Checks whether a list has an entry longer than its field allows.
+	 *
+	 * Block words and IP rules become regular expressions, and PCRE refuses one entry of some
+	 * thousand characters ("regular expression is too large"): the check would then warn on
+	 * every request and match nothing.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param array<string, mixed> $field Field, with `split` and `max_item` if its entries are bounded.
+	 * @param string               $lines Sanitized list.
+	 * @return bool
+	 */
+	private static function has_long_item( array $field, string $lines ): bool {
+		if ( ! is_callable( $field['split'] ?? null ) || ! is_int( $field['max_item'] ?? null ) ) {
+			return false;
+		}
+
+		$items = ( $field['split'] )( $lines );
+		foreach ( is_array( $items ) ? $items : array() as $item ) {
+			if ( is_string( $item ) && mb_strlen( $item ) > $field['max_item'] ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -783,6 +827,8 @@ final class Fields {
 				'type'        => 'lines',
 				'label'       => __( 'Blocked usernames', 'easyq' ),
 				'description' => __( 'New users cannot register usernames with these words. Separate words with spaces or commas. Use * as a wildcard, e.g. admin*.', 'easyq' ),
+				'split'       => array( Text::class, 'block_words_explode' ),
+				'max_item'    => Text::MAX_BLOCK_WORD_LENGTH,
 			),
 			'allow_user_walls'       => self::bool( __( 'Allow posts on user walls', 'easyq' ) ),
 			'page_size_wall'         => self::int( __( 'Wall posts per page', 'easyq' ), 1, 100 ),
@@ -866,6 +912,8 @@ final class Fields {
 				'type'        => 'lines',
 				'label'       => __( 'Censored words', 'easyq' ),
 				'description' => __( 'Separate words with spaces or commas. Use * as a wildcard, e.g. bad*.', 'easyq' ),
+				'split'       => array( Text::class, 'block_words_explode' ),
+				'max_item'    => Text::MAX_BLOCK_WORD_LENGTH,
 			),
 			'do_ask_check_qs'           => self::bool( __( 'Show similar questions while asking', 'easyq' ) ),
 			'match_ask_check_qs'        => self::choice( __( 'Similar questions matching', 'easyq' ), self::match_choices() ) + array( 'short' => __( 'how closely they must match', 'easyq' ) ),
@@ -1061,6 +1109,8 @@ final class Fields {
 				'type'        => 'lines',
 				'label'       => __( 'Blocked IP addresses', 'easyq' ),
 				'description' => __( 'These addresses can read but not post or vote. Separate them with commas; use * as a wildcard or a hyphen for a range.', 'easyq' ),
+				'split'       => array( IP::class, 'explode_rules' ),
+				'max_item'    => IP::MAX_RULE_LENGTH,
 			),
 			'ip_anonymize'          => self::bool( __( 'Store IP addresses shortened', 'easyq' ), __( 'Removes the last part of each stored address. Limits per IP address then count for the whole network of the address (/24 or /64).', 'easyq' ) ),
 			'ip_retention_days'     => self::int( __( 'Delete IP addresses after this many days', 'easyq' ), 1, IP_Retention::MAX_DAYS, __( 'Addresses of posts and visitors are removed once a day; rate limits keep them only for the current hour.', 'easyq' ) ),

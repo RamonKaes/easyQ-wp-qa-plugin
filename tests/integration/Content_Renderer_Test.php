@@ -9,6 +9,8 @@ namespace EasyQ\Tests\Integration;
 
 use EasyQ\Posts\Content_Renderer;
 use EasyQ\Settings\Options;
+use EasyQ\Util\IP;
+use EasyQ\Util\Text;
 
 /**
  * @covers \EasyQ\Posts\Content_Renderer
@@ -54,6 +56,21 @@ final class Content_Renderer_Test extends Test_Case {
 
 		$this->assertSame( '<p class="x">**** it</p>', $renderer->html( '<p class="x">Darn it</p>', 'html' ) );
 		$this->assertSame( 'A **** title', $renderer->text( 'A darn title' ) );
+	}
+
+	public function test_a_block_word_or_an_ip_rule_too_long_for_pcre_warns_of_nothing_and_the_others_still_block(): void {
+		// Stored before the settings refused them (F-453): PCRE does not compile either one.
+		$posting = array( 'block_bad_words' => str_repeat( 'ä*', 10000 ) . ' darn ' . str_repeat( '😀*', Text::MAX_BLOCK_WORD_LENGTH / 2 ) ) + Options::get_section( 'posting' );
+		$spam    = array( 'block_ips_write' => str_repeat( '1*', 2500 ) . ', 192.0.2.7' ) + Options::get_section( 'spam' );
+		add_filter( 'pre_option_' . Options::option_name( 'posting' ), static fn (): array => $posting );
+		add_filter( 'pre_option_' . Options::option_name( 'spam' ), static fn (): array => $spam );
+
+		// A warning fails the test; the other word, and the longest word the settings take, still censor.
+		$renderer = new Content_Renderer();
+		$this->assertSame( 'A **** title ' . str_repeat( '*', 50 ), $renderer->text( 'A darn title ' . str_repeat( '😀', 50 ) ) );
+		$rules = Options::get_string( 'spam', 'block_ips_write' );
+		$this->assertTrue( IP::is_blocked( '192.0.2.7', $rules ) );
+		$this->assertFalse( IP::is_blocked( '111.111.111.111', $rules ) );
 	}
 
 	public function test_censors_block_words_where_lower_case_changes_the_byte_length(): void {
