@@ -13,7 +13,6 @@ use EasyQ\Database\Installer;
 use EasyQ\Database\Schema;
 use EasyQ\Frontend\Router;
 use EasyQ\Mail\Templates;
-use EasyQ\Newsletter\Newsletter;
 use EasyQ\Privacy\IP_Retention;
 use EasyQ\Settings\Options;
 use EasyQ\Stats\Counts;
@@ -254,8 +253,8 @@ final class Uninstaller {
 	 */
 	private static function remove_site( int $site_id ): bool {
 		switch_to_blog( $site_id );
-		// What deactivation removes, which skips the sites of a large network: rewrite rules,
-		// a sending of the newsletter and the scheduled events.
+		// What deactivation removes, which skips the sites of a large network: rewrite rules
+		// and the scheduled events.
 		Installer::deactivate_site();
 		$removed = true;
 		if ( self::site_opted_in() ) {
@@ -277,8 +276,10 @@ final class Uninstaller {
 	 * @since 1.0.0
 	 */
 	private static function clear_scheduled_events(): void {
-		wp_clear_scheduled_hook( Newsletter::CRON_HOOK );
 		wp_clear_scheduled_hook( IP_Retention::CRON_HOOK );
+		foreach ( Installer::REMOVED_CRON_HOOKS as $hook ) {
+			wp_clear_scheduled_hook( $hook );
+		}
 	}
 
 	/**
@@ -306,7 +307,6 @@ final class Uninstaller {
 		delete_option( Counts::OPTION );
 		delete_option( Counts::CHANGED_OPTION );
 		delete_option( Router::RULES_OPTION );
-		Newsletter::cancel();
 		self::delete_options();
 		self::delete_transients();
 		self::delete_site_user_meta();
@@ -317,7 +317,7 @@ final class Uninstaller {
 
 	/**
 	 * Removes every other option of the current site whose name starts with the prefix of the
-	 * plugin, such as the locks a stopped run of the tools or of the newsletter leaves behind.
+	 * plugin, such as the lock a stopped run of the tools leaves behind.
 	 *
 	 * @since 1.0.0
 	 */

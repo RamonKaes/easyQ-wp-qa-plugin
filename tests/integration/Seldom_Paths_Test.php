@@ -42,7 +42,7 @@ final class Seldom_Paths_Test extends REST_Test_Case {
 	 * Removes what a test left in the request.
 	 */
 	public function tear_down(): void {
-		unset( $_POST['easyq_register'], $_POST['easyq_newsletter'] );
+		unset( $_POST['easyq_register'], $_POST['easyq_terms'] );
 		while ( is_locale_switched() ) {
 			restore_previous_locale();
 		}
@@ -349,8 +349,9 @@ final class Seldom_Paths_Test extends REST_Test_Case {
 	}
 
 	public function test_the_site_form_of_a_sign_up_carries_nothing_without_the_nonce_of_the_user_form(): void {
-		$_POST['easyq_newsletter'] = '1';
-		$_POST['easyq_register']   = 'not-the-nonce';
+		Options::update( 'users', array( 'show_register_terms' => true ) );
+		$_POST['easyq_terms']    = '1';
+		$_POST['easyq_register'] = 'not-the-nonce';
 
 		ob_start();
 		do_action( 'signup_hidden_fields', 'validate-site' );
@@ -362,42 +363,7 @@ final class Seldom_Paths_Test extends REST_Test_Case {
 		$with = (string) ob_get_clean();
 
 		$this->assertStringNotContainsString( 'easyq_', $without );
-		$this->assertStringContainsString( 'name="easyq_newsletter" value="1"', $with );
+		$this->assertStringContainsString( 'name="easyq_terms" value="1"', $with );
 		$this->assertStringContainsString( 'name="easyq_register"', $with );
-	}
-
-	public function test_the_request_keeps_its_language_after_the_notice_for_a_user_of_another_language(): void {
-		Options::update( 'newsletter', array( 'mailing_enabled' => true ) );
-		$_POST['easyq_register']   = wp_create_nonce( 'easyq_register' );
-		$_POST['easyq_newsletter'] = '1';
-		// The new user reads another language than the request, as a plugin that asks for it on registration stores it.
-		$languages = static fn ( array $installed ): array => array_merge( $installed, array( 'de_DE' ) );
-		$locale    = static function ( int $user_id ): void {
-			update_user_meta( $user_id, 'locale', 'de_DE' );
-		};
-		add_filter( 'get_available_languages', $languages );
-		add_action( 'user_register', $locale, 1 );
-		add_filter( 'pre_wp_mail', '__return_false' );
-		$before   = determine_locale();
-		$switches = array();
-		$count    = static function ( string $to ) use ( &$switches ): void {
-			$switches[] = $to;
-		};
-		add_action( 'switch_locale', $count );
-
-		$user_id = register_new_user( 'heidi', 'heidi@example.org' );
-
-		remove_action( 'switch_locale', $count );
-		remove_filter( 'pre_wp_mail', '__return_false' );
-		remove_action( 'user_register', $locale, 1 );
-		$switched = is_locale_switched();
-		$after    = determine_locale();
-		remove_filter( 'get_available_languages', $languages );
-
-		$this->assertIsInt( $user_id );
-		$this->assertCount( 1, Services::notices()->for_actor( new Actor( $user_id ) ), 'The notice waits for the user.' );
-		$this->assertContains( 'de_DE', $switches, 'The notice is written in the language of the user.' );
-		$this->assertFalse( $switched, 'The language of the user is left again.' );
-		$this->assertSame( $before, $after );
 	}
 }

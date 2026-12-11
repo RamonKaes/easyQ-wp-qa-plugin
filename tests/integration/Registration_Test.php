@@ -7,7 +7,6 @@
 
 namespace EasyQ\Tests\Integration;
 
-use EasyQ\Newsletter\Newsletter;
 use EasyQ\Services;
 use EasyQ\Settings\Fields;
 use EasyQ\Settings\Options;
@@ -35,7 +34,7 @@ final class Registration_Test extends Test_Case {
 	}
 
 	public function tear_down(): void {
-		unset( $_POST['easyq_fields'], $_POST['easyq_register'], $_POST['easyq_terms'], $_POST['easyq_newsletter'], $_POST['stage'] );
+		unset( $_POST['easyq_fields'], $_POST['easyq_register'], $_POST['easyq_terms'], $_POST['stage'] );
 		remove_all_filters( 'login_message' );
 		parent::tear_down();
 	}
@@ -76,14 +75,6 @@ final class Registration_Test extends Test_Case {
 		$field = Services::user_fields()->create( 'company', 'Company', User_Field::FLAG_ON_REGISTER, null );
 		$this->assertIsInt( $field );
 		Options::update( 'users', array( 'show_register_terms' => true ) );
-		Options::update(
-			'newsletter',
-			array(
-				'mailing_enabled' => true,
-				'mailing_subject' => 'News',
-				'mailing_body'    => 'Some news.',
-			)
-		);
 
 		// The text above the form, as on the registration form of a single site.
 		Options::update(
@@ -104,7 +95,6 @@ final class Registration_Test extends Test_Case {
 		$form = (string) ob_get_clean();
 		$this->assertStringContainsString( 'name="easyq_fields[' . $field . ']"', $form );
 		$this->assertStringContainsString( 'name="easyq_terms"', $form );
-		$this->assertStringContainsString( 'name="easyq_newsletter"', $form );
 		$this->assertStringContainsString( 'Please accept the terms.', $form );
 
 		// Refused without the terms, accepted with them.
@@ -114,14 +104,13 @@ final class Registration_Test extends Test_Case {
 		);
 		$this->assertContains( 'easyq_terms', wpmu_validate_user_signup( 'signupuser', 'signup@example.org' )['errors']->get_error_codes() );
 		$_POST += array(
-			'easyq_terms'      => '1',
-			'easyq_newsletter' => '1',
-			'easyq_fields'     => array( $field => 'Lovelace Ltd' ),
+			'easyq_terms'  => '1',
+			'easyq_fields' => array( $field => 'Lovelace Ltd' ),
 		);
 		$this->assertNotContains( 'easyq_terms', wpmu_validate_user_signup( 'signupuser', 'signup@example.org' )['errors']->get_error_codes() );
 
-		// Kept in the sign-up, saved when the account is activated. The confirmation of the
-		// newsletter needs a sender PHPMailer accepts on localhost; a failed email asks nothing (F-82).
+		// Kept in the sign-up, saved when the account is activated. Core's activation email needs
+		// a sender PHPMailer accepts on localhost (F-82).
 		add_filter( 'wp_mail_from', static fn (): string => 'wordpress@example.org' );
 		wpmu_signup_user( 'signupuser', 'signup@example.org', apply_filters( 'add_signup_meta', array() ) );
 		$_POST = array();
@@ -132,7 +121,6 @@ final class Registration_Test extends Test_Case {
 
 		$this->assertSame( 'Lovelace Ltd', Services::user_fields()->value( $user_id, Services::user_fields()->find( $field ) ) );
 		$this->assertIsArray( Site_Meta::get( $user_id, Registration::TERMS_META ) );
-		$this->assertNotSame( Newsletter::state( $user_id ), Newsletter::state( (int) $this->user()->user_id ), 'The newsletter was asked for.' );
 
 		// Core keeps the meta of the sign-up for good: the input leaves it once it is saved (F-417).
 		$this->assertArrayNotHasKey( 'easyq_registration', $this->signup_meta( 'signupuser' ) );
@@ -166,7 +154,7 @@ final class Registration_Test extends Test_Case {
 	/**
 	 * A sign-up with a site of its own goes through the user form and the site form of
 	 * `wp-signup.php` and is activated as a site: the terms are asked and checked at both
-	 * stages, and the consent, the fields and the newsletter wish arrive (F-254).
+	 * stages, and the consent and the fields arrive (F-254).
 	 *
 	 * @group ms-required
 	 */
@@ -176,14 +164,6 @@ final class Registration_Test extends Test_Case {
 		$field = Services::user_fields()->create( 'company', 'Company', User_Field::FLAG_ON_REGISTER, null );
 		$this->assertIsInt( $field );
 		Options::update( 'users', array( 'show_register_terms' => true ) );
-		Options::update(
-			'newsletter',
-			array(
-				'mailing_enabled' => true,
-				'mailing_subject' => 'News',
-				'mailing_body'    => 'Some news.',
-			)
-		);
 		$hidden = static function ( string $context ): array {
 			ob_start();
 			do_action( 'signup_hidden_fields', $context );
@@ -195,12 +175,11 @@ final class Registration_Test extends Test_Case {
 
 		// Stage 1, the user form with `signup_for=blog`: validated as for an account alone.
 		$_POST = array(
-			'stage'            => 'validate-user-signup',
-			'signup_for'       => 'blog',
-			'easyq_register'   => wp_create_nonce( 'easyq_register' ),
-			'easyq_terms'      => '1',
-			'easyq_newsletter' => '1',
-			'easyq_fields'     => array( $field => 'Lovelace Ltd' ),
+			'stage'          => 'validate-user-signup',
+			'signup_for'     => 'blog',
+			'easyq_register' => wp_create_nonce( 'easyq_register' ),
+			'easyq_terms'    => '1',
+			'easyq_fields'   => array( $field => 'Lovelace Ltd' ),
 		);
 		$this->assertSame( array(), wpmu_validate_user_signup( 'siteuser', 'site@example.org' )['errors']->get_error_codes() );
 
@@ -209,7 +188,6 @@ final class Registration_Test extends Test_Case {
 		$this->assertSame( array(), preg_grep( '/^easyq_/', array_keys( $hidden( 'create-another-site' ) ) ) );
 		$this->assertSame( array( $field => 'Lovelace Ltd' ), $carried['easyq_fields'] ?? null );
 		$this->assertSame( '1', $carried['easyq_terms'] ?? null );
-		$this->assertSame( '1', $carried['easyq_newsletter'] ?? null );
 		$this->assertNotFalse( wp_verify_nonce( (string) ( $carried['easyq_register'] ?? '' ), 'easyq_register' ) );
 
 		// Stage 2 without the terms, as a request sent by hand with the nonce: refused.
@@ -261,7 +239,6 @@ final class Registration_Test extends Test_Case {
 
 		$this->assertSame( 'Lovelace Ltd', Services::user_fields()->value( $user_id, Services::user_fields()->find( $field ) ) );
 		$this->assertIsArray( Registration::accepted_terms( $user_id ) );
-		$this->assertNotSame( Newsletter::state( $user_id ), Newsletter::state( (int) $this->user()->user_id ), 'The newsletter was asked for.' );
 		$this->assertArrayNotHasKey( 'easyq_registration', $this->signup_meta( 'siteuser' ) );
 	}
 
@@ -269,13 +246,11 @@ final class Registration_Test extends Test_Case {
 		$field = Services::user_fields()->create( 'company', 'Company', User_Field::FLAG_ON_REGISTER, null );
 		$this->assertIsInt( $field );
 		Options::update( 'users', array( 'show_register_terms' => true ) );
-		Options::update( 'newsletter', array( 'mailing_enabled' => true ) );
 		// As wp-login.php shows the form again after `registration_errors`.
 		$_POST = wp_slash(
 			array(
-				'easyq_fields'     => array( $field => 'Ada & Co <ltd>' ),
-				'easyq_newsletter' => '1',
-				'easyq_terms'      => '1',
+				'easyq_fields' => array( $field => 'Ada & Co <ltd>' ),
+				'easyq_terms'  => '1',
 			)
 		);
 
@@ -283,7 +258,6 @@ final class Registration_Test extends Test_Case {
 		$_POST = array();
 
 		$this->assertStringContainsString( 'value="Ada &amp; Co &lt;ltd&gt;"', $html );
-		$this->assertMatchesRegularExpression( '/id="easyq-register-newsletter" value="1" checked=\'checked\'/', $html );
 		$this->assertMatchesRegularExpression( '/id="easyq-register-terms" value="1" required="required" checked=\'checked\'/', $html );
 		$this->assertStringNotContainsString( "checked='checked'", $this->render() );
 	}
@@ -310,14 +284,6 @@ final class Registration_Test extends Test_Case {
 		$this->assertStringContainsString( '>I accept the <a href="https://example.org/terms">house rules</a>. ' . wp_required_field_indicator() . '</label>', $this->render() );
 	}
 
-	public function test_offers_the_newsletter_unticked_only_when_there_is_one(): void {
-		$this->assertStringNotContainsString( 'easyq_newsletter', $this->render() );
-
-		Options::update( 'newsletter', array( 'mailing_enabled' => true ) );
-		$html = $this->render();
-		$this->assertStringContainsString( '<input type="checkbox" name="easyq_newsletter" id="easyq-register-newsletter" value="1" />', $html );
-		$this->assertStringNotContainsString( 'checked', $html );
-	}
 
 	public function test_requires_the_terms_and_stores_the_consent(): void {
 		Options::update( 'users', array( 'show_register_terms' => true ) );
@@ -350,41 +316,6 @@ final class Registration_Test extends Test_Case {
 		$this->assertNull( Registration::accepted_terms( $user_id ) );
 	}
 
-	public function test_asks_to_confirm_the_newsletter_when_ticked(): void {
-		reset_phpmailer_instance();
-		// The test site runs on localhost, and PHPMailer refuses core's default sender wordpress@localhost.
-		add_filter( 'wp_mail_from', static fn ( string $from ): string => str_ends_with( $from, '@localhost' ) ? 'wordpress@example.com' : $from );
-		$_POST['easyq_register']   = wp_create_nonce( 'easyq_register' );
-		$_POST['easyq_newsletter'] = '1';
-
-		$off = register_new_user( 'dave', 'dave@example.org' );
-		$this->assertIsInt( $off );
-		$this->assertSame( '', Newsletter::state( $off ), 'There is no newsletter.' );
-
-		Options::update( 'newsletter', array( 'mailing_enabled' => true ) );
-		$on = register_new_user( 'erin', 'erin@example.org' );
-		$this->assertIsInt( $on );
-		$this->assertSame( 'pending', Newsletter::state( $on ), 'Double opt-in: the subscription waits for the confirmation.' );
-		$subjects = array_column( tests_retrieve_phpmailer_instance()->mock_sent, 'subject' );
-		$this->assertContains( '[' . wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) . '] Confirm the newsletter', $subjects );
-
-		// A confirmation that could not be sent is not dropped without a word (F-294): it waits as
-		// a notice of the user for the next visit, as nothing else of the registration shows it.
-		$this->assertSame( array(), Services::notices()->for_actor( new \EasyQ\Actor( $on ) ) );
-		add_filter( 'pre_wp_mail', '__return_false' );
-		$failed = register_new_user( 'gina', 'gina@example.org' );
-		remove_filter( 'pre_wp_mail', '__return_false' );
-		$this->assertIsInt( $failed );
-		$this->assertSame( '', Newsletter::state( $failed ) );
-		$notices = Services::notices()->for_actor( new \EasyQ\Actor( $failed ) );
-		$this->assertCount( 1, $notices );
-		$this->assertStringContainsString( 'The email to confirm the newsletter could not be sent.', $notices[0]['content'] ?? '' );
-
-		unset( $_POST['easyq_newsletter'] );
-		$unticked = register_new_user( 'frank', 'frank@example.org' );
-		$this->assertIsInt( $unticked );
-		$this->assertSame( '', Newsletter::state( $unticked ) );
-	}
 
 	public function test_has_the_registration_settings_of_question2answer(): void {
 		$fields = Fields::section( 'users' );

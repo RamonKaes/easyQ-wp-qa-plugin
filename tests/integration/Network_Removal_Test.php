@@ -105,7 +105,6 @@ final class Network_Removal_Test extends Test_Case {
 		// The main site keeps its data, but not what deactivation removes: easyQ is off from now on.
 		switch_to_blog( get_main_site_id() );
 		wp_schedule_event( time(), 'daily', \EasyQ\Privacy\IP_Retention::CRON_HOOK );
-		update_option( \EasyQ\Newsletter\Newsletter::RUN_OPTION, array( 'after' => 0 ) );
 		update_option( \EasyQ\Frontend\Router::RULES_OPTION, 'hash' );
 		restore_current_blog();
 
@@ -120,7 +119,6 @@ final class Network_Removal_Test extends Test_Case {
 		$this->assertSame( array_slice( $sites, Uninstaller::SITES_PER_STEP ), Uninstaller::remaining_sites( (int) Uninstaller::removal()['after'] ) );
 		switch_to_blog( get_main_site_id() );
 		$this->assertFalse( wp_next_scheduled( \EasyQ\Privacy\IP_Retention::CRON_HOOK ) );
-		$this->assertFalse( get_option( \EasyQ\Newsletter\Newsletter::RUN_OPTION ) );
 		$this->assertFalse( get_option( \EasyQ\Frontend\Router::RULES_OPTION ) );
 		restore_current_blog();
 

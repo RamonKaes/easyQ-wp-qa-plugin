@@ -411,7 +411,7 @@ final class Tools {
 		}
 
 		// The next batch of the run, or the lock of a run without a batch for five minutes: taken
-		// only if no other request took it first, in one statement, as `Newsletter::lock()`, so
+		// only if no other request took it first, in one statement that compares and sets, so
 		// that two starters that both saw it stale do not both run.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- An atomic compare and set of the lock.
 		$taken = $wpdb->query( (string) $wpdb->prepare( 'UPDATE %i SET option_value = %s WHERE option_name = %s AND option_value = %s', $wpdb->options, $value, self::RUN_OPTION, $held ) );

@@ -119,11 +119,10 @@ final class Policy_Text_Test extends Test_Case {
 
 	public function test_names_every_group_the_tools_of_core_export_and_erase(): void {
 		Options::update( 'users', array( 'allow_private_messages' => true ) );
-		Options::update( 'newsletter', array( 'mailing_enabled' => true ) );
 		$content = Policy_Text::content();
 
 		// The groups easyQ registers with core's exporters and erasers.
-		foreach ( array( 'favorites', 'updates', 'notices', 'private messages', 'posts on walls', 'your newsletter subscription' ) as $group ) {
+		foreach ( array( 'favorites', 'updates', 'notices', 'private messages', 'posts on walls' ) as $group ) {
 			$this->assertStringContainsString( $group, $content, $group );
 		}
 		$this->assertStringContainsString( 'We delete your votes, flags, profile fields and uploaded profile picture, your favorites, updates and notices, the private messages you wrote or received', $content );
@@ -139,7 +138,6 @@ final class Policy_Text_Test extends Test_Case {
 			array( 'users', 'avatar_allow_upload', false, 'media library' ),
 			array( 'users', 'allow_user_walls', true, 'wall of a profile' ),
 			array( 'emails', 'feedback_enabled', true, 'feedback form' ),
-			array( 'newsletter', 'mailing_enabled', false, 'newsletter' ),
 		);
 
 		foreach ( $features as [ $section, $key, $default, $phrase ] ) {

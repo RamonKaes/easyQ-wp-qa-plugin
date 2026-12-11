@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Adds the registration settings of Question2Answer (`pages/register.php`) to the WordPress
  * registration form: a text above the form, the profile fields marked for registration,
- * the terms to accept and the newsletter. Blocked usernames are checked by Blocked_Names.
+ * and the terms to accept. Blocked usernames are checked by Blocked_Names.
  *
  * @since 1.0.0
  */
@@ -101,7 +101,7 @@ final class Registration {
 	}
 
 	/**
-	 * Outputs the profile fields, the terms and the newsletter, in the registration form and
+	 * Outputs the profile fields and the terms, in the registration form and
 	 * in the sign-up form of a network.
 	 *
 	 * @since 1.0.0
@@ -109,10 +109,9 @@ final class Registration {
 	 * @param mixed $errors Errors of the sign-up form of a network; none for the registration form.
 	 */
 	public function render( mixed $errors = null ): void {
-		$fields     = $this->fields();
-		$terms      = self::asks_for_terms();
-		$newsletter = Options::get_bool( 'newsletter', 'mailing_enabled' );
-		if ( array() === $fields && ! $terms && ! $newsletter ) {
+		$fields = $this->fields();
+		$terms  = self::asks_for_terms();
+		if ( array() === $fields && ! $terms ) {
 			return;
 		}
 
@@ -121,9 +120,8 @@ final class Registration {
 		// After core refused the registration, the form shows what was entered, as core keeps the
 		// username and the email address.
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Only fills the form again; `save()` verifies the nonce.
-		$posted     = isset( $_POST['easyq_fields'] ) && is_array( $_POST['easyq_fields'] ) ? wp_unslash( $_POST['easyq_fields'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each value is escaped where it is printed.
-		$newsletter = $newsletter && isset( $_POST['easyq_newsletter'] ) ? 'checked' : ( $newsletter ? 'unchecked' : '' );
-		$terms      = $terms && isset( $_POST['easyq_terms'] ) ? 'checked' : ( $terms ? 'unchecked' : '' );
+		$posted = isset( $_POST['easyq_fields'] ) && is_array( $_POST['easyq_fields'] ) ? wp_unslash( $_POST['easyq_fields'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each value is escaped where it is printed.
+		$terms  = $terms && isset( $_POST['easyq_terms'] ) ? 'checked' : ( $terms ? 'unchecked' : '' );
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		foreach ( $fields as $field ) {
@@ -137,15 +135,6 @@ final class Registration {
 				<?php else : ?>
 					<input type="<?php echo $field->is_link() ? 'url' : 'text'; ?>" name="easyq_fields[<?php echo esc_attr( (string) $field->id ); ?>]" id="<?php echo esc_attr( $id ); ?>" class="input" size="25" maxlength="<?php echo esc_attr( (string) User_Fields::MAX_VALUE_LENGTH ); ?>" value="<?php echo esc_attr( $value ); ?>" />
 				<?php endif; ?>
-			</p>
-			<?php
-		}
-
-		if ( '' !== $newsletter ) {
-			?>
-			<p>
-				<input type="checkbox" name="easyq_newsletter" id="easyq-register-newsletter" value="1"<?php checked( 'checked', $newsletter ); ?> />
-				<label for="easyq-register-newsletter"><?php esc_html_e( 'Send me the newsletter. I will confirm it with a link sent by email.', 'easyq' ); ?></label>
 			</p>
 			<?php
 		}
@@ -179,8 +168,7 @@ final class Registration {
 		}
 
 		// A form that came back too late says so, rather than that the ticked terms were not
-		// accepted; it shows again with what was entered, so neither the fields nor the wish for
-		// the newsletter get lost without a word.
+		// accepted; it shows again with what was entered, so the fields do not get lost without a word.
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only tells whether the form sent its nonce; has_valid_nonce() verifies it.
 		if ( isset( $_POST[ self::NONCE ] ) && ! $this->has_valid_nonce() ) {
 			$errors->add( 'easyq_expired', __( '<strong>Error:</strong> The form has expired. Please try again.', 'easyq' ) );
@@ -286,12 +274,8 @@ final class Registration {
 		foreach ( $input['fields'] as $field_id => $value ) {
 			printf( '<input type="hidden" name="%s" value="%s" />', esc_attr( 'easyq_fields[' . $field_id . ']' ), esc_attr( $value ) );
 		}
-		$boxes = array(
-			'easyq_terms'      => $input['terms'],
-			'easyq_newsletter' => $input['newsletter'],
-		);
-		foreach ( array_keys( array_filter( $boxes ) ) as $name ) {
-			printf( '<input type="hidden" name="%s" value="1" />', esc_attr( $name ) );
+		if ( $input['terms'] ) {
+			echo '<input type="hidden" name="easyq_terms" value="1" />';
 		}
 	}
 
@@ -411,7 +395,7 @@ final class Registration {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @return array{fields: array<int, string>, terms: bool, terms_text: string, time: int, newsletter: bool}|null
+	 * @return array{fields: array<int, string>, terms: bool, terms_text: string, time: int}|null
 	 */
 	private function input(): ?array {
 		if ( ! $this->has_valid_nonce() ) {
@@ -433,13 +417,12 @@ final class Registration {
 			'terms'      => self::asks_for_terms() && $this->ticked( 'easyq_terms' ),
 			'terms_text' => wp_strip_all_tags( self::terms_label() ),
 			'time'       => time(),
-			'newsletter' => $this->ticked( 'easyq_newsletter' ),
 		);
 	}
 
 	/**
-	 * Saves the input of a registration for a user: profile fields, the consent to the terms
-	 * with its time and text, and the request for the newsletter.
+	 * Saves the input of a registration for a user: profile fields and the consent to the terms
+	 * with its time and text.
 	 *
 	 * @since 1.0.0
 	 *
@@ -466,22 +449,6 @@ final class Registration {
 					'text' => is_string( $input['terms_text'] ?? null ) ? $input['terms_text'] : '',
 				)
 			);
-		}
-
-		$user = get_userdata( $user_id );
-		if ( false !== $user && true === ( $input['newsletter'] ?? false ) ) {
-			// Double opt-in: the subscription starts once the user confirms the email. Without a newsletter, subscribe() refuses.
-			$subscribed = Services::newsletter()->subscribe( $user );
-			// The registration is done and its page tells nothing more (core's `checkemail` screen, or
-			// the activation of a network): a confirmation that could not be sent waits as a notice for
-			// the next visit, with the words of core for a failed email (`retrieve_password()`).
-			if ( $subscribed instanceof \WP_Error && 'easyq_email_error' === $subscribed->get_error_code() ) {
-				$switched = switch_to_user_locale( $user_id );
-				Services::notices()->add( $user_id, __( 'The email to confirm the newsletter could not be sent. Please ask for the newsletter again in your profile later.', 'easyq' ), '', 'newsletter' );
-				if ( $switched ) {
-					restore_previous_locale();
-				}
-			}
 		}
 	}
 

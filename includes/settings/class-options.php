@@ -26,15 +26,6 @@ defined( 'ABSPATH' ) || exit;
 final class Options {
 
 	/**
-	 * Sections that are not loaded on every request: read on a few screens only.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @var string[]
-	 */
-	public const NOT_AUTOLOADED = array( 'newsletter' );
-
-	/**
 	 * Prefix of the option names; the section name is appended.
 	 *
 	 * @since 1.0.0
@@ -184,14 +175,6 @@ final class Options {
 				'permit_view_new_users_page_points'     => 0,
 				'permit_view_special_users_page_points' => 0,
 				'permit_post_wall_points'               => 0,
-			),
-			'newsletter'  => array(
-				'mailing_enabled'    => false,
-				'mailing_from_name'  => '',
-				'mailing_from_email' => '',
-				'mailing_subject'    => '',
-				'mailing_body'       => '',
-				'mailing_per_minute' => 500,
 			),
 			'emails'      => array(
 				'from_email'            => '',
@@ -520,12 +503,9 @@ final class Options {
 	 */
 	public static function install(): void {
 		foreach ( self::defaults() as $section => $values ) {
-			// Core decides as for its own options ('auto': large values are not loaded on every
-			// request); the newsletter, with its text, is read on a few screens only.
-			add_option( self::option_name( $section ), $values, '', in_array( $section, self::NOT_AUTOLOADED, true ) ? false : null );
+			// Core decides as for its own options ('auto': large values are not loaded on every request).
+			add_option( self::option_name( $section ), $values );
 		}
-		// Sites that added the sections before keep no section loaded that needs not be.
-		wp_set_options_autoload( array_map( array( self::class, 'option_name' ), self::NOT_AUTOLOADED ), false );
 	}
 
 	/**

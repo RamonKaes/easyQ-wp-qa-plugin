@@ -160,7 +160,7 @@ final class REST_Roles_Test extends REST_Test_Case {
 		$category = Services::categories()->create( null, 'Target' );
 		$this->assertIsInt( $category );
 		// The links of emails carry a token of their own; dismissing a notice stores nothing.
-		$own_proof = array( 'POST /unsubscribe', 'POST /newsletter/confirm', 'DELETE /notices/{}' );
+		$own_proof = array( 'POST /unsubscribe', 'DELETE /notices/{}' );
 		$open      = array();
 		$refused   = array();
 		$checked   = 0;
@@ -957,8 +957,6 @@ final class REST_Roles_Test extends REST_Test_Case {
 		'POST /categories/{}/reassign'  => 'Moves the posts of a category, many items the server finds; core moves posts of a user only as a part of deleting the user (`reassign` of `DELETE /wp/v2/users/{id}`).',
 		'POST /email-templates/{}/test' => 'Sends an email and changes nothing.',
 		'POST /ips/{}/hide-all'         => 'Hides many posts the server finds; core changes several items in one request only through `/batch/v1`, at most 25 that the client lists.',
-		'POST /newsletter/test'         => 'Sends an email and changes nothing.',
-		'POST /newsletter/confirm'      => 'Proves the key of an emailed link instead of a login, as `wp-login.php?action=confirmaction` does for core\'s requests.',
 		'POST /tools/{}'                => 'Runs one batch of a maintenance tool and changes many items.',
 	);
 

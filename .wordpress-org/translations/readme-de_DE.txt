@@ -35,11 +35,11 @@ easyQ bringt den bewährten Funktionsumfang der Open-Source-Plattform [Question2
 * Punkte für Fragen, Antworten, Stimmen und beste Antworten, mit Rängen und Benutzertiteln
 * Benutzerstufen, die auf WordPress-Rollen und -Berechtigungen abgebildet werden
 * Meldungen, eine Freigabe-Warteschlange, Freigabe und Sperren von Benutzern, Limits, gesperrte Wörter
-* Ein Text, zu akzeptierende Nutzungsbedingungen und eine Newsletter-Anmeldung im Registrierungsformular; gesperrte Benutzernamen
+* Ein Text und zu akzeptierende Nutzungsbedingungen im Registrierungsformular; gesperrte Benutzernamen
 * Beiträge ohne Benutzerkonto, wenn du es erlaubst
 * Benutzerprofile mit eigenen Feldern, hochgeladenen Avataren und Aktivitätslisten
 * Private Nachrichten, eine Pinnwand in jedem Profil, Favoriten für Fragen, Benutzer, Schlagwörter und Kategorien sowie eine Seite mit Neuigkeiten
-* E-Mail-Benachrichtigungen mit bearbeitbaren Vorlagen, ein Newsletter mit Bestätigung per E-Mail und ein Feedback-Formular
+* E-Mail-Benachrichtigungen mit bearbeitbaren Vorlagen und ein Feedback-Formular
 
 = Für WordPress gemacht =
 
@@ -58,7 +58,7 @@ easyQ wird mit Hilfe von Claude entwickelt, einem KI-Assistenten von Anthropic. 
 
 = Datenschutz =
 
-easyQ selbst stellt keine Anfragen an externe Dienste und verfolgt keine Besucher. Profilbilder können von Gravatar kommen, wie bei Kommentaren in Core (siehe Externe Dienste). easyQ schlägt unter Einstellungen → Datenschutz einen Text für deine Datenschutzerklärung vor, der deinen Einstellungen folgt. IP-Adressen werden nur zur Abwehr von Missbrauch gespeichert, auf Wunsch gekürzt, und standardmäßig nach 30 Tagen entfernt. Beiträge ohne Benutzerkonto speichern ein Cookie, damit der Autor den Beitrag später bearbeiten kann; die Formulare verweisen auf deine Datenschutzerklärung. Ein Formular, das Besucher absenden können, etwa das Feedback-Formular, setzt ein Sitzungs-Cookie, das es an den Browser bindet, damit andere Websites es nicht im Namen des Besuchers absenden können; nimm Seiten mit einem solchen Formular aus einem gemeinsamen Seiten-Cache aus. Werkzeuge → Personenbezogene Daten exportieren und Personenbezogene Daten löschen umfassen alle Q&A-Daten von easyQ, auch die Newsletter-Abonnements; gelöschte Beiträge bleiben ohne ihren Autor erhalten oder werden gelöscht, falls niemand sonst geantwortet hat, ganz wie du wählst. Wenn neue Benutzer bei der Registrierung deine Nutzungsbedingungen akzeptieren, werden Zeitpunkt und Text als Nachweis gespeichert.
+easyQ selbst stellt keine Anfragen an externe Dienste und verfolgt keine Besucher. Profilbilder können von Gravatar kommen, wie bei Kommentaren in Core (siehe Externe Dienste). easyQ schlägt unter Einstellungen → Datenschutz einen Text für deine Datenschutzerklärung vor, der deinen Einstellungen folgt. IP-Adressen werden nur zur Abwehr von Missbrauch gespeichert, auf Wunsch gekürzt, und standardmäßig nach 30 Tagen entfernt. Beiträge ohne Benutzerkonto speichern ein Cookie, damit der Autor den Beitrag später bearbeiten kann; die Formulare verweisen auf deine Datenschutzerklärung. Ein Formular, das Besucher absenden können, etwa das Feedback-Formular, setzt ein Sitzungs-Cookie, das es an den Browser bindet, damit andere Websites es nicht im Namen des Besuchers absenden können; nimm Seiten mit einem solchen Formular aus einem gemeinsamen Seiten-Cache aus. Werkzeuge → Personenbezogene Daten exportieren und Personenbezogene Daten löschen umfassen alle Q&A-Daten von easyQ; gelöschte Beiträge bleiben ohne ihren Autor erhalten oder werden gelöscht, falls niemand sonst geantwortet hat, ganz wie du wählst. Wenn neue Benutzer bei der Registrierung deine Nutzungsbedingungen akzeptieren, werden Zeitpunkt und Text als Nachweis gespeichert.
 
 = Quellcode und Build =
 
@@ -83,7 +83,7 @@ easyQ ist für Block-Themes gemacht, etwa Twenty Twenty-Five. Klassische Themes 
 
 = Wo ändere ich die Einstellungen? =
 
-Im Admin-Menü unter easyQ → Einstellungen. Die Tabs heißen Allgemein, Berechtigungen, E-Mail, Benutzer, Verfassen, Anzeige, Listen, Feeds, Spam und Newsletter.
+Im Admin-Menü unter easyQ → Einstellungen. Die Tabs heißen Allgemein, Berechtigungen, E-Mail, Benutzer, Verfassen, Anzeige, Listen, Feeds und Spam.
 
 = Was machen die Werkzeuge? =
 

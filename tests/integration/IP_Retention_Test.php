@@ -56,6 +56,8 @@ final class IP_Retention_Test extends Test_Case {
 			}
 		}
 		$this->assertContains( IP_Retention::CRON_HOOK, $hooks );
+		// And the events of features an older version had, which a site may still have scheduled.
+		$hooks = array_merge( $hooks, Installer::REMOVED_CRON_HOOKS );
 		$this->assertGreaterThanOrEqual( 2, count( $hooks ) );
 
 		$this->assertFalse( Uninstaller::site_opted_in() );

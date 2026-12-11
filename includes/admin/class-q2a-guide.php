@@ -53,7 +53,6 @@ final class Q2A_Guide {
 		'permissions' => 'permissions',
 		'feeds'       => 'feeds',
 		'spam'        => 'spam',
-		'mailing'     => 'newsletter',
 		'points'      => 'points',
 	);
 
@@ -157,6 +156,13 @@ final class Q2A_Guide {
 		'moderate_notify_admin'                 => array( 'field', 'emails.moderate_notify_admin' ),
 		'flagging_notify_first'                 => array( 'field', 'emails.flagging_notify_first' ),
 		'flagging_notify_every'                 => array( 'field', 'emails.flagging_notify_every' ),
+		// Admin → Mailing.
+		'mailing_enabled'                       => array( 'wp', 'newsletter' ),
+		'mailing_from_name'                     => array( 'wp', 'newsletter' ),
+		'mailing_from_email'                    => array( 'wp', 'newsletter' ),
+		'mailing_subject'                       => array( 'wp', 'newsletter' ),
+		'mailing_body'                          => array( 'wp', 'newsletter' ),
+		'mailing_per_minute'                    => array( 'wp', 'newsletter' ),
 		// Admin → Caching.
 		'caching_enabled'                       => array( 'dropped', 'cache' ),
 		'caching_driver'                        => array( 'dropped', 'cache' ),
@@ -550,7 +556,7 @@ final class Q2A_Guide {
 		'points'      => array( 'points', '' ),
 		'spam'        => array( 'settings-spam', '' ),
 		'caching'     => array( '', 'cache' ),
-		'mailing'     => array( 'settings-newsletter', '' ),
+		'mailing'     => array( '', 'newsletter' ),
 		'plugins'     => array( '', 'plugins' ),
 		'moderate'    => array( 'posts', '' ),
 		'flagged'     => array( 'posts', '' ),
@@ -965,6 +971,7 @@ final class Q2A_Guide {
 			'widgets'        => __( 'In WordPress: blocks in Appearance → Editor', 'easyq' ),
 			'pages'          => __( 'In WordPress: Pages, and the Navigation block in Appearance → Editor', 'easyq' ),
 			'plugins'        => __( 'In WordPress: Plugins', 'easyq' ),
+			'newsletter'     => __( 'In WordPress: a newsletter plugin, which asks for and keeps the consent of each subscriber', 'easyq' ),
 			'approve'        => __( 'In WordPress: Users → All Users, view “Awaiting approval”', 'easyq' ),
 			'cache'          => __( 'Nothing to set: easyQ uses the object cache of WordPress', 'easyq' ),
 		);

@@ -49,7 +49,7 @@ final class Help_Test extends Test_Case {
 			$expected[ 'settings-' . $tab ] = array( 'overview', 'settings-' . $tab );
 		}
 
-		$this->assertGreaterThanOrEqual( 21, count( Help::screens() ) );
+		$this->assertGreaterThanOrEqual( 20, count( Help::screens() ) );
 		foreach ( Help::screens() as $screen ) {
 			$tabs = self::help( $screen );
 			$ids  = array_keys( $tabs );

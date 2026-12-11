@@ -165,13 +165,13 @@ final class Filter_Values_Test extends REST_Test_Case {
 		add_filter(
 			'easyq_default_settings',
 			static function ( array $defaults ): array {
-				unset( $defaults['general']['base_slug'], $defaults['newsletter'] );
+				unset( $defaults['general']['base_slug'], $defaults['emails'] );
 				return $defaults;
 			}
 		);
 
 		$this->assertSame( 'fragen', Options::get( 'general', 'base_slug' ) );
-		$this->assertContains( 'newsletter', Options::sections(), 'The uninstall removes the section too.' );
+		$this->assertContains( 'emails', Options::sections(), 'The uninstall removes the section too.' );
 	}
 
 	public function test_the_defaults_are_filtered_once_per_page(): void {
@@ -314,21 +314,6 @@ final class Filter_Values_Test extends REST_Test_Case {
 		$entries = ( new \EasyQ\Frontend\Sitemap_Provider() )->get_url_list( 1, 'questions' );
 		remove_filter( 'easyq_sitemaps_entry', $nothing );
 		$this->assertSame( array( \EasyQ\Frontend\URLs::question( $question ) ), array_column( $entries, 'loc' ) );
-
-		// The life of the key of the newsletter confirmation: a day, as core keeps its keys.
-		$user = (int) $this->user()->user_id;
-		\EasyQ\Users\Site_Meta::update(
-			$user,
-			\EasyQ\Newsletter\Newsletter::KEY_META,
-			array(
-				'hash' => wp_hash_password( 'the-key' ),
-				'time' => time() - 60,
-			)
-		);
-		add_filter( 'user_request_key_expiration', $nothing );
-		$checked = \EasyQ\Newsletter\Newsletter::check_key( $user, 'the-key' );
-		remove_filter( 'user_request_key_expiration', $nothing );
-		$this->assertTrue( $checked );
 
 		// The translation of an edited email template.
 		\EasyQ\Mail\Templates::save( 'u_approved', 'Edited subject', 'Edited body' );

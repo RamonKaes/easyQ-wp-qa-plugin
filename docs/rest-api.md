@@ -19,8 +19,8 @@ the key of the session cookie `easyq_key` (through core's filter
 `nonce_user_logged_out`), sent as the header `X-EasyQ-Nonce` or the parameter
 `_easyq_nonce`. A page sets the cookie when it shows a visitor a form they can send,
 and the forms send the nonce; a request from another site arrives without the cookie
-and is refused with `rest_cookie_invalid_nonce`. Not asked: `POST /unsubscribe` and
-`POST /newsletter/confirm`, whose emailed token is the proof, and `DELETE /notices/{id}`,
+and is refused with `rest_cookie_invalid_nonce`. Not asked: `POST /unsubscribe`,
+whose emailed token is the proof, and `DELETE /notices/{id}`,
 which stores nothing for a visitor. Other clients log in with an application password.
 
 Anonymous authors (if the site allows anonymous posting) receive the cookie
@@ -66,16 +66,16 @@ and tools.
   `POST /answers/{id}/convert` (core never changes the type of an item),
   `POST /categories/{id}/reassign` and `POST /ips/{ip}/hide-all` (many items the
   server finds, where core's `/batch/v1` takes at most 25 listed by the client),
-  `POST /email-templates/{name}/test` and `POST /newsletter/test` (an email, no
-  change), `POST /newsletter/confirm` and `POST /unsubscribe` (the token of an emailed
-  link instead of a login), and `POST /tools/{tool}` (a batch of a tool).
+  `POST /email-templates/{name}/test` (an email, no change), `POST /unsubscribe` (the
+  token of an emailed link instead of a login), and `POST /tools/{tool}` (a batch of a
+  tool).
 - Each item links itself, its collection, its author and the post it belongs to
   (`_links`, the last two embeddable), as core's controllers do, and plugins change a
   response with `easyq_rest_prepare_{object}` (`docs/hooks.md`).
 - Plugins can add fields with `register_rest_field()` for the object types
   `easyq-question`, `easyq-answer`, `easyq-comment`, `easyq-post` (moderation list, votes
   and flags), `easyq-category`, `easyq-tag`, `easyq-user`, `easyq-user-field`,
-  `easyq-ip`, `easyq-tool-batch`, `easyq-email-template`, `easyq-favorite`, `easyq-notice`, `easyq-message`, `easyq-feedback`, `easyq-newsletter` and `easyq-unsubscribe`. `_fields` limits a response to some fields.
+  `easyq-ip`, `easyq-tool-batch`, `easyq-email-template`, `easyq-favorite`, `easyq-notice`, `easyq-message`, `easyq-feedback` and `easyq-unsubscribe`. `_fields` limits a response to some fields.
 
 ## Errors
 
@@ -85,7 +85,7 @@ Errors use the usual WordPress format with `code`, `message` and `data.status`.
 | --- | --- | --- |
 | `rest_cannot_read`, `rest_cannot_view` | 401 or 403 | Reading refused: a single item, or a list, with a message for the resource; 401 for visitors, who may be allowed once logged in, 403 for users, as core decides (`rest_authorization_required_code()`) |
 | `rest_cannot_create` | 401 or 403 | A new item refused, such as a question, an answer, a comment, a category, a private message |
-| `rest_cannot_edit`, `rest_cannot_update` | 401 or 403 | A change refused: of a post (its text, status, selection, closing, author), a vote, a flag, a user, an address, a profile field, an email template, the newsletter; `rest_cannot_update` for categories, as core for terms |
+| `rest_cannot_edit`, `rest_cannot_update` | 401 or 403 | A change refused: of a post (its text, status, selection, closing, author), a vote, a flag, a user, an address, a profile field, an email template; `rest_cannot_update` for categories, as core for terms |
 | `rest_cannot_delete` | 401 or 403 | A deletion refused: a post, the flags of a post, a category, a profile field, a wall post, an email template |
 | `rest_question_login_required`, `rest_answer_login_required`, `rest_comment_login_required`, `rest_vote_login_required`, `rest_flag_login_required`, `rest_wall_login_required`, `rest_message_login_required` | 401 | A visitor who may do this once logged in, as core answers `rest_comment_login_required` |
 | `rest_not_logged_in` | 401 | Log in first, where a user acts on their own items: `/users/me`, favorites and private messages, as core on `/wp/v2/users/me` |
@@ -238,17 +238,6 @@ the category); a question may always keep the category it has.
 | --- | --- |
 | `POST /feedback` | Send feedback to the site owner: `message`, and optionally `name`, `email` (the address replies go to) and `previous` (the page the sender came from). Open to visitors, limited per hour like posting; `404` while the form is off |
 
-### Newsletter
-
-| Method and route | Description |
-| --- | --- |
-| `GET /newsletter` | Progress of the sending: `running`, `done`, `total`. Needs `easyq_manage` |
-| `POST`, `PUT` or `PATCH /newsletter` | `running`: `true` starts the sending in batches by WP-Cron, `false` cancels it; a setting of the site, as core changes its settings. Needs `easyq_manage` |
-| `POST /newsletter/test` | Send the newsletter to yourself. Needs `easyq_manage` |
-| `POST /newsletter/confirm` | Confirm a subscription: `user` and `key` from the confirmation email; the key is used up and expires after a day (`user_request_key_expiration`) |
-| `POST /users/me` with `newsletter` | `true` sends the email to confirm, `false` ends the subscription |
-| `POST /unsubscribe` with `user` and `token` | Stops the newsletter, also as the one-click unsubscribe of mail programs (RFC 8058) |
-
 ### Notices
 
 | Method and route | Description |
@@ -301,8 +290,8 @@ The settings shown on the easyQ settings screen are part of the core endpoint
 `/wp/v2/settings` (`GET` and `POST`, capability `manage_options`), one object per
 section: `easyq_settings_general`, `easyq_settings_permissions`, `easyq_settings_users`,
 `easyq_settings_posting`, `easyq_settings_viewing`, `easyq_settings_lists`,
-`easyq_settings_feeds`, `easyq_settings_spam`, `easyq_settings_points`, `easyq_settings_emails` and
-`easyq_settings_newsletter`, and the email templates in `easyq_email_templates`. The points
+`easyq_settings_feeds`, `easyq_settings_spam`, `easyq_settings_points` and `easyq_settings_emails`,
+and the email templates in `easyq_email_templates`. The points
 include `user_titles`, an object of titles keyed by the points needed; changing a points
 value recalculates the points of all users. An update may pass only some settings
 of a section; the others keep their value. Unknown settings and values outside the

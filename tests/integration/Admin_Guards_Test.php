@@ -128,13 +128,6 @@ final class Admin_Guards_Test extends Test_Case {
 					( new \EasyQ\Admin\Users_Screen() )->handle_bulk_request();
 				},
 			),
-			'class-settings-screen.php: \'easyq_newsletter\', \'_wpnonce_easyq-newsletter\'' => array(
-				static function (): void {
-					$_POST    = array( 'do' => 'cancel' );
-					$_REQUEST = $_POST;
-					( new \EasyQ\Admin\Settings_Screen() )->newsletter_action();
-				},
-			),
 			'class-site-health.php: self::REPAIR_ACTION'   => array(
 				static function (): void {
 					( new \EasyQ\Health\Site_Health() )->repair_tables();

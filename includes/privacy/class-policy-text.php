@@ -105,9 +105,6 @@ final class Policy_Text {
 
 		$strings[] = '<p>' . __( 'We send you emails about answers and comments on your posts only if you ask for them; each of these emails contains a link to turn them off.', 'easyq' ) . '</p>';
 
-		if ( Options::get_bool( 'newsletter', 'mailing_enabled' ) ) {
-			$strings[] = '<p>' . __( 'If you subscribe to our newsletter, you confirm the subscription with a link we send to your email address, and we store the time of your consent. You can unsubscribe at any time with the link in each newsletter.', 'easyq' ) . '</p>';
-		}
 		if ( Options::get_bool( 'emails', 'feedback_enabled' ) ) {
 			$strings[] = '<p>' . __( 'If you send us a message with the feedback form, we receive it by email together with your name, your email address and your IP address. It is not stored on the site.', 'easyq' ) . '</p>';
 		}
@@ -146,18 +143,15 @@ final class Policy_Text {
 		// The groups of the exporters and erasers of Privacy, of the features that are on.
 		$messages = Options::get_bool( 'users', 'allow_private_messages' );
 		$walls    = Options::get_bool( 'users', 'allow_user_walls' );
-		$letter   = Options::get_bool( 'newsletter', 'mailing_enabled' );
 		$exported = array_merge(
 			array( __( 'your questions, answers and comments', 'easyq' ), __( 'votes and flags', 'easyq' ), __( 'your profile', 'easyq' ), __( 'favorites', 'easyq' ), __( 'updates', 'easyq' ), __( 'notices', 'easyq' ) ),
 			$messages ? array( __( 'private messages', 'easyq' ) ) : array(),
-			$walls ? array( __( 'posts on walls', 'easyq' ) ) : array(),
-			$letter ? array( __( 'your newsletter subscription', 'easyq' ) ) : array()
+			$walls ? array( __( 'posts on walls', 'easyq' ) ) : array()
 		);
 		$erased   = array_merge(
 			array( __( 'your votes, flags, profile fields and uploaded profile picture', 'easyq' ), __( 'your favorites, updates and notices', 'easyq' ) ),
 			$messages ? array( __( 'the private messages you wrote or received', 'easyq' ) ) : array(),
-			$walls ? array( __( 'the posts on your wall', 'easyq' ) ) : array(),
-			$letter ? array( __( 'your newsletter subscription', 'easyq' ) ) : array()
+			$walls ? array( __( 'the posts on your wall', 'easyq' ) ) : array()
 		);
 		/* translators: %l: list of kinds of data, such as "your questions, answers and comments, votes and flags, and your profile". */
 		$strings[] = '<p>' . $suggested . wp_sprintf( __( 'If you request an export of your personal data, it includes %l on the question and answer pages.', 'easyq' ), $exported ) . '</p>';

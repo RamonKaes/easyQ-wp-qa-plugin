@@ -162,7 +162,7 @@ final class Capabilities_Test extends Test_Case {
 
 		// Every route of the server that manages refuses the category administrator and lets the site's in.
 		$managing = 0;
-		foreach ( array( '/easyq/v1/email-templates', '/easyq/v1/user-fields', '/easyq/v1/newsletter' ) as $route ) {
+		foreach ( array( '/easyq/v1/email-templates', '/easyq/v1/user-fields' ) as $route ) {
 			if ( ! isset( rest_get_server()->get_routes()[ $route ] ) ) {
 				continue;
 			}

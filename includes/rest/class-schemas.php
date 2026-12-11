@@ -156,7 +156,6 @@ final class Schemas {
 				'notifications'     => self::property( __( 'Whether the user gets emails about their posts; only for the current user.', 'easyq' ), 'boolean' ),
 				'messages'          => self::property( __( 'Whether others may send the user private messages; only for the current user.', 'easyq' ), 'boolean' ),
 				'wall'              => self::property( __( 'Whether others may post on the wall of the user; only for the current user.', 'easyq' ), 'boolean' ),
-				'newsletter'        => self::property( __( 'State of the newsletter: `confirmed`, `pending` or empty; only for the current user.', 'easyq' ), 'string' ),
 				'fields'            => self::property( __( 'Profile fields the viewer may see; the current user gets all of them.', 'easyq' ), 'array' ) + array(
 					'items' => array(
 						'type'       => 'object',
@@ -253,29 +252,8 @@ final class Schemas {
 		return self::schema(
 			'easyq-unsubscribe',
 			array(
-				'post'       => self::WRITABLE + self::property( __( 'The post.', 'easyq' ), 'integer' ),
-				'emails'     => self::property( __( 'Whether emails about the post are sent: false after stopping them, true after confirming the address.', 'easyq' ), 'boolean' ),
-				'user'       => self::WRITABLE + self::property( __( 'The user who stops the newsletter.', 'easyq' ), 'integer' ),
-				'newsletter' => self::property( __( 'Whether the user gets the newsletter; always false after this request.', 'easyq' ), 'boolean' ),
-			)
-		);
-	}
-
-	/**
-	 * Returns the schema of the newsletter responses.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @return array<string, mixed>
-	 */
-	public static function newsletter(): array {
-		return self::schema(
-			'easyq-newsletter',
-			array(
-				'running'    => self::WRITABLE + self::property( __( 'Whether the newsletter is being sent.', 'easyq' ), 'boolean' ),
-				'done'       => self::property( __( 'Users handled so far.', 'easyq' ), 'integer' ),
-				'total'      => self::property( __( 'Users who get it.', 'easyq' ), 'integer' ),
-				'subscribed' => self::property( __( 'Whether the subscription is confirmed.', 'easyq' ), 'boolean' ),
+				'post'   => self::WRITABLE + self::property( __( 'The post.', 'easyq' ), 'integer' ),
+				'emails' => self::property( __( 'Whether emails about the post are sent: false after stopping them, true after confirming the address.', 'easyq' ), 'boolean' ),
 			)
 		);
 	}

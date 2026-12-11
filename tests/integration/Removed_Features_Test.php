@@ -51,8 +51,33 @@ final class Removed_Features_Test extends Test_Case {
 		}
 	}
 
+	public function test_easyq_sends_no_newsletter(): void {
+		$this->assertFalse( class_exists( 'EasyQ\\Newsletter\\Newsletter' ) );
+		$this->assertSame( array(), self::callbacks_of_easyq( 'easyq_newsletter_batch' ) );
+		$this->assertSame( array(), self::callbacks_of_easyq( 'admin_post_easyq_newsletter' ) );
+		$this->assertSame( array(), preg_grep( '#^/easyq/v1/newsletter#', array_keys( rest_get_server()->get_routes( 'easyq/v1' ) ) ) );
+		$this->assertArrayNotHasKey( 'newsletter', \EasyQ\Settings\Fields::tabs() );
+		$this->assertNotContains( 'newsletter', \EasyQ\Settings\Options::sections() );
+		$this->assertArrayNotHasKey( 'easyq-newsletter', apply_filters( 'wp_privacy_personal_data_exporters', array() ) );
+		$this->assertArrayNotHasKey( 'easyq-newsletter', apply_filters( 'wp_privacy_personal_data_erasers', array() ) );
+
+		// Core's registration form asks for no subscription.
+		\EasyQ\Settings\Options::update( 'users', array( 'show_register_terms' => true ) );
+		ob_start();
+		do_action( 'register_form' );
+		$form = (string) ob_get_clean();
+		$this->assertStringContainsString( 'name="easyq_terms"', $form );
+		$this->assertStringNotContainsString( 'newsletter', $form );
+
+		// A batch an older version left scheduled goes with the deactivation.
+		$this->assertContains( 'easyq_newsletter_batch', \EasyQ\Database\Installer::REMOVED_CRON_HOOKS );
+		wp_schedule_single_event( time() + HOUR_IN_SECONDS, 'easyq_newsletter_batch' );
+		\EasyQ\Database\Installer::deactivate();
+		$this->assertFalse( wp_next_scheduled( 'easyq_newsletter_batch' ) );
+	}
+
 	/**
-	 * Returns the callbacks of easyQ on a hook as `Class::method`, sorted.
+	 * Returns the callbacks of easyQ on a hook as class and method, sorted.
 	 *
 	 * @param string $hook Name of the hook.
 	 * @return string[]

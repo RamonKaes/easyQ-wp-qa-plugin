@@ -111,8 +111,6 @@ final class REST_Errors {
 			'edit_email_template'   => array( 'rest_cannot_edit', __( 'Sorry, you are not allowed to edit this email template.', 'easyq' ), null, null ),
 			'delete_email_template' => array( 'rest_cannot_delete', __( 'Sorry, you are not allowed to reset this email template.', 'easyq' ), null, null ),
 			'send_test_email'       => array( 'rest_forbidden', __( 'Sorry, you are not allowed to send test emails.', 'easyq' ), null, null ),
-			'view_newsletter'       => array( 'rest_cannot_view', __( 'Sorry, you are not allowed to view the newsletter.', 'easyq' ), null, null ),
-			'edit_newsletter'       => array( 'rest_cannot_edit', __( 'Sorry, you are not allowed to send the newsletter.', 'easyq' ), null, null ),
 			'run_tool'              => array( 'rest_forbidden', __( 'Sorry, you are not allowed to run the tools of the Q&A area.', 'easyq' ), null, null ),
 			// As core refuses a permission callback that returns false.
 			default                 => array( 'rest_forbidden', __( 'Sorry, you are not allowed to do that.', 'easyq' ), null, null ),

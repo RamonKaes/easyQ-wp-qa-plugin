@@ -124,7 +124,7 @@ final class Mailer {
 	}
 
 	/**
-	 * Sends an email that is no template, such as the newsletter and the confirmations, with
+	 * Sends an email that is no template, such as the confirmation of an address, with
 	 * the filters every email of easyQ passes: `easyq_send_email` and `easyq_email_{name}`.
 	 *
 	 * @since 1.0.0
@@ -170,7 +170,7 @@ final class Mailer {
 		 *
 		 * @param bool      $send      Whether to send the email. Default true.
 		 * @param string    $name      Template name, or the name of an email without template:
-		 *                             `newsletter`, `newsletter_confirm` or `notify_confirm`.
+		 *                             `notify_confirm`.
 		 * @param Recipient $recipient Recipient.
 		 */
 		$send = apply_filters( 'easyq_send_email', true, $name, $recipient );

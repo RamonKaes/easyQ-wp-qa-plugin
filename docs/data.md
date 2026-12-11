@@ -73,9 +73,8 @@ Library is an attachment with the post meta `_easyq_avatar_user`.
 | Hook | Runs |
 | --- | --- |
 | `easyq_delete_old_ips` | Daily: removes stored IP addresses after the retention period |
-| `easyq_newsletter_batch` | Single events: sends the newsletter in batches |
 
-Both are cleared on deactivation.
+It is cleared on deactivation, together with `easyq_newsletter_batch`, the event of the newsletter of easyQ 1.0, which a site may still have scheduled (`Installer::REMOVED_CRON_HOOKS`).
 
 ## Uninstall
 

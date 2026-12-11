@@ -36,7 +36,7 @@ final class Multisite_Installer_Test extends Test_Case {
 	public function test_network_wide_deactivation_clears_the_scheduled_events_of_every_site(): void {
 		$this->activate_network_wide();
 		$site_id = self::factory()->blog->create();
-		$hook    = \EasyQ\Newsletter\Newsletter::CRON_HOOK;
+		$hook    = \EasyQ\Privacy\IP_Retention::CRON_HOOK;
 
 		switch_to_blog( $site_id );
 		wp_schedule_single_event( time() + HOUR_IN_SECONDS, $hook );
@@ -53,7 +53,7 @@ final class Multisite_Installer_Test extends Test_Case {
 
 	public function test_network_deactivation_leaves_sites_where_easyq_stays_active_and_other_networks(): void {
 		$this->activate_network_wide();
-		$hook      = \EasyQ\Newsletter\Newsletter::CRON_HOOK;
+		$hook      = \EasyQ\Privacy\IP_Retention::CRON_HOOK;
 		$cleaned   = self::factory()->blog->create();
 		$own       = self::factory()->blog->create();
 		$network   = self::factory()->network->create();
@@ -80,13 +80,13 @@ final class Multisite_Installer_Test extends Test_Case {
 		Installer::deactivate( true );
 
 		$this->assertFalse( $scheduled( $cleaned ) );
-		$this->assertTrue( $scheduled( $own ), 'easyQ stays active on the site: its sending goes on.' );
+		$this->assertTrue( $scheduled( $own ), 'easyQ stays active on the site: its daily clean-up goes on.' );
 		$this->assertTrue( $scheduled( $other ), 'A site of another network keeps its own activation.' );
 	}
 
 	public function test_network_deactivation_of_a_large_network_cleans_the_current_site_only(): void {
 		$this->activate_network_wide();
-		$hook    = \EasyQ\Newsletter\Newsletter::CRON_HOOK;
+		$hook    = \EasyQ\Privacy\IP_Retention::CRON_HOOK;
 		$site_id = self::factory()->blog->create();
 		switch_to_blog( $site_id );
 		wp_schedule_single_event( time() + HOUR_IN_SECONDS, $hook );

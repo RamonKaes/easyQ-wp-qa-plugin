@@ -203,9 +203,8 @@ final class Request_Bounds_Test extends Test_Case {
 					$query = array_fill_keys( $parameters, $value );
 					if ( 'unsubscribe' === $page ) {
 						$query = array(
-							'newsletter' => 'stop',
-							'token'      => 'x',
-							'user'       => $value,
+							'token' => 'x',
+							'post'  => $value,
 						) + $query;
 					}
 					foreach ( $this->problems( add_query_arg( urlencode_deep( $query ), $url ) ) as $problem ) {

@@ -35,14 +35,13 @@ your theme decides how it looks.
   and capabilities
 - Flags, an approval queue, user approval and blocking, rate limits per user and IP
   address, a list of words that are censored
-- A text, terms to accept and a newsletter opt-in on the WordPress registration form,
-  and blocked usernames
+- A text and terms to accept on the WordPress registration form, and blocked
+  usernames
 - Posting without an account, if you allow it
 - User profiles with custom fields, uploaded avatars and activity lists
 - Private messages, a wall on each profile, favorite questions, users, tags and
   categories, and a page of updates
-- Email notifications with templates editable in the admin, a newsletter with
-  confirmation by email, and a feedback form
+- Email notifications with templates editable in the admin, and a feedback form
 
 ### Made for WordPress
 

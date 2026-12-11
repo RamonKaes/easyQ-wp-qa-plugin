@@ -16,7 +16,6 @@ use EasyQ\Frontend\Router;
 use EasyQ\Frontend\Routes;
 use EasyQ\Frontend\Templates;
 use EasyQ\Frontend\URLs;
-use EasyQ\Newsletter\Newsletter;
 use EasyQ\Posts\Post;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
@@ -51,8 +50,7 @@ final class Frontend_Page_Paths_Test extends Test_Case {
 	public function tear_down(): void {
 		remove_filter( 'wp_mail_from', array( $this, 'mail_from' ) );
 		Block_Context::router()->set_current( null );
-		Newsletter::cancel();
-		unset( $_GET['newsletter'], $_GET['user'], $_GET['key'], $_GET['sort'] );
+		unset( $_GET['sort'] );
 		[ $GLOBALS['wp_stylesheet_path'], $GLOBALS['wp_template_path'] ] = $this->theme_paths;
 		parent::tear_down();
 	}
@@ -426,55 +424,7 @@ final class Frontend_Page_Paths_Test extends Test_Case {
 		}
 	}
 
-	public function test_the_account_form_offers_the_newsletter_and_says_how_far_the_subscription_is(): void {
-		$user = (int) $this->user()->user_id;
-		wp_set_current_user( $user );
-		$form = fn (): string => $this->block( 'easyq/account', new Route( 'account' ) );
 
-		$this->assertStringNotContainsString( 'name="newsletter"', $form(), 'There is no newsletter.' );
-
-		Options::update(
-			'newsletter',
-			array(
-				'mailing_enabled' => true,
-				'mailing_subject' => 'News of the month',
-				'mailing_body'    => 'Here is what happened.',
-			)
-		);
-		$html = $form();
-		// The hidden field says "no" when the box is not checked, as for the other switches.
-		$this->assertStringContainsString( '<input type="hidden" name="newsletter" value="0" /><p><label><input type="checkbox" name="newsletter" value="1" /> Send me the newsletter</label></p>', $html );
-
-		$this->assertTrue( Services::newsletter()->subscribe( get_userdata( $user ) ) );
-		$this->assertSame( 'pending', Newsletter::state( $user ) );
-		$html = $form();
-		$this->assertStringContainsString( "<input type=\"checkbox\" name=\"newsletter\" value=\"1\" checked='checked' /> Send me the newsletter</label> (waiting for your confirmation by email)</p>", $html );
-
-		$mails = tests_retrieve_phpmailer_instance()->mock_sent;
-		$this->assertSame( 1, preg_match( '/key=([A-Za-z0-9]+)/', (string) end( $mails )['body'], $match ) );
-		$this->assertTrue( Services::newsletter()->confirm( $user, $match[1] ) );
-		$html = $form();
-		$this->assertStringContainsString( "name=\"newsletter\" value=\"1\" checked='checked' /> Send me the newsletter</label></p>", $html );
-		$this->assertStringNotContainsString( 'waiting for your confirmation', $html );
-	}
-
-	public function test_the_link_of_the_confirmation_email_shows_a_form_that_asks_first(): void {
-		$_GET['newsletter'] = 'confirm';
-		$_GET['user']       = '17';
-		$_GET['key']        = 'abc"x';
-
-		$html = $this->block( 'easyq/unsubscribe', new Route( 'unsubscribe' ) );
-
-		$this->assertStringContainsString( '<form method="post"', $html );
-		$this->assertStringContainsString( '<input type="hidden" name="easyq_form" value="newsletter_confirm" />', $html );
-		$this->assertStringContainsString( '<p>Do you want to get the newsletter?</p>', $html );
-		$this->assertStringContainsString( '<input type="hidden" name="user" value="17" />', $html );
-		$this->assertStringContainsString( '<input type="hidden" name="key" value="abc&quot;x" />', $html );
-		$this->assertStringContainsString( '>Confirm the newsletter</button>', $html );
-		$this->assertStringNotContainsString( 'name="easyq_post"', $html, 'The form is for no post.' );
-		// The nonce of the form the handler checks.
-		$this->assertStringContainsString( 'name="_easyq_nonce" value="' . wp_create_nonce( \EasyQ\Frontend\Form_Handler::nonce_action( 'newsletter_confirm' ) ) . '"', $html );
-	}
 
 	public function test_the_conversation_page_without_its_user_shows_nothing(): void {
 		Options::update( 'users', array( 'allow_private_messages' => true ) );

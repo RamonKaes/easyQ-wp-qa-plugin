@@ -99,8 +99,8 @@ An entry that fits no row is a new row.
 | G | Settings | `includes/settings/`, `includes/mail/class-templates.php` |
 | H | Cookies, IP address and request headers | `includes/users/class-visitor-cookie.php`, `includes/util/class-ip.php`, `includes/notices/class-notices.php` |
 | I | Uploads | `includes/users/class-avatars.php`, read from the request in `includes/frontend/class-form-handler.php` and `includes/rest/class-users-controller.php` |
-| J | Emails and the links in them | `includes/mail/`, `includes/newsletter/class-newsletter.php` |
-| K | Scheduled events | `includes/privacy/class-ip-retention.php`, `includes/newsletter/class-newsletter.php` |
+| J | Emails and the links in them | `includes/mail/` |
+| K | Scheduled events | `includes/privacy/class-ip-retention.php`, the events of removed features in `includes/database/class-installer.php` |
 | L | Feeds and sitemap | `includes/feeds/class-feeds.php`, `includes/frontend/class-sitemap-provider.php` |
 | M | WP-CLI | `includes/cli/class-command.php` |
 | N | Privacy tools of WordPress | `includes/privacy/` |

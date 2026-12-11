@@ -9,7 +9,6 @@
 namespace EasyQ\Admin;
 
 use EasyQ\Capabilities;
-use EasyQ\Newsletter\Newsletter;
 use EasyQ\Settings\Fields;
 use EasyQ\Settings\Options;
 use EasyQ\Settings\Registry;
@@ -39,15 +38,6 @@ final class Settings_Screen {
 	public const PAGE = 'easyq-settings';
 
 	/**
-	 * Transient, per user, with the error of the last newsletter action.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @var string
-	 */
-	private const ERROR_TRANSIENT = 'easyq_newsletter_error_';
-
-	/**
 	 * Hooks the screen into WordPress.
 	 *
 	 * @since 1.0.0
@@ -55,7 +45,6 @@ final class Settings_Screen {
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'add_menu' ), 14 );
 		add_action( 'admin_init', array( $this, 'add_fields' ) );
-		add_action( 'admin_post_easyq_newsletter', array( $this, 'newsletter_action' ) );
 	}
 
 	/**
@@ -230,105 +219,7 @@ final class Settings_Screen {
 		do_settings_sections( self::page( $tab ) );
 		submit_button();
 		echo '</form>';
-		if ( 'newsletter' === $tab ) {
-			$this->render_newsletter_actions();
-		}
 		echo '</div>';
-	}
-
-	/**
-	 * Renders the progress of the newsletter and the buttons to send it, as Q2A's mailing page.
-	 *
-	 * @since 1.0.0
-	 */
-	private function render_newsletter_actions(): void {
-		$progress = Newsletter::progress();
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks which of the known results to show.
-		$result  = isset( $_GET['easyq_newsletter'] ) && is_string( $_GET['easyq_newsletter'] ) ? sanitize_key( $_GET['easyq_newsletter'] ) : '';
-		$stored  = get_transient( self::ERROR_TRANSIENT . get_current_user_id() );
-		$message = match ( $result ) {
-			'started'   => __( 'The newsletter is being sent.', 'easyq' ),
-			'cancelled' => __( 'Sending was cancelled.', 'easyq' ),
-			'tested'    => __( 'The test email was sent to you.', 'easyq' ),
-			'error'     => is_string( $stored ) ? $stored : '',
-			default     => '',
-		};
-		delete_transient( self::ERROR_TRANSIENT . get_current_user_id() );
-
-		echo '<h2>' . esc_html__( 'Send the newsletter', 'easyq' ) . '</h2>';
-		if ( '' !== $message ) {
-			wp_admin_notice(
-				$message,
-				array(
-					'type'        => 'error' === $result ? 'error' : 'success',
-					'dismissible' => true,
-				)
-			);
-		}
-		echo '<p>' . esc_html(
-			$progress['running']
-				/* translators: 1: users handled, 2: all users who get it. */
-				? sprintf( _n( 'Sending: %1$s of %2$s user.', 'Sending: %1$s of %2$s users.', $progress['total'], 'easyq' ), number_format_i18n( $progress['done'] ), number_format_i18n( $progress['total'] ) )
-				: __( 'The newsletter goes to the users who subscribed on their account page and confirmed it by email.', 'easyq' )
-		) . '</p>';
-
-		// One form whose buttons say what to do, as the buttons of core's forms do, so it needs no
-		// style of its own and no field repeats its ID.
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><p class="submit">';
-		echo '<input type="hidden" name="action" value="easyq_newsletter" />';
-		// Named after its form, beside the nonce of the settings (`settings_fields()`), as core's `_wpnonce_add-tag`.
-		wp_nonce_field( 'easyq_newsletter', '_wpnonce_easyq-newsletter' );
-		// Secondary buttons: the primary button of the tab is the one that saves (one per screen).
-		$button = static function ( string $action, string $label ): void {
-			printf( '<button type="submit" name="do" value="%1$s" class="button">%2$s</button> ', esc_attr( $action ), esc_html( $label ) );
-		};
-		$button( 'test', __( 'Send a Test to Me', 'easyq' ) );
-		if ( $progress['running'] ) {
-			$button( 'cancel', __( 'Cancel Sending', 'easyq' ) );
-		} else {
-			$button( 'start', __( 'Start Sending', 'easyq' ) );
-		}
-		echo '</p></form>';
-	}
-
-	/**
-	 * Handles the buttons of the newsletter through the REST API, and returns to the tab.
-	 *
-	 * @since 1.0.0
-	 */
-	public function newsletter_action(): void {
-		check_admin_referer( 'easyq_newsletter', '_wpnonce_easyq-newsletter' );
-		$action = isset( $_POST['do'] ) && is_string( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
-
-		// Starting and cancelling change whether it runs; a test has a route of its own.
-		$request = new \WP_REST_Request( 'test' === $action ? 'POST' : 'PATCH', '/easyq/v1/newsletter' . ( 'test' === $action ? '/test' : '' ) );
-		if ( 'test' !== $action ) {
-			$request->set_param( 'running', 'start' === $action );
-		}
-		$response = rest_do_request( $request );
-		$error    = $response->as_error();
-		if ( null !== $error ) {
-			// The text of an error stays on the server; the address only says that there is one.
-			set_transient( self::ERROR_TRANSIENT . get_current_user_id(), $error->get_error_message(), MINUTE_IN_SECONDS );
-		}
-		$result = null !== $error ? 'error' : match ( $action ) {
-			'start'  => 'started',
-			'cancel' => 'cancelled',
-			default  => 'tested',
-		};
-
-		wp_safe_redirect(
-			add_query_arg(
-				array(
-					'page'             => self::PAGE,
-					'tab'              => 'newsletter',
-					'easyq_newsletter' => $result,
-				),
-				admin_url( 'admin.php' )
-			)
-		);
-		// Not covered: exit ends the process of the test; the redirect before it is tested.
-		exit;
 	}
 
 	/**

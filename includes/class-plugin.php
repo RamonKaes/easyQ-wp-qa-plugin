@@ -53,7 +53,6 @@ final class Plugin {
 		Services::updates()->register();
 		Services::notices()->register();
 		Services::messages()->register();
-		Services::newsletter()->register();
 		( new Privacy\Privacy() )->register();
 		( new Privacy\IP_Retention() )->register();
 		( new Privacy\Policy_Text() )->register();

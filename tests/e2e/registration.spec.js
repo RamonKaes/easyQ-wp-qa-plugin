@@ -31,7 +31,6 @@ test.describe( 'Registration form', () => {
 					custom_register: 'Please read the house rules first.',
 					show_register_terms: true,
 				},
-				easyq_settings_newsletter: { mailing_enabled: true },
 			},
 		} );
 	} );
@@ -46,12 +45,11 @@ test.describe( 'Registration form', () => {
 					custom_register: '',
 					show_register_terms: false,
 				},
-				easyq_settings_newsletter: { mailing_enabled: false },
 			},
 		} );
 	} );
 
-	test( 'shows the text, the terms and the newsletter and checks them', async ( {
+	test( 'shows the text and the terms and checks them', async ( {
 		admin,
 		page,
 		browser,
@@ -68,9 +66,6 @@ test.describe( 'Registration form', () => {
 			await expect(
 				form.getByText( 'Please read the house rules first.' )
 			).toBeVisible();
-			await expect(
-				form.getByLabel( 'Send me the newsletter' )
-			).not.toBeChecked();
 			await expect(
 				form.getByLabel( 'I accept the terms' )
 			).not.toBeChecked();

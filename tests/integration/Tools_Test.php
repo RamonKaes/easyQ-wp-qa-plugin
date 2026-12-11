@@ -277,7 +277,7 @@ final class Tools_Test extends Test_Case {
 		$this->assertStringStartsWith( $taken['run'] . '|', (string) get_option( Tools::RUN_OPTION ) );
 
 		// Another starter takes the stale lock between the read and the write of this one: the
-		// write compares, as Newsletter::lock() does, and this starter waits.
+		// write compares in one statement, and this starter waits.
 		update_option( Tools::RUN_OPTION, 'gone|' . ( time() - HOUR_IN_SECONDS ), false );
 		$other = 'other|' . time();
 		$race  = static function ( string $query ) use ( &$race, $wpdb, $other ): string {

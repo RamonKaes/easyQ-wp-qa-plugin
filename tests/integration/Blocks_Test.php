@@ -88,25 +88,6 @@ final class Blocks_Test extends Test_Case {
 		$this->assertSame( array(), $missing );
 	}
 
-	public function test_the_newsletter_link_opens_the_form_to_stop_it_only_with_a_valid_token(): void {
-		$user = (int) $this->user()->user_id;
-		$_GET = array(
-			'newsletter' => 'stop',
-			'user'       => (string) $user,
-			'token'      => \EasyQ\Newsletter\Newsletter::token( $user ),
-		);
-
-		$html = $this->render( '<!-- wp:easyq/unsubscribe /-->' );
-		$this->assertStringContainsString( 'Do you want to stop the newsletter?', $html );
-		$this->assertStringContainsString( 'Stop the newsletter', $html );
-
-		$_GET['token'] = 'not-the-token';
-		$html          = $this->render( '<!-- wp:easyq/unsubscribe /-->' );
-		$this->assertStringContainsString( 'This link is not valid.', $html );
-		$this->assertStringNotContainsString( 'Stop the newsletter', $html );
-		$_GET = array();
-	}
-
 	public function test_the_account_form_offers_to_remove_an_uploaded_avatar(): void {
 		Options::update( 'users', array( 'avatar_allow_upload' => true ) );
 		$user = (int) $this->user()->user_id;

@@ -560,10 +560,6 @@ final class Help {
 				__( 'IP addresses: blocked addresses can read but not post or vote. Enter an address such as 192.0.2.1, a wildcard such as 192.0.2.*, or a range such as 192.0.2.1-192.0.2.50, separated by commas. Stored addresses can be shortened, and are deleted after the number of days set here.', 'easyq' ),
 				__( 'Rate limits: how often each IP address and each user may do something, per hour; the stricter of the two counts, and 0 blocks it. Posts on walls count as messages.', 'easyq' ),
 			),
-			'newsletter'  => array(
-				__( 'While the newsletter is on, users can subscribe on their account page and confirm it by email; the newsletter goes to confirmed subscribers only.', 'easyq' ),
-				__( 'Send a Test to Me sends the newsletter to your address. Start Sending sends it in batches, the number of emails per minute set here, until all subscribers have it; Cancel Sending stops it. Sending needs a subject and a text, below which a link to stop the newsletter is added.', 'easyq' ),
-			),
 			// Not reachable: the tab is one of Fields::tabs(), checked above, and each has its texts (Help_Test).
 			default       => array(),
 		};

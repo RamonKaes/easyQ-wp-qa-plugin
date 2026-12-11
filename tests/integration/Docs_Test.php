@@ -520,7 +520,7 @@ final class Docs_Test extends Test_Case {
 		$this->assertSame( $names, $listed, 'docs/data.md names every table.' );
 		$this->assertSame( array(), array_values( array_diff( array_filter( $tables[1], static fn ( string $name ): bool => ! str_starts_with( $name, 'easyq_settings' ) ), $names, array( 'easyq_db_version', 'easyq_counts', 'easyq_removal' ) ) ), 'Only tables and options in the tables of docs/data.md.' );
 
-		foreach ( array( \EasyQ\Mail\Templates::OPTION, \EasyQ\Database\Installer::DB_VERSION_OPTION, \EasyQ\Stats\Counts::OPTION, \EasyQ\Stats\Counts::CHANGED_OPTION, \EasyQ\Frontend\Router::RULES_OPTION, \EasyQ\Uninstaller::REMOVAL_OPTION, \EasyQ\Settings\Options::OPTION_PREFIX, \EasyQ\Users\Avatars::ATTACHMENT_META, \EasyQ\Newsletter\Newsletter::CRON_HOOK, \EasyQ\Privacy\IP_Retention::CRON_HOOK ) as $name ) {
+		foreach ( array( \EasyQ\Mail\Templates::OPTION, \EasyQ\Database\Installer::DB_VERSION_OPTION, \EasyQ\Stats\Counts::OPTION, \EasyQ\Stats\Counts::CHANGED_OPTION, \EasyQ\Frontend\Router::RULES_OPTION, \EasyQ\Uninstaller::REMOVAL_OPTION, \EasyQ\Settings\Options::OPTION_PREFIX, \EasyQ\Users\Avatars::ATTACHMENT_META, \EasyQ\Privacy\IP_Retention::CRON_HOOK ) as $name ) {
 			$this->assertStringContainsString( "`$name", $text, "docs/data.md names $name." );
 		}
 	}

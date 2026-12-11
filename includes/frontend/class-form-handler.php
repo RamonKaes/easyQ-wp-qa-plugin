@@ -49,23 +49,22 @@ final class Form_Handler {
 	 * @var array<string, string[]>
 	 */
 	private const FIELDS = array(
-		'ask'                => array( 'title', 'content', 'tags', 'category', 'notify', 'email', 'easyq_author', 'remember', 'extra', 'follow' ),
-		'answer'             => array( 'content', 'notify', 'email', 'easyq_author', 'remember' ),
-		'comment'            => array( 'content', 'notify', 'email', 'easyq_author', 'remember' ),
-		'edit'               => array( 'title', 'content', 'tags', 'category', 'extra', 'silent', 'easyq_author', 'notify', 'email' ),
-		'vote'               => array( 'vote' ),
-		'action'             => array( 'answer', 'duplicate_of', 'note', 'parent', 'category' ),
-		'account'            => array( 'remove_avatar', 'notifications', 'messages', 'wall', 'newsletter' ),
-		'unsubscribe'        => array( 'post', 'token', 'user', 'notify' ),
-		'newsletter_confirm' => array( 'user', 'key' ),
-		'favorite'           => array( 'type', 'id', 'favorite' ),
-		'user_action'        => array(),
-		'notice'             => array(),
-		'wall'               => array( 'content' ),
-		'wall_delete'        => array(),
-		'message'            => array( 'content', 'to' ),
-		'feedback'           => array( 'message', 'easyq_author', 'email', 'previous' ),
-		'message_delete'     => array(),
+		'ask'            => array( 'title', 'content', 'tags', 'category', 'notify', 'email', 'easyq_author', 'remember', 'extra', 'follow' ),
+		'answer'         => array( 'content', 'notify', 'email', 'easyq_author', 'remember' ),
+		'comment'        => array( 'content', 'notify', 'email', 'easyq_author', 'remember' ),
+		'edit'           => array( 'title', 'content', 'tags', 'category', 'extra', 'silent', 'easyq_author', 'notify', 'email' ),
+		'vote'           => array( 'vote' ),
+		'action'         => array( 'answer', 'duplicate_of', 'note', 'parent', 'category' ),
+		'account'        => array( 'remove_avatar', 'notifications', 'messages', 'wall' ),
+		'unsubscribe'    => array( 'post', 'token', 'notify' ),
+		'favorite'       => array( 'type', 'id', 'favorite' ),
+		'user_action'    => array(),
+		'notice'         => array(),
+		'wall'           => array( 'content' ),
+		'wall_delete'    => array(),
+		'message'        => array( 'content', 'to' ),
+		'feedback'       => array( 'message', 'easyq_author', 'email', 'previous' ),
+		'message_delete' => array(),
 	);
 
 	/**
@@ -114,7 +113,7 @@ final class Form_Handler {
 	 *
 	 * @var string[]
 	 */
-	private const UNBOUND = array( 'unsubscribe', 'newsletter_confirm', 'notice', 'vote' );
+	private const UNBOUND = array( 'unsubscribe', 'notice', 'vote' );
 
 	/**
 	 * Prefix of the profile field inputs of the account form.
@@ -310,7 +309,6 @@ final class Form_Handler {
 			'vote'    => array( 'POST', '/posts/' . $target . '/vote' ),
 			'account' => array( 'POST', '/users/me' ),
 			'unsubscribe' => array( 'POST', '/unsubscribe' ),
-			'newsletter_confirm' => array( 'POST', '/newsletter/confirm' ),
 			'wall'     => array( 'POST', '/users/' . $target . '/wall' ),
 			'wall_delete' => array( 'DELETE', '/users/' . $target . '/wall/' . $this->message_id() ),
 			'message'  => array( 'POST', '/messages' ),
@@ -571,7 +569,7 @@ final class Form_Handler {
 			return Routes::url( 'account' );
 		}
 
-		if ( 'unsubscribe' === $form || 'newsletter_confirm' === $form ) {
+		if ( 'unsubscribe' === $form ) {
 			return Routes::url( 'home' );
 		}
 

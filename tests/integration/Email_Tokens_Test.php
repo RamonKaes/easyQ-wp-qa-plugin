@@ -59,7 +59,8 @@ final class Email_Tokens_Test extends Test_Case {
 
 	public function test_a_token_of_one_site_does_not_hold_on_another(): void {
 		$classes = self::token_classes();
-		$this->assertGreaterThanOrEqual( 2, count( $classes ), 'The classes with tokens were not found.' );
+		$this->assertGreaterThanOrEqual( 1, count( $classes ), 'The classes with tokens were not found.' );
+		$this->assertContains( \EasyQ\Mail\Unsubscribe::class, $classes );
 
 		$other = self::factory()->blog->create();
 		foreach ( $classes as $short => $class ) {

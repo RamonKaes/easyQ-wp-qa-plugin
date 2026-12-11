@@ -13,7 +13,6 @@ use EasyQ\Frontend\URLs;
 use EasyQ\Limits\Limits;
 use EasyQ\Mail\Notifications;
 use EasyQ\Messages\Messages;
-use EasyQ\Newsletter\Newsletter;
 use EasyQ\Points\Points;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
@@ -140,10 +139,6 @@ final class Users_Controller extends Controller {
 						),
 						'wall'          => array(
 							'description' => __( 'Whether others may post on the wall of the user.', 'easyq' ),
-							'type'        => 'boolean',
-						),
-						'newsletter'    => array(
-							'description' => __( 'Whether the user wants the newsletter; turning it on sends an email to confirm.', 'easyq' ),
 							'type'        => 'boolean',
 						),
 					),
@@ -469,15 +464,6 @@ final class Users_Controller extends Controller {
 			}
 		}
 
-		// Refusals come before anything is saved, as core validates before `wp_update_user()`.
-		$subscribe = $request->has_param( 'newsletter' ) && self::bool_param( $request, 'newsletter' ) && '' === Newsletter::state( $user_id );
-		if ( $subscribe ) {
-			$allowed = Services::newsletter()->can_subscribe( $user );
-			if ( $allowed instanceof WP_Error ) {
-				return $allowed;
-			}
-		}
-
 		if ( null !== $file ) {
 			// Every attempt counts, also one that is refused, as `qa_limits_increment()` comes before
 			// the checks of the image in Question2Answer: decoding an image costs the server either way.
@@ -509,10 +495,6 @@ final class Users_Controller extends Controller {
 			}
 		}
 
-		if ( $request->has_param( 'newsletter' ) && ! self::bool_param( $request, 'newsletter' ) ) {
-			Newsletter::unsubscribe( $user_id );
-		}
-
 		Messages::set_preferences(
 			$user_id,
 			$request->has_param( 'messages' ) ? self::bool_param( $request, 'messages' ) : null,
@@ -523,14 +505,6 @@ final class Users_Controller extends Controller {
 		}
 
 		Events::dispatch( 'u_save', array( 'user_id' => $user_id ), $actor );
-
-		// The confirmation email goes last: only a failed `wp_mail()` can still go wrong here, and then the rest is saved.
-		if ( $subscribe ) {
-			$subscribed = Services::newsletter()->subscribe( $user );
-			if ( $subscribed instanceof WP_Error ) {
-				return $subscribed;
-			}
-		}
 
 		return $this->respond_with( $this->format( $user, ! self::embedded( $request ), all_fields: true ), $request );
 	}
@@ -604,7 +578,6 @@ final class Users_Controller extends Controller {
 			'notifications' => Notifications::enabled( $user->ID ),
 			'messages'      => Messages::accepts_messages( $user->ID ),
 			'wall'          => Messages::accepts_wall_posts( $user->ID ),
-			'newsletter'    => Newsletter::state( $user->ID ),
 		) : array() );
 	}
 

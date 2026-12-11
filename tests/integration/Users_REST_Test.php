@@ -557,7 +557,7 @@ final class Users_REST_Test extends REST_Test_Case {
 	public function test_several_files_under_the_name_of_the_avatar_are_refused_as_a_list_in_any_parameter(): void {
 		\EasyQ\Settings\Options::update( 'users', array( 'avatar_allow_upload' => true ) );
 		$this->login();
-		$this->assertSame( 400, $this->request( 'POST', '/users/me', array( 'newsletter' => array( true ) ) )->get_status(), 'A list in another parameter.' );
+		$this->assertSame( 400, $this->request( 'POST', '/users/me', array( 'notifications' => array( true ) ) )->get_status(), 'A list in another parameter.' );
 
 		$request = new WP_REST_Request( 'POST', '/easyq/v1/users/me' );
 		$request->set_param( 'remove_avatar', true );

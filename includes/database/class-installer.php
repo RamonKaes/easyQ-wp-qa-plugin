@@ -75,6 +75,16 @@ final class Installer {
 	public const SITES_OPTION = 'easyq_sites';
 
 	/**
+	 * Scheduled events of the features removed in 1.1.0 (decision 92 of the feature mapping),
+	 * which a site may still have: the batches of the newsletter.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @var string[]
+	 */
+	public const REMOVED_CRON_HOOKS = array( 'easyq_newsletter_batch' );
+
+	/**
 	 * Hooks the installer into WordPress.
 	 *
 	 * @since 1.0.0
@@ -173,9 +183,10 @@ final class Installer {
 		// WordPress rebuilds the rewrite rules without the Q&A routes on the next request.
 		delete_option( 'rewrite_rules' );
 		delete_option( \EasyQ\Frontend\Router::RULES_OPTION );
-		// A sending stops with its event, so the admin shows no sending that never moves.
-		\EasyQ\Newsletter\Newsletter::cancel();
 		wp_clear_scheduled_hook( \EasyQ\Privacy\IP_Retention::CRON_HOOK );
+		foreach ( self::REMOVED_CRON_HOOKS as $hook ) {
+			wp_clear_scheduled_hook( $hook );
+		}
 	}
 
 	/**

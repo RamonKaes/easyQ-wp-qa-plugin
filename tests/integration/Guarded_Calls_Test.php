@@ -14,7 +14,6 @@ use EasyQ\Frontend\Router;
 use EasyQ\Limits\IP_Blocks;
 use EasyQ\Mail\Mailer;
 use EasyQ\Mail\Templates;
-use EasyQ\Newsletter\Newsletter;
 use EasyQ\Notices\Notices;
 use EasyQ\Privacy\Post_Data;
 use EasyQ\Services;
@@ -34,7 +33,6 @@ require_once __DIR__ . '/seams/missing-functions.php';
  * @covers \EasyQ\Database\Installer
  * @covers \EasyQ\Mail\Mailer
  * @covers \EasyQ\Mail\Templates
- * @covers \EasyQ\Newsletter\Newsletter
  * @covers \EasyQ\Notices\Notices
  * @covers \EasyQ\Limits\IP_Blocks
  * @covers \EasyQ\Categories\Categories
@@ -160,26 +158,6 @@ final class Guarded_Calls_Test extends Test_Case {
 		$this->assertSame( array(), get_settings_errors( Templates::OPTION ) );
 	}
 
-	public function test_a_confirmed_subscriber_may_subscribe_whenever_asked(): void {
-		Options::update( 'newsletter', array( 'mailing_enabled' => true ) );
-		$newsletter = Services::newsletter();
-		$confirmed  = get_userdata( self::factory()->user->create() );
-		$pending    = get_userdata( self::factory()->user->create() );
-		$this->assertInstanceOf( \WP_User::class, $confirmed );
-		$this->assertInstanceOf( \WP_User::class, $pending );
-		foreach ( array( array( $confirmed, 'confirmed' ), array( $pending, 'pending' ) ) as [ $user, $state ] ) {
-			Site_Meta::update( $user->ID, Newsletter::STATE_META, $state );
-			// A confirmation went out a moment ago.
-			Site_Meta::update( $user->ID, Newsletter::SENT_META, time() );
-		}
-
-		// Nothing is sent to someone who has confirmed, so there is nothing to wait for.
-		$this->assertTrue( $newsletter->can_subscribe( $confirmed ) );
-
-		$waiting = $newsletter->can_subscribe( $pending );
-		$this->assertWPError( $waiting );
-		$this->assertSame( 'easyq_limit', $waiting->get_error_code() );
-	}
 
 	public function test_a_visitor_dismisses_no_notice_of_a_user(): void {
 		Options::update( 'users', array( 'show_notice_welcome' => true ) );

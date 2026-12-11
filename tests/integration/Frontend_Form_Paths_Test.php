@@ -14,7 +14,6 @@ use EasyQ\Frontend\Form_Handler;
 use EasyQ\Frontend\Route;
 use EasyQ\Frontend\Routes;
 use EasyQ\Frontend\URLs;
-use EasyQ\Newsletter\Newsletter;
 use EasyQ\Notices\Notices;
 use EasyQ\Posts\Post;
 use EasyQ\REST\REST_Errors;
@@ -42,7 +41,6 @@ final class Frontend_Form_Paths_Test extends REST_Test_Case {
 		unset( $_SERVER['HTTP_REFERER'], $_SERVER['HTTP_X_EASYQ_IN_PLACE'], $_GET[ Flash::QUERY_VAR ], $_REQUEST['_wp_http_referer'] );
 		remove_filter( 'wp_mail_from', array( $this, 'mail_from' ) );
 		Block_Context::router()->set_current( null );
-		Newsletter::cancel();
 		parent::tear_down();
 	}
 
@@ -272,49 +270,6 @@ final class Frontend_Form_Paths_Test extends REST_Test_Case {
 		$this->assertSame( array( 'message' => $message ), json_decode( $answer['body'], true ) );
 	}
 
-	public function test_the_newsletter_is_confirmed_without_javascript(): void {
-		Options::update(
-			'newsletter',
-			array(
-				'mailing_enabled' => true,
-				'mailing_subject' => 'News of the month',
-				'mailing_body'    => 'Here is what happened.',
-			)
-		);
-		$user = $this->login();
-		$this->assertSame( 200, $this->request( 'POST', '/users/me', array( 'newsletter' => true ) )->get_status() );
-		$mails = tests_retrieve_phpmailer_instance()->mock_sent;
-		$this->assertMatchesRegularExpression( '/key=([A-Za-z0-9]+)/', (string) end( $mails )['body'] );
-		preg_match( '/key=([A-Za-z0-9]+)/', (string) end( $mails )['body'], $match );
-		$this->assertSame( 'pending', Newsletter::state( $user ) );
-
-		// The link of the email is opened by a browser that is not logged in.
-		wp_set_current_user( 0 );
-		$this->assertSame(
-			'',
-			$this->submit(
-				'newsletter_confirm',
-				array(
-					'user' => (string) $user,
-					'key'  => 'wrong',
-				)
-			)
-		);
-		$this->assertSame( 'error', Flash::current()['type'] ?? '' );
-		$this->assertSame( 'pending', Newsletter::state( $user ) );
-
-		$url = $this->submit(
-			'newsletter_confirm',
-			array(
-				'user' => (string) $user,
-				'key'  => $match[1],
-			)
-		);
-
-		$this->assertSame( add_query_arg( Flash::QUERY_VAR, 'newsletter_confirm', Routes::url( 'home' ) ), $url );
-		$this->assertSame( 'Thank you! You will get the newsletter.', Flash::current()['message'] ?? null );
-		$this->assertSame( 'confirmed', Newsletter::state( $user ) );
-	}
 
 	public function test_walls_are_written_on_and_cleared_without_javascript(): void {
 		$owner = get_userdata( $this->take_part( (int) $this->user()->user_id ) );

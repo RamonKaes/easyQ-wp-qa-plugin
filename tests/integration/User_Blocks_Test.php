@@ -319,7 +319,6 @@ final class User_Blocks_Test extends Test_Case {
 		}
 
 		$this->assertSame( 'Your comment has been published.', $messages['comment'] );
-		$this->assertSame( 'Thank you! You will get the newsletter.', $messages['newsletter_confirm'] );
 	}
 
 	public function test_form_errors_are_shown_once(): void {

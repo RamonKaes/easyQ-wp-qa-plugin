@@ -9,7 +9,6 @@
 namespace EasyQ\REST;
 
 use EasyQ\Mail\Unsubscribe;
-use EasyQ\Newsletter\Newsletter;
 use EasyQ\Services;
 use WP_Error;
 use WP_REST_Request;
@@ -24,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * Routes:
  *
- * - `POST /easyq/v1/unsubscribe` with `post` and `token`, or `user` and `token` for the newsletter;
+ * - `POST /easyq/v1/unsubscribe` with `post` and `token`;
  *   with `notify=confirm` the author of the post without an account confirms the address
  *
  * @since 1.0.0
@@ -72,10 +71,6 @@ final class Unsubscribe_Controller extends Controller {
 							'description' => __( 'Post to stop the emails about.', 'easyq' ),
 							'type'        => 'integer',
 						),
-						'user'   => array(
-							'description' => __( 'User who stops the newsletter, instead of a post.', 'easyq' ),
-							'type'        => 'integer',
-						),
 						'token'  => array(
 							'description'       => __( 'Token from the email.', 'easyq' ),
 							'type'              => 'string',
@@ -105,20 +100,17 @@ final class Unsubscribe_Controller extends Controller {
 	 */
 	public function create_item_permissions_check( $request ): bool|WP_Error {
 		$token = (string) self::string_param( $request, 'token' );
-		$user  = self::int_param( $request, 'user' );
 		$post  = (int) self::int_param( $request, 'post' );
-		$valid = match ( true ) {
-			null !== $user                                           => Newsletter::verify( $user, $token ),
+		$valid = 'confirm' === self::string_param( $request, 'notify' )
 			// The link of the confirmation holds for the address it was sent to.
-			'confirm' === self::string_param( $request, 'notify' ) => Unsubscribe::verify_confirm( Services::posts()->find( $post ), $token ),
-			default                                                  => Unsubscribe::verify( $post, $token ),
-		};
+			? Unsubscribe::verify_confirm( Services::posts()->find( $post ), $token )
+			: Unsubscribe::verify( $post, $token );
 
 		return $valid ? true : new WP_Error( 'easyq_invalid_token', __( 'This link is not valid.', 'easyq' ), array( 'status' => 403 ) );
 	}
 
 	/**
-	 * Stops the emails about a post, or the newsletter of a user.
+	 * Stops the emails about a post.
 	 *
 	 * @since 1.0.0
 	 *
@@ -127,19 +119,6 @@ final class Unsubscribe_Controller extends Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function create_item( $request ): WP_REST_Response|WP_Error {
-		$user = self::int_param( $request, 'user' );
-		if ( null !== $user ) {
-			Newsletter::unsubscribe( $user );
-
-			return $this->respond_with(
-				array(
-					'user'       => $user,
-					'newsletter' => false,
-				),
-				$request
-			);
-		}
-
 		$id   = (int) self::int_param( $request, 'post' );
 		$post = Services::posts()->find( $id );
 		if ( null === $post ) {

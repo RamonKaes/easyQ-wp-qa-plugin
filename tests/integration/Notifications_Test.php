@@ -508,6 +508,36 @@ final class Notifications_Test extends Test_Case {
 		$this->assertSame( array(), $this->addresses(), 'Already approved.' );
 	}
 
+	public function test_every_email_passes_the_filters_of_easyq(): void {
+		// A net over the source: `Mailer` is the only class that hands emails to `wp_mail()`,
+		// called by name or as a callback such as `call_user_func( 'wp_mail', … )`.
+		$callers = array();
+		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( dirname( __DIR__, 2 ) . '/includes', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+			if ( 'php' === $file->getExtension() && 1 === preg_match( '/\bwp_mail\s*\(\s*[^)\s]|([\'"])wp_mail\1/', (string) preg_replace( '~//[^\n]*|/\*.*?\*/~s', '', (string) file_get_contents( $file->getPathname() ) ) ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+				$callers[] = $file->getFilename();
+			}
+		}
+		$this->assertSame( array( 'class-mailer.php' ), $callers );
+
+		// The email without a template: the confirmation of an address.
+		$names = array();
+		add_filter(
+			'easyq_send_email',
+			static function ( $send, string $name ) use ( &$names ) {
+				$names[] = $name;
+				return false;
+			},
+			10,
+			2
+		);
+		Options::update( 'permissions', array( 'permit_post_q' => \EasyQ\Users\Permits::ALL ) );
+		$question = Services::post_service()->create_question( new Actor( null, null, '192.0.2.9' ), 'A question of a visitor', 'Text.', '', array(), null, 'visitor@example.org', 'Visitor' );
+		\EasyQ\Mail\Unsubscribe::ask_for_confirmation( Services::posts()->find( $question ) ?? $this->fail() );
+
+		$this->assertSame( array(), $this->sent(), 'The filter stops the email.' );
+		$this->assertContains( 'notify_confirm', $names );
+	}
+
 	public function test_emails_are_written_in_the_language_of_the_recipient(): void {
 		$add_language                  = static fn (): array => array( 'de_DE' );
 		add_filter( 'get_available_languages', $add_language );

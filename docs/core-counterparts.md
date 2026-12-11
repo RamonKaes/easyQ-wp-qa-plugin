@@ -52,7 +52,6 @@ Every class that serves a route of `easyq/v1`. The files are under
 | `Tools_Controller` | `class-wp-rest-site-health-controller.php` | Operations of the managers that return a result, not a resource |
 | `IPs_Controller` | none | Core blocks no addresses; the rules of the routes hold (`REST_Roles_Test`) |
 | `Feedback_Controller` | none | Core sends no mail over REST |
-| `Newsletter_Controller` | none | Core sends no mailing to its users |
 | `Unsubscribe_Controller` | none | The model is RFC 8058, not core |
 
 ## Blocks

@@ -166,15 +166,6 @@ final class Admin_Load_Notices_Test extends Test_Case {
 		$this->assertSame( array( 'hide', 'reopen' ), $options[1] );
 	}
 
-	public function test_the_newsletter_tab_says_that_sending_has_started(): void {
-		$screen = new Settings_Screen();
-		$screen->add_fields();
-		$query = array( 'tab' => 'newsletter' );
-
-		$this->assertStringContainsString( self::notice( 'The newsletter is being sent.' ), $this->render( array( $screen, 'render' ), $query + array( 'easyq_newsletter' => 'started' ) ) );
-		$this->assertStringNotContainsString( 'is-dismissible', $this->render( array( $screen, 'render' ), $query ) );
-	}
-
 	public function test_a_settings_field_that_is_none_of_its_section_shows_nothing(): void {
 		$screen = new Settings_Screen();
 		$render = static function ( string $key ) use ( $screen ): string {
@@ -191,7 +182,7 @@ final class Admin_Load_Notices_Test extends Test_Case {
 
 		$this->assertStringContainsString( 'name="easyq_settings_general[base_slug]"', $render( 'base_slug' ) );
 		// A key of another section, as another plugin could register it for the page.
-		$this->assertSame( '', $render( 'mailing_subject' ) );
+		$this->assertSame( '', $render( 'notify_admin_q_post' ) );
 	}
 
 	public function test_a_section_without_a_layout_lists_every_field_in_one_section(): void {

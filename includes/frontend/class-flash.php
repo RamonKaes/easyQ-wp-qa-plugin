@@ -71,7 +71,6 @@ final class Flash {
 			'edit'                          => __( 'Your changes have been saved.', 'easyq' ),
 			'account'                       => __( 'Your profile has been saved.', 'easyq' ),
 			'unsubscribe'                   => __( 'You will no longer get emails about this post.', 'easyq' ),
-			'newsletter_confirm'            => __( 'Thank you! You will get the newsletter.', 'easyq' ),
 			'favorite'                      => __( 'Your favorites have been saved.', 'easyq' ),
 			'notice'                        => __( 'The notice was dismissed.', 'easyq' ),
 			'wall'                          => __( 'Your post is on the wall.', 'easyq' ),

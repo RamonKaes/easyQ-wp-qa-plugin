@@ -31,11 +31,11 @@ Translations into German (informal and formal), Dutch, French, Italian, Japanese
 * Points for questions, answers, votes and best answers, with user ranks and titles
 * User levels mapped to WordPress roles and capabilities
 * Flags, an approval queue, user approval and blocking, rate limits, censored words
-* A text, terms to accept and a newsletter opt-in on the registration form; blocked usernames
+* A text and terms to accept on the registration form; blocked usernames
 * Posting without an account, if you allow it
 * User profiles with custom fields, uploaded avatars and activity lists
 * Private messages, a wall on each profile, favorite questions, users, tags and categories, and a page of updates
-* Email notifications with editable templates, a newsletter with confirmation by email, and a feedback form
+* Email notifications with editable templates, and a feedback form
 
 = Made for WordPress =
 
@@ -54,7 +54,7 @@ easyQ is developed with the help of Claude, an AI assistant by Anthropic. Claude
 
 = Privacy =
 
-easyQ itself makes no requests to external services and does not track visitors. Profile pictures may come from Gravatar, as for comments in core (see External services). easyQ suggests text for your privacy policy that follows your settings, under Settings → Privacy. IP addresses are stored only to prevent abuse, optionally shortened, and removed after 30 days by default. Posting without an account stores a cookie, so the author can edit the post later; the forms point to your privacy policy. A form visitors can send, such as the feedback form, sets a session cookie that binds it to the browser, so that other sites cannot send it in the visitor's name; leave pages with such a form out of a shared page cache. Tools → Export Personal Data and Erase Personal Data include all Q&A data of easyQ, newsletter subscriptions too; erased posts stay without their author, or are deleted if nobody else replied, as you choose. If new users accept your terms on registration, the time and the text are stored as proof.
+easyQ itself makes no requests to external services and does not track visitors. Profile pictures may come from Gravatar, as for comments in core (see External services). easyQ suggests text for your privacy policy that follows your settings, under Settings → Privacy. IP addresses are stored only to prevent abuse, optionally shortened, and removed after 30 days by default. Posting without an account stores a cookie, so the author can edit the post later; the forms point to your privacy policy. A form visitors can send, such as the feedback form, sets a session cookie that binds it to the browser, so that other sites cannot send it in the visitor's name; leave pages with such a form out of a shared page cache. Tools → Export Personal Data and Erase Personal Data include all Q&A data of easyQ; erased posts stay without their author, or are deleted if nobody else replied, as you choose. If new users accept your terms on registration, the time and the text are stored as proof.
 
 = Source code and build =
 
@@ -79,7 +79,7 @@ easyQ is made for block themes, such as Twenty Twenty-Five. Classic themes show 
 
 = Where do I change the settings? =
 
-In the admin menu under easyQ → Settings. The tabs are General, Permissions, Email, Users, Posting, Viewing, Lists, Feeds, Spam and Newsletter.
+In the admin menu under easyQ → Settings. The tabs are General, Permissions, Email, Users, Posting, Viewing, Lists, Feeds and Spam.
 
 = What do the tools do? =
 

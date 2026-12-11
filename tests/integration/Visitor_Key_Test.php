@@ -183,27 +183,6 @@ final class Visitor_Key_Test extends REST_Test_Case {
 			)
 		);
 
-		// The link that confirms the newsletter.
-		Options::update( 'newsletter', array( 'mailing_enabled' => true ) );
-		reset_phpmailer_instance();
-		add_filter( 'wp_mail_from', static fn (): string => 'wordpress@example.org' );
-		$user = (int) $this->user()->user_id;
-		wp_set_current_user( $user );
-		$this->assertSame( 200, $this->request( 'POST', '/users/me', array( 'newsletter' => true ) )->get_status() );
-		$mails = tests_retrieve_phpmailer_instance()->mock_sent;
-		$this->assertSame( 1, preg_match( '/key=([A-Za-z0-9]+)/', (string) end( $mails )['body'], $match ) );
-		$this->assertSame(
-			200,
-			$dispatch(
-				'POST',
-				'/newsletter/confirm',
-				array(
-					'user' => $user,
-					'key'  => $match[1],
-				)
-			)
-		);
-
 		// The notice for new visitors, which must not set a cookie of its own.
 		Options::update(
 			'users',
@@ -221,7 +200,7 @@ final class Visitor_Key_Test extends REST_Test_Case {
 		// key, and the form shown before it must not have expired for that.
 		$unbound = ( new \ReflectionClassConstant( Form_Handler::class, 'UNBOUND' ) )->getValue();
 		$this->assertIsArray( $unbound );
-		$this->assertGreaterThanOrEqual( 4, count( $unbound ) );
+		$this->assertGreaterThanOrEqual( 3, count( $unbound ) );
 		$actions = array( ( new \ReflectionClassConstant( \EasyQ\Users\Registration::class, 'NONCE' ) )->getValue() );
 		foreach ( $unbound as $form ) {
 			$actions[] = Form_Handler::nonce_action( $form );
@@ -249,7 +228,7 @@ final class Visitor_Key_Test extends REST_Test_Case {
 
 	public function test_readers_get_no_cookie(): void {
 		// Visitors see the vote buttons, but never vote; the links of emails need no key.
-		foreach ( array( 'vote', 'unsubscribe', 'newsletter_confirm', 'notice' ) as $form ) {
+		foreach ( array( 'vote', 'unsubscribe', 'notice' ) as $form ) {
 			Form_Handler::hidden_fields( $form, 5 );
 			$this->assertArrayNotHasKey( Cookies::name( Visitor_Key::COOKIE ), $_COOKIE, $form );
 		}

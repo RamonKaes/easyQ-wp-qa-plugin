@@ -35,7 +35,6 @@ use EasyQ\Users\User_Status;
  * @covers \EasyQ\Privacy\IP_Retention
  * @covers \EasyQ\Users\User_Status
  * @covers \EasyQ\Posts\Post_Service
- * @covers \EasyQ\Newsletter\Newsletter
  * @covers \EasyQ\Mail\Unsubscribe
  * @covers \EasyQ\Blocks\Render\Users_Render
  */
@@ -359,18 +358,17 @@ final class Rule_Gaps_Test extends REST_Test_Case {
 	}
 
 	public function test_tokens_of_links_are_compared_whole(): void {
-		$user  = (int) $this->user()->user_id;
-		$token = \EasyQ\Newsletter\Newsletter::token( $user );
-		$this->assertTrue( \EasyQ\Newsletter\Newsletter::verify( $user, $token ) );
-		$this->assertFalse( \EasyQ\Newsletter\Newsletter::verify( $user, '' ) );
-		$this->assertFalse( \EasyQ\Newsletter\Newsletter::verify( $user, substr( $token, 0, 8 ) ) );
-
 		$visitor  = new Actor( null, 4711, '192.0.2.9' );
 		$question = $this->post( Services::post_service()->create_question( $visitor, 'A question without an account', 'Text.', '', array(), null, 'someone@example.com' ) );
 		$confirm  = \EasyQ\Mail\Unsubscribe::confirm_token( $question );
 		$this->assertTrue( \EasyQ\Mail\Unsubscribe::verify_confirm( $question, $confirm ) );
 		$this->assertFalse( \EasyQ\Mail\Unsubscribe::verify_confirm( $question, '' ) );
 		$this->assertFalse( \EasyQ\Mail\Unsubscribe::verify_confirm( $question, substr( $confirm, 0, 8 ) ) );
+
+		$token = \EasyQ\Mail\Unsubscribe::token( $question->id );
+		$this->assertTrue( \EasyQ\Mail\Unsubscribe::verify( $question->id, $token ) );
+		$this->assertFalse( \EasyQ\Mail\Unsubscribe::verify( $question->id, '' ) );
+		$this->assertFalse( \EasyQ\Mail\Unsubscribe::verify( $question->id, substr( $token, 0, 8 ) ) );
 	}
 
 	public function test_the_about_text_and_fields_of_several_lines_are_escaped_on_the_profile(): void {

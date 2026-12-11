@@ -106,9 +106,9 @@ test.describe( 'Settings screen', () => {
 					new URL( link.href ).searchParams.get( 'tab' )
 				)
 			);
-		expect( tabs.length ).toBeGreaterThanOrEqual( 10 );
+		expect( tabs.length ).toBeGreaterThanOrEqual( 9 );
 		expect( tabs ).toEqual(
-			expect.arrayContaining( [ 'general', 'newsletter' ] )
+			expect.arrayContaining( [ 'general', 'spam' ] )
 		);
 		for ( const tab of tabs ) {
 			await admin.visitAdminPage(

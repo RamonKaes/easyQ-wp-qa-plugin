@@ -140,7 +140,8 @@ final class Uninstaller_Test extends Test_Case {
 		$this->assertNotFalse( get_option( Templates::OPTION ) );
 		set_transient( 'easyq_view_' . str_repeat( 'b', 32 ), 1, HOUR_IN_SECONDS );
 		Counts::get( Counts::QUESTIONS );
-		// Locks of runs that were stopped halfway: the tools in another tab, a batch of the newsletter.
+		// Locks of runs that were stopped halfway: the tools in another tab, and a batch of the newsletter
+		// of easyQ 1.0 that never finished before the upgrade took the newsletter away.
 		update_option( \EasyQ\Tools\Tools::RUN_OPTION, array( 'started' => time() ), false );
 		add_option( 'easyq_newsletter_run_lock', (string) time(), '', false );
 		$names   = fn (): array => $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM %i WHERE option_name LIKE %s', $wpdb->options, '%easyq%' ) );

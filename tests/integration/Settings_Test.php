@@ -99,97 +99,8 @@ final class Settings_Test extends Test_Case {
 		}
 	}
 
-	public function test_the_newsletter_buttons_need_their_nonce(): void {
-		wp_set_current_user( $this->administrator() );
-		Options::update(
-			'newsletter',
-			array(
-				'mailing_enabled' => true,
-				'mailing_subject' => 'News',
-				'mailing_body'    => 'Some news.',
-			)
-		);
-		$_POST    = array( 'do' => 'start' );
-		$_REQUEST = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- The request without a nonce is the point of the test.
-		// A handler that got past the nonce would redirect and end the request.
-		$redirect = static function (): never {
-			throw new \RuntimeException( 'The handler went on without the nonce.' );
-		};
-		add_filter( 'wp_redirect', $redirect );
 
-		try {
-			( new Settings_Screen() )->newsletter_action();
-			$this->fail( 'The newsletter started without the nonce of its form.' );
-		} catch ( \WPDieException $refused ) {
-			$this->assertFalse( \EasyQ\Newsletter\Newsletter::progress()['running'] );
-		} finally {
-			remove_filter( 'wp_redirect', $redirect );
-			$_POST    = array();
-			$_REQUEST = array();
-		}
-	}
 
-	/**
-	 * Presses a newsletter button of the settings screen and returns where it leads.
-	 *
-	 * @param string $action Button.
-	 * @return string Query argument `easyq_newsletter` of the redirect.
-	 */
-	private function press_newsletter_button( string $action ): string {
-		$_POST    = array(
-			'do'                        => $action,
-			'_wpnonce_easyq-newsletter' => wp_create_nonce( 'easyq_newsletter' ),
-		);
-		$_REQUEST = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Builds the request of the test.
-		$redirect = static function ( string $location ): never {
-			throw new \RuntimeException( $location ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Carries the address back to the test, not to output.
-		};
-		add_filter( 'wp_redirect', $redirect );
-		try {
-			( new Settings_Screen() )->newsletter_action();
-			$this->fail( 'The handler did not redirect.' );
-		} catch ( \RuntimeException $redirected ) {
-			wp_parse_str( (string) wp_parse_url( $redirected->getMessage(), PHP_URL_QUERY ), $query );
-			return is_string( $query['easyq_newsletter'] ?? null ) ? $query['easyq_newsletter'] : '';
-		} finally {
-			remove_filter( 'wp_redirect', $redirect );
-			$_POST    = array();
-			$_REQUEST = array();
-		}
-	}
-
-	public function test_the_newsletter_buttons_start_cancel_and_report_errors(): void {
-		wp_set_current_user( $this->administrator() );
-		global $wp_rest_server;
-		$wp_rest_server = new \Spy_REST_Server();
-		do_action( 'rest_api_init', $wp_rest_server );
-		Options::update(
-			'newsletter',
-			array(
-				'mailing_enabled' => true,
-				'mailing_subject' => 'News',
-				'mailing_body'    => 'Some news.',
-			)
-		);
-
-		$this->assertSame( 'started', $this->press_newsletter_button( 'start' ) );
-		$html = $this->render( 'newsletter' );
-		$this->assertStringContainsString( 'Sending: 0 of 0 users.', $html );
-		$this->assertStringContainsString( 'name="do" value="cancel" class="button">Cancel Sending</button>', $html );
-
-		$this->assertSame( 'cancelled', $this->press_newsletter_button( 'cancel' ) );
-		$this->assertFalse( \EasyQ\Newsletter\Newsletter::progress()['running'] );
-		$_GET['easyq_newsletter'] = 'cancelled';
-		$this->assertStringContainsString( 'Sending was cancelled.', $this->render( 'newsletter' ) );
-
-		// The text of an error comes from the server, not from the address.
-		add_filter( 'pre_wp_mail', '__return_false' );
-		$this->assertSame( 'error', $this->press_newsletter_button( 'test' ) );
-		$_GET['easyq_newsletter'] = 'error';
-		$this->assertStringContainsString( 'The test email could not be sent.', $this->render( 'newsletter' ) );
-		unset( $_GET['easyq_newsletter'] );
-		$wp_rest_server = null;
-	}
 
 	public function test_an_address_or_role_levels_of_another_type_keep_the_stored_value(): void {
 		Options::update( 'emails', array( 'from_email' => 'owner@example.org' ) );
@@ -835,20 +746,19 @@ final class Settings_Test extends Test_Case {
 		$this->assertContains( 'easyq_block_ips_write', $codes );
 	}
 
-	public function test_the_sections_are_loaded_as_core_loads_its_options_but_the_newsletter(): void {
+	public function test_the_sections_are_loaded_as_core_loads_its_options(): void {
 		global $wpdb;
 		$autoload = static fn ( string $section ): string => (string) $wpdb->get_var( $wpdb->prepare( "SELECT autoload FROM {$wpdb->options} WHERE option_name = %s", Options::option_name( $section ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The column core writes.
-		// A site that added the newsletter section loaded, and one without the section of points yet.
-		// With a subject of its own: a section equal to its defaults core adds again anyway.
-		update_option( Options::option_name( 'newsletter' ), array( 'mailing_subject' => 'News of the site' ) + Options::get_section( 'newsletter' ), true );
-		wp_set_options_autoload( array( Options::option_name( 'newsletter' ) ), true );
-		$this->assertSame( 'on', $autoload( 'newsletter' ) );
-		delete_option( Options::option_name( 'points' ) );
+		// A site without its sections yet.
+		foreach ( Options::sections() as $section ) {
+			delete_option( Options::option_name( $section ) );
+		}
 
 		Options::install();
 
-		$this->assertSame( 'off', $autoload( 'newsletter' ) );
-		$this->assertSame( 'auto', $autoload( 'points' ), 'As core adds its options: large values are not loaded on every request.' );
+		foreach ( Options::sections() as $section ) {
+			$this->assertSame( 'auto', $autoload( $section ), "$section: as core adds its options, large values are not loaded on every request." );
+		}
 	}
 
 	public function test_a_user_title_is_saved_at_most_as_long_as_it_may_be(): void {

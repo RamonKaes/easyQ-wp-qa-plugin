@@ -181,7 +181,7 @@ is only available in block themes.
 | `updates` | **P** | `easyq-updates`, with `?show=favorites` and `?show=content` as in Q2A; visitors go to the login form |
 | `messages/`, `message/{name}` | **P** | `easyq-messages` (with `?box=sent` for Q2A's `messages/sent`), `easyq-message`; visitors go to the login form |
 | `feedback` | **P** | `easyq-feedback`; not found while the form is off |
-| `unsubscribe` | **P** | `easyq-unsubscribe`: stops the emails about a post (7a) or the newsletter, and confirms a subscription; with `List-Unsubscribe` / one-click headers |
+| `unsubscribe` | **P** | `easyq-unsubscribe`: stops the emails about a post (7a) and confirms the address of an author without an account; with `List-Unsubscribe` / one-click headers |
 | `ip/{ip}` | **P → admin** | Posts screen filtered by the address (section 5.1) |
 | `login`, `register`, `forgot`, `reset`, `logout`, `confirm` | **WP** | Section 2 |
 | `admin/*` | **P → admin** | Section 5 |
@@ -304,7 +304,7 @@ arranged and styled in the Site Editor without plugin CSS.
 | `easyq/account` | `account` | – |
 | `easyq/messages` | `messages`, `message` | Heading of the conversation with `showTitle` and `level` |
 | `easyq/feedback-form` | `feedback` | – |
-| `easyq/unsubscribe` | Unsubscribe and newsletter confirmation links | – |
+| `easyq/unsubscribe` | Unsubscribe and confirmation links of the emails about posts | – |
 | `easyq/notices` | Visitor, welcome and user notices | – |
 | `easyq/page-title` | Page titles | Heading level |
 | `easyq/sort-navigation` | Sort tabs of the question lists (rendered as a core-style list of links) | – |
@@ -351,7 +351,7 @@ Top-level menu **easyQ**, shown from `easyq_moderate`; moderators only see the P
 | User fields | `admin/userfields` | List and form like the core category screen, with its search and bulk action Delete, ordering, deleting with the values users entered |
 | Email templates **(N)** | language files `emails` | List of all templates, editor with placeholders, preview, test mail, reset to default (section 8) |
 | Settings | `admin/general` … `admin/mailing` | Settings API with tabs (5.2–5.12), arranged like the core settings screens: sections with headings and hints, related switches and numbers in one row with a short title and each control before its text, switches never alone without their text, one row per role for the Q&A levels, short titles that fit the title column, permissions in one width, and the points minimum of a permission disabled while its threshold needs no points, as core disables the page selection under Settings → Reading |
-| Newsletter | `admin/mailing` | Tab of the settings with progress and buttons; batches via WP-Cron |
+| Newsletter | `admin/mailing` | None since 1.1.0: a newsletter plugin (decision 92) |
 | Tools | `admin/recalc` | Section 5.13: each tool runs in batches through the REST API with a progress bar; without JavaScript, each click runs one batch |
 | IP address (linked) | `ip/{ip}` | The Posts screen filtered by an address, with buttons to block, unblock and hide all its posts; without the host name, which would be a request to a name server |
 
@@ -567,7 +567,7 @@ with its reason.
 | Option | Target |
 | --- | --- |
 | `caching_enabled`, `caching_driver`, `caching_q_start`, `caching_q_time`, `caching_qlist_time`, `caching_catwidget_time` | **WP** object cache / transients, internal, no settings |
-| `mailing_enabled`, `mailing_from_name`, `mailing_from_email`, `mailing_subject`, `mailing_body`, `mailing_per_minute` | **P** "Newsletter" screen; recipients are only users who opted in (section 11) |
+| `mailing_enabled`, `mailing_from_name`, `mailing_from_email`, `mailing_subject`, `mailing_body`, `mailing_per_minute` | **WP** a newsletter plugin, which asks for and keeps the consent of each subscriber (decision 92) |
 
 ### 5.13 Points, user titles, user fields, tools
 
@@ -602,7 +602,7 @@ All endpoints under `easyq/v1`, nonce via `wp_rest`, authorization via
 | `wallpost`, `click_wall` | `POST` / `DELETE /users/{id}/wall` |
 | `click_pm` | `DELETE /messages/{id}` |
 | `click_admin` | Row actions of the admin posts list |
-| `recalc`, `mailing` | `POST /tools/{tool}`, `POST /newsletter/{action}` |
+| `recalc`, `mailing` | `POST /tools/{tool}`; the mailing is left to a newsletter plugin (decision 92) |
 | `version` | **–** |
 
 Additional read endpoints for questions, answers, categories, tags and users serve the
@@ -733,7 +733,7 @@ All public hooks and interfaces are documented in `docs/hooks.md`.
 | View counting | No IP storage; duplicate views are filtered through a short-lived salted hash in a transient |
 | Anonymous posting | Disabled by default. When enabled: the functional visitor cookie is set only at the moment of posting (the session cookie of the form key when the form is shown, see Cookies), the form shows a privacy notice with link to the privacy policy, name is optional, an email address is asked for only for opt-in notifications |
 | Notifications | `notify_users_default` defaults to off; every mail links to the notification settings; one-click unsubscribe |
-| Newsletter | Explicit opt-in (checkbox in account and on the registration form, default off), consent timestamp stored, double opt-in for the first subscription, `List-Unsubscribe` and one-click unsubscribe headers |
+| Newsletter | None since 1.1.0 (decision 92): a newsletter plugin asks for and keeps the consent |
 | Registration | Optional terms checkbox (`EasyQ\Users\Registration`); time and text of the consent stored with the user, in the profile export, kept on erasure as proof; described in the suggested privacy policy text when on |
 | Public profile | Visibility per profile field; users can hide themselves from user lists if the site owner allows it |
 | Avatars | Gravatar governed by the core setting; local upload as an alternative, once the email address is confirmed while addresses are confirmed (below experts, as `pages/account.php` hides the upload). An uploaded avatar is turned upright and keeps no metadata: GD writes none, and with ImageMagick `EasyQ\Users\Avatar_Editor_Imagick` removes every profile but the colour profiles, the comment and the text chunks of PNG, where core keeps EXIF, IPTC and XMP in its sizes (F-53, F-234) |
@@ -845,7 +845,7 @@ All public hooks and interfaces are documented in `docs/hooks.md`.
 | 63 | Notices follow Q2A: for first-time visitors with the cookie `easyq_noticed`, which is set only after dismissing a notice or being logged in on a Q&A page, for new users until dismissed, and for single users in `usernotices`, added with `Services::notices()->add()` as Q2A has no form for them. The texts allow the HTML of posts | 2026-11-05 |
 | 64 | Walls and private messages share the messages table as in Q2A and follow its rules: authors delete their wall post until someone else posts after it; a private message is gone once both sides deleted it; without the message history messages are only emailed. Lists take the markup of the core comment template. Deleting a user, or erasing their data, deletes the messages they wrote or received and the posts on their wall | 2026-11-06 |
 | 65 | The feedback form follows Q2A and `wp_notify_moderator()`: a plain mail to the site owner with `Reply-To` set to the sender. The browser of the sender is left out of the mail, as nobody needs it to answer; the IP address stays for abuse. A rate limit of its own protects the form, next to the captcha a plugin may add (decisions 56 and 91). Nothing of the feedback is stored but the counts of the limit | 2026-11-06 |
-| 66 | The newsletter goes only to users who subscribed on their account page and confirmed by email, unlike Q2A, which mails everyone who did not opt out. The confirmation does not use `wp_send_user_request()` as decision 52 planned: core only allows its own two request types (`_wp_privacy_action_request_types()`, without a filter). It follows core's confirmation of a new email address instead: a random key, stored only as a hash, with the expiry of core's request keys; it is confirmed with a button, as mail scanners open links. The time of the consent is kept. Sending runs in batches of `mailing_per_minute` by `wp_schedule_single_event()` | 2026-11-06 |
+| 66 | The newsletter goes only to users who subscribed on their account page and confirmed by email, unlike Q2A, which mails everyone who did not opt out. The confirmation does not use `wp_send_user_request()` as decision 52 planned: core only allows its own two request types (`_wp_privacy_action_request_types()`, without a filter). It follows core's confirmation of a new email address instead: a random key, stored only as a hash, with the expiry of core's request keys; it is confirmed with a button, as mail scanners open links. The time of the consent is kept. Sending runs in batches of `mailing_per_minute` by `wp_schedule_single_event()`. Removed in 1.1.0 (decision 92) | 2026-11-06 |
 | 67 | Every block declares the block supports of its core counterpart (`post-title`, `post-terms`, `post-template`, `comments`, `group`, `avatar` and others): anchor, gradients, the full typography set, border, text alignment on text blocks, block gap on flex rows, alignment on containers; `get_block_wrapper_attributes()` renders them, so nothing changes in the render code. Keywords on every block, variations for the question and user lists, the heading level in the toolbar as on core headings | 2026-11-06 |
 | 68 | Phase 6 addendum: the Q2A settings `page_size_hot_qs`, `page_size_una_qs`, `page_size_tag_qs`, `page_size_search`, `show_a_form_immediate`, `show_custom_ask`/`_answer`/`_comment` with their texts, `show_user_titles` and `match_related_qs` get fields and readers, with the Q2A defaults. `voting_on_q_page_only`, `show_when_created`, `show_view_counts` and `show_view_count_q_page` are removed, as placing the blocks does their job, and `allow_view_q_bots`, as there is no bot detection; stored values vanish with the next save. The answer button opens the form in place with JavaScript and through `?easyq_answer={id}` without, which is not indexed, like the edit and close states. Settings without a field change only through `Options::update()` or WP-CLI, with the type of their default; submitted values for them are dropped | 2026-11-06 |
 | 69 | Theme compatibility follows only official WordPress mechanisms and correctly built block themes: block templates use the template part of each area that `theme.json` declares (the slug `header` or `footer` only without one), the first one listed, which is the part the theme's own index template uses in all block themes of the test environment, also where variants follow (Twenty Twenty-Two, Twenty Twenty-Five); a test compares the two for every installed block theme; buttons take the font size of their block as class or inline style through the style engine, as the typography support of core does, instead of a fixed `has-small-font-size`, so the layouts set `fontSize: small` on votes and actions and themes without a `small` preset keep their button size; other buttons sit in a rendered core buttons block, the message lists use the pagination block, and form fields carry the classes of the core comment form (`comment-form-comment`, `-author`, `-email`, `-cookies-consent`, `comment-notes`, `p.form-submit.wp-block-button`). Canonical and JSON-LD go through the filter `easyq_print_seo_meta`, off when Yoast SEO or Rank Math is active. Every button keeps the style variation CSS that core prints for each outline button block; that is core behaviour and stays. Profile field values and the time of the last post are stored per site, like the other user meta; values stored before are not moved, as there is no live site yet | 2026-11-06 |

@@ -45,16 +45,14 @@ with a reason.
 | F-444 | low | An empty category list prints nothing; core's Categories block says "No categories". | D Guidelines | Review of 2026-12-11, new (0777cc5) | No test rendered the block without categories. |
 | F-445 | low | The category dropdown drops `sort`, which the category links keep, against the comment in the code. | C Value | Review of 2026-12-11, new (a04f28a) | The test checks the links. |
 | F-446 | low | `Mailer::deliver()` decodes the whole subject: a placeholder with `&amp;` typed by a user reaches the subject as `&`. | J Value | Review of 2026-12-11, old | The tests decode site and display names, which core stores with entities. |
-| F-447 | low | The sender name of the newsletter is stored escaped and sent so (`Tips & Tricks &lt;3`); with no name set and a site name with `<`, `wp_mail()` refuses every newsletter and the run counts the recipients as done. | J Value, J Error path | Review of 2026-12-11, old | No test used a name with markup. |
 | F-448 | low | The Points and User Titles screens have no fingerprint of what was loaded (F-169 covered the settings tabs), so a stale tab silently drops a title. | G Concurrency | Review of 2026-12-11, old | `Settings_Test` covers the tabs of the settings screen. |
-| F-449 | low | An unknown `do` of the newsletter form cancels a running newsletter and reports "The test email was sent to you." | G Form, F Error path | Review of 2026-12-11, old | The tests send the known buttons. |
 | F-450 | low | The notice of the bulk actions of the users list is hooked on every admin screen and can be shown by a link ("42 users blocked." on the dashboard). | F Guidelines | Review of 2026-12-11, old | `Users_Screen_Test` checks the users screen. |
 | F-451 | low | The search subtitle of the posts screen lacks the `<strong>` that core and the other lists of easyQ use. | F Presentation | Review of 2026-12-11, old | The test checks the words. |
 | F-452 | low | The bulk delete of user fields asks to confirm fields deleted meanwhile; the categories screen guards this. | F State | Review of 2026-12-11, new (F-334) | No test deleted a field between the two steps. |
 | F-453 | low | One block word of about 20,000 characters or one IP rule of about 5,000 makes PCRE fail: a warning on every check and nothing is blocked; the `// Not covered` of `Text::block_words_match_all()` says it cannot happen. | G Value | Review of 2026-12-11, old | The settings take any length. |
 | F-454 | low | The tool "refill events" (part of `--all`) empties both stream tables and loses events no post keeps; Question2Answer does not empty them. | M State | Review of 2026-12-11, old | `Updates_Test` compares with what the posts hold. |
 | F-455 | low | `wp easyq recalc --all <tool>` says "Name the tools to run, or use --all.", which does not say what is wrong. | M Error path | Review of 2026-12-11, old | `CLI_Command_Test` asserts this message. |
-| F-456 | low | `docs/data.md` lacks six options (`easyq_tools_run`, `easyq_newsletter_run`, `easyq_db_upgrade_failed`, `easyq_updates_threshold`, `easyq_sites`, `easyq_deleted_sites_swept`) and the streams of users. | O Docs | Review of 2026-12-11, old | `Docs_Test` checks a fixed list of constants. |
+| F-456 | low | `docs/data.md` lacks five options (`easyq_tools_run`, `easyq_db_upgrade_failed`, `easyq_updates_threshold`, `easyq_sites`, `easyq_deleted_sites_swept`) and the streams of users. | O Docs | Review of 2026-12-11, old | `Docs_Test` checks a fixed list of constants. |
 | F-457 | low | The changelog of 1.0.2 lacks the hook `easyq_search_questions` and several fixes. | Delivery | Review of 2026-12-11, new (b877343) | Nothing compares the changelog with the history. |
 | F-460 | low | The wall and the message boxes answer a page past the last with 200 and "Nothing posted yet.", where the lists of questions answer 404 as core does. | C Error path | Review of 2026-12-11, old | `Page_State_Test` measures the lists of questions only. |
 | F-403 | low | The text domain `easyq` and the link to translate.wordpress.org in `readme.txt` assume the slug `easyq` on WordPress.org, which derives the slug from the plugin name unless another one is asked for at the submission; with another slug the language packs would not load. Nothing to change in the code: a note for the submission, which the owner does. | Delivery | Review of 2026-12-09 | Outside the code. |
@@ -127,6 +125,21 @@ nothing moves here without the owner.
 
 None since 2026-12-02: F-2 was done as the owner decided on 2026-12-01. The mutations stay a
 tool of the reviews (`mutate.py`), outside the CI.
+
+## Left with their feature
+
+The owner decided on 2026-12-11: "Wir übernehmen keine Jobs die Wordpress selber steuert oder
+für die der Admin ein Wordpress Plugin einsetzen muss" (easyQ takes over no job that WordPress
+controls itself or for which the admin uses a WordPress plugin), and removed six features in
+1.1.0 (decision 92 of `docs/feature-mapping.md`): the limits and blocked IP addresses on
+core's login and registration, the rewritten new-user emails of core, the newsletter, the own
+sender address, the feedback form and the avatar upload. Kept: the canonical link and the
+structured data. Open findings of a removed feature leave this file without a fix:
+
+| No. | Finding | Feature |
+| --- | --- | --- |
+| F-447 | The sender name of the newsletter was stored escaped and sent so. | Newsletter |
+| F-449 | An unknown `do` of the newsletter form cancelled a running newsletter. | Newsletter |
 
 ## Rejected
 
