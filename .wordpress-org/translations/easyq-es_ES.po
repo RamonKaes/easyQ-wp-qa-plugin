@@ -979,10 +979,6 @@ msgstr "Visible para establece quién ve el campo en el perfil público, desde c
 msgid "Show on the registration form asks for the field when someone registers."
 msgstr "Mostrar en el formulario de registro pide el campo cuando alguien se registra."
 
-#: includes/admin/class-help.php:387
-msgid "The texts of the emails easyQ sends. Placeholders such as ###TITLE### take the details of each email; a test sends the text to you."
-msgstr "Los textos de los correos electrónicos que envía easyQ. Los marcadores como ###TITLE### reciben los datos de cada correo; una prueba te envía el texto a ti."
-
 #: includes/admin/class-help.php:388
 msgid "Emails about a post also carry links to stop such emails, which cannot be edited. Edited texts are used in every language, unless a translation plugin supplies others."
 msgstr "Los correos electrónicos sobre una publicación también llevan enlaces para dejar de recibir esos correos, que no se pueden editar. Los textos editados se usan en todos los idiomas, a menos que un plugin de traducción proporcione otros."
@@ -1107,29 +1103,9 @@ msgstr "Los niveles cuentan en la categoría de una publicación: un usuario que
 msgid "The permissions under Moderation decide who works on the Posts screen: who approves waiting posts, hides and shows posts, deletes hidden posts, and sees IP addresses and who voted or flagged."
 msgstr "Los permisos de Moderación deciden quién trabaja en la pantalla Publicaciones: quién aprueba las publicaciones pendientes, oculta y muestra publicaciones, borra publicaciones ocultas y ve las direcciones IP y quién ha votado o denunciado."
 
-#: includes/admin/class-help.php:523
-msgid "Sender address is the address the emails of easyQ come from. Address of the site owner gets the emails to the site owner; if it is empty, they go to the administration email address."
-msgstr "Dirección del remitente es la dirección desde la que llegan los correos electrónicos de easyQ. Dirección del propietario del sitio recibe los correos electrónicos al propietario del sitio; si está vacía, van a la dirección de correo electrónico de administración."
-
-#: includes/admin/class-help.php:524
-msgid "Feedback turns on the feedback form. The note on privacy is shown below its field for the email address."
-msgstr "Sugerencias activa el formulario de sugerencias. La nota sobre privacidad se muestra debajo de su campo para la dirección de correo electrónico."
-
-#: includes/admin/class-help.php:525
-msgid "Emails to the site owner tell about new questions, posts awaiting approval, flagged posts, from a number of flags and then again with every so many further flags, and new users. The texts of all emails are on the Email Templates screen."
-msgstr "Los correos electrónicos al propietario del sitio informan sobre preguntas nuevas, publicaciones pendientes de aprobación, publicaciones denunciadas, a partir de un número de denuncias y luego de nuevo cada cierto número de denuncias más, y usuarios nuevos. Los textos de todos los correos electrónicos están en la pantalla Plantillas de correo electrónico."
-
-#: includes/admin/class-help.php:528
-msgid "Avatars: users may upload an avatar, which is stored at most at the size set here."
-msgstr "Avatares: los usuarios pueden subir un avatar, que se guarda como máximo con el tamaño establecido aquí."
-
 #: includes/admin/class-help.php:529
 msgid "Registration adds a text above the registration form of WordPress, a checkbox for the terms, whose consent is stored with its time and text, and usernames that cannot be registered."
 msgstr "Registro añade un texto encima del formulario de registro de WordPress, una casilla de verificación para las condiciones, cuyo consentimiento se guarda con su fecha y su texto, y nombres de usuario que no se pueden registrar."
-
-#: includes/admin/class-help.php:530
-msgid "The own text of the welcome email goes where its template has ###CUSTOM###."
-msgstr "El texto propio del correo electrónico de bienvenida va donde su plantilla tiene ###CUSTOM###."
 
 #: includes/admin/class-help.php:531
 msgid "Walls and private messages: with the inbox, private messages are kept and users find them on their messages page; without it, they are only sent by email."
@@ -1179,10 +1155,6 @@ msgstr "Elementos por página establece la longitud de cada lista. Buscar con so
 msgid "Hot questions: the weights say how much the age of a question, the age of its last answer, its answers, votes and views count. Changed weights apply to a question the next time it is answered, voted on or viewed, and to all questions after Tools → Recount posts."
 msgstr "Preguntas populares: los pesos indican cuánto cuentan la antigüedad de una pregunta, la antigüedad de su última respuesta, sus respuestas, votos y visitas. Los pesos cambiados se aplican a una pregunta la próxima vez que se responda, se vote o se vea, y a todas las preguntas tras Herramientas → Recontar publicaciones."
 
-#: includes/admin/class-help.php:551
-msgid "Each switch turns one feed on or off; the pages of the Q&A area link to their feeds. Feed items sets how many items a feed has, at most 100, and whether they carry the full text."
-msgstr "Cada interruptor activa o desactiva un feed; las páginas de la sección de preguntas y respuestas enlazan a sus feeds. Elementos del feed establece cuántos elementos tiene un feed, como máximo 100, y si llevan el texto completo."
-
 #: includes/admin/class-help.php:554
 msgid "Users: new users can be asked to confirm their email address, and can be required to before they take part; permissions can then admit only confirmed users. New users can also need approval by a moderator, under Users → All Users."
 msgstr "Usuarios: se puede pedir a los usuarios nuevos que confirmen su dirección de correo electrónico, y exigírselo antes de participar; entonces los permisos pueden admitir solo a usuarios confirmados. Los usuarios nuevos también pueden necesitar la aprobación de un moderador, en Usuarios → Todos los usuarios."
@@ -1202,14 +1174,6 @@ msgstr "Direcciones IP: las direcciones bloqueadas pueden leer, pero no publicar
 #: includes/admin/class-help.php:558
 msgid "Rate limits: how often each IP address and each user may do something, per hour; the stricter of the two counts, and 0 blocks it. Posts on walls count as messages."
 msgstr "Límites de frecuencia: con qué frecuencia cada dirección IP y cada usuario puede hacer algo, por hora; cuenta el más estricto de los dos, y 0 lo bloquea. Las publicaciones en los muros cuentan como mensajes."
-
-#: includes/admin/class-help.php:561
-msgid "While the newsletter is on, users can subscribe on their account page and confirm it by email; the newsletter goes to confirmed subscribers only."
-msgstr "Mientras el boletín esté activado, los usuarios pueden suscribirse en la página de su cuenta y confirmarlo por correo electrónico; el boletín solo se envía a los suscriptores confirmados."
-
-#: includes/admin/class-help.php:562
-msgid "Send a Test to Me sends the newsletter to your address. Start Sending sends it in batches, the number of emails per minute set here, until all subscribers have it; Cancel Sending stops it. Sending needs a subject and a text, below which a link to stop the newsletter is added."
-msgstr "Enviarme una prueba envía el boletín a tu dirección. Iniciar el envío lo envía por lotes, el número de correos electrónicos por minuto establecido aquí, hasta que todos los suscriptores lo tengan; Cancelar el envío lo detiene. El envío necesita un asunto y un texto, debajo del cual se añade un enlace para darse de baja del boletín."
 
 #: includes/admin/class-network-removal-screen.php:94
 #: includes/admin/class-network-removal-screen.php:185
@@ -3517,10 +3481,6 @@ msgstr "En WordPress: Apariencia → Temas; un tema de bloques se adapta a cualq
 msgid "In WordPress: follows the language of the site"
 msgstr "En WordPress: sigue el idioma del sitio"
 
-#: includes/admin/class-q2a-guide.php:952
-msgid "In WordPress: WordPress sends the emails; for SMTP, use a plugin that sends email"
-msgstr "En WordPress: WordPress envía los correos electrónicos; para SMTP, usa un plugin de envío de correo electrónico"
-
 #: includes/admin/class-q2a-guide.php:953
 msgid "In WordPress: users log in with their username or their email address"
 msgstr "En WordPress: los usuarios acceden con su nombre de usuario o con su dirección de correo electrónico"
@@ -3593,10 +3553,6 @@ msgstr "Siempre activo: las páginas de preguntas incluyen datos estructurados (
 #: includes/admin/class-q2a-guide.php:983
 msgid "Planned as a separate add-on plugin: 1.0.0 uses the plain text field of the comment form of WordPress"
 msgstr "Previsto como plugin complementario independiente: la versión 1.0.0 usa el campo de texto sin formato del formulario de comentarios de WordPress"
-
-#: includes/admin/class-q2a-guide.php:984
-msgid "Left to a captcha plugin: easyQ has none of its own; such a plugin adds its field to the forms to ask, answer, comment and send feedback, and to the login and registration forms of WordPress, and decides when to ask"
-msgstr "Delegado a un plugin de captcha: easyQ no incluye ninguno propio; un plugin así añade su campo a los formularios para preguntar, responder, comentar y enviar sugerencias, y a los formularios de acceso y de registro de WordPress, y decide cuándo preguntar"
 
 #: includes/admin/class-q2a-guide.php:985
 msgid "Dropped: Question2Answer never shows it, as these lists need a level, not points"
@@ -3703,26 +3659,10 @@ msgstr "Edición y cierre"
 msgid "Moderation"
 msgstr "Moderación"
 
-#: includes/admin/class-settings-layout.php:135
-#: includes/settings/class-fields.php:104
-msgid "Newsletter"
-msgstr "Boletín"
-
 #: includes/admin/class-settings-layout.php:136
 #: includes/blocks/render/class-forms.php:802
 msgid "Content"
 msgstr "Contenido"
-
-#: includes/admin/class-settings-layout.php:140
-#: includes/admin/class-settings-layout.php:293
-#: includes/frontend/class-navigation.php:81
-#: includes/mail/class-templates.php:297
-msgid "Feedback"
-msgstr "Sugerencias"
-
-#: includes/admin/class-settings-layout.php:140
-msgid "Form"
-msgstr "Formulario"
 
 #: includes/admin/class-settings-layout.php:142
 msgid "Emails to the site owner"
@@ -3733,10 +3673,6 @@ msgstr "Correos electrónicos al propietario del sitio"
 #: includes/admin/class-settings-layout.php:290
 msgid "Flags"
 msgstr "Denuncias"
-
-#: includes/admin/class-settings-layout.php:151
-msgid "Avatars"
-msgstr "Avatares"
 
 #: includes/admin/class-settings-layout.php:153
 msgid "Registration"
@@ -3749,14 +3685,6 @@ msgstr "Texto encima del formulario"
 #: includes/admin/class-settings-layout.php:157
 msgid "Terms"
 msgstr "Términos"
-
-#: includes/admin/class-settings-layout.php:162
-msgid "Welcome email"
-msgstr "Correo electrónico de bienvenida"
-
-#: includes/admin/class-settings-layout.php:162
-msgid "Own text"
-msgstr "Texto propio"
 
 #: includes/admin/class-settings-layout.php:164
 msgid "Walls and private messages"
@@ -3946,17 +3874,9 @@ msgstr "Almacenamiento"
 msgid "Rate limits"
 msgstr "Límites de frecuencia"
 
-#: includes/admin/class-settings-layout.php:291
-msgid "Uploads"
-msgstr "Archivos subidos"
-
 #: includes/admin/class-settings-layout.php:292
 msgid "Messages"
 msgstr "Mensajes"
-
-#: includes/admin/class-settings-layout.php:294
-msgid "Accounts"
-msgstr "Cuentas"
 
 #: includes/admin/class-settings-layout.php:296
 msgid "How often each IP address or user may do something, per hour; 0 blocks it."
@@ -3969,45 +3889,6 @@ msgstr "Ajustes de preguntas y respuestas"
 #: includes/admin/class-settings-screen.php:205
 msgid "Settings sections"
 msgstr "Secciones de ajustes"
-
-#: includes/admin/class-settings-screen.php:250
-msgid "The newsletter is being sent."
-msgstr "Se está enviando el boletín."
-
-#: includes/admin/class-settings-screen.php:251
-msgid "Sending was cancelled."
-msgstr "Se ha cancelado el envío."
-
-#: includes/admin/class-settings-screen.php:252
-msgid "The test email was sent to you."
-msgstr "Se te ha enviado el correo electrónico de prueba."
-
-#: includes/admin/class-settings-screen.php:258
-msgid "Send the newsletter"
-msgstr "Enviar el boletín"
-
-#: includes/admin/class-settings-screen.php:271
-#, php-format
-msgid "Sending: %1$s of %2$s user."
-msgid_plural "Sending: %1$s of %2$s users."
-msgstr[0] "Enviando: %1$s de %2$s usuario."
-msgstr[1] "Enviando: %1$s de %2$s usuarios."
-
-#: includes/admin/class-settings-screen.php:272
-msgid "The newsletter goes to the users who subscribed on their account page and confirmed it by email."
-msgstr "El boletín se envía a los usuarios que se suscribieron en la página de su cuenta y lo confirmaron por correo electrónico."
-
-#: includes/admin/class-settings-screen.php:284
-msgid "Send a Test to Me"
-msgstr "Enviarme una prueba"
-
-#: includes/admin/class-settings-screen.php:286
-msgid "Cancel Sending"
-msgstr "Cancelar el envío"
-
-#: includes/admin/class-settings-screen.php:288
-msgid "Start Sending"
-msgstr "Iniciar el envío"
 
 #: includes/admin/class-tools-screen.php:117
 msgid "Q&A Tools"
@@ -4450,21 +4331,9 @@ msgstr "(abre en una pestaña nueva)"
 msgid "Example tags:"
 msgstr "Etiquetas de ejemplo:"
 
-#: includes/blocks/render/class-forms.php:287
-msgid "You can upload a profile picture once you have confirmed your email address."
-msgstr "Podrás subir una foto de perfil cuando hayas confirmado tu dirección de correo electrónico."
-
 #: includes/blocks/render/class-forms.php:294
 msgid "Send me the emails I asked for about my posts"
 msgstr "Enviarme los correos electrónicos que he pedido sobre mis publicaciones"
-
-#: includes/blocks/render/class-forms.php:302
-msgid "Send me the newsletter"
-msgstr "Enviarme el boletín"
-
-#: includes/blocks/render/class-forms.php:303
-msgid "(waiting for your confirmation by email)"
-msgstr "(esperando tu confirmación por correo electrónico)"
 
 #: includes/blocks/render/class-forms.php:310
 msgid "Allow other users to send me private messages"
@@ -4482,34 +4351,11 @@ msgstr "Cambia tu nombre, dirección de correo electrónico o contraseña"
 msgid "Save profile"
 msgstr "Guardar perfil"
 
-#. translators: %s: site name.
-#: includes/blocks/render/class-forms.php:355
-#, php-format
-msgid "Your feedback or suggestion for %s"
-msgstr "Tu opinión o sugerencia para %s"
-
 #: includes/blocks/render/class-forms.php:363
 #: includes/blocks/render/class-forms.php:816
 #: includes/blocks/render/class-forms.php:1246
 msgid "Your name (optional)"
 msgstr "Tu nombre (opcional)"
-
-#: includes/blocks/render/class-forms.php:364
-msgid "Your email address (optional)"
-msgstr "Tu dirección de correo electrónico (opcional)"
-
-#: includes/blocks/render/class-forms.php:367
-#: includes/blocks/render/class-widgets.php:125
-msgid "Send feedback"
-msgstr "Enviar sugerencias"
-
-#: includes/blocks/render/class-forms.php:391
-msgid "Do you want to get the newsletter?"
-msgstr "¿Quieres recibir el boletín?"
-
-#: includes/blocks/render/class-forms.php:392
-msgid "Confirm the newsletter"
-msgstr "Confirmar el boletín"
 
 #: includes/blocks/render/class-forms.php:401
 #: includes/blocks/render/class-forms.php:424
@@ -4518,14 +4364,6 @@ msgstr "Confirmar el boletín"
 #: includes/rest/class-unsubscribe-controller.php:145
 msgid "This link is not valid."
 msgstr "Este enlace no es válido."
-
-#: includes/blocks/render/class-forms.php:407
-msgid "Do you want to stop the newsletter?"
-msgstr "¿Quieres dejar de recibir el boletín?"
-
-#: includes/blocks/render/class-forms.php:408
-msgid "Stop the newsletter"
-msgstr "Dejar de recibir el boletín"
 
 #: includes/blocks/render/class-forms.php:431
 msgid "Do you want emails about the answers and comments to this post?"
@@ -4542,22 +4380,6 @@ msgstr "¿Quieres dejar de recibir los correos electrónicos sobre esta publicac
 #: includes/blocks/render/class-forms.php:445
 msgid "Stop the emails"
 msgstr "Dejar de recibir los correos electrónicos"
-
-#: includes/blocks/render/class-forms.php:462
-msgid "Your current avatar"
-msgstr "Tu avatar actual"
-
-#: includes/blocks/render/class-forms.php:465
-msgid "Remove the uploaded image and use the default avatar"
-msgstr "Quitar la imagen subida y usar el avatar por defecto"
-
-#: includes/blocks/render/class-forms.php:472
-msgid "Upload a new avatar"
-msgstr "Subir un avatar nuevo"
-
-#: includes/blocks/render/class-forms.php:476
-msgid "JPEG, PNG, GIF or WebP. The image is cropped to a square."
-msgstr "JPEG, PNG, GIF o WebP. La imagen se recorta en forma de cuadrado."
 
 #: includes/blocks/render/class-forms.php:532
 #: includes/blocks/render/class-forms.php:540
@@ -4912,10 +4734,6 @@ msgstr "Votos negativos:"
 #: includes/blocks/render/class-post-fields.php:224
 msgid "Votes:"
 msgstr "Votos:"
-
-#: includes/blocks/render/class-post-fields.php:257
-msgid "(solved)"
-msgstr "(resuelta)"
 
 #. translators: %s: number of views.
 #: includes/blocks/render/class-post-fields.php:281 src/editor/edit.js:239
@@ -5475,18 +5293,6 @@ msgstr "Esto no se puede añadir a favoritos."
 msgid "You cannot add yourself to your favorites."
 msgstr "No puedes añadirte a ti mismo a tus favoritos."
 
-#: includes/feedback/class-feedback.php:82
-msgid "The feedback form is turned off."
-msgstr "El formulario de sugerencias está desactivado."
-
-#: includes/feedback/class-feedback.php:82
-msgid "Sorry, you cannot send feedback at the moment."
-msgstr "Lo siento, no puedes enviar sugerencias en este momento."
-
-#: includes/feedback/class-feedback.php:100
-msgid "Please write your feedback."
-msgstr "Por favor, escribe tu sugerencia."
-
 #. translators: %d: number of characters.
 #: includes/feedback/class-feedback.php:103
 #: includes/messages/class-messages.php:592
@@ -5498,10 +5304,6 @@ msgstr "Por favor, acorta el mensaje a %d caracteres."
 #: includes/posts/class-post-validator.php:195
 msgid "Please enter a valid email address."
 msgstr "Por favor, introduce una dirección de correo electrónico válida."
-
-#: includes/feedback/class-feedback.php:171
-msgid "The feedback could not be sent. Please try again later."
-msgstr "No se ha podido enviar la sugerencia. Por favor, inténtalo de nuevo más tarde."
 
 #. translators: 1: Site name, 2: Separator (raquo), 3: Name of the feed, such as "Recent questions".
 #: includes/feeds/class-feeds.php:287
@@ -5554,10 +5356,6 @@ msgstr "Tu perfil se ha guardado."
 msgid "You will no longer get emails about this post."
 msgstr "Ya no recibirás correos electrónicos sobre esta publicación."
 
-#: includes/frontend/class-flash.php:74
-msgid "Thank you! You will get the newsletter."
-msgstr "¡Gracias! Recibirás el boletín."
-
 #: includes/frontend/class-flash.php:75
 msgid "Your favorites have been saved."
 msgstr "Tus favoritos se han guardado."
@@ -5578,10 +5376,6 @@ msgstr "Borrado."
 msgid "Your message has been sent."
 msgstr "Tu mensaje se ha enviado."
 
-#: includes/frontend/class-flash.php:80
-msgid "Thank you for your feedback."
-msgstr "Gracias por tu sugerencia."
-
 #: includes/frontend/class-flash.php:81
 msgid "The user was updated."
 msgstr "Se ha actualizado el usuario."
@@ -5593,12 +5387,6 @@ msgstr "Hecho."
 #: includes/frontend/class-flash.php:86
 msgid "Thank you! Your post will be published once a moderator approved it."
 msgstr "¡Gracias! Tu publicación se publicará cuando un moderador la apruebe."
-
-#. translators: %s: largest size of a file, e.g. 2 MB.
-#: includes/frontend/class-form-handler.php:192
-#, php-format
-msgid "The form was too large to be sent. Files can be at most %s."
-msgstr "El formulario era demasiado grande para enviarlo. Los archivos pueden tener como máximo %s."
 
 #: includes/frontend/class-form-handler.php:246
 msgid "The form could not be sent"
@@ -5821,14 +5609,6 @@ msgstr "Preguntas y respuestas: Mensaje privado"
 msgid "The form to write to a user, with the latest messages between both."
 msgstr "El formulario para escribir a un usuario, con los últimos mensajes entre ambos."
 
-#: includes/frontend/class-templates.php:549
-msgid "Q&A: Feedback"
-msgstr "Preguntas y respuestas: Sugerencias"
-
-#: includes/frontend/class-templates.php:550
-msgid "Form to send feedback to the site owner."
-msgstr "Formulario para enviar sugerencias al propietario del sitio."
-
 #: includes/frontend/class-templates.php:554
 msgid "Q&A: Favorites"
 msgstr "Preguntas y respuestas: Favoritos"
@@ -5985,26 +5765,6 @@ msgstr "Columna de otro tipo: %s"
 msgid "Column with another default value: %s"
 msgstr "Columna con otro valor por defecto: %s"
 
-#: includes/limits/class-account-limits.php:73
-msgid "<strong>Error:</strong> Registration is not possible from your IP address."
-msgstr "<strong>Error</strong>: no es posible registrarse desde tu dirección IP."
-
-#: includes/limits/class-account-limits.php:75
-msgid "<strong>Error:</strong> Too many registrations. Please try again in an hour."
-msgstr "<strong>Error</strong>: demasiados registros. Por favor, inténtalo de nuevo dentro de una hora."
-
-#: includes/limits/class-account-limits.php:98
-msgid "Registration is not possible from your IP address."
-msgstr "No es posible registrarse desde tu dirección IP."
-
-#: includes/limits/class-account-limits.php:100
-msgid "Too many registrations. Please try again in an hour."
-msgstr "Demasiados registros. Por favor, inténtalo de nuevo dentro de una hora."
-
-#: includes/limits/class-account-limits.php:131
-msgid "<strong>Error:</strong> Too many failed login attempts. Please try again in an hour."
-msgstr "<strong>Error</strong>: demasiados intentos fallidos de acceso. Por favor, inténtalo de nuevo dentro de una hora."
-
 #: includes/mail/class-mailer.php:257
 #, php-format
 msgid "%s,"
@@ -6116,21 +5876,9 @@ msgstr "Publicación editada pendiente de aprobación"
 msgid "Flagged post"
 msgstr "Publicación denunciada"
 
-#: includes/mail/class-templates.php:301
-msgid "New user"
-msgstr "Usuario nuevo"
-
-#: includes/mail/class-templates.php:305
-msgid "New user waits for approval"
-msgstr "Usuario nuevo pendiente de aprobación"
-
 #: includes/mail/class-templates.php:309 includes/privacy/class-privacy.php:244
 msgid "Private message"
 msgstr "Mensaje privado"
-
-#: includes/mail/class-templates.php:317
-msgid "Welcome"
-msgstr "Bienvenida"
 
 #: includes/mail/class-templates.php:321
 msgid "User approved"
@@ -6184,10 +5932,6 @@ msgstr "Título y texto de la publicación"
 msgid "Number of flags"
 msgstr "Número de denuncias"
 
-#: includes/mail/class-templates.php:360
-msgid "Name of the new user"
-msgstr "Nombre del usuario nuevo"
-
 #: includes/mail/class-templates.php:361
 msgid "Address of the post or the profile"
 msgstr "Dirección de la publicación o del perfil"
@@ -6195,30 +5939,6 @@ msgstr "Dirección de la publicación o del perfil"
 #: includes/mail/class-templates.php:362
 msgid "Address of the screen to review it"
 msgstr "Dirección de la pantalla para revisarlo"
-
-#: includes/mail/class-templates.php:363
-msgid "Text of the message, wall post or feedback"
-msgstr "Texto del mensaje, de la publicación en el muro o de la sugerencia"
-
-#: includes/mail/class-templates.php:364
-msgid "Name the sender of the feedback gave"
-msgstr "Nombre que indicó el remitente de la sugerencia"
-
-#: includes/mail/class-templates.php:365
-msgid "Page the sender of the feedback came from"
-msgstr "Página de la que venía el remitente de la sugerencia"
-
-#: includes/mail/class-templates.php:366
-msgid "IP address of the sender"
-msgstr "Dirección IP del remitente"
-
-#: includes/mail/class-templates.php:367
-msgid "Own text from the settings"
-msgstr "Texto propio de los ajustes"
-
-#: includes/mail/class-templates.php:368
-msgid "Link to set the password; added at the end if left out"
-msgstr "Enlace para establecer la contraseña; se añade al final si se omite"
 
 #: includes/mail/class-templates.php:381 includes/mail/class-templates.php:389
 #: includes/mail/class-templates.php:394
@@ -6244,10 +5964,6 @@ msgstr "Gracias, me ayuda mucho."
 #: includes/mail/class-templates.php:388
 msgid "Hello! Could you help me with my block theme?"
 msgstr "¡Hola! ¿Podrías ayudarme con mi tema de bloques?"
-
-#: includes/mail/class-templates.php:398
-msgid "To set your password, visit the following address:"
-msgstr "Para establecer tu contraseña, visita la siguiente dirección:"
 
 #: includes/mail/class-templates.php:490
 msgid "Your ###SITENAME### answer has a new comment"
@@ -6400,48 +6116,6 @@ msgstr ""
 "Gracias,\n"
 "\n"
 "###SITENAME###"
-
-#: includes/mail/class-templates.php:506
-msgid "###SITENAME### feedback"
-msgstr "Sugerencia de ###SITENAME###"
-
-#: includes/mail/class-templates.php:507
-msgid ""
-"Comments:\n"
-"###MESSAGE###\n"
-"\n"
-"Name:\n"
-"###NAME###\n"
-"\n"
-"Email:\n"
-"###EMAIL###\n"
-"\n"
-"Previous page:\n"
-"###PREVIOUS###\n"
-"\n"
-"User:\n"
-"###URL###\n"
-"\n"
-"IP address:\n"
-"###IP###"
-msgstr ""
-"Comentarios:\n"
-"###MESSAGE###\n"
-"\n"
-"Nombre:\n"
-"###NAME###\n"
-"\n"
-"Correo electrónico:\n"
-"###EMAIL###\n"
-"\n"
-"Página anterior:\n"
-"###PREVIOUS###\n"
-"\n"
-"Usuario:\n"
-"###URL###\n"
-"\n"
-"Dirección IP:\n"
-"###IP###"
 
 #: includes/mail/class-templates.php:510
 msgid "###SITENAME### has a flagged post"
@@ -6721,62 +6395,6 @@ msgstr ""
 "\n"
 "###SITENAME###"
 
-#: includes/mail/class-templates.php:542 includes/mail/class-templates.php:546
-msgid "###SITENAME### has a new registered user"
-msgstr "###SITENAME### tiene un usuario nuevo registrado"
-
-#: includes/mail/class-templates.php:543
-msgid ""
-"A new user has registered as ###USER###.\n"
-"\n"
-"Click below to view the user profile:\n"
-"\n"
-"###URL###\n"
-"\n"
-"Thank you,\n"
-"\n"
-"###SITENAME###"
-msgstr ""
-"Un usuario nuevo se ha registrado como ###USER###.\n"
-"\n"
-"Haz clic abajo para ver el perfil del usuario:\n"
-"\n"
-"###URL###\n"
-"\n"
-"Gracias,\n"
-"\n"
-"###SITENAME###"
-
-#: includes/mail/class-templates.php:547
-msgid ""
-"A new user has registered as ###USER###.\n"
-"\n"
-"Click below to approve the user:\n"
-"\n"
-"###URL###\n"
-"\n"
-"Click below to review all users waiting for approval:\n"
-"\n"
-"###ADMIN_URL###\n"
-"\n"
-"Thank you,\n"
-"\n"
-"###SITENAME###"
-msgstr ""
-"Un usuario nuevo se ha registrado como ###USER###.\n"
-"\n"
-"Haz clic abajo para aprobar al usuario:\n"
-"\n"
-"###URL###\n"
-"\n"
-"Haz clic abajo para revisar todos los usuarios pendientes de aprobación:\n"
-"\n"
-"###ADMIN_URL###\n"
-"\n"
-"Gracias,\n"
-"\n"
-"###SITENAME###"
-
 #: includes/mail/class-templates.php:550
 msgid "Post on your ###SITENAME### wall"
 msgstr "Publicación en tu muro de ###SITENAME###"
@@ -6806,44 +6424,6 @@ msgstr ""
 "Gracias,\n"
 "\n"
 "###SITENAME###"
-
-#: includes/mail/class-templates.php:554
-msgid "Welcome to ###SITENAME###!"
-msgstr "¡Te damos la bienvenida a ###SITENAME###!"
-
-#: includes/mail/class-templates.php:555
-msgid ""
-"Thank you for registering for ###SITENAME###.\n"
-"\n"
-"###CUSTOM######LOGIN_LINK###\n"
-"\n"
-"Your login details are as follows:\n"
-"\n"
-"Username: ###USERNAME###\n"
-"Email: ###EMAIL###\n"
-"\n"
-"Please keep this information safe for future reference.\n"
-"\n"
-"Thank you,\n"
-"\n"
-"###SITENAME###\n"
-"###SITEURL###"
-msgstr ""
-"Gracias por registrarte en ###SITENAME###.\n"
-"\n"
-"###CUSTOM######LOGIN_LINK###\n"
-"\n"
-"Tus datos de acceso son los siguientes:\n"
-"\n"
-"Nombre de usuario: ###USERNAME###\n"
-"Correo electrónico: ###EMAIL###\n"
-"\n"
-"Por favor, guarda esta información en un lugar seguro para consultarla en el futuro.\n"
-"\n"
-"Gracias,\n"
-"\n"
-"###SITENAME###\n"
-"###SITEURL###"
 
 #. translators: %s: site name.
 #: includes/mail/class-unsubscribe.php:310
@@ -6921,60 +6501,6 @@ msgstr "Tu cuenta tiene que ser aprobada primero."
 #: includes/messages/class-messages.php:585
 msgid "Please write a message."
 msgstr "Por favor, escribe un mensaje."
-
-#: includes/newsletter/class-newsletter.php:143
-msgid "There is no newsletter."
-msgstr "No hay boletín."
-
-#: includes/newsletter/class-newsletter.php:154
-msgid "A confirmation email was sent a moment ago. Please check your inbox, or try again in a few minutes."
-msgstr "Hace un momento se envió un correo electrónico de confirmación. Por favor, revisa tu bandeja de entrada o inténtalo de nuevo dentro de unos minutos."
-
-#. translators: %s: site name.
-#: includes/newsletter/class-newsletter.php:204
-#, php-format
-msgid "[%s] Confirm the newsletter"
-msgstr "[%s] Confirma el boletín"
-
-#. translators: 1: site name, 2: confirmation address.
-#: includes/newsletter/class-newsletter.php:206
-#, php-format
-msgid ""
-"Hello,\n"
-"\n"
-"you asked for the newsletter of %1$s. Please confirm it here:\n"
-"\n"
-"%2$s\n"
-"\n"
-"If you did not ask for it, ignore this email; you will get no newsletter.\n"
-"\n"
-"%1$s"
-msgstr ""
-"Hola:\n"
-"\n"
-"has pedido el boletín de %1$s. Por favor, confírmalo aquí:\n"
-"\n"
-"%2$s\n"
-"\n"
-"Si no lo has pedido, ignora este correo electrónico; no recibirás ningún boletín.\n"
-"\n"
-"%1$s"
-
-#: includes/newsletter/class-newsletter.php:221
-msgid "The confirmation could not be sent. Please try again later."
-msgstr "No se ha podido enviar la confirmación. Por favor, inténtalo de nuevo más tarde."
-
-#: includes/newsletter/class-newsletter.php:545
-msgid "To stop the newsletter:"
-msgstr "Para dejar de recibir el boletín:"
-
-#: includes/newsletter/class-newsletter.php:577
-msgid "The newsletter is turned off."
-msgstr "El boletín está desactivado."
-
-#: includes/newsletter/class-newsletter.php:581
-msgid "Please write the subject and text of the newsletter first."
-msgstr "Por favor, escribe primero el asunto y el texto del boletín."
 
 #: includes/posts/class-activity-item.php:119
 msgid "asked"
@@ -7666,14 +7192,6 @@ msgstr "Si publicas sin cuenta, guardamos el nombre que introduzcas, si lo haces
 msgid "If you have an account, your profile on the question and answer pages shows your user name, your points, your activity and the profile fields you fill in."
 msgstr "Si tienes una cuenta, tu perfil en las páginas de preguntas y respuestas muestra tu nombre de usuario, tus puntos, tu actividad y los campos de perfil que rellenes."
 
-#: includes/privacy/class-policy-text.php:84
-msgid "A profile picture you upload is stored in the media library of the site."
-msgstr "La foto de perfil que subas se guarda en la biblioteca de medios del sitio."
-
-#: includes/privacy/class-policy-text.php:90
-msgid "Unless a profile picture was uploaded, the question and answer pages show the picture of the Gravatar service: an anonymized string created from the email address (also called a hash) is part of the address of the picture, and your browser loads it from Gravatar, which receives your IP address. The Gravatar service privacy policy is available here: https://automattic.com/privacy/."
-msgstr "Si no se ha subido una foto de perfil, las páginas de preguntas y respuestas muestran la imagen del servicio Gravatar: una cadena anonimizada creada a partir de la dirección de correo electrónico (también llamada hash) forma parte de la dirección de la imagen, y tu navegador la carga desde Gravatar, que recibe tu dirección IP. La política de privacidad del servicio Gravatar está disponible aquí: https://automattic.com/privacy/."
-
 #: includes/privacy/class-policy-text.php:94
 msgid "When you register, we store the time at which you accepted our terms and the text you accepted, as proof of your consent. This record stays with your user account as long as it exists."
 msgstr "Cuando te registras, guardamos el momento en que aceptaste nuestros términos y el texto que aceptaste, como prueba de tu consentimiento. Este registro permanece con tu cuenta de usuario mientras exista."
@@ -7694,21 +7212,9 @@ msgstr "Las publicaciones en el muro de un perfil son públicas."
 msgid "We send you emails about answers and comments on your posts only if you ask for them; each of these emails contains a link to turn them off."
 msgstr "Solo te enviamos correos electrónicos sobre respuestas y comentarios a tus publicaciones si los pides; cada uno de estos correos contiene un enlace para desactivarlos."
 
-#: includes/privacy/class-policy-text.php:109
-msgid "If you subscribe to our newsletter, you confirm the subscription with a link we send to your email address, and we store the time of your consent. You can unsubscribe at any time with the link in each newsletter."
-msgstr "Si te suscribes a nuestro boletín, confirmas la suscripción con un enlace que enviamos a tu dirección de correo electrónico, y guardamos el momento de tu consentimiento. Puedes darte de baja en cualquier momento con el enlace de cada boletín."
-
-#: includes/privacy/class-policy-text.php:112
-msgid "If you send us a message with the feedback form, we receive it by email together with your name, your email address and your IP address. It is not stored on the site."
-msgstr "Si nos envías un mensaje con el formulario de sugerencias, lo recibimos por correo electrónico junto con tu nombre, tu dirección de correo electrónico y tu dirección IP. No se guarda en el sitio."
-
 #: includes/privacy/class-policy-text.php:115
 msgid "Cookies on the question and answer pages"
 msgstr "Cookies en las páginas de preguntas y respuestas"
-
-#: includes/privacy/class-policy-text.php:119
-msgid "If a page shows you a form you can send while not logged in, such as the feedback form, we set a cookie that ties the form to your browser, so that other websites cannot send it in your name. It contains a random key and is deleted when you close your browser."
-msgstr "Si una página te muestra un formulario que puedes enviar sin haber accedido, como el formulario de sugerencias, establecemos una cookie que vincula el formulario a tu navegador, para que otras webs no puedan enviarlo en tu nombre. Contiene una clave aleatoria y se borra al cerrar el navegador."
 
 #: includes/privacy/class-policy-text.php:123
 msgid "If you post without an account and agree to it, we set a cookie that lets you edit your posts later. It contains a random number and lasts for one year from your last post."
@@ -7773,15 +7279,6 @@ msgstr "mensajes privados"
 #: includes/privacy/class-policy-text.php:153
 msgid "posts on walls"
 msgstr "publicaciones en muros"
-
-#: includes/privacy/class-policy-text.php:154
-#: includes/privacy/class-policy-text.php:160
-msgid "your newsletter subscription"
-msgstr "tu suscripción al boletín"
-
-#: includes/privacy/class-policy-text.php:157
-msgid "your votes, flags, profile fields and uploaded profile picture"
-msgstr "tus votos, denuncias, campos de perfil y foto de perfil subida"
 
 #: includes/privacy/class-policy-text.php:157
 msgid "your favorites, updates and notices"
@@ -7921,31 +7418,6 @@ msgstr "Avisos de preguntas y respuestas"
 msgid "Q&A messages and wall posts"
 msgstr "Mensajes y publicaciones en muros de preguntas y respuestas"
 
-#: includes/privacy/class-privacy.php:92 includes/privacy/class-privacy.php:149
-#: includes/privacy/class-privacy.php:180
-msgid "Q&A newsletter"
-msgstr "Boletín de preguntas y respuestas"
-
-#: includes/privacy/class-privacy.php:181
-msgid "Your subscription to the newsletter."
-msgstr "Tu suscripción al boletín."
-
-#: includes/privacy/class-privacy.php:185
-msgid "Subscription"
-msgstr "Suscripción"
-
-#: includes/privacy/class-privacy.php:186
-msgid "Confirmed"
-msgstr "Confirmada"
-
-#: includes/privacy/class-privacy.php:186
-msgid "Waiting for confirmation"
-msgstr "Esperando confirmación"
-
-#: includes/privacy/class-privacy.php:189
-msgid "Consent given"
-msgstr "Consentimiento dado"
-
 #: includes/privacy/class-privacy.php:239
 msgid "Private messages and wall posts you wrote or received."
 msgstr "Mensajes privados y publicaciones en muros que escribiste o recibiste."
@@ -8001,10 +7473,6 @@ msgstr "Lo que sigues en la sección de preguntas y respuestas."
 #: includes/privacy/class-privacy.php:492
 msgid "Address"
 msgstr "Dirección"
-
-#: includes/privacy/class-profile-data.php:70
-msgid "Uploaded avatar"
-msgstr "Avatar subido"
 
 #. translators: %s: category.
 #: includes/privacy/class-profile-data.php:92
@@ -8192,22 +7660,6 @@ msgstr "Tipo del favorito."
 msgid "ID of the question, user or category, or the name of the tag."
 msgstr "ID de la pregunta, del usuario o de la categoría, o el nombre de la etiqueta."
 
-#: includes/rest/class-feedback-controller.php:59
-msgid "The feedback."
-msgstr "La sugerencia."
-
-#: includes/rest/class-feedback-controller.php:64
-msgid "Name of the sender."
-msgstr "Nombre del remitente."
-
-#: includes/rest/class-feedback-controller.php:69
-msgid "Email address to reply to."
-msgstr "Dirección de correo electrónico a la que responder."
-
-#: includes/rest/class-feedback-controller.php:74
-msgid "Address of the page the sender came from."
-msgstr "Dirección de la página de la que venía el remitente."
-
 #: includes/rest/class-ips-controller.php:101
 msgid "Whether the address is blocked: true adds it to the block list, false removes every rule that matches it."
 msgstr "Si la dirección está bloqueada: true la añade a la lista de bloqueo, false quita todas las reglas que coinciden con ella."
@@ -8228,18 +7680,6 @@ msgstr "En su lugar, los últimos mensajes con este usuario, empezando por el m�
 #: includes/rest/class-messages-controller.php:148
 msgid "Recipient."
 msgstr "Destinatario."
-
-#: includes/rest/class-newsletter-controller.php:82
-msgid "True starts the sending in batches by WP-Cron, false cancels it."
-msgstr "true inicia el envío por lotes mediante WP-Cron, false lo cancela."
-
-#: includes/rest/class-newsletter-controller.php:115
-msgid "The user who subscribes."
-msgstr "El usuario que se suscribe."
-
-#: includes/rest/class-newsletter-controller.php:120
-msgid "Key from the confirmation email."
-msgstr "Clave del correo electrónico de confirmación."
 
 #: includes/rest/class-post-input.php:42 includes/rest/class-post-schema.php:84
 msgid "Content of the post."
@@ -8635,10 +8075,6 @@ msgstr "Lo siento, debes estar conectado para publicar en un muro."
 msgid "Sorry, you are not allowed to delete this wall post."
 msgstr "Lo siento, no tienes permisos para borrar esta publicación del muro."
 
-#: includes/rest/class-rest-errors.php:96
-msgid "Sorry, you are not allowed to send feedback."
-msgstr "Lo siento, no tienes permisos para enviar sugerencias."
-
 #: includes/rest/class-rest-errors.php:97
 msgid "Sorry, you are not allowed to send private messages."
 msgstr "Lo siento, no tienes permisos para enviar mensajes privados."
@@ -8710,14 +8146,6 @@ msgstr "Lo siento, no tienes permisos para restablecer esta plantilla de correo 
 #: includes/rest/class-rest-errors.php:113
 msgid "Sorry, you are not allowed to send test emails."
 msgstr "Lo siento, no tienes permisos para enviar correos electrónicos de prueba."
-
-#: includes/rest/class-rest-errors.php:114
-msgid "Sorry, you are not allowed to view the newsletter."
-msgstr "Lo siento, no tienes permisos para ver el boletín."
-
-#: includes/rest/class-rest-errors.php:115
-msgid "Sorry, you are not allowed to send the newsletter."
-msgstr "Lo siento, no tienes permisos para enviar el boletín."
 
 #: includes/rest/class-rest-errors.php:116
 msgid "Sorry, you are not allowed to run the tools of the Q&A area."
@@ -8890,10 +8318,6 @@ msgstr "Si otros pueden enviar mensajes privados al usuario; solo para el usuari
 msgid "Whether others may post on the wall of the user; only for the current user."
 msgstr "Si otros pueden publicar en el muro del usuario; solo para el usuario actual."
 
-#: includes/rest/class-schemas.php:159
-msgid "State of the newsletter: `confirmed`, `pending` or empty; only for the current user."
-msgstr "Estado del boletín: `confirmed`, `pending` o vacío; solo para el usuario actual."
-
 #: includes/rest/class-schemas.php:160
 msgid "Profile fields the viewer may see; the current user gets all of them."
 msgstr "Campos de perfil que puede ver quien mira; el usuario actual los recibe todos."
@@ -8998,34 +8422,6 @@ msgstr "La publicación."
 #: includes/rest/class-schemas.php:257
 msgid "Whether emails about the post are sent: false after stopping them, true after confirming the address."
 msgstr "Si se envían correos electrónicos sobre la publicación: false después de detenerlos, true después de confirmar la dirección."
-
-#: includes/rest/class-schemas.php:258
-msgid "The user who stops the newsletter."
-msgstr "El usuario que deja de recibir el boletín."
-
-#: includes/rest/class-schemas.php:259
-msgid "Whether the user gets the newsletter; always false after this request."
-msgstr "Si el usuario recibe el boletín; siempre false después de esta petición."
-
-#: includes/rest/class-schemas.php:275
-msgid "Whether the newsletter is being sent."
-msgstr "Si se está enviando el boletín."
-
-#: includes/rest/class-schemas.php:276
-msgid "Users handled so far."
-msgstr "Usuarios procesados hasta ahora."
-
-#: includes/rest/class-schemas.php:277
-msgid "Users who get it."
-msgstr "Usuarios que lo reciben."
-
-#: includes/rest/class-schemas.php:278
-msgid "Whether the subscription is confirmed."
-msgstr "Si la suscripción está confirmada."
-
-#: includes/rest/class-schemas.php:294
-msgid "Whether the feedback was sent."
-msgstr "Si se ha enviado la sugerencia."
 
 #: includes/rest/class-schemas.php:319
 msgid "ID of the message."
@@ -9147,10 +8543,6 @@ msgstr "Token de la ejecución, de la respuesta anterior; vacío para iniciar un
 msgid "Post to stop the emails about."
 msgstr "Publicación sobre la que dejar de recibir correos electrónicos."
 
-#: includes/rest/class-unsubscribe-controller.php:76
-msgid "User who stops the newsletter, instead of a post."
-msgstr "Usuario que deja de recibir el boletín, en lugar de una publicación."
-
 #: includes/rest/class-unsubscribe-controller.php:80
 msgid "Token from the email."
 msgstr "Token del correo electrónico."
@@ -9191,10 +8583,6 @@ msgstr "Usuarios por puntos, los usuarios más nuevos, usuarios con niveles espe
 msgid "Values of the profile fields, keyed by field name."
 msgstr "Valores de los campos de perfil, por nombre de campo."
 
-#: includes/rest/class-users-controller.php:127
-msgid "Whether to remove the uploaded avatar."
-msgstr "Si se quita el avatar subido."
-
 #: includes/rest/class-users-controller.php:132
 msgid "Whether the user gets emails about their posts."
 msgstr "Si el usuario recibe correos electrónicos sobre sus publicaciones."
@@ -9206,10 +8594,6 @@ msgstr "Si otros pueden enviar mensajes privados al usuario."
 #: includes/rest/class-users-controller.php:140
 msgid "Whether others may post on the wall of the user."
 msgstr "Si otros pueden publicar en el muro del usuario."
-
-#: includes/rest/class-users-controller.php:144
-msgid "Whether the user wants the newsletter; turning it on sends an email to confirm."
-msgstr "Si el usuario quiere el boletín; al activarlo se envía un correo electrónico de confirmación."
 
 #: includes/rest/class-users-controller.php:169
 msgid "False approves the user, while new users are moderated."
@@ -9226,11 +8610,6 @@ msgstr "Un usuario aprobado no puede volver a quedar pendiente de aprobación."
 #: includes/rest/class-users-controller.php:219
 msgid "Users need no approval on this site."
 msgstr "En este sitio los usuarios no necesitan aprobación."
-
-#: includes/rest/class-users-controller.php:434
-#: includes/users/class-avatars.php:198
-msgid "The image could not be uploaded."
-msgstr "La imagen no se ha podido subir."
 
 #: includes/search/class-basic-search.php:74
 msgid "Built-in search"
@@ -9625,22 +9004,6 @@ msgid_plural "Only one title can need %s points; the first one was kept."
 msgstr[0] "Solo un título puede requerir %s punto; se ha conservado el primero."
 msgstr[1] "Solo un título puede requerir %s puntos; se ha conservado el primero."
 
-#: includes/settings/class-fields.php:773
-msgid "Allow users to upload an avatar"
-msgstr "Permitir que los usuarios suban un avatar"
-
-#: includes/settings/class-fields.php:774
-msgid "Largest stored avatar size, in pixels"
-msgstr "Tamaño máximo del avatar guardado, en píxeles"
-
-#: includes/settings/class-fields.php:775
-msgid "Add a text to the welcome email"
-msgstr "Añadir un texto al correo electrónico de bienvenida"
-
-#: includes/settings/class-fields.php:778
-msgid "Text in the welcome email"
-msgstr "Texto del correo electrónico de bienvenida"
-
 #: includes/settings/class-fields.php:780
 msgid "Show a text above the registration form"
 msgstr "Mostrar un texto encima del formulario de registro"
@@ -9709,35 +9072,6 @@ msgstr "Mostrar un aviso a los usuarios nuevos"
 msgid "Notice for new users, HTML allowed"
 msgstr "Aviso para usuarios nuevos, se permite HTML"
 
-#: includes/settings/class-fields.php:825
-msgid "Offer a newsletter that users can subscribe to on their account page"
-msgstr "Ofrecer un boletín al que los usuarios pueden suscribirse en la página de su cuenta"
-
-#: includes/settings/class-fields.php:828
-msgid "Sender name"
-msgstr "Nombre del remitente"
-
-#: includes/settings/class-fields.php:832
-#: includes/settings/class-fields.php:861
-msgid "Sender address"
-msgstr "Dirección del remitente"
-
-#: includes/settings/class-fields.php:833
-msgid "Leave empty for the default of WordPress."
-msgstr "Déjalo vacío para usar el valor por defecto de WordPress."
-
-#: includes/settings/class-fields.php:842
-msgid "Plain text. A link to stop the newsletter is added below."
-msgstr "Texto sin formato. Debajo se añade un enlace para dejar de recibir el boletín."
-
-#: includes/settings/class-fields.php:844
-msgid "Emails per minute"
-msgstr "Correos electrónicos por minuto"
-
-#: includes/settings/class-fields.php:862
-msgid "Address that emails come from. Leave empty for the default of WordPress."
-msgstr "Dirección desde la que llegan los correos electrónicos. Déjala vacía para usar el valor por defecto de WordPress."
-
 #: includes/settings/class-fields.php:866
 msgid "Address of the site owner"
 msgstr "Dirección del propietario del sitio"
@@ -9745,14 +9079,6 @@ msgstr "Dirección del propietario del sitio"
 #: includes/settings/class-fields.php:867
 msgid "Address that gets the emails to the site owner. Leave empty for the administration email address."
 msgstr "Dirección que recibe los correos electrónicos para el propietario del sitio. Déjala vacía para usar la dirección de correo electrónico de administración."
-
-#: includes/settings/class-fields.php:869
-msgid "Show the feedback form"
-msgstr "Mostrar el formulario de sugerencias"
-
-#: includes/settings/class-fields.php:872
-msgid "Note on privacy below fields for email addresses"
-msgstr "Nota de privacidad debajo de los campos de dirección de correo electrónico"
 
 #: includes/settings/class-fields.php:874
 msgid "Email the site owner about every new question"
@@ -9777,10 +9103,6 @@ msgstr "Después, cada tantas denuncias más"
 #: includes/settings/class-fields.php:877
 msgid "Then every so many"
 msgstr "Después, cada tantas"
-
-#: includes/settings/class-fields.php:878
-msgid "Email the site owner about new users"
-msgstr "Avisar por correo electrónico al propietario del sitio de los usuarios nuevos"
 
 #: includes/settings/class-fields.php:893
 msgid "Allow questions to be closed"
@@ -10263,14 +9585,6 @@ msgstr "Denuncias por dirección IP"
 msgid "Flags per user"
 msgstr "Denuncias por usuario"
 
-#: includes/settings/class-fields.php:1097
-msgid "Uploads per IP address"
-msgstr "Subidas por dirección IP"
-
-#: includes/settings/class-fields.php:1098
-msgid "Uploads per user"
-msgstr "Subidas por usuario"
-
 #: includes/settings/class-fields.php:1099
 msgid "Messages per IP address"
 msgstr "Mensajes por dirección IP"
@@ -10278,22 +9592,6 @@ msgstr "Mensajes por dirección IP"
 #: includes/settings/class-fields.php:1100
 msgid "Messages per user"
 msgstr "Mensajes por usuario"
-
-#: includes/settings/class-fields.php:1101
-msgid "Feedback per IP address"
-msgstr "Sugerencias por dirección IP"
-
-#: includes/settings/class-fields.php:1102
-msgid "Feedback per user"
-msgstr "Sugerencias por usuario"
-
-#: includes/settings/class-fields.php:1103
-msgid "Registrations per IP address"
-msgstr "Registros por dirección IP"
-
-#: includes/settings/class-fields.php:1104
-msgid "Login attempts per IP address"
-msgstr "Intentos de acceso por dirección IP"
 
 #: includes/settings/class-fields.php:1108
 msgid "Ask users to confirm their email address"
@@ -10367,14 +9665,6 @@ msgstr "Borrar las direcciones IP después de este número de días"
 msgid "Addresses of posts and visitors are removed once a day; rate limits keep them only for the current hour."
 msgstr "Las direcciones de las publicaciones y los visitantes se eliminan una vez al día; los límites de frecuencia solo las conservan durante la hora actual."
 
-#: includes/settings/class-fields.php:1133
-msgid "registrations per IP address"
-msgstr "registros por dirección IP"
-
-#: includes/settings/class-fields.php:1134
-msgid "login attempts per IP address"
-msgstr "intentos de acceso por dirección IP"
-
 #: includes/settings/class-fields.php:1135
 msgid "per IP address"
 msgstr "por dirección IP"
@@ -10382,10 +9672,6 @@ msgstr "por dirección IP"
 #: includes/settings/class-fields.php:1136
 msgid "per user"
 msgstr "por usuario"
-
-#: includes/settings/class-options.php:200
-msgid "Privacy: Your email address will not be shared or sold to third parties."
-msgstr "Privacidad: tu dirección de correo electrónico no se compartirá ni se venderá a terceros."
 
 #: includes/tools/class-tools.php:78
 msgid "Recount posts"
@@ -10438,34 +9724,6 @@ msgstr "Borra todas las preguntas, respuestas y comentarios ocultos que no tenga
 #: includes/tools/class-tools.php:404
 msgid "The tools are running already, from another screen or the command line. Please wait until they are done."
 msgstr "Las herramientas ya se están ejecutando, desde otra pantalla o desde la línea de comandos. Por favor, espera a que terminen."
-
-#: includes/users/class-avatars.php:186
-msgid "You have used your space quota. Please delete files before uploading."
-msgstr "Has usado todo tu espacio disponible. Por favor, borra archivos antes de subir más."
-
-#. translators: %s: largest size of an upload, such as "2 MB".
-#: includes/users/class-avatars.php:192
-#, php-format
-msgid "The image is too large. Please choose one of at most %s."
-msgstr "La imagen es demasiado grande. Por favor, elige una de como máximo %s."
-
-#: includes/users/class-avatars.php:195
-msgid "The image arrived only in part. Please try again."
-msgstr "La imagen solo ha llegado en parte. Por favor, inténtalo de nuevo."
-
-#: includes/users/class-avatars.php:216 includes/users/class-avatars.php:246
-msgid "Please upload a JPEG, PNG, GIF or WebP image."
-msgstr "Por favor, sube una imagen JPEG, PNG, GIF o WebP."
-
-#. translators: %d: percentage, such as 50.
-#: includes/users/class-avatars.php:228
-#, php-format
-msgid "The image has too many pixels to be processed. Please scale it down to %d%% and try again."
-msgstr "La imagen tiene demasiados píxeles para procesarla. Por favor, redúcela al %d%% e inténtalo de nuevo."
-
-#: includes/users/class-avatars.php:260
-msgid "Avatar"
-msgstr "Avatar"
 
 #: includes/users/class-blocked-names.php:92
 msgid "<strong>Error:</strong> Sorry, that username is not allowed. Please choose another one."
@@ -10555,10 +9813,6 @@ msgstr "Administradores"
 msgid "Super administrators"
 msgstr "Superadministradores"
 
-#: includes/users/class-registration.php:147
-msgid "Send me the newsletter. I will confirm it with a link sent by email."
-msgstr "Quiero recibir el boletín. Lo confirmaré con un enlace enviado por correo electrónico."
-
 #: includes/users/class-registration.php:185
 msgid "<strong>Error:</strong> The form has expired. Please try again."
 msgstr "<strong>Error</strong>: el formulario ha caducado. Por favor, inténtalo de nuevo."
@@ -10572,10 +9826,6 @@ msgstr "<strong>Error</strong>: por favor, acepta los términos."
 #, php-format
 msgid "<strong>Error:</strong> %1$s can have at most %2$s characters."
 msgstr "<strong>Error</strong>: %1$s puede tener como máximo %2$s caracteres."
-
-#: includes/users/class-registration.php:424
-msgid "The email to confirm the newsletter could not be sent. Please ask for the newsletter again in your profile later."
-msgstr "No se ha podido enviar el correo electrónico para confirmar el boletín. Por favor, vuelve a pedir el boletín más tarde en tu perfil."
 
 #: includes/users/class-registration.php:459
 msgid "I accept the terms of this site."
@@ -11026,11 +10276,6 @@ msgctxt "block title"
 msgid "Account"
 msgstr "Cuenta"
 
-#: blocks/account/block.json
-msgctxt "block description"
-msgid "Form for visitors to edit their profile fields and avatar."
-msgstr "Formulario para que los visitantes editen sus campos de perfil y su avatar."
-
 #: blocks/account/block.json blocks/user-fields/block.json
 #: blocks/user-navigation/block.json blocks/user-stats/block.json
 #: blocks/user/block.json
@@ -11308,26 +10553,6 @@ msgstr "seguir"
 msgctxt "block keyword"
 msgid "bookmark"
 msgstr "marcador"
-
-#: blocks/feedback-form/block.json
-msgctxt "block title"
-msgid "Feedback Form"
-msgstr "Formulario de sugerencias"
-
-#: blocks/feedback-form/block.json
-msgctxt "block description"
-msgid "Form to send feedback to the site owner."
-msgstr "Formulario para enviar sugerencias al propietario del sitio."
-
-#: blocks/feedback-form/block.json
-msgctxt "block keyword"
-msgid "feedback"
-msgstr "sugerencias"
-
-#: blocks/feedback-form/block.json
-msgctxt "block keyword"
-msgid "contact"
-msgstr "contacto"
 
 #: blocks/messages/block.json
 msgctxt "block title"
@@ -12376,3 +11601,108 @@ msgstr "Muestra un usuario con los bloques interiores: el usuario de la página 
 msgctxt "block keyword"
 msgid "member"
 msgstr "miembro"
+
+#: includes/admin/class-help.php:387
+msgid "The texts of the emails easyQ sends. Placeholders such as ###QUESTION_TITLE### take the details of each email; a test sends the text to you."
+msgstr "Los textos de los correos electrónicos que envía easyQ. Los marcadores como ###QUESTION_TITLE### reciben los datos de cada correo; una prueba te envía el texto a ti."
+
+#: includes/admin/class-help.php:523
+msgid "Address of the site owner gets the emails to the site owner; if it is empty, they go to the administration email address."
+msgstr "Dirección del propietario del sitio recibe los correos electrónicos al propietario del sitio; si está vacía, van a la dirección de correo electrónico de administración."
+
+#: includes/admin/class-help.php:524
+msgid "Emails to the site owner tell about new questions, posts awaiting approval and flagged posts, from a number of flags and then again with every so many further flags. The texts of all emails are on the Email Templates screen."
+msgstr "Los correos electrónicos al propietario del sitio informan sobre preguntas nuevas, publicaciones pendientes de aprobación y publicaciones denunciadas, a partir de un número de denuncias y luego de nuevo cada cierto número de denuncias más. Los textos de todos los correos electrónicos están en la pantalla Plantillas de correo electrónico."
+
+#. translators: %s: largest number of items of a feed.
+#: includes/admin/class-help.php:550
+#, php-format
+msgid "Each switch turns one feed on or off; the pages of the Q&A area link to their feeds. Feed items sets how many items a feed has, at most %s, and whether they carry the full text."
+msgstr "Cada interruptor activa o desactiva un feed; las páginas de la sección de preguntas y respuestas enlazan a sus feeds. Elementos del feed establece cuántos elementos tiene un feed, como máximo %s, y si llevan el texto completo."
+
+#: includes/admin/class-q2a-guide.php:969
+msgid "In WordPress: WordPress sends the emails from its own address; for SMTP or another sender, use a plugin that sends email"
+msgstr "En WordPress: WordPress envía los correos electrónicos desde su propia dirección; para SMTP u otro remitente, usa un plugin de envío de correo electrónico"
+
+#: includes/admin/class-q2a-guide.php:974
+msgid "In WordPress: profile pictures come from Gravatar or from an avatar plugin, which lets users upload their own"
+msgstr "En WordPress: las fotos de perfil vienen de Gravatar o de un plugin de avatares, que permite a los usuarios subir la suya"
+
+#: includes/admin/class-q2a-guide.php:982
+msgid "In WordPress: a newsletter plugin, which asks for and keeps the consent of each subscriber"
+msgstr "En WordPress: un plugin de boletines, que solicita y guarda el consentimiento de cada suscriptor"
+
+#: includes/admin/class-q2a-guide.php:1003
+msgid "Left to a captcha plugin: easyQ has none of its own; such a plugin adds its field to the forms to ask, answer and comment, and to the login and registration forms of WordPress, and decides when to ask"
+msgstr "Delegado a un plugin de captcha: easyQ no incluye ninguno propio; un plugin así añade su campo a los formularios para preguntar, responder y comentar, y a los formularios de acceso y de registro de WordPress, y decide cuándo preguntar"
+
+#: includes/admin/class-q2a-guide.php:1006
+msgid "Left to WordPress: core writes and sends the emails about new users; a plugin changes their text or turns them off"
+msgstr "Delegado a WordPress: el núcleo redacta y envía los correos electrónicos sobre usuarios nuevos; un plugin cambia su texto o los desactiva"
+
+#: includes/admin/class-q2a-guide.php:1007
+msgid "Left to WordPress: easyQ does not change how users log in or register; limits of logins and registrations come from a security plugin"
+msgstr "Delegado a WordPress: easyQ no cambia cómo acceden o se registran los usuarios; los límites de accesos y registros los aporta un plugin de seguridad"
+
+#: includes/admin/class-q2a-guide.php:1008
+msgid "Left to WordPress: easyQ has no feedback form; a contact form plugin sends messages to the site owner, with its own note on privacy"
+msgstr "Delegado a WordPress: easyQ no tiene formulario de sugerencias; un plugin de formularios de contacto envía mensajes al propietario del sitio, con su propio aviso de privacidad"
+
+#. translators: %s: number of answers of a question with a selected answer.
+#: includes/blocks/render/class-post-fields.php:260
+#, php-format
+msgid "%s answer (solved)"
+msgid_plural "%s answers (solved)"
+msgstr[0] "%s respuesta (resuelta)"
+msgstr[1] "%s respuestas (resuelta)"
+
+#. translators: %s: user name.
+#: includes/blocks/render/class-users-render.php:183
+#, php-format
+msgid "%s Avatar"
+msgstr "Avatar de %s"
+
+#: includes/blocks/render/class-users-render.php:215
+#, php-format
+msgid "%1$s point (ranked #%2$s)"
+msgid_plural "%1$s points (ranked #%2$s)"
+msgstr[0] "%1$s punto (puesto n.º %2$s)"
+msgstr[1] "%1$s puntos (puesto n.º %2$s)"
+
+#: includes/blocks/render/class-users-render.php:326
+#, php-format
+msgid "%1$s (ranked #%2$s)"
+msgstr "%1$s (puesto n.º %2$s)"
+
+#. translators: %s: largest size of a form, e.g. 8 MB.
+#: includes/frontend/class-form-handler.php:204
+#, php-format
+msgid "The form was too large to be sent. It can be at most %s."
+msgstr "El formulario era demasiado grande para enviarlo. Puede tener como máximo %s."
+
+#: includes/mail/class-templates.php:342
+msgid "Text of the message or wall post"
+msgstr "Texto del mensaje o de la publicación en el muro"
+
+#: includes/privacy/class-policy-text.php:86
+msgid "Unless a plugin of the site provides another picture, the question and answer pages show the picture of the Gravatar service: an anonymized string created from the email address (also called a hash) is part of the address of the picture, and your browser loads it from Gravatar, which receives your IP address. The Gravatar service privacy policy is available here: https://automattic.com/privacy/."
+msgstr "Salvo que un plugin del sitio proporcione otra imagen, las páginas de preguntas y respuestas muestran la imagen del servicio Gravatar: una cadena anonimizada creada a partir de la dirección de correo electrónico (también llamada hash) forma parte de la dirección de la imagen, y tu navegador la carga desde Gravatar, que recibe tu dirección IP. La política de privacidad del servicio Gravatar está disponible aquí: https://automattic.com/privacy/."
+
+#: includes/privacy/class-policy-text.php:107
+msgid "If a page shows you a form you can send while not logged in, such as the form to ask a question, we set a cookie that ties the form to your browser, so that other websites cannot send it in your name. It contains a random key and is deleted when you close your browser."
+msgstr "Si una página te muestra un formulario que puedes enviar sin haber accedido, como el formulario para hacer una pregunta, establecemos una cookie que vincula el formulario a tu navegador, para que otras webs no puedan enviarlo en tu nombre. Contiene una clave aleatoria y se borra al cerrar el navegador."
+
+#: includes/privacy/class-policy-text.php:143
+msgid "your votes, flags and profile fields"
+msgstr "tus votos, denuncias y campos de perfil"
+
+#. translators: 1: field label, 2: number of characters.
+#: includes/users/class-user-fields.php:471
+#, php-format
+msgid "%1$s can have at most %2$s characters."
+msgstr "%1$s puede tener como máximo %2$s caracteres."
+
+#: blocks/account/block.json
+msgctxt "block description"
+msgid "Form for visitors to edit their profile fields and the emails and messages they get."
+msgstr "Formulario para que los visitantes editen sus campos de perfil y los correos electrónicos y mensajes que reciben."

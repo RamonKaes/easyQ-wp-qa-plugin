@@ -966,10 +966,6 @@ msgstr "「表示対象」では、公開プロフィールで項目を見られ
 msgid "Show on the registration form asks for the field when someone registers."
 msgstr "「登録フォームに表示」を有効にすると、ユーザー登録時にその項目の入力を求めます。"
 
-#: includes/admin/class-help.php:387
-msgid "The texts of the emails easyQ sends. Placeholders such as ###TITLE### take the details of each email; a test sends the text to you."
-msgstr "easyQ が送信するメールの本文です。###TITLE### などのプレースホルダーには各メールの詳細が入ります。テストを送ると本文があなた宛てに送信されます。"
-
 #: includes/admin/class-help.php:388
 msgid "Emails about a post also carry links to stop such emails, which cannot be edited. Edited texts are used in every language, unless a translation plugin supplies others."
 msgstr "投稿に関するメールには、そのようなメールを停止するリンクも含まれます。このリンクは編集できません。編集した本文は、翻訳プラグインが別の本文を提供しない限り、すべての言語で使用されます。"
@@ -1094,29 +1090,9 @@ msgstr "レベルは投稿のカテゴリー内で判定されます: あるカ�
 msgid "The permissions under Moderation decide who works on the Posts screen: who approves waiting posts, hides and shows posts, deletes hidden posts, and sees IP addresses and who voted or flagged."
 msgstr "「モデレーション」の権限では、投稿画面で誰が作業するかを決めます: 承認待ちの投稿の承認、投稿の非表示と再表示、非表示の投稿の削除、IP アドレスと投票・通報したユーザーの閲覧です。"
 
-#: includes/admin/class-help.php:523
-msgid "Sender address is the address the emails of easyQ come from. Address of the site owner gets the emails to the site owner; if it is empty, they go to the administration email address."
-msgstr "「送信者のアドレス」は easyQ のメールの送信元アドレスです。「サイト所有者のアドレス」にはサイト所有者宛てのメールが届きます。空の場合は管理者メールアドレスに送信されます。"
-
-#: includes/admin/class-help.php:524
-msgid "Feedback turns on the feedback form. The note on privacy is shown below its field for the email address."
-msgstr "「フィードバック」はフィードバックフォームを有効にします。プライバシーに関する注記は、フォームのメールアドレス欄の下に表示されます。"
-
-#: includes/admin/class-help.php:525
-msgid "Emails to the site owner tell about new questions, posts awaiting approval, flagged posts, from a number of flags and then again with every so many further flags, and new users. The texts of all emails are on the Email Templates screen."
-msgstr "サイト所有者へのメールでは、新しい質問、承認待ちの投稿、通報された投稿 (一定の通報数に達したとき、その後は一定数の通報が増えるごと)、新規ユーザーを知らせます。すべてのメールの本文は「メールテンプレート」画面にあります。"
-
-#: includes/admin/class-help.php:528
-msgid "Avatars: users may upload an avatar, which is stored at most at the size set here."
-msgstr "アバター: ユーザーはアバターをアップロードでき、ここで設定したサイズを上限として保存されます。"
-
 #: includes/admin/class-help.php:529
 msgid "Registration adds a text above the registration form of WordPress, a checkbox for the terms, whose consent is stored with its time and text, and usernames that cannot be registered."
 msgstr "「登録」では、WordPress の登録フォームの上に表示するテキスト、利用規約のチェックボックス (同意は日時と文面とともに保存されます)、登録できないユーザー名を設定します。"
-
-#: includes/admin/class-help.php:530
-msgid "The own text of the welcome email goes where its template has ###CUSTOM###."
-msgstr "ウェルカムメールの独自のテキストは、テンプレートの ###CUSTOM### の位置に挿入されます。"
 
 #: includes/admin/class-help.php:531
 msgid "Walls and private messages: with the inbox, private messages are kept and users find them on their messages page; without it, they are only sent by email."
@@ -1166,10 +1142,6 @@ msgstr "「ページあたりの項目数」は各一覧の長さを設定しま
 msgid "Hot questions: the weights say how much the age of a question, the age of its last answer, its answers, votes and views count. Changed weights apply to a question the next time it is answered, voted on or viewed, and to all questions after Tools → Recount posts."
 msgstr "注目の質問: 重み付けは、質問の経過時間、最後の回答からの経過時間、回答数、投票数、閲覧数がどれだけ影響するかを表します。変更した重み付けは、各質問の次の回答・投票・閲覧時に適用され、「ツール」→「投稿を再集計」の後はすべての質問に適用されます。"
 
-#: includes/admin/class-help.php:551
-msgid "Each switch turns one feed on or off; the pages of the Q&A area link to their feeds. Feed items sets how many items a feed has, at most 100, and whether they carry the full text."
-msgstr "各スイッチで1つのフィードを有効または無効にします。Q&A エリアのページは各フィードにリンクします。「フィードの項目」では、フィードの項目数 (最大100) と全文を含めるかどうかを設定します。"
-
 #: includes/admin/class-help.php:554
 msgid "Users: new users can be asked to confirm their email address, and can be required to before they take part; permissions can then admit only confirmed users. New users can also need approval by a moderator, under Users → All Users."
 msgstr "ユーザー: 新規ユーザーにメールアドレスの確認を求めることができ、参加前の確認を必須にすることもできます。その場合、権限で確認済みのユーザーだけを許可できます。新規ユーザーにモデレーターの承認を必要とすることもでき、承認は「ユーザー」→「ユーザー一覧」で行います。"
@@ -1189,14 +1161,6 @@ msgstr "IP アドレス: ブロックされたアドレスからは閲覧はで�
 #: includes/admin/class-help.php:558
 msgid "Rate limits: how often each IP address and each user may do something, per hour; the stricter of the two counts, and 0 blocks it. Posts on walls count as messages."
 msgstr "回数制限: 各 IP アドレスと各ユーザーが1時間あたりに何回操作できるかを設定します。両者のうち厳しい方が適用され、0 にするとその操作をブロックします。ウォールへの投稿はメッセージとして数えられます。"
-
-#: includes/admin/class-help.php:561
-msgid "While the newsletter is on, users can subscribe on their account page and confirm it by email; the newsletter goes to confirmed subscribers only."
-msgstr "ニュースレターが有効な場合、ユーザーはアカウントページで購読し、メールで確認できます。ニュースレターは確認済みの購読者にのみ送信されます。"
-
-#: includes/admin/class-help.php:562
-msgid "Send a Test to Me sends the newsletter to your address. Start Sending sends it in batches, the number of emails per minute set here, until all subscribers have it; Cancel Sending stops it. Sending needs a subject and a text, below which a link to stop the newsletter is added."
-msgstr "「自分宛てにテストを送信」でニュースレターを自分のアドレスに送信します。「送信を開始」では、ここで設定した1分あたりのメール数ずつ、すべての購読者に届くまで分割して送信します。「送信をキャンセル」で送信を停止します。送信には件名と本文が必要で、本文の下にはニュースレターを停止するリンクが追加されます。"
 
 #: includes/admin/class-network-removal-screen.php:94
 #: includes/admin/class-network-removal-screen.php:185
@@ -3487,10 +3451,6 @@ msgstr "WordPress では: 「外観」→「テーマ」。ブロックテーマ
 msgid "In WordPress: follows the language of the site"
 msgstr "WordPress では: サイトの言語に従います"
 
-#: includes/admin/class-q2a-guide.php:952
-msgid "In WordPress: WordPress sends the emails; for SMTP, use a plugin that sends email"
-msgstr "WordPress では: メールは WordPress が送信します。SMTP を使う場合はメール送信用のプラグインを使用してください"
-
 #: includes/admin/class-q2a-guide.php:953
 msgid "In WordPress: users log in with their username or their email address"
 msgstr "WordPress では: ユーザーはユーザー名またはメールアドレスでログインします"
@@ -3563,10 +3523,6 @@ msgstr "常に有効: 質問ページには構造化データ (JSON-LD) が含�
 #: includes/admin/class-q2a-guide.php:983
 msgid "Planned as a separate add-on plugin: 1.0.0 uses the plain text field of the comment form of WordPress"
 msgstr "別のアドオンプラグインとして予定: 1.0.0 では WordPress のコメントフォームのプレーンテキスト欄を使用します"
-
-#: includes/admin/class-q2a-guide.php:984
-msgid "Left to a captcha plugin: easyQ has none of its own; such a plugin adds its field to the forms to ask, answer, comment and send feedback, and to the login and registration forms of WordPress, and decides when to ask"
-msgstr "CAPTCHA プラグインに任せる: easyQ には独自の CAPTCHA はありません。そのようなプラグインが質問・回答・コメント・フィードバック送信の各フォームと WordPress のログイン・登録フォームに項目を追加し、いつ確認するかを決めます"
 
 #: includes/admin/class-q2a-guide.php:985
 msgid "Dropped: Question2Answer never shows it, as these lists need a level, not points"
@@ -3673,26 +3629,10 @@ msgstr "編集とクローズ"
 msgid "Moderation"
 msgstr "モデレーション"
 
-#: includes/admin/class-settings-layout.php:135
-#: includes/settings/class-fields.php:104
-msgid "Newsletter"
-msgstr "ニュースレター"
-
 #: includes/admin/class-settings-layout.php:136
 #: includes/blocks/render/class-forms.php:802
 msgid "Content"
 msgstr "コンテンツ"
-
-#: includes/admin/class-settings-layout.php:140
-#: includes/admin/class-settings-layout.php:293
-#: includes/frontend/class-navigation.php:81
-#: includes/mail/class-templates.php:297
-msgid "Feedback"
-msgstr "フィードバック"
-
-#: includes/admin/class-settings-layout.php:140
-msgid "Form"
-msgstr "フォーム"
 
 #: includes/admin/class-settings-layout.php:142
 msgid "Emails to the site owner"
@@ -3703,10 +3643,6 @@ msgstr "サイト所有者へのメール"
 #: includes/admin/class-settings-layout.php:290
 msgid "Flags"
 msgstr "通報"
-
-#: includes/admin/class-settings-layout.php:151
-msgid "Avatars"
-msgstr "アバター"
 
 #: includes/admin/class-settings-layout.php:153
 msgid "Registration"
@@ -3719,14 +3655,6 @@ msgstr "フォーム上部のテキスト"
 #: includes/admin/class-settings-layout.php:157
 msgid "Terms"
 msgstr "利用規約"
-
-#: includes/admin/class-settings-layout.php:162
-msgid "Welcome email"
-msgstr "ウェルカムメール"
-
-#: includes/admin/class-settings-layout.php:162
-msgid "Own text"
-msgstr "独自のテキスト"
 
 #: includes/admin/class-settings-layout.php:164
 msgid "Walls and private messages"
@@ -3916,17 +3844,9 @@ msgstr "保存"
 msgid "Rate limits"
 msgstr "回数制限"
 
-#: includes/admin/class-settings-layout.php:291
-msgid "Uploads"
-msgstr "アップロード"
-
 #: includes/admin/class-settings-layout.php:292
 msgid "Messages"
 msgstr "メッセージ"
-
-#: includes/admin/class-settings-layout.php:294
-msgid "Accounts"
-msgstr "アカウント"
 
 #: includes/admin/class-settings-layout.php:296
 msgid "How often each IP address or user may do something, per hour; 0 blocks it."
@@ -3939,44 +3859,6 @@ msgstr "Q&A 設定"
 #: includes/admin/class-settings-screen.php:205
 msgid "Settings sections"
 msgstr "設定セクション"
-
-#: includes/admin/class-settings-screen.php:250
-msgid "The newsletter is being sent."
-msgstr "ニュースレターを送信中です。"
-
-#: includes/admin/class-settings-screen.php:251
-msgid "Sending was cancelled."
-msgstr "送信をキャンセルしました。"
-
-#: includes/admin/class-settings-screen.php:252
-msgid "The test email was sent to you."
-msgstr "テストメールをあなた宛てに送信しました。"
-
-#: includes/admin/class-settings-screen.php:258
-msgid "Send the newsletter"
-msgstr "ニュースレターを送信"
-
-#: includes/admin/class-settings-screen.php:271
-#, php-format
-msgid "Sending: %1$s of %2$s user."
-msgid_plural "Sending: %1$s of %2$s users."
-msgstr[0] "送信中: %2$s人中%1$s人"
-
-#: includes/admin/class-settings-screen.php:272
-msgid "The newsletter goes to the users who subscribed on their account page and confirmed it by email."
-msgstr "ニュースレターは、アカウントページで購読し、メールで確認したユーザーに送信されます。"
-
-#: includes/admin/class-settings-screen.php:284
-msgid "Send a Test to Me"
-msgstr "自分宛てにテストを送信"
-
-#: includes/admin/class-settings-screen.php:286
-msgid "Cancel Sending"
-msgstr "送信をキャンセル"
-
-#: includes/admin/class-settings-screen.php:288
-msgid "Start Sending"
-msgstr "送信を開始"
 
 #: includes/admin/class-tools-screen.php:117
 msgid "Q&A Tools"
@@ -4413,21 +4295,9 @@ msgstr "(新しいタブで開く)"
 msgid "Example tags:"
 msgstr "タグの例:"
 
-#: includes/blocks/render/class-forms.php:287
-msgid "You can upload a profile picture once you have confirmed your email address."
-msgstr "メールアドレスを確認すると、プロフィール画像をアップロードできます。"
-
 #: includes/blocks/render/class-forms.php:294
 msgid "Send me the emails I asked for about my posts"
 msgstr "自分の投稿について、希望したメールを受け取る"
-
-#: includes/blocks/render/class-forms.php:302
-msgid "Send me the newsletter"
-msgstr "ニュースレターを受け取る"
-
-#: includes/blocks/render/class-forms.php:303
-msgid "(waiting for your confirmation by email)"
-msgstr "(メールでの確認待ち)"
 
 #: includes/blocks/render/class-forms.php:310
 msgid "Allow other users to send me private messages"
@@ -4445,34 +4315,11 @@ msgstr "名前、メールアドレス、パスワードを変更"
 msgid "Save profile"
 msgstr "プロフィールを保存"
 
-#. translators: %s: site name.
-#: includes/blocks/render/class-forms.php:355
-#, php-format
-msgid "Your feedback or suggestion for %s"
-msgstr "%s へのご意見・ご提案"
-
 #: includes/blocks/render/class-forms.php:363
 #: includes/blocks/render/class-forms.php:816
 #: includes/blocks/render/class-forms.php:1246
 msgid "Your name (optional)"
 msgstr "お名前 (任意)"
-
-#: includes/blocks/render/class-forms.php:364
-msgid "Your email address (optional)"
-msgstr "メールアドレス (任意)"
-
-#: includes/blocks/render/class-forms.php:367
-#: includes/blocks/render/class-widgets.php:125
-msgid "Send feedback"
-msgstr "フィードバックを送信"
-
-#: includes/blocks/render/class-forms.php:391
-msgid "Do you want to get the newsletter?"
-msgstr "ニュースレターを受け取りますか ?"
-
-#: includes/blocks/render/class-forms.php:392
-msgid "Confirm the newsletter"
-msgstr "ニュースレターの購読を確定"
 
 #: includes/blocks/render/class-forms.php:401
 #: includes/blocks/render/class-forms.php:424
@@ -4481,14 +4328,6 @@ msgstr "ニュースレターの購読を確定"
 #: includes/rest/class-unsubscribe-controller.php:145
 msgid "This link is not valid."
 msgstr "このリンクは無効です。"
-
-#: includes/blocks/render/class-forms.php:407
-msgid "Do you want to stop the newsletter?"
-msgstr "ニュースレターの配信を停止しますか ?"
-
-#: includes/blocks/render/class-forms.php:408
-msgid "Stop the newsletter"
-msgstr "ニュースレターを停止"
 
 #: includes/blocks/render/class-forms.php:431
 msgid "Do you want emails about the answers and comments to this post?"
@@ -4505,22 +4344,6 @@ msgstr "この投稿に関するメールを停止しますか ?"
 #: includes/blocks/render/class-forms.php:445
 msgid "Stop the emails"
 msgstr "メールを停止"
-
-#: includes/blocks/render/class-forms.php:462
-msgid "Your current avatar"
-msgstr "現在のアバター"
-
-#: includes/blocks/render/class-forms.php:465
-msgid "Remove the uploaded image and use the default avatar"
-msgstr "アップロードした画像を削除してデフォルトのアバターを使用"
-
-#: includes/blocks/render/class-forms.php:472
-msgid "Upload a new avatar"
-msgstr "新しいアバターをアップロード"
-
-#: includes/blocks/render/class-forms.php:476
-msgid "JPEG, PNG, GIF or WebP. The image is cropped to a square."
-msgstr "JPEG、PNG、GIF、WebP に対応しています。画像は正方形に切り抜かれます。"
 
 #: includes/blocks/render/class-forms.php:532
 #: includes/blocks/render/class-forms.php:540
@@ -4873,10 +4696,6 @@ msgstr "反対票:"
 #: includes/blocks/render/class-post-fields.php:224
 msgid "Votes:"
 msgstr "投票数:"
-
-#: includes/blocks/render/class-post-fields.php:257
-msgid "(solved)"
-msgstr "(解決済み)"
 
 #. translators: %s: number of views.
 #: includes/blocks/render/class-post-fields.php:281 src/editor/edit.js:239
@@ -5431,18 +5250,6 @@ msgstr "これはお気に入りに追加できません。"
 msgid "You cannot add yourself to your favorites."
 msgstr "自分自身をお気に入りに追加することはできません。"
 
-#: includes/feedback/class-feedback.php:82
-msgid "The feedback form is turned off."
-msgstr "フィードバックフォームは無効になっています。"
-
-#: includes/feedback/class-feedback.php:82
-msgid "Sorry, you cannot send feedback at the moment."
-msgstr "現在フィードバックを送信できません。"
-
-#: includes/feedback/class-feedback.php:100
-msgid "Please write your feedback."
-msgstr "フィードバックを入力してください。"
-
 #. translators: %d: number of characters.
 #: includes/feedback/class-feedback.php:103
 #: includes/messages/class-messages.php:592
@@ -5454,10 +5261,6 @@ msgstr "メッセージを %d 文字以内に短くしてください。"
 #: includes/posts/class-post-validator.php:195
 msgid "Please enter a valid email address."
 msgstr "有効なメールアドレスを入力してください。"
-
-#: includes/feedback/class-feedback.php:171
-msgid "The feedback could not be sent. Please try again later."
-msgstr "フィードバックを送信できませんでした。しばらくしてからもう一度お試しください。"
 
 #. translators: 1: Site name, 2: Separator (raquo), 3: Name of the feed, such as "Recent questions".
 #: includes/feeds/class-feeds.php:287
@@ -5510,10 +5313,6 @@ msgstr "プロフィールを保存しました。"
 msgid "You will no longer get emails about this post."
 msgstr "この投稿に関するメールは今後送信されません。"
 
-#: includes/frontend/class-flash.php:74
-msgid "Thank you! You will get the newsletter."
-msgstr "ありがとうございます ! ニュースレターをお届けします。"
-
 #: includes/frontend/class-flash.php:75
 msgid "Your favorites have been saved."
 msgstr "お気に入りを保存しました。"
@@ -5534,10 +5333,6 @@ msgstr "削除しました。"
 msgid "Your message has been sent."
 msgstr "メッセージを送信しました。"
 
-#: includes/frontend/class-flash.php:80
-msgid "Thank you for your feedback."
-msgstr "フィードバックをありがとうございます。"
-
 #: includes/frontend/class-flash.php:81
 msgid "The user was updated."
 msgstr "ユーザーを更新しました。"
@@ -5549,12 +5344,6 @@ msgstr "完了しました。"
 #: includes/frontend/class-flash.php:86
 msgid "Thank you! Your post will be published once a moderator approved it."
 msgstr "ありがとうございます ! モデレーターが承認すると投稿が公開されます。"
-
-#. translators: %s: largest size of a file, e.g. 2 MB.
-#: includes/frontend/class-form-handler.php:192
-#, php-format
-msgid "The form was too large to be sent. Files can be at most %s."
-msgstr "フォームが大きすぎるため送信できませんでした。ファイルは最大 %s までです。"
 
 #: includes/frontend/class-form-handler.php:246
 msgid "The form could not be sent"
@@ -5777,14 +5566,6 @@ msgstr "Q&A: プライベートメッセージ (個別)"
 msgid "The form to write to a user, with the latest messages between both."
 msgstr "ユーザーにメッセージを書くフォームと、2人の間の最新のメッセージ。"
 
-#: includes/frontend/class-templates.php:549
-msgid "Q&A: Feedback"
-msgstr "Q&A: フィードバック"
-
-#: includes/frontend/class-templates.php:550
-msgid "Form to send feedback to the site owner."
-msgstr "サイト所有者にフィードバックを送るフォーム。"
-
 #: includes/frontend/class-templates.php:554
 msgid "Q&A: Favorites"
 msgstr "Q&A: お気に入り"
@@ -5941,26 +5722,6 @@ msgstr "型が異なるカラム: %s"
 msgid "Column with another default value: %s"
 msgstr "デフォルト値が異なるカラム: %s"
 
-#: includes/limits/class-account-limits.php:73
-msgid "<strong>Error:</strong> Registration is not possible from your IP address."
-msgstr "<strong>エラー:</strong> あなたの IP アドレスからは登録できません。"
-
-#: includes/limits/class-account-limits.php:75
-msgid "<strong>Error:</strong> Too many registrations. Please try again in an hour."
-msgstr "<strong>エラー:</strong> 登録が多すぎます。1時間後にもう一度お試しください。"
-
-#: includes/limits/class-account-limits.php:98
-msgid "Registration is not possible from your IP address."
-msgstr "あなたの IP アドレスからは登録できません。"
-
-#: includes/limits/class-account-limits.php:100
-msgid "Too many registrations. Please try again in an hour."
-msgstr "登録が多すぎます。1時間後にもう一度お試しください。"
-
-#: includes/limits/class-account-limits.php:131
-msgid "<strong>Error:</strong> Too many failed login attempts. Please try again in an hour."
-msgstr "<strong>エラー:</strong> ログインの失敗回数が多すぎます。1時間後にもう一度お試しください。"
-
 #: includes/mail/class-mailer.php:257
 #, php-format
 msgid "%s,"
@@ -6072,21 +5833,9 @@ msgstr "承認待ちの編集済み投稿"
 msgid "Flagged post"
 msgstr "通報された投稿"
 
-#: includes/mail/class-templates.php:301
-msgid "New user"
-msgstr "新規ユーザー"
-
-#: includes/mail/class-templates.php:305
-msgid "New user waits for approval"
-msgstr "承認待ちの新規ユーザー"
-
 #: includes/mail/class-templates.php:309 includes/privacy/class-privacy.php:244
 msgid "Private message"
 msgstr "プライベートメッセージ"
-
-#: includes/mail/class-templates.php:317
-msgid "Welcome"
-msgstr "ウェルカム"
 
 #: includes/mail/class-templates.php:321
 msgid "User approved"
@@ -6140,10 +5889,6 @@ msgstr "投稿のタイトルと本文"
 msgid "Number of flags"
 msgstr "通報の数"
 
-#: includes/mail/class-templates.php:360
-msgid "Name of the new user"
-msgstr "新規ユーザーの名前"
-
 #: includes/mail/class-templates.php:361
 msgid "Address of the post or the profile"
 msgstr "投稿またはプロフィールのアドレス"
@@ -6151,30 +5896,6 @@ msgstr "投稿またはプロフィールのアドレス"
 #: includes/mail/class-templates.php:362
 msgid "Address of the screen to review it"
 msgstr "確認用画面のアドレス"
-
-#: includes/mail/class-templates.php:363
-msgid "Text of the message, wall post or feedback"
-msgstr "メッセージ、ウォールへの投稿、またはフィードバックの本文"
-
-#: includes/mail/class-templates.php:364
-msgid "Name the sender of the feedback gave"
-msgstr "フィードバックの送信者が入力した名前"
-
-#: includes/mail/class-templates.php:365
-msgid "Page the sender of the feedback came from"
-msgstr "フィードバックの送信者がいたページ"
-
-#: includes/mail/class-templates.php:366
-msgid "IP address of the sender"
-msgstr "送信者の IP アドレス"
-
-#: includes/mail/class-templates.php:367
-msgid "Own text from the settings"
-msgstr "設定で入力した独自のテキスト"
-
-#: includes/mail/class-templates.php:368
-msgid "Link to set the password; added at the end if left out"
-msgstr "パスワード設定用のリンク。省略した場合は末尾に追加されます"
 
 #: includes/mail/class-templates.php:381 includes/mail/class-templates.php:389
 #: includes/mail/class-templates.php:394
@@ -6200,10 +5921,6 @@ msgstr "ありがとうございます。とても助かります。"
 #: includes/mail/class-templates.php:388
 msgid "Hello! Could you help me with my block theme?"
 msgstr "こんにちは ! ブロックテーマについて手伝っていただけますか ?"
-
-#: includes/mail/class-templates.php:398
-msgid "To set your password, visit the following address:"
-msgstr "パスワードを設定するには以下のアドレスへ移動してください。"
 
 #: includes/mail/class-templates.php:490
 msgid "Your ###SITENAME### answer has a new comment"
@@ -6356,48 +6073,6 @@ msgstr ""
 "よろしくお願いいたします。\n"
 "\n"
 "###SITENAME###"
-
-#: includes/mail/class-templates.php:506
-msgid "###SITENAME### feedback"
-msgstr "###SITENAME### へのフィードバック"
-
-#: includes/mail/class-templates.php:507
-msgid ""
-"Comments:\n"
-"###MESSAGE###\n"
-"\n"
-"Name:\n"
-"###NAME###\n"
-"\n"
-"Email:\n"
-"###EMAIL###\n"
-"\n"
-"Previous page:\n"
-"###PREVIOUS###\n"
-"\n"
-"User:\n"
-"###URL###\n"
-"\n"
-"IP address:\n"
-"###IP###"
-msgstr ""
-"コメント:\n"
-"###MESSAGE###\n"
-"\n"
-"名前:\n"
-"###NAME###\n"
-"\n"
-"メール:\n"
-"###EMAIL###\n"
-"\n"
-"直前のページ:\n"
-"###PREVIOUS###\n"
-"\n"
-"ユーザー:\n"
-"###URL###\n"
-"\n"
-"IP アドレス:\n"
-"###IP###"
 
 #: includes/mail/class-templates.php:510
 msgid "###SITENAME### has a flagged post"
@@ -6677,62 +6352,6 @@ msgstr ""
 "\n"
 "###SITENAME###"
 
-#: includes/mail/class-templates.php:542 includes/mail/class-templates.php:546
-msgid "###SITENAME### has a new registered user"
-msgstr "###SITENAME### に新しいユーザーが登録しました"
-
-#: includes/mail/class-templates.php:543
-msgid ""
-"A new user has registered as ###USER###.\n"
-"\n"
-"Click below to view the user profile:\n"
-"\n"
-"###URL###\n"
-"\n"
-"Thank you,\n"
-"\n"
-"###SITENAME###"
-msgstr ""
-"新しいユーザーが ###USER### として登録しました。\n"
-"\n"
-"ユーザープロフィールを見るには、以下をクリックしてください:\n"
-"\n"
-"###URL###\n"
-"\n"
-"よろしくお願いいたします。\n"
-"\n"
-"###SITENAME###"
-
-#: includes/mail/class-templates.php:547
-msgid ""
-"A new user has registered as ###USER###.\n"
-"\n"
-"Click below to approve the user:\n"
-"\n"
-"###URL###\n"
-"\n"
-"Click below to review all users waiting for approval:\n"
-"\n"
-"###ADMIN_URL###\n"
-"\n"
-"Thank you,\n"
-"\n"
-"###SITENAME###"
-msgstr ""
-"新しいユーザーが ###USER### として登録しました。\n"
-"\n"
-"ユーザーを承認するには、以下をクリックしてください:\n"
-"\n"
-"###URL###\n"
-"\n"
-"承認待ちのすべてのユーザーを確認するには、以下をクリックしてください:\n"
-"\n"
-"###ADMIN_URL###\n"
-"\n"
-"よろしくお願いいたします。\n"
-"\n"
-"###SITENAME###"
-
 #: includes/mail/class-templates.php:550
 msgid "Post on your ###SITENAME### wall"
 msgstr "###SITENAME### のあなたのウォールへの投稿"
@@ -6762,44 +6381,6 @@ msgstr ""
 "よろしくお願いいたします。\n"
 "\n"
 "###SITENAME###"
-
-#: includes/mail/class-templates.php:554
-msgid "Welcome to ###SITENAME###!"
-msgstr "###SITENAME### へようこそ !"
-
-#: includes/mail/class-templates.php:555
-msgid ""
-"Thank you for registering for ###SITENAME###.\n"
-"\n"
-"###CUSTOM######LOGIN_LINK###\n"
-"\n"
-"Your login details are as follows:\n"
-"\n"
-"Username: ###USERNAME###\n"
-"Email: ###EMAIL###\n"
-"\n"
-"Please keep this information safe for future reference.\n"
-"\n"
-"Thank you,\n"
-"\n"
-"###SITENAME###\n"
-"###SITEURL###"
-msgstr ""
-"###SITENAME### にご登録いただきありがとうございます。\n"
-"\n"
-"###CUSTOM######LOGIN_LINK###\n"
-"\n"
-"ログイン情報は以下のとおりです:\n"
-"\n"
-"ユーザー名: ###USERNAME###\n"
-"メール: ###EMAIL###\n"
-"\n"
-"今後のために、この情報を大切に保管してください。\n"
-"\n"
-"よろしくお願いいたします。\n"
-"\n"
-"###SITENAME###\n"
-"###SITEURL###"
 
 #. translators: %s: site name.
 #: includes/mail/class-unsubscribe.php:310
@@ -6877,60 +6458,6 @@ msgstr "先にアカウントの承認が必要です。"
 #: includes/messages/class-messages.php:585
 msgid "Please write a message."
 msgstr "メッセージを入力してください。"
-
-#: includes/newsletter/class-newsletter.php:143
-msgid "There is no newsletter."
-msgstr "ニュースレターはありません。"
-
-#: includes/newsletter/class-newsletter.php:154
-msgid "A confirmation email was sent a moment ago. Please check your inbox, or try again in a few minutes."
-msgstr "少し前に確認メールを送信しました。受信箱を確認するか、数分後にもう一度お試しください。"
-
-#. translators: %s: site name.
-#: includes/newsletter/class-newsletter.php:204
-#, php-format
-msgid "[%s] Confirm the newsletter"
-msgstr "[%s] ニュースレターの確認"
-
-#. translators: 1: site name, 2: confirmation address.
-#: includes/newsletter/class-newsletter.php:206
-#, php-format
-msgid ""
-"Hello,\n"
-"\n"
-"you asked for the newsletter of %1$s. Please confirm it here:\n"
-"\n"
-"%2$s\n"
-"\n"
-"If you did not ask for it, ignore this email; you will get no newsletter.\n"
-"\n"
-"%1$s"
-msgstr ""
-"こんにちは\n"
-"\n"
-"%1$s のニュースレターの購読を希望されました。こちらで確認してください:\n"
-"\n"
-"%2$s\n"
-"\n"
-"心当たりがない場合は、このメールを無視してください。ニュースレターは届きません。\n"
-"\n"
-"%1$s"
-
-#: includes/newsletter/class-newsletter.php:221
-msgid "The confirmation could not be sent. Please try again later."
-msgstr "確認メールを送信できませんでした。しばらくしてからもう一度お試しください。"
-
-#: includes/newsletter/class-newsletter.php:545
-msgid "To stop the newsletter:"
-msgstr "ニュースレターを停止するには:"
-
-#: includes/newsletter/class-newsletter.php:577
-msgid "The newsletter is turned off."
-msgstr "ニュースレターは無効になっています。"
-
-#: includes/newsletter/class-newsletter.php:581
-msgid "Please write the subject and text of the newsletter first."
-msgstr "先にニュースレターの件名と本文を入力してください。"
 
 #: includes/posts/class-activity-item.php:119
 msgid "asked"
@@ -7618,14 +7145,6 @@ msgstr "アカウントなしで投稿した場合、入力された名前と、
 msgid "If you have an account, your profile on the question and answer pages shows your user name, your points, your activity and the profile fields you fill in."
 msgstr "アカウントをお持ちの場合、質問と回答のページ上のプロフィールには、ユーザー名、ポイント、アクティビティ、入力したプロフィール項目が表示されます。"
 
-#: includes/privacy/class-policy-text.php:84
-msgid "A profile picture you upload is stored in the media library of the site."
-msgstr "アップロードしたプロフィール画像は、サイトのメディアライブラリに保存されます。"
-
-#: includes/privacy/class-policy-text.php:90
-msgid "Unless a profile picture was uploaded, the question and answer pages show the picture of the Gravatar service: an anonymized string created from the email address (also called a hash) is part of the address of the picture, and your browser loads it from Gravatar, which receives your IP address. The Gravatar service privacy policy is available here: https://automattic.com/privacy/."
-msgstr "プロフィール画像がアップロードされていない場合、質問と回答のページには Gravatar サービスの画像が表示されます。メールアドレスから作成された匿名化された文字列 (ハッシュとも呼ばれます) が画像のアドレスの一部となり、ブラウザーは Gravatar から画像を読み込むため、Gravatar はあなたの IP アドレスを受け取ります。Gravatar サービスのプライバシーポリシーはこちらでご確認いただけます: https://automattic.com/privacy/"
-
 #: includes/privacy/class-policy-text.php:94
 msgid "When you register, we store the time at which you accepted our terms and the text you accepted, as proof of your consent. This record stays with your user account as long as it exists."
 msgstr "登録時には、同意の証拠として、利用規約に同意した日時と同意した本文を保存します。この記録は、ユーザーアカウントが存在する限りアカウントと共に保持されます。"
@@ -7646,21 +7165,9 @@ msgstr "プロフィールのウォールへの投稿は公開されます。"
 msgid "We send you emails about answers and comments on your posts only if you ask for them; each of these emails contains a link to turn them off."
 msgstr "あなたの投稿への回答やコメントに関するメールは、希望した場合にのみ送信します。各メールには配信を停止するリンクが含まれています。"
 
-#: includes/privacy/class-policy-text.php:109
-msgid "If you subscribe to our newsletter, you confirm the subscription with a link we send to your email address, and we store the time of your consent. You can unsubscribe at any time with the link in each newsletter."
-msgstr "ニュースレターを購読する場合、メールアドレスに送られるリンクで購読を確認していただき、同意した日時を保存します。各ニュースレターのリンクからいつでも購読を解除できます。"
-
-#: includes/privacy/class-policy-text.php:112
-msgid "If you send us a message with the feedback form, we receive it by email together with your name, your email address and your IP address. It is not stored on the site."
-msgstr "フィードバックフォームでメッセージを送信すると、名前・メールアドレス・IP アドレスと共にメールで受け取ります。サイトには保存されません。"
-
 #: includes/privacy/class-policy-text.php:115
 msgid "Cookies on the question and answer pages"
 msgstr "質問と回答のページの Cookie"
-
-#: includes/privacy/class-policy-text.php:119
-msgid "If a page shows you a form you can send while not logged in, such as the feedback form, we set a cookie that ties the form to your browser, so that other websites cannot send it in your name. It contains a random key and is deleted when you close your browser."
-msgstr "フィードバックフォームなど、ログインしていなくても送信できるフォームがページに表示される場合、他のウェブサイトがあなたの名前でフォームを送信できないように、フォームとブラウザーを結び付ける Cookie を設定します。この Cookie にはランダムなキーが含まれ、ブラウザーを閉じると削除されます。"
 
 #: includes/privacy/class-policy-text.php:123
 msgid "If you post without an account and agree to it, we set a cookie that lets you edit your posts later. It contains a random number and lasts for one year from your last post."
@@ -7724,15 +7231,6 @@ msgstr "プライベートメッセージ"
 #: includes/privacy/class-policy-text.php:153
 msgid "posts on walls"
 msgstr "ウォールへの投稿"
-
-#: includes/privacy/class-policy-text.php:154
-#: includes/privacy/class-policy-text.php:160
-msgid "your newsletter subscription"
-msgstr "あなたのニュースレターの購読"
-
-#: includes/privacy/class-policy-text.php:157
-msgid "your votes, flags, profile fields and uploaded profile picture"
-msgstr "あなたの投票・通報・プロフィール項目・アップロードしたプロフィール画像"
 
 #: includes/privacy/class-policy-text.php:157
 msgid "your favorites, updates and notices"
@@ -7872,31 +7370,6 @@ msgstr "Q&A お知らせ"
 msgid "Q&A messages and wall posts"
 msgstr "Q&A メッセージとウォールへの投稿"
 
-#: includes/privacy/class-privacy.php:92 includes/privacy/class-privacy.php:149
-#: includes/privacy/class-privacy.php:180
-msgid "Q&A newsletter"
-msgstr "Q&A ニュースレター"
-
-#: includes/privacy/class-privacy.php:181
-msgid "Your subscription to the newsletter."
-msgstr "ニュースレターの購読。"
-
-#: includes/privacy/class-privacy.php:185
-msgid "Subscription"
-msgstr "購読"
-
-#: includes/privacy/class-privacy.php:186
-msgid "Confirmed"
-msgstr "確認済み"
-
-#: includes/privacy/class-privacy.php:186
-msgid "Waiting for confirmation"
-msgstr "確認待ち"
-
-#: includes/privacy/class-privacy.php:189
-msgid "Consent given"
-msgstr "同意日時"
-
 #: includes/privacy/class-privacy.php:239
 msgid "Private messages and wall posts you wrote or received."
 msgstr "あなたが書いた、または受け取ったプライベートメッセージとウォールへの投稿。"
@@ -7952,10 +7425,6 @@ msgstr "Q&A エリアでフォローしているもの。"
 #: includes/privacy/class-privacy.php:492
 msgid "Address"
 msgstr "アドレス"
-
-#: includes/privacy/class-profile-data.php:70
-msgid "Uploaded avatar"
-msgstr "アップロードしたアバター"
 
 #. translators: %s: category.
 #: includes/privacy/class-profile-data.php:92
@@ -8143,22 +7612,6 @@ msgstr "お気に入りのタイプ。"
 msgid "ID of the question, user or category, or the name of the tag."
 msgstr "質問・ユーザー・カテゴリーの ID、またはタグの名前。"
 
-#: includes/rest/class-feedback-controller.php:59
-msgid "The feedback."
-msgstr "フィードバック。"
-
-#: includes/rest/class-feedback-controller.php:64
-msgid "Name of the sender."
-msgstr "送信者の名前。"
-
-#: includes/rest/class-feedback-controller.php:69
-msgid "Email address to reply to."
-msgstr "返信先のメールアドレス。"
-
-#: includes/rest/class-feedback-controller.php:74
-msgid "Address of the page the sender came from."
-msgstr "送信者がいたページのアドレス。"
-
 #: includes/rest/class-ips-controller.php:101
 msgid "Whether the address is blocked: true adds it to the block list, false removes every rule that matches it."
 msgstr "アドレスをブロックするかどうか。true でブロックリストに追加し、false で一致するすべてのルールを削除します。"
@@ -8179,18 +7632,6 @@ msgstr "代わりにこのユーザーとの最新のメッセージを古い順
 #: includes/rest/class-messages-controller.php:148
 msgid "Recipient."
 msgstr "受信者。"
-
-#: includes/rest/class-newsletter-controller.php:82
-msgid "True starts the sending in batches by WP-Cron, false cancels it."
-msgstr "true で WP-Cron による分割送信を開始し、false でキャンセルします。"
-
-#: includes/rest/class-newsletter-controller.php:115
-msgid "The user who subscribes."
-msgstr "購読するユーザー。"
-
-#: includes/rest/class-newsletter-controller.php:120
-msgid "Key from the confirmation email."
-msgstr "確認メールのキー。"
 
 #: includes/rest/class-post-input.php:42 includes/rest/class-post-schema.php:84
 msgid "Content of the post."
@@ -8586,10 +8027,6 @@ msgstr "ウォールに投稿するにはログインする必要があります
 msgid "Sorry, you are not allowed to delete this wall post."
 msgstr "このウォールへの投稿を削除する権限がありません。"
 
-#: includes/rest/class-rest-errors.php:96
-msgid "Sorry, you are not allowed to send feedback."
-msgstr "フィードバックを送信する権限がありません。"
-
 #: includes/rest/class-rest-errors.php:97
 msgid "Sorry, you are not allowed to send private messages."
 msgstr "プライベートメッセージを送信する権限がありません。"
@@ -8661,14 +8098,6 @@ msgstr "このメールテンプレートをリセットする権限がありま
 #: includes/rest/class-rest-errors.php:113
 msgid "Sorry, you are not allowed to send test emails."
 msgstr "テストメールを送信する権限がありません。"
-
-#: includes/rest/class-rest-errors.php:114
-msgid "Sorry, you are not allowed to view the newsletter."
-msgstr "ニュースレターを表示する権限がありません。"
-
-#: includes/rest/class-rest-errors.php:115
-msgid "Sorry, you are not allowed to send the newsletter."
-msgstr "ニュースレターを送信する権限がありません。"
 
 #: includes/rest/class-rest-errors.php:116
 msgid "Sorry, you are not allowed to run the tools of the Q&A area."
@@ -8841,10 +8270,6 @@ msgstr "他の人がユーザーにプライベートメッセージを送れる
 msgid "Whether others may post on the wall of the user; only for the current user."
 msgstr "他の人がユーザーのウォールに投稿できるかどうか。現在のユーザーのみ。"
 
-#: includes/rest/class-schemas.php:159
-msgid "State of the newsletter: `confirmed`, `pending` or empty; only for the current user."
-msgstr "ニュースレターの状態: `confirmed`、`pending` または空。現在のユーザーのみ。"
-
 #: includes/rest/class-schemas.php:160
 msgid "Profile fields the viewer may see; the current user gets all of them."
 msgstr "閲覧者が見ることのできるプロフィール項目。現在のユーザーにはすべて返されます。"
@@ -8949,34 +8374,6 @@ msgstr "投稿。"
 #: includes/rest/class-schemas.php:257
 msgid "Whether emails about the post are sent: false after stopping them, true after confirming the address."
 msgstr "投稿に関するメールが送信されるかどうか。停止後は false、アドレス確認後は true。"
-
-#: includes/rest/class-schemas.php:258
-msgid "The user who stops the newsletter."
-msgstr "ニュースレターを停止するユーザー。"
-
-#: includes/rest/class-schemas.php:259
-msgid "Whether the user gets the newsletter; always false after this request."
-msgstr "ユーザーがニュースレターを受け取るかどうか。このリクエストの後は常に false。"
-
-#: includes/rest/class-schemas.php:275
-msgid "Whether the newsletter is being sent."
-msgstr "ニュースレターを送信中かどうか。"
-
-#: includes/rest/class-schemas.php:276
-msgid "Users handled so far."
-msgstr "これまでに処理したユーザー数。"
-
-#: includes/rest/class-schemas.php:277
-msgid "Users who get it."
-msgstr "受け取るユーザー数。"
-
-#: includes/rest/class-schemas.php:278
-msgid "Whether the subscription is confirmed."
-msgstr "購読が確認済みかどうか。"
-
-#: includes/rest/class-schemas.php:294
-msgid "Whether the feedback was sent."
-msgstr "フィードバックが送信されたかどうか。"
 
 #: includes/rest/class-schemas.php:319
 msgid "ID of the message."
@@ -9098,10 +8495,6 @@ msgstr "前回のレスポンスの実行トークン。開始するには空に
 msgid "Post to stop the emails about."
 msgstr "メールを停止する対象の投稿。"
 
-#: includes/rest/class-unsubscribe-controller.php:76
-msgid "User who stops the newsletter, instead of a post."
-msgstr "投稿の代わりに、ニュースレターを停止するユーザー。"
-
 #: includes/rest/class-unsubscribe-controller.php:80
 msgid "Token from the email."
 msgstr "メールに含まれるトークン。"
@@ -9142,10 +8535,6 @@ msgstr "ポイント順のユーザー、新しいユーザー、特別なレベ
 msgid "Values of the profile fields, keyed by field name."
 msgstr "項目名をキーとするプロフィール項目の値。"
 
-#: includes/rest/class-users-controller.php:127
-msgid "Whether to remove the uploaded avatar."
-msgstr "アップロードしたアバターを削除するかどうか。"
-
 #: includes/rest/class-users-controller.php:132
 msgid "Whether the user gets emails about their posts."
 msgstr "ユーザーが自分の投稿に関するメールを受け取るかどうか。"
@@ -9157,10 +8546,6 @@ msgstr "他の人がユーザーにプライベートメッセージを送れる
 #: includes/rest/class-users-controller.php:140
 msgid "Whether others may post on the wall of the user."
 msgstr "他の人がユーザーのウォールに投稿できるかどうか。"
-
-#: includes/rest/class-users-controller.php:144
-msgid "Whether the user wants the newsletter; turning it on sends an email to confirm."
-msgstr "ユーザーがニュースレターを希望するかどうか。オンにすると確認メールが送信されます。"
 
 #: includes/rest/class-users-controller.php:169
 msgid "False approves the user, while new users are moderated."
@@ -9177,11 +8562,6 @@ msgstr "承認済みのユーザーを再び承認待ちにすることはでき
 #: includes/rest/class-users-controller.php:219
 msgid "Users need no approval on this site."
 msgstr "このサイトではユーザーの承認は不要です。"
-
-#: includes/rest/class-users-controller.php:434
-#: includes/users/class-avatars.php:198
-msgid "The image could not be uploaded."
-msgstr "この画像をアップロードできませんでした。"
 
 #: includes/search/class-basic-search.php:74
 msgid "Built-in search"
@@ -9575,22 +8955,6 @@ msgid "Only one title can need %s point; the first one was kept."
 msgid_plural "Only one title can need %s points; the first one was kept."
 msgstr[0] "%sポイントを必要とする称号は1つだけです。最初のものを残しました。"
 
-#: includes/settings/class-fields.php:773
-msgid "Allow users to upload an avatar"
-msgstr "ユーザーにアバターのアップロードを許可"
-
-#: includes/settings/class-fields.php:774
-msgid "Largest stored avatar size, in pixels"
-msgstr "保存するアバターの最大サイズ (ピクセル)"
-
-#: includes/settings/class-fields.php:775
-msgid "Add a text to the welcome email"
-msgstr "ウェルカムメールにテキストを追加"
-
-#: includes/settings/class-fields.php:778
-msgid "Text in the welcome email"
-msgstr "ウェルカムメールのテキスト"
-
 #: includes/settings/class-fields.php:780
 msgid "Show a text above the registration form"
 msgstr "登録フォームの上にテキストを表示"
@@ -9659,35 +9023,6 @@ msgstr "新規ユーザーにお知らせを表示"
 msgid "Notice for new users, HTML allowed"
 msgstr "新規ユーザーへのお知らせ (HTML 可)"
 
-#: includes/settings/class-fields.php:825
-msgid "Offer a newsletter that users can subscribe to on their account page"
-msgstr "ユーザーがアカウントページで購読できるニュースレターを提供"
-
-#: includes/settings/class-fields.php:828
-msgid "Sender name"
-msgstr "送信者名"
-
-#: includes/settings/class-fields.php:832
-#: includes/settings/class-fields.php:861
-msgid "Sender address"
-msgstr "送信者のアドレス"
-
-#: includes/settings/class-fields.php:833
-msgid "Leave empty for the default of WordPress."
-msgstr "WordPress のデフォルトを使う場合は空欄にしてください。"
-
-#: includes/settings/class-fields.php:842
-msgid "Plain text. A link to stop the newsletter is added below."
-msgstr "プレーンテキスト。ニュースレターを停止するリンクが下に追加されます。"
-
-#: includes/settings/class-fields.php:844
-msgid "Emails per minute"
-msgstr "1分あたりのメール数"
-
-#: includes/settings/class-fields.php:862
-msgid "Address that emails come from. Leave empty for the default of WordPress."
-msgstr "メールの送信元アドレス。WordPress のデフォルトを使う場合は空欄にしてください。"
-
 #: includes/settings/class-fields.php:866
 msgid "Address of the site owner"
 msgstr "サイト所有者のアドレス"
@@ -9695,14 +9030,6 @@ msgstr "サイト所有者のアドレス"
 #: includes/settings/class-fields.php:867
 msgid "Address that gets the emails to the site owner. Leave empty for the administration email address."
 msgstr "サイト所有者宛てのメールを受け取るアドレス。管理者のメールアドレスを使う場合は空欄にしてください。"
-
-#: includes/settings/class-fields.php:869
-msgid "Show the feedback form"
-msgstr "フィードバックフォームを表示"
-
-#: includes/settings/class-fields.php:872
-msgid "Note on privacy below fields for email addresses"
-msgstr "メールアドレス欄の下のプライバシーに関する注記"
 
 #: includes/settings/class-fields.php:874
 msgid "Email the site owner about every new question"
@@ -9727,10 +9054,6 @@ msgstr "以降、さらにこの数の通報ごと"
 #: includes/settings/class-fields.php:877
 msgid "Then every so many"
 msgstr "以降、この数ごと"
-
-#: includes/settings/class-fields.php:878
-msgid "Email the site owner about new users"
-msgstr "新規ユーザーについてサイト所有者にメール"
 
 #: includes/settings/class-fields.php:893
 msgid "Allow questions to be closed"
@@ -10213,14 +9536,6 @@ msgstr "IP アドレスごとの通報数"
 msgid "Flags per user"
 msgstr "ユーザーごとの通報数"
 
-#: includes/settings/class-fields.php:1097
-msgid "Uploads per IP address"
-msgstr "IP アドレスごとのアップロード数"
-
-#: includes/settings/class-fields.php:1098
-msgid "Uploads per user"
-msgstr "ユーザーごとのアップロード数"
-
 #: includes/settings/class-fields.php:1099
 msgid "Messages per IP address"
 msgstr "IP アドレスごとのメッセージ数"
@@ -10228,22 +9543,6 @@ msgstr "IP アドレスごとのメッセージ数"
 #: includes/settings/class-fields.php:1100
 msgid "Messages per user"
 msgstr "ユーザーごとのメッセージ数"
-
-#: includes/settings/class-fields.php:1101
-msgid "Feedback per IP address"
-msgstr "IP アドレスごとのフィードバック数"
-
-#: includes/settings/class-fields.php:1102
-msgid "Feedback per user"
-msgstr "ユーザーごとのフィードバック数"
-
-#: includes/settings/class-fields.php:1103
-msgid "Registrations per IP address"
-msgstr "IP アドレスごとの登録数"
-
-#: includes/settings/class-fields.php:1104
-msgid "Login attempts per IP address"
-msgstr "IP アドレスごとのログイン試行回数"
 
 #: includes/settings/class-fields.php:1108
 msgid "Ask users to confirm their email address"
@@ -10317,14 +9616,6 @@ msgstr "この日数が過ぎたら IP アドレスを削除"
 msgid "Addresses of posts and visitors are removed once a day; rate limits keep them only for the current hour."
 msgstr "投稿と訪問者のアドレスは1日に1回削除されます。回数制限では現在の1時間のみ保持されます。"
 
-#: includes/settings/class-fields.php:1133
-msgid "registrations per IP address"
-msgstr "IP アドレスごとの登録数"
-
-#: includes/settings/class-fields.php:1134
-msgid "login attempts per IP address"
-msgstr "IP アドレスごとのログイン試行回数"
-
 #: includes/settings/class-fields.php:1135
 msgid "per IP address"
 msgstr "IP アドレスごと"
@@ -10332,10 +9623,6 @@ msgstr "IP アドレスごと"
 #: includes/settings/class-fields.php:1136
 msgid "per user"
 msgstr "ユーザーごと"
-
-#: includes/settings/class-options.php:200
-msgid "Privacy: Your email address will not be shared or sold to third parties."
-msgstr "プライバシー: あなたのメールアドレスが第三者に共有・販売されることはありません。"
 
 #: includes/tools/class-tools.php:78
 msgid "Recount posts"
@@ -10388,34 +9675,6 @@ msgstr "非表示の質問・回答・コメントのうち、回答やコメン
 #: includes/tools/class-tools.php:404
 msgid "The tools are running already, from another screen or the command line. Please wait until they are done."
 msgstr "ツールは別の画面またはコマンドラインからすでに実行中です。完了するまでお待ちください。"
-
-#: includes/users/class-avatars.php:186
-msgid "You have used your space quota. Please delete files before uploading."
-msgstr "容量の割り当て上限に達しました。アップロードする前にファイルを削除してください。"
-
-#. translators: %s: largest size of an upload, such as "2 MB".
-#: includes/users/class-avatars.php:192
-#, php-format
-msgid "The image is too large. Please choose one of at most %s."
-msgstr "画像が大きすぎます。%s 以下の画像を選択してください。"
-
-#: includes/users/class-avatars.php:195
-msgid "The image arrived only in part. Please try again."
-msgstr "画像の一部しか届きませんでした。もう一度お試しください。"
-
-#: includes/users/class-avatars.php:216 includes/users/class-avatars.php:246
-msgid "Please upload a JPEG, PNG, GIF or WebP image."
-msgstr "JPEG、PNG、GIF、WebP のいずれかの画像をアップロードしてください。"
-
-#. translators: %d: percentage, such as 50.
-#: includes/users/class-avatars.php:228
-#, php-format
-msgid "The image has too many pixels to be processed. Please scale it down to %d%% and try again."
-msgstr "画像のピクセル数が多すぎて処理できません。%d%% に縮小してからもう一度お試しください。"
-
-#: includes/users/class-avatars.php:260
-msgid "Avatar"
-msgstr "アバター"
 
 #: includes/users/class-blocked-names.php:92
 msgid "<strong>Error:</strong> Sorry, that username is not allowed. Please choose another one."
@@ -10505,10 +9764,6 @@ msgstr "管理者"
 msgid "Super administrators"
 msgstr "特権管理者"
 
-#: includes/users/class-registration.php:147
-msgid "Send me the newsletter. I will confirm it with a link sent by email."
-msgstr "ニュースレターを受け取る。メールで届くリンクで確認します。"
-
 #: includes/users/class-registration.php:185
 msgid "<strong>Error:</strong> The form has expired. Please try again."
 msgstr "<strong>エラー:</strong> フォームの有効期限が切れました。もう一度お試しください。"
@@ -10522,10 +9777,6 @@ msgstr "<strong>エラー:</strong> 利用規約に同意してください。"
 #, php-format
 msgid "<strong>Error:</strong> %1$s can have at most %2$s characters."
 msgstr "<strong>エラー:</strong> %1$s は最大 %2$s 文字までです。"
-
-#: includes/users/class-registration.php:424
-msgid "The email to confirm the newsletter could not be sent. Please ask for the newsletter again in your profile later."
-msgstr "ニュースレターの確認メールを送信できませんでした。後でプロフィールからもう一度ニュースレターを申し込んでください。"
 
 #: includes/users/class-registration.php:459
 msgid "I accept the terms of this site."
@@ -10976,11 +10227,6 @@ msgctxt "block title"
 msgid "Account"
 msgstr "アカウント"
 
-#: blocks/account/block.json
-msgctxt "block description"
-msgid "Form for visitors to edit their profile fields and avatar."
-msgstr "訪問者がプロフィール項目とアバターを編集するフォーム。"
-
 #: blocks/account/block.json blocks/user-fields/block.json
 #: blocks/user-navigation/block.json blocks/user-stats/block.json
 #: blocks/user/block.json
@@ -11258,26 +10504,6 @@ msgstr "フォロー"
 msgctxt "block keyword"
 msgid "bookmark"
 msgstr "ブックマーク"
-
-#: blocks/feedback-form/block.json
-msgctxt "block title"
-msgid "Feedback Form"
-msgstr "フィードバックフォーム"
-
-#: blocks/feedback-form/block.json
-msgctxt "block description"
-msgid "Form to send feedback to the site owner."
-msgstr "サイト所有者にフィードバックを送るフォーム。"
-
-#: blocks/feedback-form/block.json
-msgctxt "block keyword"
-msgid "feedback"
-msgstr "フィードバック"
-
-#: blocks/feedback-form/block.json
-msgctxt "block keyword"
-msgid "contact"
-msgstr "お問い合わせ"
 
 #: blocks/messages/block.json
 msgctxt "block title"
@@ -12326,3 +11552,106 @@ msgstr "内部のブロックでユーザーを表示します: プロフィー�
 msgctxt "block keyword"
 msgid "member"
 msgstr "メンバー"
+
+#: includes/admin/class-help.php:387
+msgid "The texts of the emails easyQ sends. Placeholders such as ###QUESTION_TITLE### take the details of each email; a test sends the text to you."
+msgstr "easyQ が送信するメールの本文です。###QUESTION_TITLE### などのプレースホルダーには各メールの詳細が入ります。テストを送ると本文があなた宛てに送信されます。"
+
+#: includes/admin/class-help.php:523
+msgid "Address of the site owner gets the emails to the site owner; if it is empty, they go to the administration email address."
+msgstr "「サイト所有者のアドレス」にはサイト所有者宛てのメールが届きます。空の場合は管理者メールアドレスに送信されます。"
+
+#: includes/admin/class-help.php:524
+msgid "Emails to the site owner tell about new questions, posts awaiting approval and flagged posts, from a number of flags and then again with every so many further flags. The texts of all emails are on the Email Templates screen."
+msgstr "サイト所有者へのメールでは、新しい質問、承認待ちの投稿、通報された投稿 (一定の通報数に達したとき、その後は一定数の通報が増えるごと) を知らせます。すべてのメールの本文は「メールテンプレート」画面にあります。"
+
+#. translators: %s: largest number of items of a feed.
+#: includes/admin/class-help.php:550
+#, php-format
+msgid "Each switch turns one feed on or off; the pages of the Q&A area link to their feeds. Feed items sets how many items a feed has, at most %s, and whether they carry the full text."
+msgstr "各スイッチで1つのフィードを有効または無効にします。Q&A エリアのページは各フィードにリンクします。「フィードの項目」では、フィードの項目数 (最大 %s) と全文を含めるかどうかを設定します。"
+
+#: includes/admin/class-q2a-guide.php:969
+msgid "In WordPress: WordPress sends the emails from its own address; for SMTP or another sender, use a plugin that sends email"
+msgstr "WordPress では: メールは WordPress が自身のアドレスから送信します。SMTP や別の送信者を使う場合はメール送信用のプラグインを使用してください"
+
+#: includes/admin/class-q2a-guide.php:974
+msgid "In WordPress: profile pictures come from Gravatar or from an avatar plugin, which lets users upload their own"
+msgstr "WordPress では: プロフィール画像は Gravatar またはアバタープラグインから表示されます。アバタープラグインを使うとユーザーが自分の画像をアップロードできます"
+
+#: includes/admin/class-q2a-guide.php:982
+msgid "In WordPress: a newsletter plugin, which asks for and keeps the consent of each subscriber"
+msgstr "WordPress では: ニュースレタープラグインが、各購読者の同意を取得して保存します"
+
+#: includes/admin/class-q2a-guide.php:1003
+msgid "Left to a captcha plugin: easyQ has none of its own; such a plugin adds its field to the forms to ask, answer and comment, and to the login and registration forms of WordPress, and decides when to ask"
+msgstr "CAPTCHA プラグインに任せる: easyQ には独自の CAPTCHA はありません。そのようなプラグインが質問・回答・コメントの各フォームと WordPress のログイン・登録フォームに項目を追加し、いつ確認するかを決めます"
+
+#: includes/admin/class-q2a-guide.php:1006
+msgid "Left to WordPress: core writes and sends the emails about new users; a plugin changes their text or turns them off"
+msgstr "WordPress に任せる: 新規ユーザーに関するメールはコアが作成して送信します。プラグインで本文を変更したり無効にしたりできます"
+
+#: includes/admin/class-q2a-guide.php:1007
+msgid "Left to WordPress: easyQ does not change how users log in or register; limits of logins and registrations come from a security plugin"
+msgstr "WordPress に任せる: easyQ はユーザーのログインや登録の方法を変更しません。ログインや登録の制限はセキュリティプラグインが行います"
+
+#: includes/admin/class-q2a-guide.php:1008
+msgid "Left to WordPress: easyQ has no feedback form; a contact form plugin sends messages to the site owner, with its own note on privacy"
+msgstr "WordPress に任せる: easyQ にはフィードバックフォームはありません。お問い合わせフォームプラグインがサイト所有者にメッセージを送信し、プライバシーに関する独自の説明を表示します"
+
+#. translators: %s: number of answers of a question with a selected answer.
+#: includes/blocks/render/class-post-fields.php:260
+#, php-format
+msgid "%s answer (solved)"
+msgid_plural "%s answers (solved)"
+msgstr[0] "%s件の回答 (解決済み)"
+
+#. translators: %s: user name.
+#: includes/blocks/render/class-users-render.php:183
+#, php-format
+msgid "%s Avatar"
+msgstr "%sのアバター"
+
+#: includes/blocks/render/class-users-render.php:215
+#, php-format
+msgid "%1$s point (ranked #%2$s)"
+msgid_plural "%1$s points (ranked #%2$s)"
+msgstr[0] "%1$sポイント (%2$s位)"
+
+#: includes/blocks/render/class-users-render.php:326
+#, php-format
+msgid "%1$s (ranked #%2$s)"
+msgstr "%1$s (%2$s位)"
+
+#. translators: %s: largest size of a form, e.g. 8 MB.
+#: includes/frontend/class-form-handler.php:204
+#, php-format
+msgid "The form was too large to be sent. It can be at most %s."
+msgstr "フォームが大きすぎるため送信できませんでした。最大 %s までです。"
+
+#: includes/mail/class-templates.php:342
+msgid "Text of the message or wall post"
+msgstr "メッセージまたはウォールへの投稿の本文"
+
+#: includes/privacy/class-policy-text.php:86
+msgid "Unless a plugin of the site provides another picture, the question and answer pages show the picture of the Gravatar service: an anonymized string created from the email address (also called a hash) is part of the address of the picture, and your browser loads it from Gravatar, which receives your IP address. The Gravatar service privacy policy is available here: https://automattic.com/privacy/."
+msgstr "サイトのプラグインが別の画像を提供しない限り、質問と回答のページには Gravatar サービスの画像が表示されます。メールアドレスから作成された匿名化された文字列 (ハッシュとも呼ばれます) が画像のアドレスの一部となり、ブラウザーは Gravatar から画像を読み込むため、Gravatar はあなたの IP アドレスを受け取ります。Gravatar サービスのプライバシーポリシーはこちらでご確認いただけます: https://automattic.com/privacy/"
+
+#: includes/privacy/class-policy-text.php:107
+msgid "If a page shows you a form you can send while not logged in, such as the form to ask a question, we set a cookie that ties the form to your browser, so that other websites cannot send it in your name. It contains a random key and is deleted when you close your browser."
+msgstr "質問するためのフォームなど、ログインしていなくても送信できるフォームがページに表示される場合、他のウェブサイトがあなたの名前でフォームを送信できないように、フォームとブラウザーを結び付ける Cookie を設定します。この Cookie にはランダムなキーが含まれ、ブラウザーを閉じると削除されます。"
+
+#: includes/privacy/class-policy-text.php:143
+msgid "your votes, flags and profile fields"
+msgstr "あなたの投票・通報・プロフィール項目"
+
+#. translators: 1: field label, 2: number of characters.
+#: includes/users/class-user-fields.php:471
+#, php-format
+msgid "%1$s can have at most %2$s characters."
+msgstr "%1$s は最大 %2$s 文字までです。"
+
+#: blocks/account/block.json
+msgctxt "block description"
+msgid "Form for visitors to edit their profile fields and the emails and messages they get."
+msgstr "訪問者がプロフィール項目と、受け取るメールやメッセージを編集するフォーム。"

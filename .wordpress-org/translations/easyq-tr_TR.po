@@ -979,10 +979,6 @@ msgstr "Kimler görebilir, alanı herkese açık profilde kimlerin göreceğini 
 msgid "Show on the registration form asks for the field when someone registers."
 msgstr "Hesap açma formunda göster, biri hesap açarken alanı sorar."
 
-#: includes/admin/class-help.php:387
-msgid "The texts of the emails easyQ sends. Placeholders such as ###TITLE### take the details of each email; a test sends the text to you."
-msgstr "easyQ tarafından gönderilen e-postaların metinleri. ###TITLE### gibi yer tutucular her e-postanın ayrıntılarıyla doldurulur. Deneme gönderimi metni size yollar."
-
 #: includes/admin/class-help.php:388
 msgid "Emails about a post also carry links to stop such emails, which cannot be edited. Edited texts are used in every language, unless a translation plugin supplies others."
 msgstr "Bir gönderiyle ilgili e-postalarda bu tür e-postaları durdurmaya yarayan bağlantılar da bulunur; bunlar düzenlenemez. Düzenlenen metinler, bir çeviri eklentisi başka metinler sağlamadıkça her dilde kullanılır."
@@ -1107,29 +1103,9 @@ msgstr "Düzeyler gönderinin kategorisinde geçerlidir: bir kategoride uzman ol
 msgid "The permissions under Moderation decide who works on the Posts screen: who approves waiting posts, hides and shows posts, deletes hidden posts, and sees IP addresses and who voted or flagged."
 msgstr "Denetim altındaki izinler, Gönderiler ekranında kimin çalışacağını belirler: bekleyen gönderileri kimin onaylayacağını, gönderileri kimin gizleyip yeniden göstereceğini, gizli gönderileri kimin sileceğini, IP adreslerini ve kimin oy verdiğini ya da işaretlediğini kimin göreceğini."
 
-#: includes/admin/class-help.php:523
-msgid "Sender address is the address the emails of easyQ come from. Address of the site owner gets the emails to the site owner; if it is empty, they go to the administration email address."
-msgstr "Gönderen adresi, easyQ e-postalarının geldiği adrestir. Site sahibinin adresi, site sahibine giden e-postaları alır; boşsa e-postalar yönetim e-posta adresine gider."
-
-#: includes/admin/class-help.php:524
-msgid "Feedback turns on the feedback form. The note on privacy is shown below its field for the email address."
-msgstr "Geri bildirim, geri bildirim formunu açar. Gizlilik notu, formun e-posta adresi alanının altında gösterilir."
-
-#: includes/admin/class-help.php:525
-msgid "Emails to the site owner tell about new questions, posts awaiting approval, flagged posts, from a number of flags and then again with every so many further flags, and new users. The texts of all emails are on the Email Templates screen."
-msgstr "Site sahibine giden e-postalar yeni sorular, onay bekleyen gönderiler, belirli bir işaret sayısından itibaren ve ardından her belirli sayıda yeni işarette yeniden olmak üzere işaretlenen gönderiler ve yeni kullanıcılar hakkında bilgi verir. Tüm e-postaların metinleri E-posta şablonları ekranındadır."
-
-#: includes/admin/class-help.php:528
-msgid "Avatars: users may upload an avatar, which is stored at most at the size set here."
-msgstr "Avatarlar: kullanıcılar bir avatar yükleyebilir; avatar en fazla burada belirlenen boyutta saklanır."
-
 #: includes/admin/class-help.php:529
 msgid "Registration adds a text above the registration form of WordPress, a checkbox for the terms, whose consent is stored with its time and text, and usernames that cannot be registered."
 msgstr "Hesap açma; WordPress hesap açma formunun üzerine bir metin, verilen onayın zamanı ve metniyle birlikte saklandığı kurallar için bir onay kutusu ve hesap açmak için kullanılamayacak kullanıcı adları ekler."
-
-#: includes/admin/class-help.php:530
-msgid "The own text of the welcome email goes where its template has ###CUSTOM###."
-msgstr "Hoş geldiniz e-postasının kendi metni, şablonunda ###CUSTOM### bulunan yere girer."
 
 #: includes/admin/class-help.php:531
 msgid "Walls and private messages: with the inbox, private messages are kept and users find them on their messages page; without it, they are only sent by email."
@@ -1179,10 +1155,6 @@ msgstr "Bir sayfadaki öge sayısı, her listenin uzunluğunu belirler. Arama y�
 msgid "Hot questions: the weights say how much the age of a question, the age of its last answer, its answers, votes and views count. Changed weights apply to a question the next time it is answered, voted on or viewed, and to all questions after Tools → Recount posts."
 msgstr "Popüler sorular: ağırlıklar bir sorunun yaşının, son yanıtının yaşının, yanıtlarının, oylarının ve görüntülenmelerinin ne kadar etkili olacağını belirler. Değişen ağırlıklar bir soruya bir sonraki yanıtlanışında, oylanışında ya da görüntülenişinde, tüm sorulara ise Araçlar → Gönderileri yeniden say sonrasında uygulanır."
 
-#: includes/admin/class-help.php:551
-msgid "Each switch turns one feed on or off; the pages of the Q&A area link to their feeds. Feed items sets how many items a feed has, at most 100, and whether they carry the full text."
-msgstr "Her anahtar bir akışı açar ya da kapatır; Soru-Yanıt alanının sayfaları kendi akışlarına bağlantı verir. Akış ögeleri, bir akışın en fazla 100 olmak üzere kaç öge içereceğini ve ögelerin tam metni içerip içermeyeceğini belirler."
-
 #: includes/admin/class-help.php:554
 msgid "Users: new users can be asked to confirm their email address, and can be required to before they take part; permissions can then admit only confirmed users. New users can also need approval by a moderator, under Users → All Users."
 msgstr "Kullanıcılar: yeni kullanıcılardan e-posta adreslerini doğrulamaları istenebilir ve katılmadan önce bu zorunlu tutulabilir; böylece izinler yalnızca doğrulanmış kullanıcılara açılabilir. Yeni kullanıcılar ayrıca Kullanıcılar → Tüm kullanıcılar altında bir moderatörün onayını gerektirebilir."
@@ -1202,14 +1174,6 @@ msgstr "IP adresleri: engellenen adresler okuyabilir ama gönderi yazamaz ve oy 
 #: includes/admin/class-help.php:558
 msgid "Rate limits: how often each IP address and each user may do something, per hour; the stricter of the two counts, and 0 blocks it. Posts on walls count as messages."
 msgstr "Sıklık sınırları: her IP adresinin ve her kullanıcının bir şeyi saatte kaç kez yapabileceği; ikisinden daha katı olanı geçerlidir ve 0 o işlemi engeller. Duvar gönderileri ileti sayılır."
-
-#: includes/admin/class-help.php:561
-msgid "While the newsletter is on, users can subscribe on their account page and confirm it by email; the newsletter goes to confirmed subscribers only."
-msgstr "Bülten açıkken kullanıcılar hesap sayfalarında abone olabilir ve aboneliği e-postayla doğrulayabilir; bülten yalnızca doğrulanmış abonelere gider."
-
-#: includes/admin/class-help.php:562
-msgid "Send a Test to Me sends the newsletter to your address. Start Sending sends it in batches, the number of emails per minute set here, until all subscribers have it; Cancel Sending stops it. Sending needs a subject and a text, below which a link to stop the newsletter is added."
-msgstr "Bana bir deneme gönder, bülteni sizin adresinize gönderir. Gönderimi başlat, bülteni burada belirlenen dakika başına e-posta sayısıyla parçalar hâlinde tüm abonelere ulaşana kadar gönderir; Gönderimi iptal et gönderimi durdurur. Gönderim için bir konu ve bir metin gerekir; metnin altına bülteni durdurmaya yarayan bir bağlantı eklenir."
 
 #: includes/admin/class-network-removal-screen.php:94
 #: includes/admin/class-network-removal-screen.php:185
@@ -3517,10 +3481,6 @@ msgstr "WordPress'te: Görünüm → Temalar; bir blok teması her ekran boyutun
 msgid "In WordPress: follows the language of the site"
 msgstr "WordPress'te: sitenin dilini izler"
 
-#: includes/admin/class-q2a-guide.php:952
-msgid "In WordPress: WordPress sends the emails; for SMTP, use a plugin that sends email"
-msgstr "WordPress'te: e-postaları WordPress gönderir; SMTP için e-posta gönderen bir eklenti kullanın"
-
 #: includes/admin/class-q2a-guide.php:953
 msgid "In WordPress: users log in with their username or their email address"
 msgstr "WordPress'te: kullanıcılar kullanıcı adlarıyla ya da e-posta adresleriyle oturum açar"
@@ -3593,10 +3553,6 @@ msgstr "Her zaman açık: soru sayfaları yapılandırılmış veri (JSON-LD) i�
 #: includes/admin/class-q2a-guide.php:983
 msgid "Planned as a separate add-on plugin: 1.0.0 uses the plain text field of the comment form of WordPress"
 msgstr "Ayrı bir ek eklenti olarak planlanıyor: 1.0.0, WordPress yorum formunun düz metin alanını kullanır"
-
-#: includes/admin/class-q2a-guide.php:984
-msgid "Left to a captcha plugin: easyQ has none of its own; such a plugin adds its field to the forms to ask, answer, comment and send feedback, and to the login and registration forms of WordPress, and decides when to ask"
-msgstr "Bir captcha eklentisine bırakıldı: easyQ'nun kendine ait bir captcha'sı yoktur; böyle bir eklenti kendi alanını soru, yanıt, yorum ve geri bildirim formlarına ve WordPress'in oturum açma ve hesap açma formlarına ekler ve ne zaman sorulacağına kendisi karar verir"
 
 #: includes/admin/class-q2a-guide.php:985
 msgid "Dropped: Question2Answer never shows it, as these lists need a level, not points"
@@ -3703,26 +3659,10 @@ msgstr "Düzenleme ve kapatma"
 msgid "Moderation"
 msgstr "Denetim"
 
-#: includes/admin/class-settings-layout.php:135
-#: includes/settings/class-fields.php:104
-msgid "Newsletter"
-msgstr "Bülten"
-
 #: includes/admin/class-settings-layout.php:136
 #: includes/blocks/render/class-forms.php:802
 msgid "Content"
 msgstr "İçerik"
-
-#: includes/admin/class-settings-layout.php:140
-#: includes/admin/class-settings-layout.php:293
-#: includes/frontend/class-navigation.php:81
-#: includes/mail/class-templates.php:297
-msgid "Feedback"
-msgstr "Geri bildirim"
-
-#: includes/admin/class-settings-layout.php:140
-msgid "Form"
-msgstr "Form"
 
 #: includes/admin/class-settings-layout.php:142
 msgid "Emails to the site owner"
@@ -3733,10 +3673,6 @@ msgstr "Site sahibine gönderilen e-postalar"
 #: includes/admin/class-settings-layout.php:290
 msgid "Flags"
 msgstr "İşaretler"
-
-#: includes/admin/class-settings-layout.php:151
-msgid "Avatars"
-msgstr "Avatarlar"
 
 #: includes/admin/class-settings-layout.php:153
 msgid "Registration"
@@ -3749,14 +3685,6 @@ msgstr "Formun üzerindeki metin"
 #: includes/admin/class-settings-layout.php:157
 msgid "Terms"
 msgstr "Kurallar"
-
-#: includes/admin/class-settings-layout.php:162
-msgid "Welcome email"
-msgstr "Hoş geldiniz e-postası"
-
-#: includes/admin/class-settings-layout.php:162
-msgid "Own text"
-msgstr "Kendi metniniz"
 
 #: includes/admin/class-settings-layout.php:164
 msgid "Walls and private messages"
@@ -3946,17 +3874,9 @@ msgstr "Saklama"
 msgid "Rate limits"
 msgstr "Sıklık sınırları"
 
-#: includes/admin/class-settings-layout.php:291
-msgid "Uploads"
-msgstr "Yüklemeler"
-
 #: includes/admin/class-settings-layout.php:292
 msgid "Messages"
 msgstr "İletiler"
-
-#: includes/admin/class-settings-layout.php:294
-msgid "Accounts"
-msgstr "Hesaplar"
 
 #: includes/admin/class-settings-layout.php:296
 msgid "How often each IP address or user may do something, per hour; 0 blocks it."
@@ -3969,45 +3889,6 @@ msgstr "Soru-Yanıt ayarları"
 #: includes/admin/class-settings-screen.php:205
 msgid "Settings sections"
 msgstr "Ayar bölümleri"
-
-#: includes/admin/class-settings-screen.php:250
-msgid "The newsletter is being sent."
-msgstr "Bülten gönderiliyor."
-
-#: includes/admin/class-settings-screen.php:251
-msgid "Sending was cancelled."
-msgstr "Gönderim iptal edildi."
-
-#: includes/admin/class-settings-screen.php:252
-msgid "The test email was sent to you."
-msgstr "Deneme e-postası size gönderildi."
-
-#: includes/admin/class-settings-screen.php:258
-msgid "Send the newsletter"
-msgstr "Bülteni gönder"
-
-#: includes/admin/class-settings-screen.php:271
-#, php-format
-msgid "Sending: %1$s of %2$s user."
-msgid_plural "Sending: %1$s of %2$s users."
-msgstr[0] "Gönderiliyor: %1$s / %2$s kullanıcı."
-msgstr[1] "Gönderiliyor: %1$s / %2$s kullanıcı."
-
-#: includes/admin/class-settings-screen.php:272
-msgid "The newsletter goes to the users who subscribed on their account page and confirmed it by email."
-msgstr "Bülten, hesap sayfalarında abone olup bunu e-posta ile doğrulamış kullanıcılara gönderilir."
-
-#: includes/admin/class-settings-screen.php:284
-msgid "Send a Test to Me"
-msgstr "Bana bir deneme gönder"
-
-#: includes/admin/class-settings-screen.php:286
-msgid "Cancel Sending"
-msgstr "Gönderimi iptal et"
-
-#: includes/admin/class-settings-screen.php:288
-msgid "Start Sending"
-msgstr "Gönderimi başlat"
 
 #: includes/admin/class-tools-screen.php:117
 msgid "Q&A Tools"
@@ -4450,21 +4331,9 @@ msgstr "(yeni sekmede açılır)"
 msgid "Example tags:"
 msgstr "Örnek etiketler:"
 
-#: includes/blocks/render/class-forms.php:287
-msgid "You can upload a profile picture once you have confirmed your email address."
-msgstr "E-posta adresinizi doğruladıktan sonra bir profil resmi yükleyebilirsiniz."
-
 #: includes/blocks/render/class-forms.php:294
 msgid "Send me the emails I asked for about my posts"
 msgstr "Gönderilerim hakkında istediğim e-postaları bana gönder"
-
-#: includes/blocks/render/class-forms.php:302
-msgid "Send me the newsletter"
-msgstr "Bana bülteni gönder"
-
-#: includes/blocks/render/class-forms.php:303
-msgid "(waiting for your confirmation by email)"
-msgstr "(e-posta ile doğrulamanız bekleniyor)"
 
 #: includes/blocks/render/class-forms.php:310
 msgid "Allow other users to send me private messages"
@@ -4482,34 +4351,11 @@ msgstr "Adınızı, e-posta adresinizi ya da parolanızı değiştirin"
 msgid "Save profile"
 msgstr "Profili kaydet"
 
-#. translators: %s: site name.
-#: includes/blocks/render/class-forms.php:355
-#, php-format
-msgid "Your feedback or suggestion for %s"
-msgstr "%s için geri bildiriminiz ya da öneriniz"
-
 #: includes/blocks/render/class-forms.php:363
 #: includes/blocks/render/class-forms.php:816
 #: includes/blocks/render/class-forms.php:1246
 msgid "Your name (optional)"
 msgstr "Adınız (isteğe bağlı)"
-
-#: includes/blocks/render/class-forms.php:364
-msgid "Your email address (optional)"
-msgstr "E-posta adresiniz (isteğe bağlı)"
-
-#: includes/blocks/render/class-forms.php:367
-#: includes/blocks/render/class-widgets.php:125
-msgid "Send feedback"
-msgstr "Geri bildirim gönder"
-
-#: includes/blocks/render/class-forms.php:391
-msgid "Do you want to get the newsletter?"
-msgstr "Bülteni almak istiyor musunuz?"
-
-#: includes/blocks/render/class-forms.php:392
-msgid "Confirm the newsletter"
-msgstr "Bülteni onayla"
 
 #: includes/blocks/render/class-forms.php:401
 #: includes/blocks/render/class-forms.php:424
@@ -4518,14 +4364,6 @@ msgstr "Bülteni onayla"
 #: includes/rest/class-unsubscribe-controller.php:145
 msgid "This link is not valid."
 msgstr "Bu bağlantı geçersiz."
-
-#: includes/blocks/render/class-forms.php:407
-msgid "Do you want to stop the newsletter?"
-msgstr "Bülteni durdurmak istiyor musunuz?"
-
-#: includes/blocks/render/class-forms.php:408
-msgid "Stop the newsletter"
-msgstr "Bülteni durdur"
 
 #: includes/blocks/render/class-forms.php:431
 msgid "Do you want emails about the answers and comments to this post?"
@@ -4542,22 +4380,6 @@ msgstr "Bu gönderiyle ilgili e-postaları durdurmak istiyor musunuz?"
 #: includes/blocks/render/class-forms.php:445
 msgid "Stop the emails"
 msgstr "E-postaları durdur"
-
-#: includes/blocks/render/class-forms.php:462
-msgid "Your current avatar"
-msgstr "Geçerli avatarınız"
-
-#: includes/blocks/render/class-forms.php:465
-msgid "Remove the uploaded image and use the default avatar"
-msgstr "Yüklenen görseli kaldır ve varsayılan avatarı kullan"
-
-#: includes/blocks/render/class-forms.php:472
-msgid "Upload a new avatar"
-msgstr "Yeni bir avatar yükle"
-
-#: includes/blocks/render/class-forms.php:476
-msgid "JPEG, PNG, GIF or WebP. The image is cropped to a square."
-msgstr "JPEG, PNG, GIF ya da WebP. Görsel kare olarak kırpılır."
 
 #: includes/blocks/render/class-forms.php:532
 #: includes/blocks/render/class-forms.php:540
@@ -4912,10 +4734,6 @@ msgstr "Olumsuz oylar:"
 #: includes/blocks/render/class-post-fields.php:224
 msgid "Votes:"
 msgstr "Oylar:"
-
-#: includes/blocks/render/class-post-fields.php:257
-msgid "(solved)"
-msgstr "(çözüldü)"
 
 #. translators: %s: number of views.
 #: includes/blocks/render/class-post-fields.php:281 src/editor/edit.js:239
@@ -5475,18 +5293,6 @@ msgstr "Bu, favorilere eklenemez."
 msgid "You cannot add yourself to your favorites."
 msgstr "Kendinizi favorilerinize ekleyemezsiniz."
 
-#: includes/feedback/class-feedback.php:82
-msgid "The feedback form is turned off."
-msgstr "Geri bildirim formu kapalı."
-
-#: includes/feedback/class-feedback.php:82
-msgid "Sorry, you cannot send feedback at the moment."
-msgstr "Ne yazık ki, şu anda geri bildirim gönderemezsiniz."
-
-#: includes/feedback/class-feedback.php:100
-msgid "Please write your feedback."
-msgstr "Lütfen geri bildiriminizi yazın."
-
 #. translators: %d: number of characters.
 #: includes/feedback/class-feedback.php:103
 #: includes/messages/class-messages.php:592
@@ -5498,10 +5304,6 @@ msgstr "Lütfen iletiyi %d karaktere kısaltın."
 #: includes/posts/class-post-validator.php:195
 msgid "Please enter a valid email address."
 msgstr "Lütfen geçerli bir e-posta adresi yazın."
-
-#: includes/feedback/class-feedback.php:171
-msgid "The feedback could not be sent. Please try again later."
-msgstr "Geri bildirim gönderilemedi. Lütfen daha sonra yeniden deneyin."
 
 #. translators: 1: Site name, 2: Separator (raquo), 3: Name of the feed, such as "Recent questions".
 #: includes/feeds/class-feeds.php:287
@@ -5554,10 +5356,6 @@ msgstr "Profiliniz kaydedildi."
 msgid "You will no longer get emails about this post."
 msgstr "Artık bu gönderiyle ilgili e-posta almayacaksınız."
 
-#: includes/frontend/class-flash.php:74
-msgid "Thank you! You will get the newsletter."
-msgstr "Teşekkürler! Bülteni alacaksınız."
-
 #: includes/frontend/class-flash.php:75
 msgid "Your favorites have been saved."
 msgstr "Favorileriniz kaydedildi."
@@ -5578,10 +5376,6 @@ msgstr "Silindi."
 msgid "Your message has been sent."
 msgstr "İletiniz gönderildi."
 
-#: includes/frontend/class-flash.php:80
-msgid "Thank you for your feedback."
-msgstr "Geri bildiriminiz için teşekkürler."
-
 #: includes/frontend/class-flash.php:81
 msgid "The user was updated."
 msgstr "Kullanıcı güncellendi."
@@ -5593,12 +5387,6 @@ msgstr "Tamamlandı."
 #: includes/frontend/class-flash.php:86
 msgid "Thank you! Your post will be published once a moderator approved it."
 msgstr "Teşekkürler! Gönderiniz bir moderatör onayladıktan sonra yayınlanacak."
-
-#. translators: %s: largest size of a file, e.g. 2 MB.
-#: includes/frontend/class-form-handler.php:192
-#, php-format
-msgid "The form was too large to be sent. Files can be at most %s."
-msgstr "Form gönderilemeyecek kadar büyüktü. Dosyalar en fazla %s olabilir."
 
 #: includes/frontend/class-form-handler.php:246
 msgid "The form could not be sent"
@@ -5821,14 +5609,6 @@ msgstr "Soru-Yanıt: Özel ileti"
 msgid "The form to write to a user, with the latest messages between both."
 msgstr "Bir kullanıcıya yazmak için form ve ikisi arasındaki son iletiler."
 
-#: includes/frontend/class-templates.php:549
-msgid "Q&A: Feedback"
-msgstr "Soru-Yanıt: Geri bildirim"
-
-#: includes/frontend/class-templates.php:550
-msgid "Form to send feedback to the site owner."
-msgstr "Site sahibine geri bildirim göndermek için form."
-
 #: includes/frontend/class-templates.php:554
 msgid "Q&A: Favorites"
 msgstr "Soru-Yanıt: Favoriler"
@@ -5985,26 +5765,6 @@ msgstr "Türü farklı sütun: %s"
 msgid "Column with another default value: %s"
 msgstr "Varsayılan değeri farklı sütun: %s"
 
-#: includes/limits/class-account-limits.php:73
-msgid "<strong>Error:</strong> Registration is not possible from your IP address."
-msgstr "<strong>Hata:</strong> IP adresinizden hesap açılamıyor."
-
-#: includes/limits/class-account-limits.php:75
-msgid "<strong>Error:</strong> Too many registrations. Please try again in an hour."
-msgstr "<strong>Hata:</strong> Çok fazla hesap açıldı. Lütfen bir saat sonra yeniden deneyin."
-
-#: includes/limits/class-account-limits.php:98
-msgid "Registration is not possible from your IP address."
-msgstr "IP adresinizden hesap açılamıyor."
-
-#: includes/limits/class-account-limits.php:100
-msgid "Too many registrations. Please try again in an hour."
-msgstr "Çok fazla hesap açıldı. Lütfen bir saat sonra yeniden deneyin."
-
-#: includes/limits/class-account-limits.php:131
-msgid "<strong>Error:</strong> Too many failed login attempts. Please try again in an hour."
-msgstr "<strong>Hata:</strong> Çok fazla başarısız oturum açma denemesi yapıldı. Lütfen bir saat sonra yeniden deneyin."
-
 #: includes/mail/class-mailer.php:257
 #, php-format
 msgid "%s,"
@@ -6116,21 +5876,9 @@ msgstr "Düzenlenmiş gönderi onay bekliyor"
 msgid "Flagged post"
 msgstr "İşaretlenmiş gönderi"
 
-#: includes/mail/class-templates.php:301
-msgid "New user"
-msgstr "Yeni kullanıcı"
-
-#: includes/mail/class-templates.php:305
-msgid "New user waits for approval"
-msgstr "Yeni kullanıcı onay bekliyor"
-
 #: includes/mail/class-templates.php:309 includes/privacy/class-privacy.php:244
 msgid "Private message"
 msgstr "Özel ileti"
-
-#: includes/mail/class-templates.php:317
-msgid "Welcome"
-msgstr "Hoş geldiniz"
 
 #: includes/mail/class-templates.php:321
 msgid "User approved"
@@ -6184,10 +5932,6 @@ msgstr "Gönderinin başlığı ve metni"
 msgid "Number of flags"
 msgstr "İşaret sayısı"
 
-#: includes/mail/class-templates.php:360
-msgid "Name of the new user"
-msgstr "Yeni kullanıcının adı"
-
 #: includes/mail/class-templates.php:361
 msgid "Address of the post or the profile"
 msgstr "Gönderinin ya da profilin adresi"
@@ -6195,30 +5939,6 @@ msgstr "Gönderinin ya da profilin adresi"
 #: includes/mail/class-templates.php:362
 msgid "Address of the screen to review it"
 msgstr "İnceleme ekranının adresi"
-
-#: includes/mail/class-templates.php:363
-msgid "Text of the message, wall post or feedback"
-msgstr "İletinin, duvar gönderisinin ya da geri bildirimin metni"
-
-#: includes/mail/class-templates.php:364
-msgid "Name the sender of the feedback gave"
-msgstr "Geri bildirim gönderenin verdiği ad"
-
-#: includes/mail/class-templates.php:365
-msgid "Page the sender of the feedback came from"
-msgstr "Geri bildirim gönderenin geldiği sayfa"
-
-#: includes/mail/class-templates.php:366
-msgid "IP address of the sender"
-msgstr "Gönderenin IP adresi"
-
-#: includes/mail/class-templates.php:367
-msgid "Own text from the settings"
-msgstr "Ayarlardaki kendi metniniz"
-
-#: includes/mail/class-templates.php:368
-msgid "Link to set the password; added at the end if left out"
-msgstr "Parolayı belirleme bağlantısı; yazılmazsa sona eklenir"
 
 #: includes/mail/class-templates.php:381 includes/mail/class-templates.php:389
 #: includes/mail/class-templates.php:394
@@ -6244,10 +5964,6 @@ msgstr "Teşekkürler, çok yardımcı oldu."
 #: includes/mail/class-templates.php:388
 msgid "Hello! Could you help me with my block theme?"
 msgstr "Merhaba! Blok temam konusunda bana yardım edebilir misiniz?"
-
-#: includes/mail/class-templates.php:398
-msgid "To set your password, visit the following address:"
-msgstr "Parolanızı belirlemek için, şu adrese gidin:"
 
 #: includes/mail/class-templates.php:490
 msgid "Your ###SITENAME### answer has a new comment"
@@ -6400,48 +6116,6 @@ msgstr ""
 "Teşekkürler,\n"
 "\n"
 "###SITENAME###"
-
-#: includes/mail/class-templates.php:506
-msgid "###SITENAME### feedback"
-msgstr "###SITENAME### geri bildirimi"
-
-#: includes/mail/class-templates.php:507
-msgid ""
-"Comments:\n"
-"###MESSAGE###\n"
-"\n"
-"Name:\n"
-"###NAME###\n"
-"\n"
-"Email:\n"
-"###EMAIL###\n"
-"\n"
-"Previous page:\n"
-"###PREVIOUS###\n"
-"\n"
-"User:\n"
-"###URL###\n"
-"\n"
-"IP address:\n"
-"###IP###"
-msgstr ""
-"Yorumlar:\n"
-"###MESSAGE###\n"
-"\n"
-"Ad:\n"
-"###NAME###\n"
-"\n"
-"E-posta:\n"
-"###EMAIL###\n"
-"\n"
-"Önceki sayfa:\n"
-"###PREVIOUS###\n"
-"\n"
-"Kullanıcı:\n"
-"###URL###\n"
-"\n"
-"IP adresi:\n"
-"###IP###"
 
 #: includes/mail/class-templates.php:510
 msgid "###SITENAME### has a flagged post"
@@ -6721,62 +6395,6 @@ msgstr ""
 "\n"
 "###SITENAME###"
 
-#: includes/mail/class-templates.php:542 includes/mail/class-templates.php:546
-msgid "###SITENAME### has a new registered user"
-msgstr "###SITENAME### sitesinde yeni bir kullanıcı hesap açtı"
-
-#: includes/mail/class-templates.php:543
-msgid ""
-"A new user has registered as ###USER###.\n"
-"\n"
-"Click below to view the user profile:\n"
-"\n"
-"###URL###\n"
-"\n"
-"Thank you,\n"
-"\n"
-"###SITENAME###"
-msgstr ""
-"Yeni bir kullanıcı ###USER### adıyla hesap açtı.\n"
-"\n"
-"Kullanıcı profilini görüntülemek için aşağıya tıklayın:\n"
-"\n"
-"###URL###\n"
-"\n"
-"Teşekkürler,\n"
-"\n"
-"###SITENAME###"
-
-#: includes/mail/class-templates.php:547
-msgid ""
-"A new user has registered as ###USER###.\n"
-"\n"
-"Click below to approve the user:\n"
-"\n"
-"###URL###\n"
-"\n"
-"Click below to review all users waiting for approval:\n"
-"\n"
-"###ADMIN_URL###\n"
-"\n"
-"Thank you,\n"
-"\n"
-"###SITENAME###"
-msgstr ""
-"Yeni bir kullanıcı ###USER### adıyla hesap açtı.\n"
-"\n"
-"Kullanıcıyı onaylamak için aşağıya tıklayın:\n"
-"\n"
-"###URL###\n"
-"\n"
-"Onay bekleyen tüm kullanıcıları incelemek için aşağıya tıklayın:\n"
-"\n"
-"###ADMIN_URL###\n"
-"\n"
-"Teşekkürler,\n"
-"\n"
-"###SITENAME###"
-
 #: includes/mail/class-templates.php:550
 msgid "Post on your ###SITENAME### wall"
 msgstr "###SITENAME### sitesindeki duvarınıza yazıldı"
@@ -6806,44 +6424,6 @@ msgstr ""
 "Teşekkürler,\n"
 "\n"
 "###SITENAME###"
-
-#: includes/mail/class-templates.php:554
-msgid "Welcome to ###SITENAME###!"
-msgstr "###SITENAME### sitesine hoş geldiniz!"
-
-#: includes/mail/class-templates.php:555
-msgid ""
-"Thank you for registering for ###SITENAME###.\n"
-"\n"
-"###CUSTOM######LOGIN_LINK###\n"
-"\n"
-"Your login details are as follows:\n"
-"\n"
-"Username: ###USERNAME###\n"
-"Email: ###EMAIL###\n"
-"\n"
-"Please keep this information safe for future reference.\n"
-"\n"
-"Thank you,\n"
-"\n"
-"###SITENAME###\n"
-"###SITEURL###"
-msgstr ""
-"###SITENAME### sitesinde hesap açtığınız için teşekkürler.\n"
-"\n"
-"###CUSTOM######LOGIN_LINK###\n"
-"\n"
-"Oturum açma bilgileriniz şunlardır:\n"
-"\n"
-"Kullanıcı adı: ###USERNAME###\n"
-"E-posta: ###EMAIL###\n"
-"\n"
-"Lütfen ileride başvurmak için bu bilgileri güvenli bir yerde saklayın.\n"
-"\n"
-"Teşekkürler,\n"
-"\n"
-"###SITENAME###\n"
-"###SITEURL###"
 
 #. translators: %s: site name.
 #: includes/mail/class-unsubscribe.php:310
@@ -6921,60 +6501,6 @@ msgstr "Önce hesabınızın onaylanması gerekiyor."
 #: includes/messages/class-messages.php:585
 msgid "Please write a message."
 msgstr "Lütfen bir ileti yazın."
-
-#: includes/newsletter/class-newsletter.php:143
-msgid "There is no newsletter."
-msgstr "Bülten yok."
-
-#: includes/newsletter/class-newsletter.php:154
-msgid "A confirmation email was sent a moment ago. Please check your inbox, or try again in a few minutes."
-msgstr "Az önce bir doğrulama e-postası gönderildi. Lütfen gelen kutunuzu denetleyin ya da birkaç dakika sonra yeniden deneyin."
-
-#. translators: %s: site name.
-#: includes/newsletter/class-newsletter.php:204
-#, php-format
-msgid "[%s] Confirm the newsletter"
-msgstr "[%s] Bülteni onaylayın"
-
-#. translators: 1: site name, 2: confirmation address.
-#: includes/newsletter/class-newsletter.php:206
-#, php-format
-msgid ""
-"Hello,\n"
-"\n"
-"you asked for the newsletter of %1$s. Please confirm it here:\n"
-"\n"
-"%2$s\n"
-"\n"
-"If you did not ask for it, ignore this email; you will get no newsletter.\n"
-"\n"
-"%1$s"
-msgstr ""
-"Merhaba,\n"
-"\n"
-"%1$s bültenini almak istediniz. Lütfen buradan onaylayın:\n"
-"\n"
-"%2$s\n"
-"\n"
-"Bu isteği siz yapmadıysanız bu e-postayı yok sayın; bülten almayacaksınız.\n"
-"\n"
-"%1$s"
-
-#: includes/newsletter/class-newsletter.php:221
-msgid "The confirmation could not be sent. Please try again later."
-msgstr "Doğrulama gönderilemedi. Lütfen daha sonra yeniden deneyin."
-
-#: includes/newsletter/class-newsletter.php:545
-msgid "To stop the newsletter:"
-msgstr "Bülteni durdurmak için:"
-
-#: includes/newsletter/class-newsletter.php:577
-msgid "The newsletter is turned off."
-msgstr "Bülten kapalı."
-
-#: includes/newsletter/class-newsletter.php:581
-msgid "Please write the subject and text of the newsletter first."
-msgstr "Lütfen önce bültenin konusunu ve metnini yazın."
 
 #: includes/posts/class-activity-item.php:119
 msgid "asked"
@@ -7666,14 +7192,6 @@ msgstr "Hesap olmadan gönderi yazarsanız, yazdıysanız adınızı ve yalnızc
 msgid "If you have an account, your profile on the question and answer pages shows your user name, your points, your activity and the profile fields you fill in."
 msgstr "Hesabınız varsa, soru ve yanıt sayfalarındaki profiliniz kullanıcı adınızı, puanlarınızı, etkinliklerinizi ve doldurduğunuz profil alanlarını gösterir."
 
-#: includes/privacy/class-policy-text.php:84
-msgid "A profile picture you upload is stored in the media library of the site."
-msgstr "Yüklediğiniz bir profil resmi sitenin ortam kitaplığında saklanır."
-
-#: includes/privacy/class-policy-text.php:90
-msgid "Unless a profile picture was uploaded, the question and answer pages show the picture of the Gravatar service: an anonymized string created from the email address (also called a hash) is part of the address of the picture, and your browser loads it from Gravatar, which receives your IP address. The Gravatar service privacy policy is available here: https://automattic.com/privacy/."
-msgstr "Bir profil resmi yüklenmemişse soru ve yanıt sayfaları Gravatar hizmetinin resmini gösterir: e-posta adresinizden oluşturulan anonimleştirilmiş bir dizge (karma olarak da adlandırılır) resim adresinin bir parçasıdır ve tarayıcınız resmi IP adresinizi alan Gravatar hizmetinden yükler. Gravatar hizmetinin gizlilik ilkesine buradan ulaşabilirsiniz: https://automattic.com/privacy/."
-
 #: includes/privacy/class-policy-text.php:94
 msgid "When you register, we store the time at which you accepted our terms and the text you accepted, as proof of your consent. This record stays with your user account as long as it exists."
 msgstr "Hesap açtığınızda, onayınızın kanıtı olarak koşullarımızı kabul ettiğiniz zamanı ve kabul ettiğiniz metni saklarız. Bu kayıt, kullanıcı hesabınız var olduğu sürece hesabınızla birlikte kalır."
@@ -7694,21 +7212,9 @@ msgstr "Bir profilin duvarına yazılanlar herkese açıktır."
 msgid "We send you emails about answers and comments on your posts only if you ask for them; each of these emails contains a link to turn them off."
 msgstr "Gönderilerinize yazılan yanıtlar ve yorumlar hakkında yalnızca siz isterseniz e-posta göndeririz. Bu e-postaların her birinde bunları kapatmak için bir bağlantı bulunur."
 
-#: includes/privacy/class-policy-text.php:109
-msgid "If you subscribe to our newsletter, you confirm the subscription with a link we send to your email address, and we store the time of your consent. You can unsubscribe at any time with the link in each newsletter."
-msgstr "Bültenimize abone olursanız aboneliği e-posta adresinize gönderdiğimiz bir bağlantıyla doğrularsınız ve onay verdiğiniz zamanı saklarız. Her bültendeki bağlantıyla istediğiniz zaman aboneliğinizi iptal edebilirsiniz."
-
-#: includes/privacy/class-policy-text.php:112
-msgid "If you send us a message with the feedback form, we receive it by email together with your name, your email address and your IP address. It is not stored on the site."
-msgstr "Geri bildirim formuyla bize bir ileti gönderirseniz bu iletiyi adınız, e-posta adresiniz ve IP adresinizle birlikte e-posta ile alırız. İleti sitede saklanmaz."
-
 #: includes/privacy/class-policy-text.php:115
 msgid "Cookies on the question and answer pages"
 msgstr "Soru ve yanıt sayfalarındaki çerezler"
-
-#: includes/privacy/class-policy-text.php:119
-msgid "If a page shows you a form you can send while not logged in, such as the feedback form, we set a cookie that ties the form to your browser, so that other websites cannot send it in your name. It contains a random key and is deleted when you close your browser."
-msgstr "Bir sayfa size oturum açmadan gönderebileceğiniz bir form gösterirse (örneğin geri bildirim formu), başka İnternet sitelerinin formu sizin adınıza gönderememesi için formu tarayıcınıza bağlayan bir çerez ayarlarız. Bu çerez rastgele bir anahtar içerir ve tarayıcınızı kapattığınızda silinir."
 
 #: includes/privacy/class-policy-text.php:123
 msgid "If you post without an account and agree to it, we set a cookie that lets you edit your posts later. It contains a random number and lasts for one year from your last post."
@@ -7773,15 +7279,6 @@ msgstr "özel iletiler"
 #: includes/privacy/class-policy-text.php:153
 msgid "posts on walls"
 msgstr "duvar gönderileri"
-
-#: includes/privacy/class-policy-text.php:154
-#: includes/privacy/class-policy-text.php:160
-msgid "your newsletter subscription"
-msgstr "bülten aboneliğiniz"
-
-#: includes/privacy/class-policy-text.php:157
-msgid "your votes, flags, profile fields and uploaded profile picture"
-msgstr "oylarınız, işaretleriniz, profil alanlarınız ve yüklediğiniz profil resmi"
 
 #: includes/privacy/class-policy-text.php:157
 msgid "your favorites, updates and notices"
@@ -7921,31 +7418,6 @@ msgstr "Soru-Yanıt duyuruları"
 msgid "Q&A messages and wall posts"
 msgstr "Soru-Yanıt iletileri ve duvar gönderileri"
 
-#: includes/privacy/class-privacy.php:92 includes/privacy/class-privacy.php:149
-#: includes/privacy/class-privacy.php:180
-msgid "Q&A newsletter"
-msgstr "Soru-Yanıt bülteni"
-
-#: includes/privacy/class-privacy.php:181
-msgid "Your subscription to the newsletter."
-msgstr "Bülten aboneliğiniz."
-
-#: includes/privacy/class-privacy.php:185
-msgid "Subscription"
-msgstr "Abonelik"
-
-#: includes/privacy/class-privacy.php:186
-msgid "Confirmed"
-msgstr "Onaylandı"
-
-#: includes/privacy/class-privacy.php:186
-msgid "Waiting for confirmation"
-msgstr "Onay bekleniyor"
-
-#: includes/privacy/class-privacy.php:189
-msgid "Consent given"
-msgstr "Onay verildi"
-
 #: includes/privacy/class-privacy.php:239
 msgid "Private messages and wall posts you wrote or received."
 msgstr "Yazdığınız ya da aldığınız özel iletiler ve duvar gönderileri."
@@ -8001,10 +7473,6 @@ msgstr "Soru-Yanıt alanında takip ettikleriniz."
 #: includes/privacy/class-privacy.php:492
 msgid "Address"
 msgstr "Adres"
-
-#: includes/privacy/class-profile-data.php:70
-msgid "Uploaded avatar"
-msgstr "Yüklenen avatar"
 
 #. translators: %s: category.
 #: includes/privacy/class-profile-data.php:92
@@ -8192,22 +7660,6 @@ msgstr "Favorinin türü."
 msgid "ID of the question, user or category, or the name of the tag."
 msgstr "Sorunun, kullanıcının ya da kategorinin kimliği veya etiketin adı."
 
-#: includes/rest/class-feedback-controller.php:59
-msgid "The feedback."
-msgstr "Geri bildirim."
-
-#: includes/rest/class-feedback-controller.php:64
-msgid "Name of the sender."
-msgstr "Gönderenin adı."
-
-#: includes/rest/class-feedback-controller.php:69
-msgid "Email address to reply to."
-msgstr "Yanıt verilecek e-posta adresi."
-
-#: includes/rest/class-feedback-controller.php:74
-msgid "Address of the page the sender came from."
-msgstr "Gönderenin geldiği sayfanın adresi."
-
 #: includes/rest/class-ips-controller.php:101
 msgid "Whether the address is blocked: true adds it to the block list, false removes every rule that matches it."
 msgstr "Adresin engellenip engellenmediği: true adresi engel listesine ekler, false adresle eşleşen tüm kuralları kaldırır."
@@ -8228,18 +7680,6 @@ msgstr "Bunun yerine bu kullanıcıyla son iletiler, en eskisi önce."
 #: includes/rest/class-messages-controller.php:148
 msgid "Recipient."
 msgstr "Alıcı."
-
-#: includes/rest/class-newsletter-controller.php:82
-msgid "True starts the sending in batches by WP-Cron, false cancels it."
-msgstr "true gönderimi WP-Cron ile parçalar hâlinde başlatır, false iptal eder."
-
-#: includes/rest/class-newsletter-controller.php:115
-msgid "The user who subscribes."
-msgstr "Abone olan kullanıcı."
-
-#: includes/rest/class-newsletter-controller.php:120
-msgid "Key from the confirmation email."
-msgstr "Doğrulama e-postasındaki anahtar."
 
 #: includes/rest/class-post-input.php:42 includes/rest/class-post-schema.php:84
 msgid "Content of the post."
@@ -8635,10 +8075,6 @@ msgstr "Kusura bakmayın. Bir duvara yazmak için oturum açmalısınız."
 msgid "Sorry, you are not allowed to delete this wall post."
 msgstr "Ne yazık ki, bu duvar gönderisini silme izniniz yok."
 
-#: includes/rest/class-rest-errors.php:96
-msgid "Sorry, you are not allowed to send feedback."
-msgstr "Ne yazık ki, geri bildirim gönderme izniniz yok."
-
 #: includes/rest/class-rest-errors.php:97
 msgid "Sorry, you are not allowed to send private messages."
 msgstr "Ne yazık ki, özel ileti gönderme izniniz yok."
@@ -8710,14 +8146,6 @@ msgstr "Ne yazık ki, bu e-posta şablonunu sıfırlama izniniz yok."
 #: includes/rest/class-rest-errors.php:113
 msgid "Sorry, you are not allowed to send test emails."
 msgstr "Ne yazık ki, deneme e-postası gönderme izniniz yok."
-
-#: includes/rest/class-rest-errors.php:114
-msgid "Sorry, you are not allowed to view the newsletter."
-msgstr "Ne yazık ki, bülteni görüntüleme izniniz yok."
-
-#: includes/rest/class-rest-errors.php:115
-msgid "Sorry, you are not allowed to send the newsletter."
-msgstr "Ne yazık ki, bülteni gönderme izniniz yok."
 
 #: includes/rest/class-rest-errors.php:116
 msgid "Sorry, you are not allowed to run the tools of the Q&A area."
@@ -8890,10 +8318,6 @@ msgstr "Başkalarının kullanıcıya özel ileti gönderip gönderemeyeceği; y
 msgid "Whether others may post on the wall of the user; only for the current user."
 msgstr "Başkalarının kullanıcının duvarına yazıp yazamayacağı; yalnızca geçerli kullanıcı için."
 
-#: includes/rest/class-schemas.php:159
-msgid "State of the newsletter: `confirmed`, `pending` or empty; only for the current user."
-msgstr "Bülten durumu: `confirmed`, `pending` ya da boş; yalnızca geçerli kullanıcı için."
-
 #: includes/rest/class-schemas.php:160
 msgid "Profile fields the viewer may see; the current user gets all of them."
 msgstr "Görüntüleyenin görebileceği profil alanları; geçerli kullanıcı hepsini alır."
@@ -8998,34 +8422,6 @@ msgstr "Gönderi."
 #: includes/rest/class-schemas.php:257
 msgid "Whether emails about the post are sent: false after stopping them, true after confirming the address."
 msgstr "Gönderiyle ilgili e-postaların gönderilip gönderilmediği: durdurulduktan sonra false, adres doğrulandıktan sonra true."
-
-#: includes/rest/class-schemas.php:258
-msgid "The user who stops the newsletter."
-msgstr "Bülteni durduran kullanıcı."
-
-#: includes/rest/class-schemas.php:259
-msgid "Whether the user gets the newsletter; always false after this request."
-msgstr "Kullanıcının bülteni alıp almadığı; bu istekten sonra her zaman false."
-
-#: includes/rest/class-schemas.php:275
-msgid "Whether the newsletter is being sent."
-msgstr "Bültenin gönderilmekte olup olmadığı."
-
-#: includes/rest/class-schemas.php:276
-msgid "Users handled so far."
-msgstr "Şu ana kadar işlenen kullanıcılar."
-
-#: includes/rest/class-schemas.php:277
-msgid "Users who get it."
-msgstr "Bülteni alan kullanıcılar."
-
-#: includes/rest/class-schemas.php:278
-msgid "Whether the subscription is confirmed."
-msgstr "Aboneliğin doğrulanıp doğrulanmadığı."
-
-#: includes/rest/class-schemas.php:294
-msgid "Whether the feedback was sent."
-msgstr "Geri bildirimin gönderilip gönderilmediği."
 
 #: includes/rest/class-schemas.php:319
 msgid "ID of the message."
@@ -9147,10 +8543,6 @@ msgstr "Önceki yanıttan, çalıştırmanın belirteci; yeni bir çalıştırma
 msgid "Post to stop the emails about."
 msgstr "E-postaları durdurulacak gönderi."
 
-#: includes/rest/class-unsubscribe-controller.php:76
-msgid "User who stops the newsletter, instead of a post."
-msgstr "Bir gönderi yerine bülteni durduran kullanıcı."
-
 #: includes/rest/class-unsubscribe-controller.php:80
 msgid "Token from the email."
 msgstr "E-postadaki belirteç."
@@ -9191,10 +8583,6 @@ msgstr "Puana göre kullanıcılar, en yeni kullanıcılar, özel düzeyi olan k
 msgid "Values of the profile fields, keyed by field name."
 msgstr "Alan adına göre anahtarlanmış profil alanı değerleri."
 
-#: includes/rest/class-users-controller.php:127
-msgid "Whether to remove the uploaded avatar."
-msgstr "Yüklenen avatarın kaldırılıp kaldırılmayacağı."
-
 #: includes/rest/class-users-controller.php:132
 msgid "Whether the user gets emails about their posts."
 msgstr "Kullanıcının gönderileriyle ilgili e-posta alıp almadığı."
@@ -9206,10 +8594,6 @@ msgstr "Başkalarının kullanıcıya özel ileti gönderip gönderemeyeceği."
 #: includes/rest/class-users-controller.php:140
 msgid "Whether others may post on the wall of the user."
 msgstr "Başkalarının kullanıcının duvarına yazıp yazamayacağı."
-
-#: includes/rest/class-users-controller.php:144
-msgid "Whether the user wants the newsletter; turning it on sends an email to confirm."
-msgstr "Kullanıcının bülteni isteyip istemediği; açmak, doğrulama için bir e-posta gönderir."
 
 #: includes/rest/class-users-controller.php:169
 msgid "False approves the user, while new users are moderated."
@@ -9226,11 +8610,6 @@ msgstr "Onaylanmış bir kullanıcı yeniden onay bekleyemez."
 #: includes/rest/class-users-controller.php:219
 msgid "Users need no approval on this site."
 msgstr "Bu sitede kullanıcıların onaya ihtiyacı yok."
-
-#: includes/rest/class-users-controller.php:434
-#: includes/users/class-avatars.php:198
-msgid "The image could not be uploaded."
-msgstr "Görsel yüklenemedi."
 
 #: includes/search/class-basic-search.php:74
 msgid "Built-in search"
@@ -9625,22 +9004,6 @@ msgid_plural "Only one title can need %s points; the first one was kept."
 msgstr[0] "%s puan yalnızca bir unvan için gerekebilir; ilki korundu."
 msgstr[1] "%s puan yalnızca bir unvan için gerekebilir; ilki korundu."
 
-#: includes/settings/class-fields.php:773
-msgid "Allow users to upload an avatar"
-msgstr "Kullanıcıların avatar yüklemesine izin ver"
-
-#: includes/settings/class-fields.php:774
-msgid "Largest stored avatar size, in pixels"
-msgstr "Saklanan en büyük avatar boyutu (piksel)"
-
-#: includes/settings/class-fields.php:775
-msgid "Add a text to the welcome email"
-msgstr "Hoş geldiniz e-postasına bir metin ekle"
-
-#: includes/settings/class-fields.php:778
-msgid "Text in the welcome email"
-msgstr "Hoş geldiniz e-postasındaki metin"
-
 #: includes/settings/class-fields.php:780
 msgid "Show a text above the registration form"
 msgstr "Hesap açma formunun üzerinde bir metin göster"
@@ -9709,35 +9072,6 @@ msgstr "Yeni kullanıcılara bir duyuru göster"
 msgid "Notice for new users, HTML allowed"
 msgstr "Yeni kullanıcılara yönelik duyuru, HTML kullanılabilir"
 
-#: includes/settings/class-fields.php:825
-msgid "Offer a newsletter that users can subscribe to on their account page"
-msgstr "Kullanıcıların hesap sayfalarında abone olabilecekleri bir bülten sun"
-
-#: includes/settings/class-fields.php:828
-msgid "Sender name"
-msgstr "Gönderen adı"
-
-#: includes/settings/class-fields.php:832
-#: includes/settings/class-fields.php:861
-msgid "Sender address"
-msgstr "Gönderen adresi"
-
-#: includes/settings/class-fields.php:833
-msgid "Leave empty for the default of WordPress."
-msgstr "WordPress varsayılanı için boş bırakın."
-
-#: includes/settings/class-fields.php:842
-msgid "Plain text. A link to stop the newsletter is added below."
-msgstr "Düz metin. Altına bülteni durdurmak için bir bağlantı eklenir."
-
-#: includes/settings/class-fields.php:844
-msgid "Emails per minute"
-msgstr "Dakika başına e-posta"
-
-#: includes/settings/class-fields.php:862
-msgid "Address that emails come from. Leave empty for the default of WordPress."
-msgstr "E-postaların gönderildiği adres. WordPress varsayılanı için boş bırakın."
-
 #: includes/settings/class-fields.php:866
 msgid "Address of the site owner"
 msgstr "Site sahibinin adresi"
@@ -9745,14 +9079,6 @@ msgstr "Site sahibinin adresi"
 #: includes/settings/class-fields.php:867
 msgid "Address that gets the emails to the site owner. Leave empty for the administration email address."
 msgstr "Site sahibine yönelik e-postaları alan adres. Yönetim e-posta adresi için boş bırakın."
-
-#: includes/settings/class-fields.php:869
-msgid "Show the feedback form"
-msgstr "Geri bildirim formunu göster"
-
-#: includes/settings/class-fields.php:872
-msgid "Note on privacy below fields for email addresses"
-msgstr "E-posta adresi alanlarının altında gizlilik notu"
 
 #: includes/settings/class-fields.php:874
 msgid "Email the site owner about every new question"
@@ -9777,10 +9103,6 @@ msgstr "Ardından her bu kadar ek işarette bir"
 #: includes/settings/class-fields.php:877
 msgid "Then every so many"
 msgstr "Ardından her bu kadar işarette bir"
-
-#: includes/settings/class-fields.php:878
-msgid "Email the site owner about new users"
-msgstr "Yeni kullanıcılar hakkında site sahibine e-posta gönder"
 
 #: includes/settings/class-fields.php:893
 msgid "Allow questions to be closed"
@@ -10263,14 +9585,6 @@ msgstr "IP adresi başına işaret"
 msgid "Flags per user"
 msgstr "Kullanıcı başına işaret"
 
-#: includes/settings/class-fields.php:1097
-msgid "Uploads per IP address"
-msgstr "IP adresi başına yükleme"
-
-#: includes/settings/class-fields.php:1098
-msgid "Uploads per user"
-msgstr "Kullanıcı başına yükleme"
-
 #: includes/settings/class-fields.php:1099
 msgid "Messages per IP address"
 msgstr "IP adresi başına ileti"
@@ -10278,22 +9592,6 @@ msgstr "IP adresi başına ileti"
 #: includes/settings/class-fields.php:1100
 msgid "Messages per user"
 msgstr "Kullanıcı başına ileti"
-
-#: includes/settings/class-fields.php:1101
-msgid "Feedback per IP address"
-msgstr "IP adresi başına geri bildirim"
-
-#: includes/settings/class-fields.php:1102
-msgid "Feedback per user"
-msgstr "Kullanıcı başına geri bildirim"
-
-#: includes/settings/class-fields.php:1103
-msgid "Registrations per IP address"
-msgstr "IP adresi başına hesap açma"
-
-#: includes/settings/class-fields.php:1104
-msgid "Login attempts per IP address"
-msgstr "IP adresi başına oturum açma denemesi"
 
 #: includes/settings/class-fields.php:1108
 msgid "Ask users to confirm their email address"
@@ -10367,14 +9665,6 @@ msgstr "IP adreslerini bu kadar gün sonra sil"
 msgid "Addresses of posts and visitors are removed once a day; rate limits keep them only for the current hour."
 msgstr "Gönderilerin ve ziyaretçilerin adresleri günde bir kez kaldırılır; sıklık sınırları adresleri yalnızca geçerli saat boyunca tutar."
 
-#: includes/settings/class-fields.php:1133
-msgid "registrations per IP address"
-msgstr "IP adresi başına hesap açma"
-
-#: includes/settings/class-fields.php:1134
-msgid "login attempts per IP address"
-msgstr "IP adresi başına oturum açma denemesi"
-
 #: includes/settings/class-fields.php:1135
 msgid "per IP address"
 msgstr "IP adresi başına"
@@ -10382,10 +9672,6 @@ msgstr "IP adresi başına"
 #: includes/settings/class-fields.php:1136
 msgid "per user"
 msgstr "kullanıcı başına"
-
-#: includes/settings/class-options.php:200
-msgid "Privacy: Your email address will not be shared or sold to third parties."
-msgstr "Gizlilik: E-posta adresiniz üçüncü taraflarla paylaşılmaz ya da onlara satılmaz."
 
 #: includes/tools/class-tools.php:78
 msgid "Recount posts"
@@ -10438,34 +9724,6 @@ msgstr "Kendine ait yanıtı ya da yorumu olmayan tüm gizli soruları, yanıtla
 #: includes/tools/class-tools.php:404
 msgid "The tools are running already, from another screen or the command line. Please wait until they are done."
 msgstr "Araçlar başka bir ekrandan ya da komut satırından zaten çalışıyor. Lütfen bitene kadar bekleyin."
-
-#: includes/users/class-avatars.php:186
-msgid "You have used your space quota. Please delete files before uploading."
-msgstr "Alan kotanızın tamamını kullandınız. Lütfen yükleme yapmadan önce bazı dosyaları silin."
-
-#. translators: %s: largest size of an upload, such as "2 MB".
-#: includes/users/class-avatars.php:192
-#, php-format
-msgid "The image is too large. Please choose one of at most %s."
-msgstr "Görsel çok büyük. Lütfen en fazla %s boyutunda bir görsel seçin."
-
-#: includes/users/class-avatars.php:195
-msgid "The image arrived only in part. Please try again."
-msgstr "Görselin yalnızca bir bölümü ulaştı. Lütfen yeniden deneyin."
-
-#: includes/users/class-avatars.php:216 includes/users/class-avatars.php:246
-msgid "Please upload a JPEG, PNG, GIF or WebP image."
-msgstr "Lütfen JPEG, PNG, GIF ya da WebP biçiminde bir görsel yükleyin."
-
-#. translators: %d: percentage, such as 50.
-#: includes/users/class-avatars.php:228
-#, php-format
-msgid "The image has too many pixels to be processed. Please scale it down to %d%% and try again."
-msgstr "Görselde işlenemeyecek kadar çok piksel var. Lütfen görseli %%%d oranına küçültüp yeniden deneyin."
-
-#: includes/users/class-avatars.php:260
-msgid "Avatar"
-msgstr "Avatar"
 
 #: includes/users/class-blocked-names.php:92
 msgid "<strong>Error:</strong> Sorry, that username is not allowed. Please choose another one."
@@ -10555,10 +9813,6 @@ msgstr "Yöneticiler"
 msgid "Super administrators"
 msgstr "Süper yöneticiler"
 
-#: includes/users/class-registration.php:147
-msgid "Send me the newsletter. I will confirm it with a link sent by email."
-msgstr "Bülteni almak istiyorum. Bunu e-posta ile gönderilen bir bağlantıyla onaylayacağım."
-
 #: includes/users/class-registration.php:185
 msgid "<strong>Error:</strong> The form has expired. Please try again."
 msgstr "<strong>Hata:</strong> Formun süresi doldu. Lütfen yeniden deneyin."
@@ -10572,10 +9826,6 @@ msgstr "<strong>Hata:</strong> Lütfen koşulları kabul edin."
 #, php-format
 msgid "<strong>Error:</strong> %1$s can have at most %2$s characters."
 msgstr "<strong>Hata:</strong> %1$s en fazla %2$s karakter olabilir."
-
-#: includes/users/class-registration.php:424
-msgid "The email to confirm the newsletter could not be sent. Please ask for the newsletter again in your profile later."
-msgstr "Bülteni onaylama e-postası gönderilemedi. Lütfen daha sonra profilinizden bülteni yeniden isteyin."
 
 #: includes/users/class-registration.php:459
 msgid "I accept the terms of this site."
@@ -11026,11 +10276,6 @@ msgctxt "block title"
 msgid "Account"
 msgstr "Hesap"
 
-#: blocks/account/block.json
-msgctxt "block description"
-msgid "Form for visitors to edit their profile fields and avatar."
-msgstr "Ziyaretçilerin profil alanlarını ve avatarlarını düzenlemesi için form."
-
 #: blocks/account/block.json blocks/user-fields/block.json
 #: blocks/user-navigation/block.json blocks/user-stats/block.json
 #: blocks/user/block.json
@@ -11308,26 +10553,6 @@ msgstr "takip et"
 msgctxt "block keyword"
 msgid "bookmark"
 msgstr "yer imi"
-
-#: blocks/feedback-form/block.json
-msgctxt "block title"
-msgid "Feedback Form"
-msgstr "Geri bildirim formu"
-
-#: blocks/feedback-form/block.json
-msgctxt "block description"
-msgid "Form to send feedback to the site owner."
-msgstr "Site sahibine geri bildirim göndermek için form."
-
-#: blocks/feedback-form/block.json
-msgctxt "block keyword"
-msgid "feedback"
-msgstr "geri bildirim"
-
-#: blocks/feedback-form/block.json
-msgctxt "block keyword"
-msgid "contact"
-msgstr "iletişim"
 
 #: blocks/messages/block.json
 msgctxt "block title"
@@ -12376,3 +11601,108 @@ msgstr "İçindeki bloklarla bir kullanıcıyı gösterir: profil sayfasının k
 msgctxt "block keyword"
 msgid "member"
 msgstr "üye"
+
+#: includes/admin/class-help.php:387
+msgid "The texts of the emails easyQ sends. Placeholders such as ###QUESTION_TITLE### take the details of each email; a test sends the text to you."
+msgstr "easyQ tarafından gönderilen e-postaların metinleri. ###QUESTION_TITLE### gibi yer tutucular her e-postanın ayrıntılarıyla doldurulur. Deneme gönderimi metni size yollar."
+
+#: includes/admin/class-help.php:523
+msgid "Address of the site owner gets the emails to the site owner; if it is empty, they go to the administration email address."
+msgstr "Site sahibinin adresi, site sahibine giden e-postaları alır; boşsa e-postalar yönetim e-posta adresine gider."
+
+#: includes/admin/class-help.php:524
+msgid "Emails to the site owner tell about new questions, posts awaiting approval and flagged posts, from a number of flags and then again with every so many further flags. The texts of all emails are on the Email Templates screen."
+msgstr "Site sahibine giden e-postalar yeni sorular, onay bekleyen gönderiler ve belirli bir işaret sayısından itibaren ve ardından her belirli sayıda yeni işarette yeniden olmak üzere işaretlenen gönderiler hakkında bilgi verir. Tüm e-postaların metinleri E-posta şablonları ekranındadır."
+
+#. translators: %s: largest number of items of a feed.
+#: includes/admin/class-help.php:550
+#, php-format
+msgid "Each switch turns one feed on or off; the pages of the Q&A area link to their feeds. Feed items sets how many items a feed has, at most %s, and whether they carry the full text."
+msgstr "Her anahtar bir akışı açar ya da kapatır; Soru-Yanıt alanının sayfaları kendi akışlarına bağlantı verir. Akış ögeleri, bir akışın en fazla %s olmak üzere kaç öge içereceğini ve ögelerin tam metni içerip içermeyeceğini belirler."
+
+#: includes/admin/class-q2a-guide.php:969
+msgid "In WordPress: WordPress sends the emails from its own address; for SMTP or another sender, use a plugin that sends email"
+msgstr "WordPress'te: e-postaları WordPress kendi adresinden gönderir; SMTP ya da başka bir gönderen için e-posta gönderen bir eklenti kullanın"
+
+#: includes/admin/class-q2a-guide.php:974
+msgid "In WordPress: profile pictures come from Gravatar or from an avatar plugin, which lets users upload their own"
+msgstr "WordPress'te: profil resimleri Gravatar'dan ya da kullanıcıların kendi resimlerini yüklemesini sağlayan bir avatar eklentisinden gelir"
+
+#: includes/admin/class-q2a-guide.php:982
+msgid "In WordPress: a newsletter plugin, which asks for and keeps the consent of each subscriber"
+msgstr "WordPress'te: her abonenin onayını isteyen ve saklayan bir bülten eklentisi"
+
+#: includes/admin/class-q2a-guide.php:1003
+msgid "Left to a captcha plugin: easyQ has none of its own; such a plugin adds its field to the forms to ask, answer and comment, and to the login and registration forms of WordPress, and decides when to ask"
+msgstr "Bir captcha eklentisine bırakıldı: easyQ'nun kendine ait bir captcha'sı yoktur; böyle bir eklenti kendi alanını soru, yanıt ve yorum formlarına ve WordPress'in oturum açma ve hesap açma formlarına ekler ve ne zaman sorulacağına kendisi karar verir"
+
+#: includes/admin/class-q2a-guide.php:1006
+msgid "Left to WordPress: core writes and sends the emails about new users; a plugin changes their text or turns them off"
+msgstr "WordPress'e bırakıldı: yeni kullanıcılarla ilgili e-postaları çekirdek yazar ve gönderir; bir eklenti metinlerini değiştirir ya da onları kapatır"
+
+#: includes/admin/class-q2a-guide.php:1007
+msgid "Left to WordPress: easyQ does not change how users log in or register; limits of logins and registrations come from a security plugin"
+msgstr "WordPress'e bırakıldı: easyQ kullanıcıların oturum açma ve hesap açma biçimini değiştirmez; oturum açma ve hesap açma sınırları bir güvenlik eklentisinden gelir"
+
+#: includes/admin/class-q2a-guide.php:1008
+msgid "Left to WordPress: easyQ has no feedback form; a contact form plugin sends messages to the site owner, with its own note on privacy"
+msgstr "WordPress'e bırakıldı: easyQ'nun geri bildirim formu yoktur; bir iletişim formu eklentisi iletileri kendi gizlilik notuyla birlikte site sahibine gönderir"
+
+#. translators: %s: number of answers of a question with a selected answer.
+#: includes/blocks/render/class-post-fields.php:260
+#, php-format
+msgid "%s answer (solved)"
+msgid_plural "%s answers (solved)"
+msgstr[0] "%s yanıt (çözüldü)"
+msgstr[1] "%s yanıt (çözüldü)"
+
+#. translators: %s: user name.
+#: includes/blocks/render/class-users-render.php:183
+#, php-format
+msgid "%s Avatar"
+msgstr "%s avatarı"
+
+#: includes/blocks/render/class-users-render.php:215
+#, php-format
+msgid "%1$s point (ranked #%2$s)"
+msgid_plural "%1$s points (ranked #%2$s)"
+msgstr[0] "%1$s puan (%2$s. sırada)"
+msgstr[1] "%1$s puan (%2$s. sırada)"
+
+#: includes/blocks/render/class-users-render.php:326
+#, php-format
+msgid "%1$s (ranked #%2$s)"
+msgstr "%1$s (%2$s. sırada)"
+
+#. translators: %s: largest size of a form, e.g. 8 MB.
+#: includes/frontend/class-form-handler.php:204
+#, php-format
+msgid "The form was too large to be sent. It can be at most %s."
+msgstr "Form gönderilemeyecek kadar büyüktü. En fazla %s olabilir."
+
+#: includes/mail/class-templates.php:342
+msgid "Text of the message or wall post"
+msgstr "İletinin ya da duvar gönderisinin metni"
+
+#: includes/privacy/class-policy-text.php:86
+msgid "Unless a plugin of the site provides another picture, the question and answer pages show the picture of the Gravatar service: an anonymized string created from the email address (also called a hash) is part of the address of the picture, and your browser loads it from Gravatar, which receives your IP address. The Gravatar service privacy policy is available here: https://automattic.com/privacy/."
+msgstr "Sitenin bir eklentisi başka bir resim sağlamadığı sürece soru ve yanıt sayfaları Gravatar hizmetinin resmini gösterir: e-posta adresinizden oluşturulan anonimleştirilmiş bir dizge (karma olarak da adlandırılır) resim adresinin bir parçasıdır ve tarayıcınız resmi IP adresinizi alan Gravatar hizmetinden yükler. Gravatar hizmetinin gizlilik ilkesine buradan ulaşabilirsiniz: https://automattic.com/privacy/."
+
+#: includes/privacy/class-policy-text.php:107
+msgid "If a page shows you a form you can send while not logged in, such as the form to ask a question, we set a cookie that ties the form to your browser, so that other websites cannot send it in your name. It contains a random key and is deleted when you close your browser."
+msgstr "Bir sayfa size oturum açmadan gönderebileceğiniz bir form gösterirse (örneğin soru sorma formu), başka İnternet sitelerinin formu sizin adınıza gönderememesi için formu tarayıcınıza bağlayan bir çerez ayarlarız. Bu çerez rastgele bir anahtar içerir ve tarayıcınızı kapattığınızda silinir."
+
+#: includes/privacy/class-policy-text.php:143
+msgid "your votes, flags and profile fields"
+msgstr "oylarınız, işaretleriniz ve profil alanlarınız"
+
+#. translators: 1: field label, 2: number of characters.
+#: includes/users/class-user-fields.php:471
+#, php-format
+msgid "%1$s can have at most %2$s characters."
+msgstr "%1$s en fazla %2$s karakter olabilir."
+
+#: blocks/account/block.json
+msgctxt "block description"
+msgid "Form for visitors to edit their profile fields and the emails and messages they get."
+msgstr "Ziyaretçilerin profil alanlarını ve aldıkları e-postaları ve iletileri düzenlemesi için form."
