@@ -238,19 +238,24 @@ final class User_Fields {
 	}
 
 	/**
-	 * Stores the value of a field for a user, sanitized for the kind of field.
+	 * Stores the value of a field for a user, cleaned for the kind of field.
+	 *
+	 * A value longer than a field holds is refused, not cut (F-420); the ways a profile is saved
+	 * report it with the field before they get here (`filter_values()`, the registration).
 	 *
 	 * @since 1.0.0
+	 * @since 1.1.0 Returns whether the value was stored.
 	 *
 	 * @param int        $user_id User ID.
 	 * @param User_Field $field   Field.
 	 * @param string     $value   Raw value.
+	 * @return bool False if the value is longer than the field holds; nothing is stored then.
 	 */
-	public function set_value( int $user_id, User_Field $field, string $value ): void {
+	public function set_value( int $user_id, User_Field $field, string $value ): bool {
 		$value = self::sanitize_value( $field, $value );
 
 		if ( Text::length( $value ) > self::MAX_VALUE_LENGTH ) {
-			$value = mb_substr( $value, 0, self::MAX_VALUE_LENGTH );
+			return false;
 		}
 
 		if ( '' === $value ) {
@@ -258,11 +263,14 @@ final class User_Fields {
 		} else {
 			update_user_meta( $user_id, $field->meta_key(), $value );
 		}
+
+		return true;
 	}
 
 	/**
 	 * Sanitizes a value as its field takes it, for every way a value arrives (profile,
-	 * registration, REST API): a link as `esc_url_raw()` keeps it, with its percent encoding.
+	 * registration, REST API): a link as `esc_url_raw()` keeps it, with its percent encoding;
+	 * text as typed, escaped where it is printed, as titles and names are kept (F-262, F-420).
 	 *
 	 * @since 1.0.0
 	 *
@@ -273,8 +281,8 @@ final class User_Fields {
 	public static function sanitize_value( User_Field $field, string $value ): string {
 		return match ( true ) {
 			$field->is_link()       => esc_url_raw( trim( $value ) ),
-			$field->is_multi_line() => sanitize_textarea_field( $value ),
-			default                 => sanitize_text_field( $value ),
+			$field->is_multi_line() => Text::plain_lines( $value ),
+			default                 => Text::plain_text( $value ),
 		};
 	}
 
@@ -454,6 +462,15 @@ final class User_Fields {
 		 *                                       profile screen of WordPress and the registration form.
 		 */
 		$errors = apply_filters( 'easyq_profile_errors', new WP_Error(), $by_name, $user, $request );
+		$errors = $errors instanceof WP_Error ? $errors : new WP_Error();
+
+		// A value longer than its field holds, also one a plugin made longer, is refused with its field (F-420).
+		foreach ( $fields ?? $this->all() as $field ) {
+			if ( isset( $by_name[ $field->name ] ) && Text::length( self::sanitize_value( $field, $by_name[ $field->name ] ) ) > self::MAX_VALUE_LENGTH ) {
+				/* translators: 1: field label, 2: number of characters. */
+				$errors->add( $field->name, sprintf( __( '%1$s can have at most %2$s characters.', 'easyq' ), $field->display_label(), number_format_i18n( self::MAX_VALUE_LENGTH ) ) );
+			}
+		}
 
 		$saved = array();
 		foreach ( $by_name as $name => $value ) {
@@ -462,7 +479,7 @@ final class User_Fields {
 
 		return array(
 			'values' => $saved,
-			'errors' => $errors instanceof WP_Error ? $errors : new WP_Error(),
+			'errors' => $errors,
 		);
 	}
 }

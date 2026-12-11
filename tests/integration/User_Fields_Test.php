@@ -105,8 +105,9 @@ final class User_Fields_Test extends Test_Case {
 		$this->fields->set_value( $user, $plain, "Berlin\n<b>Mitte</b>" );
 
 		$this->assertSame( '', $this->fields->value( $user, $link ) );
-		$this->assertSame( "Line one\nLine two", $this->fields->value( $user, $about ) );
-		$this->assertSame( 'Berlin Mitte', $this->fields->value( $user, $plain ) );
+		// Text as typed, escaped where it is printed (F-420); a single line loses its line break.
+		$this->assertSame( "Line one\n<script>x</script>Line two", $this->fields->value( $user, $about ) );
+		$this->assertSame( 'Berlin <b>Mitte</b>', $this->fields->value( $user, $plain ) );
 
 		$this->fields->set_value( $user, $link, 'https://example.com/me' );
 		$this->assertSame( 'https://example.com/me', $this->fields->value( $user, $link ) );

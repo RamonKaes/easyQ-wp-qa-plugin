@@ -239,7 +239,9 @@ final class Profile_Screen {
 		$input = array();
 		foreach ( array( 'easyq_fields', 'easyq_bonus', 'easyq_level', 'easyq_category_levels', 'easyq_confirmed', 'easyq_approved', 'easyq_blocked', 'easyq_shown' ) as $key ) {
 			if ( isset( $_POST[ $key ] ) ) {
-				$input[ $key ] = map_deep( wp_unslash( $_POST[ $key ] ), 'sanitize_textarea_field' );
+				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The profile fields are cleaned as their field takes them, in User_Fields::set_value() (F-420); the rest here.
+				$raw           = wp_unslash( $_POST[ $key ] );
+				$input[ $key ] = 'easyq_fields' === $key ? $raw : map_deep( $raw, 'sanitize_textarea_field' );
 			}
 		}
 

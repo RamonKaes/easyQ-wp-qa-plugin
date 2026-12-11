@@ -64,8 +64,11 @@ final class Service_Edges_Test extends Test_Case {
 
 		$user  = (int) $this->user()->user_id;
 		$field = $fields->all()[0];
-		$fields->set_value( $user, $field, str_repeat( 'v', User_Fields::MAX_VALUE_LENGTH + 5 ) );
-		$this->assertSame( User_Fields::MAX_VALUE_LENGTH, mb_strlen( $fields->value( $user, $field ) ) );
+		// Refused, not cut (F-420).
+		$fields->set_value( $user, $field, 'Oslo' );
+		$this->assertFalse( $fields->set_value( $user, $field, str_repeat( 'v', User_Fields::MAX_VALUE_LENGTH + 5 ) ) );
+		$this->assertSame( 'Oslo', $fields->value( $user, $field ) );
+		$this->assertTrue( $fields->set_value( $user, $field, str_repeat( 'v', User_Fields::MAX_VALUE_LENGTH ) ) );
 
 		$long = $fields->create( str_repeat( 'n', User_Fields::MAX_NAME_LENGTH + 1 ), 'Long name', 0, null );
 		$this->assertInstanceOf( \WP_Error::class, $long );

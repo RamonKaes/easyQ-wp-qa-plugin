@@ -383,7 +383,7 @@ final class Registration_Test extends Test_Case {
 		$user_id                 = self::factory()->user->create();
 
 		$this->assertSame( 'https://example.org/K%C3%B6ln?a=1&b=2', Services::user_fields()->value( $user_id, Services::user_fields()->find( $link ) ?? $this->fail() ) );
-		$this->assertSame( "Line one\nLine two bold", Services::user_fields()->value( $user_id, Services::user_fields()->find( $text ) ?? $this->fail() ) );
+		$this->assertSame( "Line one\nLine two <b>bold</b>", Services::user_fields()->value( $user_id, Services::user_fields()->find( $text ) ?? $this->fail() ) );
 	}
 
 	public function test_registration_refuses_a_value_longer_than_its_field(): void {
@@ -480,12 +480,13 @@ final class Registration_Test extends Test_Case {
 		$field = Services::user_fields()->create( 'company', 'Company', User_Field::FLAG_ON_REGISTER, null );
 		$this->assertIsInt( $field );
 		$_POST['easyq_register'] = wp_create_nonce( 'easyq_register' );
-		$_POST['easyq_fields']   = array( $field => 'Lovelace <script>alert(1)</script>Ltd' );
+		$_POST['easyq_fields']   = array( $field => "Lovelace <script>alert(1)</script>\x07Ltd" );
 
-		// The table of sign-ups holds the input until the account is activated: sanitized as it arrives.
+		// The table of sign-ups holds the input until the account is activated: cleaned as it arrives,
+		// as typed without control characters, and escaped where it is shown (F-420).
 		$meta = ( new Registration() )->add_signup_meta( array() );
 
-		$this->assertSame( 'Lovelace Ltd', $meta['easyq_registration']['fields'][ $field ] ?? null );
+		$this->assertSame( 'Lovelace <script>alert(1)</script>Ltd', $meta['easyq_registration']['fields'][ $field ] ?? null );
 	}
 
 	public function test_an_expired_form_without_terms_says_so_instead_of_dropping_the_fields(): void {

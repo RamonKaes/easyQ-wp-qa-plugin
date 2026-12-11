@@ -117,7 +117,7 @@ final class Users_REST_Test extends REST_Test_Case {
 		$response = $this->request( 'POST', '/users/me', array( 'fields' => array( 'location' => ' <b>Rome</b> ' ) ) );
 
 		$this->assertSame( 200, $response->get_status() );
-		$this->assertSame( 'Rome', $this->data( $response )['fields'][0]['value'] );
+		$this->assertSame( '<b>Rome</b>', $this->data( $response )['fields'][0]['value'] );
 		$this->assertContains( 'u_save', $this->event_names() );
 		$this->assertSame( $user, $this->event_params( 'u_save' )['user_id'] );
 	}
@@ -218,6 +218,39 @@ final class Users_REST_Test extends REST_Test_Case {
 
 		remove_filter( 'easyq_profile_fields', $shout );
 		remove_filter( 'easyq_profile_errors', $refuse, 10 );
+	}
+
+	public function test_a_profile_field_is_stored_as_typed_and_escaped_where_it_is_shown(): void {
+		// As titles and names since F-262 (F-420): `sanitize_text_field()` turned `<3 &` into
+		// `&lt;3 &amp;` and dropped `<word>` and `%ab`.
+		$user     = $this->login();
+		$location = Services::user_fields()->all()[0];
+		$typed    = '<3 & <word> %ab';
+		$this->assertSame( 200, $this->request( 'POST', '/users/me', array( 'fields' => array( 'location' => $typed ) ) )->get_status() );
+		$this->assertSame( $typed, Services::user_fields()->value( $user, $location ) );
+
+		\EasyQ\Blocks\Block_Context::router()->set_current( new \EasyQ\Frontend\Route( 'user', get_userdata( $user ) ) );
+		$shown = do_blocks( '<!-- wp:easyq/user --><!-- wp:easyq/user-fields {"rows":["location"]} /--><!-- /wp:easyq/user -->' );
+		$this->assertStringContainsString( '&lt;3 &amp; &lt;word&gt; %ab', $shown );
+		$this->assertStringNotContainsString( '<word>', $shown );
+		$email    = (string) get_userdata( $user )?->user_email;
+		$exported = array_column( \EasyQ\Privacy\Profile_Data::export( $email )['data'][0]['data'], 'value', 'name' );
+		$this->assertSame( esc_html( $typed ), $exported[ $location->display_label() ] );
+
+		// The profile screen of WordPress keeps it as typed too.
+		$_POST['easyq_profile_nonce'] = wp_create_nonce( 'easyq_profile_' . $user );
+		$_POST['easyq_fields']        = array( $location->id => wp_slash( '<i>Köln</i> %41' ) );
+		( new \EasyQ\Admin\Profile_Screen() )->handle_save( $user );
+		$this->assertSame( '<i>Köln</i> %41', Services::user_fields()->value( $user, $location ) );
+
+		// A value a plugin makes longer than the field holds is refused with its field, not cut.
+		$grow     = static fn ( array $fields ): array => array_map( static fn ( string $value ): string => str_repeat( $value, 3000 ), $fields );
+		add_filter( 'easyq_profile_fields', $grow );
+		$response = $this->request( 'POST', '/users/me', array( 'fields' => array( 'location' => 'Oslo' ) ) );
+		remove_filter( 'easyq_profile_fields', $grow );
+		$this->assertSame( 400, $response->get_status() );
+		$this->assertArrayHasKey( 'location', (array) ( $response->as_error()?->get_error_data()['params'] ?? array() ) );
+		$this->assertSame( '<i>Köln</i> %41', Services::user_fields()->value( $user, $location ) );
 	}
 
 	public function test_a_value_longer_than_its_field_is_refused_not_cut(): void {

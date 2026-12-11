@@ -182,10 +182,12 @@ final class Registration {
 
 		// A value longer than a field holds is refused with its field, as Question2Answer reports the length.
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only the length is read; core checks the request of the form.
-		$posted = isset( $_POST['easyq_fields'] ) && is_array( $_POST['easyq_fields'] ) ? wp_unslash( $_POST['easyq_fields'] ) : array();
+		$posted   = isset( $_POST['easyq_fields'] ) && is_array( $_POST['easyq_fields'] ) ? wp_unslash( $_POST['easyq_fields'] ) : array();
+		$too_long = array();
 		foreach ( $this->fields() as $field ) {
 			$value = is_array( $posted ) ? ( $posted[ $field->id ] ?? null ) : null;
 			if ( is_string( $value ) && Text::length( $value ) > User_Fields::MAX_VALUE_LENGTH ) {
+				$too_long[] = $field->name;
 				/* translators: 1: field label, 2: number of characters. */
 				$errors->add( 'easyq_field_' . $field->id, sprintf( __( '<strong>Error:</strong> %1$s can have at most %2$s characters.', 'easyq' ), esc_html( $field->display_label() ), number_format_i18n( User_Fields::MAX_VALUE_LENGTH ) ) );
 			}
@@ -193,7 +195,8 @@ final class Registration {
 
 		// The checks of other plugins, as on the account page (F-439).
 		$refused = Services::user_fields()->filter_values( is_array( $posted ) ? $posted : array(), null, null, $this->fields() )['errors'];
-		foreach ( $refused->get_error_codes() as $code ) {
+		// The length is reported above, in the words of the registration form.
+		foreach ( array_diff( $refused->get_error_codes(), $too_long ) as $code ) {
 			foreach ( $refused->get_error_messages( $code ) as $message ) {
 				$errors->add( 'easyq_' . $code, $message );
 			}
