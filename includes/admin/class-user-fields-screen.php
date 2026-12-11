@@ -250,7 +250,12 @@ final class User_Fields_Screen {
 				break;
 
 			case 'bulk_delete':
-				$this->bulk = self::ids( $post['fields'] ?? array() );
+				// Fields deleted in the meantime are neither asked for nor counted, as a single field that
+				// is gone (`missing`); the categories screen lists only the categories that still exist.
+				$this->bulk = array_values( array_filter( self::ids( $post['fields'] ?? array() ), static fn ( int $id ): bool => null !== $fields->find( $id ) ) );
+				if ( array() === $this->bulk ) {
+					return self::url( array( 'message' => 'missing' ) );
+				}
 				if ( '' !== $this->input['confirm'] ) {
 					foreach ( $this->bulk as $field_id ) {
 						$fields->delete( $field_id );
@@ -369,7 +374,12 @@ final class User_Fields_Screen {
 		$chosen = array_values( array_filter( array_map( array( $fields, 'find' ), $ids ) ) );
 
 		printf( '<h1>%s</h1>', esc_html__( 'Delete User Fields', 'easyq' ) );
-		$this->render_notices( '' );
+		// Chosen fields that were all deleted in the meantime leave nothing to confirm.
+		$this->render_notices( array() === $chosen ? 'missing' : '' );
+		if ( array() === $chosen ) {
+			printf( '<p><a class="button" href="%s">%s</a></p>', esc_url( self::url() ), esc_html__( 'Cancel', 'easyq' ) );
+			return;
+		}
 		printf( '<p>%s</p>', esc_html( _n( 'You have chosen this field for deletion:', 'You have chosen these fields for deletion:', count( $chosen ), 'easyq' ) ) );
 
 		echo '<form method="post" action="' . esc_url( self::url() ) . '">';

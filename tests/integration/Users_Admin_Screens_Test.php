@@ -469,6 +469,44 @@ final class Users_Admin_Screens_Test extends Test_Case {
 		$this->assertStringContainsString( '<div class="notice notice-success is-dismissible"><p>User fields deleted.</p>', $this->render( array( new User_Fields_Screen(), 'render' ), array( 'message' => 'bulk_deleted' ), 'User Fields' ) );
 	}
 
+	public function test_the_bulk_action_delete_does_not_ask_for_fields_deleted_meanwhile(): void {
+		// As the categories screen, which lists only what still exists and asks nothing without it,
+		// and as deleting one field that is gone (`missing`), F-452.
+		$fields = Services::user_fields();
+		$shoe   = $fields->find( (int) $fields->create( 'shoe-size', 'Shoe Size', 0, Permits::ALL ) );
+		$pet    = $fields->find( (int) $fields->create( 'pet', 'Pet', 0, Permits::ALL ) );
+		$this->assertNotNull( $shoe );
+		$this->assertNotNull( $pet );
+		$screen = new User_Fields_Screen();
+		$post   = array(
+			'easyq_action' => 'bulk_delete',
+			'fields'       => array( (string) $shoe->id, (string) $pet->id ),
+		);
+
+		// One of the chosen fields is deleted in another tab: the page asks for the other only.
+		$fields->delete( $pet->id );
+		$this->assertNull( $screen->handle( $post ) );
+		$html = $this->render( array( $screen, 'render' ), array(), 'User Fields' );
+		$this->assertStringContainsString( 'You have chosen this field for deletion:', $html );
+		$this->assertStringContainsString( 'name="fields[]" value="' . $shoe->id . '"', $html );
+		$this->assertStringNotContainsString( 'name="fields[]" value="' . $pet->id . '"', $html );
+
+		// All of them are gone: nothing to confirm, as a single field that is gone.
+		$fields->delete( $shoe->id );
+		$this->assertSame( User_Fields_Screen::url( array( 'message' => 'missing' ) ), ( new User_Fields_Screen() )->handle( $post ) );
+		$this->assertSame( User_Fields_Screen::url( array( 'message' => 'missing' ) ), ( new User_Fields_Screen() )->handle( array( 'confirm' => '1' ) + $post ), 'Nor are they counted as deleted.' );
+
+		// Chosen in the list after they were deleted elsewhere: no check box and no button to confirm.
+		$screen = new User_Fields_Screen();
+		$screen->choose( array( (string) $shoe->id, (string) $pet->id ) );
+		$html = $this->render( array( $screen, 'render' ), array(), 'User Fields' );
+		$this->assertStringContainsString( '<h1>Delete User Fields</h1>', $html );
+		$this->assertStringContainsString( 'The field does not exist.', $html );
+		$this->assertStringNotContainsString( 'name="confirm"', $html );
+		$this->assertStringNotContainsString( 'Confirm Deletion', $html );
+		$this->assertStringContainsString( '>Cancel</a>', $html );
+	}
+
 	public function test_the_bulk_action_of_the_fields_list_needs_its_nonce_and_the_right_to_manage(): void {
 		$fields = Services::user_fields();
 		$field  = $fields->find( (int) $fields->create( 'chosen', 'Chosen', 0, Permits::ALL ) );
