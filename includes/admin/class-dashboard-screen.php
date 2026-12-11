@@ -8,9 +8,11 @@
 
 namespace EasyQ\Admin;
 
+use EasyQ\Actor;
 use EasyQ\Capabilities;
 use EasyQ\Database\Installer;
 use EasyQ\Frontend\Routes;
+use EasyQ\Services;
 use EasyQ\Stats\Counts;
 use EasyQ\Stats\Site_Stats;
 
@@ -207,8 +209,11 @@ final class Dashboard_Screen {
 			return;
 		}
 
-		$pending = Counts::get( Counts::QUEUED );
-		$flagged = Counts::get( Counts::FLAGGED );
+		// What the menu and the list count for this moderator: a moderator of a category sees the
+		// queue of their categories, as Question2Answer shows it (F-433).
+		$actor   = Actor::current();
+		$pending = Services::moderation_query()->count( $actor, 'pending' );
+		$flagged = Services::moderation_query()->count( $actor, 'flagged' );
 		if ( 0 === $pending && 0 === $flagged ) {
 			printf( '<p>%s</p>', esc_html__( 'No posts are waiting for moderators.', 'easyq' ) );
 

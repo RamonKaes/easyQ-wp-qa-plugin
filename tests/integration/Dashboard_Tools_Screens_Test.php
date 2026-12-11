@@ -64,6 +64,28 @@ final class Dashboard_Tools_Screens_Test extends Test_Case {
 		return (string) ob_get_clean();
 	}
 
+	public function test_a_moderator_of_a_category_sees_the_queue_of_their_categories(): void {
+		// As the menu and the list count it, and as Question2Answer hides the rest (app/admin.php,
+		// `qa_admin_check_privileges()`): the queue of another category is not theirs (F-433).
+		$own   = Services::categories()->create( null, 'Their category' );
+		$other = Services::categories()->create( null, 'Another category' );
+		$this->assertIsInt( $own );
+		$this->assertIsInt( $other );
+		$this->ask( $this->user(), 'Waiting elsewhere', 'x', array(), $other, true );
+		$moderator = $this->user();
+		Services::user_levels()->set_category_level( Actor::system(), (int) $moderator->user_id, $own, \EasyQ\Users\Levels::MODERATOR );
+		wp_set_current_user( (int) $moderator->user_id );
+		$this->assertTrue( current_user_can( \EasyQ\Capabilities::MODERATE ) );
+
+		foreach ( array( 'render', 'render_widget' ) as $method ) {
+			$html = $this->render( array( new Dashboard_Screen(), $method ) );
+			$this->assertStringNotContainsString( 'awaiting approval', $html, $method );
+		}
+
+		$this->ask( $this->user(), 'Waiting in their category', 'x', array(), $own, true );
+		$this->assertStringContainsString( '>1 post awaiting approval</a>', $this->render( array( new Dashboard_Screen(), 'render_widget' ) ) );
+	}
+
 	public function test_dashboard_shows_the_figures_and_the_queues(): void {
 		$this->ask( $this->user(), 'A question by a user' );
 		$this->ask( new Actor( null, null, '192.0.2.44' ), 'A question by a visitor' );
