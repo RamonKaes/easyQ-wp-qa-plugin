@@ -173,13 +173,14 @@ final class Users_Render {
 		$size    = Number::clamp( $attributes['avatarSize'] ?? null, 96, 16 );
 		$is_link = (bool) ( $attributes['isLink'] ?? false );
 
-		// A linked avatar needs a text alternative; otherwise the name is shown next to it.
-		// A new tab is announced, as the core Avatar block does with its label.
+		// A linked avatar names where it leads; a new tab is announced, as the core Avatar block
+		// does with its label. Without a link the image names the user as core's does (F-463).
 		$alt = '_blank' === ( $attributes['linkTarget'] ?? '_self' )
 			/* translators: %s: user name. */
 			? sprintf( __( '%s (opens in a new tab)', 'easyq' ), $user->display_name )
 			: $user->display_name;
-		$avatar = Render::avatar( $user->ID, $size, $is_link ? $alt : '', Render::shadow_style( $attributes ) );
+		/* translators: %s: user name. */
+		$avatar = Render::avatar( $user->ID, $size, $is_link ? $alt : sprintf( __( '%s Avatar', 'easyq' ), $user->display_name ), Render::shadow_style( $attributes ) );
 
 		return sprintf(
 			'<div %s>%s</div>',

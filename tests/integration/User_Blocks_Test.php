@@ -212,6 +212,11 @@ final class User_Blocks_Test extends Test_Case {
 		// The markup of the core Avatar block, so the theme's avatar styles apply.
 		$this->assertStringContainsString( 'wp-block-avatar wp-block-easyq-user-avatar"><a class="wp-block-avatar__link"', $html );
 		$this->assertStringContainsString( 'wp-block-avatar__image', $html );
+
+		// Without a link the image names the user too, as `core/avatar` always does ("%s Avatar", F-463).
+		$plain = do_blocks( '<!-- wp:easyq/user --><!-- wp:easyq/user-avatar /--><!-- /wp:easyq/user -->' );
+		$this->assertStringContainsString( 'alt=\'Hedy Avatar\'', $plain );
+		$this->assertStringNotContainsString( "alt=''", $plain );
 	}
 
 	public function test_the_title_of_the_points_and_the_level_are_shown_apart_as_in_question2answer(): void {
