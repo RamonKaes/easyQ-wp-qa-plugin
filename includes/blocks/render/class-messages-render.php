@@ -316,6 +316,7 @@ final class Messages_Render {
 	 * Renders the pagination block for the messages shown, as the lists of questions do.
 	 *
 	 * @since 1.0.0
+	 * @since 1.1.0 Stores the list for a single page too, so a page behind it is not found.
 	 *
 	 * @param Message[] $messages Messages on the current page.
 	 * @param int       $page     Current page.
@@ -324,11 +325,12 @@ final class Messages_Render {
 	 * @return string
 	 */
 	private static function pagination( array $messages, int $page, int $total, int $per_page ): string {
+		// Stored also for a single page: a page behind the last one is not found, as the lists of
+		// questions answer it (Lists::store(), as core's `WP::handle_404()`).
+		Lists::store( self::LIST_ID, array_map( static fn ( Message $message ): int => $message->id, $messages ), $total, $page, $per_page, self::PAGE_VAR );
 		if ( $total <= $per_page ) {
 			return '';
 		}
-
-		Lists::store( self::LIST_ID, array_map( static fn ( Message $message ): int => $message->id, $messages ), $total, $page, $per_page, self::PAGE_VAR );
 
 		$block = new WP_Block(
 			array(

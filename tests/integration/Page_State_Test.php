@@ -19,6 +19,7 @@ use EasyQ\Settings\Options;
  * @covers \EasyQ\Blocks\Lists
  * @covers \EasyQ\Frontend\Page_Meta
  * @covers \EasyQ\Frontend\URLs
+ * @covers \EasyQ\Blocks\Render\Messages_Render
  */
 final class Page_State_Test extends Test_Case {
 
@@ -87,6 +88,35 @@ final class Page_State_Test extends Test_Case {
 		// An empty first page is a page, as an empty archive of an existing term in core.
 		$this->assertSame( 200, $this->open( Routes::url( 'unanswered' ) . '&by=unselected' )['status'] );
 		$this->assertSame( 200, $this->open( Routes::url( 'search', null, null, array( 'q' => 'nothingmatchesthis' ) ) )['status'] );
+	}
+
+	public function test_pages_behind_the_last_one_of_a_wall_or_a_box_are_not_found(): void {
+		// As the lists of questions (F-460): a wall with posts on one page, an empty one, and
+		// a box of private messages answer a page behind their last with 404, not 200.
+		Options::update(
+			'users',
+			array(
+				'allow_private_messages' => true,
+				'page_size_wall'         => 2,
+				'page_size_pms'          => 2,
+			)
+		);
+		$owner = get_userdata( $this->take_part( (int) $this->user()->user_id ) );
+		$empty = get_userdata( $this->take_part( (int) $this->user()->user_id ) );
+		$guest = $this->user();
+		$this->take_part( (int) $guest->user_id );
+		\EasyQ\Services::messages()->post_on_wall( $guest, $owner, 'A post on the wall.' );
+		\EasyQ\Services::messages()->send( $guest, $owner, 'A private message.' );
+		wp_set_current_user( $owner->ID );
+		$page = static fn ( string $url, int $number ): string => add_query_arg( Lists::MAIN_PAGE_VAR, $number, $url );
+
+		$this->assertSame( 200, $this->open( Routes::url( 'user', $owner->user_nicename, 'wall' ) )['status'] );
+		$this->assertSame( 404, $this->open( $page( Routes::url( 'user', $owner->user_nicename, 'wall' ), 2 ) )['status'] );
+		$this->assertSame( 200, $this->open( Routes::url( 'user', $empty->user_nicename, 'wall' ) )['status'], 'An empty first page is a page.' );
+		$this->assertSame( 404, $this->open( $page( Routes::url( 'user', $empty->user_nicename, 'wall' ), 2 ) )['status'] );
+		$this->assertSame( 200, $this->open( Routes::url( 'messages' ) )['status'] );
+		$this->assertSame( 404, $this->open( $page( Routes::url( 'messages' ), 2 ) )['status'] );
+		$this->assertSame( 404, $this->open( $page( add_query_arg( 'box', 'sent', Routes::url( 'messages' ) ), 2 ) )['status'] );
 	}
 
 	public function test_tags_no_question_uses_are_not_found(): void {
