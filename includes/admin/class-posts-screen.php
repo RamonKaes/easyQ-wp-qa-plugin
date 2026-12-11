@@ -466,6 +466,7 @@ final class Posts_Screen {
 	 */
 	private function render_ip( string $ip ): void {
 		if ( ! current_user_can( 'easyq_view_ips' ) ) {
+			// Not reachable: filters() keeps an address only for who may see addresses (F-414); a second net.
 			return;
 		}
 

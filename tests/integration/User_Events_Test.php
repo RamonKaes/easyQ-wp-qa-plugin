@@ -79,6 +79,25 @@ final class User_Events_Test extends Test_Case {
 	}
 
 	/**
+	 * On a network, `wp_delete_user()` only removes the user from the site (`remove_user_from_blog()`
+	 * in `wp-admin/includes/user.php`): their posts keep their author until the network deletes them.
+	 *
+	 * @group ms-required
+	 */
+	public function test_removing_a_user_from_a_site_of_a_network_keeps_their_posts(): void {
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+
+		$author   = $this->user();
+		$question = $this->ask( $author );
+
+		wp_delete_user( (int) $author->user_id );
+
+		$this->assertSame( $author->user_id, $this->post( $question->id )->user_id );
+		$this->assertSame( 120, Services::points()->get( (int) $author->user_id ) );
+		$this->assertNotContains( 'u_delete', $this->event_names() );
+	}
+
+	/**
 	 * @group ms-required
 	 */
 	public function test_deleting_a_user_from_the_network_removes_their_data(): void {

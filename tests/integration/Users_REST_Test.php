@@ -196,6 +196,9 @@ final class Users_REST_Test extends REST_Test_Case {
 		$screen   = new \EasyQ\Admin\Profile_Screen();
 		$screen->save( $user, array( 'easyq_fields' => array( $location->id => 'Paris' ) ), new Actor( $user ) );
 		$this->assertSame( 'PARIS', Services::user_fields()->value( $user, $location ) );
+		$clean = new \WP_Error();
+		( new \EasyQ\Admin\Profile_Screen() )->add_errors( $clean );
+		$this->assertSame( array(), $clean->get_error_codes(), 'A profile saved without a refusal adds nothing to the errors of core.' );
 		$screen->save( $user, array( 'easyq_fields' => array( $location->id => 'Atlantis' ) ), new Actor( $user ) );
 		$this->assertSame( 'PARIS', Services::user_fields()->value( $user, $location ) );
 		$core = new \WP_Error();

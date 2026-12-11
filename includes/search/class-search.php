@@ -339,6 +339,7 @@ final class Search {
 	public function related( int $question_id, int $count, ?int $user_id = null, float $min_score = 0.0 ): array {
 		$basic = $this->providers()['basic'];
 		if ( ! $basic instanceof Basic_Search || $count < 1 ) {
+			// Not reachable: providers() keeps the built-in index as basic and the callers ask for one question at least; a second net.
 			return array();
 		}
 
@@ -350,6 +351,7 @@ final class Search {
 			if ( count( $shown ) >= $count || count( $found ) < $limit || count( $close ) < count( $found ) || $limit >= self::MAX_RELATED ) {
 				return array_slice( $shown, 0, $count );
 			}
+			// Not reachable: the loop ends through its return only.
 		}
 	}
 

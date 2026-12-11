@@ -309,6 +309,7 @@ final class Widgets {
 			if ( ! wp_is_serving_rest_request() ) {
 				return '';
 			}
+			// Not covered: only in a REST request of the editor (the constant REST_REQUEST), which a test can define in a process of its own only, and the measurement does not count such a process.
 			$cloud = esc_html__( 'There is no content to show here yet.', 'easyq' );
 		}
 

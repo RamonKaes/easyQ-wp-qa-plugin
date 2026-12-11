@@ -676,6 +676,8 @@ final class Blocks_Test extends Test_Case {
 		// The Q&A home alone is shown only on request, as core's `showOnHomePage`.
 		$this->assertSame( '', $this->render( '<!-- wp:easyq/breadcrumbs /-->', new Route( 'home' ) ) );
 		$this->assertStringContainsString( '<span aria-current="page">Questions</span>', $this->render( '<!-- wp:easyq/breadcrumbs {"showOnHomePage":true} /-->', new Route( 'home' ) ) );
+		// Without the home item the home page has no item left, and core's block renders nothing then.
+		$this->assertSame( '', $this->render( '<!-- wp:easyq/breadcrumbs {"showOnHomePage":true,"showHomeItem":false} /-->', new Route( 'home' ) ) );
 
 		// Post Author: byline, bio, link target and alignment; the byline loses directives.
 		$html = $this->render_for_post(
@@ -1054,6 +1056,10 @@ final class Blocks_Test extends Test_Case {
 		$this->assertStringContainsString( '>php</a>', $html );
 		$this->assertStringNotContainsString( 'darn', $html );
 		$this->assertStringNotContainsString( '****', $html );
+
+		// A question whose every tag has a blocked word shows no tags, not an empty list.
+		$censored = $this->ask( $this->user(), 'Another tagged question', 'x', array( 'darn' ) );
+		$this->assertSame( '', $this->render_for_post( 'easyq/post-tags', $censored->id ) );
 	}
 
 	public function test_duplicate_notes_censor_the_original_title(): void {

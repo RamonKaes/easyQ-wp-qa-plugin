@@ -179,6 +179,7 @@ final class Query_Resolver {
 	 */
 	public static function related( Post $question, int $count ): array {
 		if ( Post::QUESTION !== $question->base_type() ) {
+			// Not reachable: both callers pass a question (the router's question, the block that checks the type); a second net.
 			return array();
 		}
 

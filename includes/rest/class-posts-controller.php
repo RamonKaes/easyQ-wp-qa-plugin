@@ -327,6 +327,7 @@ final class Posts_Controller extends Controller {
 			return $result;
 		}
 		if ( $result instanceof WP_Error ) {
+			// Not covered: the permission check refuses a vote that cannot count (F-423); only a change in between reaches this.
 			return REST_Errors::with_status( $result, 403 );
 		}
 

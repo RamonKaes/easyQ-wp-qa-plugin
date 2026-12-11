@@ -337,6 +337,7 @@ final class User_Events {
 	 */
 	public function remove_own_votes( int $user_id, array $post_ids ): void {
 		if ( array() === $post_ids ) {
+			// Not covered: an heir who received no posts; there is nothing to remove, and the return only saves the query.
 			return;
 		}
 

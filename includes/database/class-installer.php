@@ -391,12 +391,14 @@ final class Installer {
 	private static function store_templates_as_typed(): void {
 		$templates = get_option( \EasyQ\Mail\Templates::OPTION );
 		if ( ! is_array( $templates ) ) {
+			// Not covered: a site without edited templates stores no option; nothing to decode.
 			return;
 		}
 
 		$decoded = $templates;
 		foreach ( $templates as $name => $template ) {
 			if ( ! is_array( $template ) ) {
+				// Not covered: the setting stores a subject and a text per template; this skips a value written past it.
 				continue;
 			}
 

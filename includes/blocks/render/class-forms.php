@@ -1278,6 +1278,7 @@ final class Forms {
 			$core['widthUnit'] = $unit;
 		}
 		if ( ! is_array( $core['style'] ?? array() ) ) {
+			// Not covered: core's check of the attributes keeps the style an object; this guards a value a filter sets past it.
 			unset( $core['style'] );
 		}
 
@@ -1294,7 +1295,9 @@ final class Forms {
 		// The shadow where core's block puts it since WordPress 7.0: on the wrapper of a button inside, otherwise on the field and the button.
 		$shadow = Render::shadow_style( $attributes );
 		if ( '' !== $shadow && ! str_contains( implode( '', $css ), 'box-shadow' ) ) {
+			// Not covered: before WordPress 7.0 only, whose search functions print no shadow; the CI job on 6.7 runs Block_Supports_Test there.
 			foreach ( $inside ? array( 'wrapper' ) : array( 'input', 'button' ) as $part ) {
+				// Not covered: the same branch, before WordPress 7.0.
 				$css[ $part ] .= $shadow;
 			}
 		}

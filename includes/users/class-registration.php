@@ -365,6 +365,7 @@ final class Registration {
 		foreach ( (array) $rows as $row ) {
 			$meta = is_array( $row ) && is_string( $row['meta'] ?? null ) ? maybe_unserialize( $row['meta'] ) : null;
 			if ( ! is_array( $meta ) || ! array_key_exists( 'easyq_registration', $meta ) ) {
+				// Not covered: a sign-up whose meta names easyq_registration only inside a value, which the LIKE finds too; it is left as it is.
 				continue;
 			}
 			unset( $meta['easyq_registration'] );

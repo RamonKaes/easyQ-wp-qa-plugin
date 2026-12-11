@@ -479,6 +479,7 @@ final class Fields {
 	 */
 	private static function has_long_item( array $field, string $lines ): bool {
 		if ( ! is_callable( $field['split'] ?? null ) || ! is_int( $field['max_item'] ?? null ) ) {
+			// Not reachable today: each field of the type lines has split and max_item; a field added without them is not bounded.
 			return false;
 		}
 
