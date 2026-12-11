@@ -38,7 +38,6 @@ with a reason.
 | --- | --- | --- | --- | --- | --- |
 | F-442 | low | `POST /ips/{ip}/hide-all` leaves the queued posts of the address waiting; Question2Answer hides them too (`qa_db_get_ip_visible_postids()`). | A State | Review of 2026-12-11, old | The test asserts that queued posts stay queued. |
 | F-443 | low | Question2Answer's "Hide all posts" of a blocked user (`pages/user-profile.php`, `dohideall`) has no route and no button. | Mapping | Review of 2026-12-11, old | The mapping compared options, not buttons. |
-| F-445 | low | The category dropdown drops `sort`, which the category links keep, against the comment in the code. | C Value | Review of 2026-12-11, new (a04f28a) | The test checks the links. |
 | F-446 | low | `Mailer::deliver()` decodes the whole subject: a placeholder with `&amp;` typed by a user reaches the subject as `&`. | J Value | Review of 2026-12-11, old | The tests decode site and display names, which core stores with entities. |
 | F-448 | low | The Points and User Titles screens have no fingerprint of what was loaded (F-169 covered the settings tabs), so a stale tab silently drops a title. | G Concurrency | Review of 2026-12-11, old | `Settings_Test` covers the tabs of the settings screen. |
 | F-450 | low | The notice of the bulk actions of the users list is hooked on every admin screen and can be shown by a link ("42 users blocked." on the dashboard). | F Guidelines | Review of 2026-12-11, old | `Users_Screen_Test` checks the users screen. |

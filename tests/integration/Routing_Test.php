@@ -238,11 +238,16 @@ final class Routing_Test extends Test_Case {
 		$sorted = do_blocks( '<!-- wp:easyq/categories {"showAll":true} /-->' );
 		$this->assertStringContainsString( 'href="' . esc_url( Routes::url( 'category', 'cooking', null, array( 'sort' => 'votes' ) ) ) . '"', $sorted );
 		$this->assertStringContainsString( 'href="' . esc_url( Routes::url( 'questions', null, null, array( 'sort' => 'votes' ) ) ) . '"', $sorted );
+		// The dropdown sends it along, as the links keep it (F-445).
+		$sorted = do_blocks( '<!-- wp:easyq/categories {"displayAsDropdown":true} /-->' );
+		$this->assertStringContainsString( '<input type="hidden" name="easyq_route" value="category" /><input type="hidden" name="sort" value="votes" /><select', $sorted );
 		\EasyQ\Blocks\Block_Context::router()->set_current( new \EasyQ\Frontend\Route( 'tags' ) );
 		$this->assertStringContainsString( 'href="' . esc_url( URLs::category( Services::categories()->find( $cooking ) ) ) . '"', do_blocks( '<!-- wp:easyq/categories /-->' ) );
+		$this->assertStringNotContainsString( 'name="sort"', do_blocks( '<!-- wp:easyq/categories {"displayAsDropdown":true} /-->' ) );
 		$_GET['sort'] = 'bogus';
 		\EasyQ\Blocks\Block_Context::router()->set_current( new \EasyQ\Frontend\Route( 'questions' ) );
 		$this->assertStringNotContainsString( 'bogus', do_blocks( '<!-- wp:easyq/categories /-->' ) );
+		$this->assertStringNotContainsString( 'name="sort"', do_blocks( '<!-- wp:easyq/categories {"displayAsDropdown":true} /-->' ) );
 		unset( $_GET['sort'] );
 	}
 

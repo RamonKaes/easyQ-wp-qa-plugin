@@ -428,9 +428,11 @@ final class Widgets {
 	 * Renders the categories as a select that opens the chosen category.
 	 *
 	 * Core's Categories block navigates with a script; this form works without JavaScript: it sends
-	 * the route and the path of the category as the query variables the router reads.
+	 * the route, the path of the category and the sort order the links keep as the query variables
+	 * the router reads.
 	 *
 	 * @since 1.0.0
+	 * @since 1.1.0 Keeps the sort order of the question lists, as the links do.
 	 *
 	 * @param list<array{category: Category, depth: int}>                                             $tree    Categories in tree order.
 	 * @param array{counts: bool, hierarchy: bool, empty: bool, all: bool, label: string, show: bool} $options Display options.
@@ -438,6 +440,7 @@ final class Widgets {
 	 */
 	private static function category_dropdown( array $tree, array $options ): string {
 		$current = Block_Context::router()->current()?->category();
+		$sort    = self::category_sort()['sort'] ?? '';
 		$id      = wp_unique_id( 'easyq-categories-' );
 		$items   = '';
 		foreach ( $tree as $node ) {
@@ -453,7 +456,7 @@ final class Widgets {
 		}
 
 		return sprintf(
-			'<form method="get" action="%s" %s><label class="wp-block-categories__label%s" for="%s">%s</label><input type="hidden" name="%s" value="%s" /><select id="%s" name="%s" required><option value="">%s</option>%s</select> <button type="submit" class="wp-element-button">%s</button></form>',
+			'<form method="get" action="%s" %s><label class="wp-block-categories__label%s" for="%s">%s</label><input type="hidden" name="%s" value="%s" />%s<select id="%s" name="%s" required><option value="">%s</option>%s</select> <button type="submit" class="wp-element-button">%s</button></form>',
 			esc_url( home_url( '/' ) ),
 			get_block_wrapper_attributes( array( 'class' => 'wp-block-categories wp-block-categories-dropdown' ) ),
 			// The label of core's block: its own text, shown or kept for screen readers.
@@ -463,6 +466,8 @@ final class Widgets {
 			esc_attr( Routes::ROUTE_VAR ),
 			// The list of the page stays, as in the links of the list.
 			esc_attr( isset( Routes::IN_CATEGORY[ (string) Block_Context::router()->current()?->name ] ) ? (string) Block_Context::router()->current()?->name : 'category' ),
+			// And its sort order, as the links of the list keep it (F-445).
+			'' === $sort ? '' : sprintf( '<input type="hidden" name="sort" value="%s" />', esc_attr( $sort ) ),
 			esc_attr( $id ),
 			esc_attr( Routes::ARG_VAR ),
 			esc_html__( 'Select category', 'easyq' ),
@@ -911,11 +916,25 @@ final class Widgets {
 			return Routes::url( $route->name, $path );
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading the sort order of the page.
-		$sort  = isset( $_GET['sort'] ) && is_string( $_GET['sort'] ) ? sanitize_key( wp_unslash( $_GET['sort'] ) ) : '';
-		$query = in_array( $route?->name, array( 'questions', 'category' ), true ) && 'recent' !== $sort && in_array( $sort, Query_Resolver::SORTS, true ) ? array( 'sort' => $sort ) : array();
+		$query = self::category_sort();
 
 		return null === $path ? Routes::url( 'questions', null, null, $query ) : Routes::url( 'category', $path, null, $query );
+	}
+
+	/**
+	 * Returns the sort order of the question lists the categories keep: on the questions of all
+	 * or of one category, any order but the default.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @return array<string, string> `sort` with the order, or nothing.
+	 */
+	private static function category_sort(): array {
+		$route = Block_Context::router()->current();
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading the sort order of the page.
+		$sort = isset( $_GET['sort'] ) && is_string( $_GET['sort'] ) ? sanitize_key( wp_unslash( $_GET['sort'] ) ) : '';
+
+		return in_array( $route?->name, array( 'questions', 'category' ), true ) && 'recent' !== $sort && in_array( $sort, Query_Resolver::SORTS, true ) ? array( 'sort' => $sort ) : array();
 	}
 
 	/**
