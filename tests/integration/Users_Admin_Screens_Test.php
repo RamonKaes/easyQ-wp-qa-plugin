@@ -130,6 +130,89 @@ final class Users_Admin_Screens_Test extends Test_Case {
 		$this->assertStringNotContainsString( '[user_titles][6]', $html );
 	}
 
+	public function test_a_stale_points_or_titles_screen_keeps_what_another_tab_saved_meanwhile(): void {
+		// As the tabs of the settings screen (F-169): each form sends the fingerprint of what it
+		// loaded, so a tab opened earlier does not drop a title added in another (F-448).
+		$option = Options::option_name( 'points' );
+		Options::update(
+			'points',
+			array(
+				'points_post_q' => 7,
+				'user_titles'   => array( 100 => 'Newcomer' ),
+			)
+		);
+		$screen = new Points_Screen();
+		$screen->add_fields();
+		$points = $this->render( array( $screen, 'render' ) );
+		$titles = $this->render( array( $screen, 'render_titles' ), array(), 'User Titles' );
+		$loaded = array(
+			'points_post_q' => \EasyQ\Settings\Fields::fingerprint( 7 ),
+			'user_titles'   => \EasyQ\Settings\Fields::fingerprint( Options::get( 'points', 'user_titles' ) ),
+		);
+		$this->assertStringContainsString( 'name="' . $option . '[_loaded][points_post_q]" value="' . $loaded['points_post_q'] . '"', $points );
+		$this->assertStringContainsString( 'name="' . $option . '[_loaded][points_base]"', $points );
+		$this->assertStringNotContainsString( '[_loaded][user_titles]', $points );
+		$this->assertStringContainsString( 'name="' . $option . '[_loaded][user_titles]" value="' . $loaded['user_titles'] . '"', $titles );
+		$this->assertStringNotContainsString( '[_loaded][points_post_q]', $titles );
+
+		// Another tab adds a title and changes the points meanwhile.
+		Options::update(
+			'points',
+			array(
+				'points_post_q' => 9,
+				'user_titles'   => array(
+					100  => 'Newcomer',
+					1000 => 'Regular',
+				),
+			)
+		);
+
+		// The stale screens, sent as they were loaded, keep both.
+		$saved = \EasyQ\Settings\Registry::sanitize(
+			array(
+				'user_titles'                  => array(
+					1 => array(
+						'points' => '100',
+						'title'  => 'Newcomer',
+					),
+				),
+				\EasyQ\Settings\Fields::LOADED => array( 'user_titles' => $loaded['user_titles'] ),
+			),
+			$option
+		);
+		$this->assertSame(
+			array(
+				1000 => 'Regular',
+				100  => 'Newcomer',
+			),
+			$saved['user_titles']
+		);
+		$saved = \EasyQ\Settings\Registry::sanitize(
+			array(
+				'points_post_q'                => '7',
+				\EasyQ\Settings\Fields::LOADED => array( 'points_post_q' => $loaded['points_post_q'] ),
+			),
+			$option
+		);
+		$this->assertSame( 9, $saved['points_post_q'] );
+
+		// A stale screen that changes the titles too wins, and says that it replaced the other change.
+		$saved = \EasyQ\Settings\Registry::sanitize(
+			array(
+				'user_titles'                  => array(
+					1 => array(
+						'points' => '50',
+						'title'  => 'Beginner',
+					),
+				),
+				\EasyQ\Settings\Fields::LOADED => array( 'user_titles' => $loaded['user_titles'] ),
+			),
+			$option
+		);
+		$this->assertSame( array( 50 => 'Beginner' ), $saved['user_titles'] );
+		$this->assertContains( 'easyq_changed_user_titles', array_column( get_settings_errors( $option ), 'code' ) );
+	}
+
 	public function test_menu_has_the_three_screens(): void {
 		global $submenu;
 

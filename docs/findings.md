@@ -37,7 +37,6 @@ with a reason.
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
 | F-446 | low | `Mailer::deliver()` decodes the whole subject: a placeholder with `&amp;` typed by a user reaches the subject as `&`. | J Value | Review of 2026-12-11, old | The tests decode site and display names, which core stores with entities. |
-| F-448 | low | The Points and User Titles screens have no fingerprint of what was loaded (F-169 covered the settings tabs), so a stale tab silently drops a title. | G Concurrency | Review of 2026-12-11, old | `Settings_Test` covers the tabs of the settings screen. |
 | F-450 | low | The notice of the bulk actions of the users list is hooked on every admin screen and can be shown by a link ("42 users blocked." on the dashboard). | F Guidelines | Review of 2026-12-11, old | `Users_Screen_Test` checks the users screen. |
 | F-451 | low | The search subtitle of the posts screen lacks the `<strong>` that core and the other lists of easyQ use. | F Presentation | Review of 2026-12-11, old | The test checks the words. |
 | F-452 | low | The bulk delete of user fields asks to confirm fields deleted meanwhile; the categories screen guards this. | F State | Review of 2026-12-11, new (F-334) | No test deleted a field between the two steps. |

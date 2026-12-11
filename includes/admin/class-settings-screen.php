@@ -212,14 +212,26 @@ final class Settings_Screen {
 
 		echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
 		settings_fields( Registry::group( $tab ) );
-		// The values as loaded, so that saving keeps what another screen changed meanwhile.
-		foreach ( array_keys( Fields::section( $tab ) ) as $key ) {
-			printf( '<input type="hidden" name="%s" value="%s" />', esc_attr( Options::option_name( $tab ) . '[' . Fields::LOADED . '][' . $key . ']' ), esc_attr( Fields::fingerprint( Options::get( $tab, $key ) ) ) );
-		}
+		self::render_loaded( $tab, array_keys( Fields::section( $tab ) ) );
 		do_settings_sections( self::page( $tab ) );
 		submit_button();
 		echo '</form>';
 		echo '</div>';
+	}
+
+	/**
+	 * Renders the fingerprints of the values a form loaded, so that saving keeps what another
+	 * screen or tab changed meanwhile (`Fields::sanitize()`).
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param string   $section Section name.
+	 * @param string[] $keys    Settings the form sends.
+	 */
+	public static function render_loaded( string $section, array $keys ): void {
+		foreach ( $keys as $key ) {
+			printf( '<input type="hidden" name="%s" value="%s" />', esc_attr( Options::option_name( $section ) . '[' . Fields::LOADED . '][' . $key . ']' ), esc_attr( Fields::fingerprint( Options::get( $section, $key ) ) ) );
+		}
 	}
 
 	/**

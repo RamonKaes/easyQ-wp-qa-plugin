@@ -170,6 +170,24 @@ final class Points_Screen {
 	}
 
 	/**
+	 * Returns the settings of the points form, in the order of its groups.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @return string[]
+	 */
+	private static function keys(): array {
+		$keys = array();
+		foreach ( self::groups() as [ , $rows ] ) {
+			foreach ( $rows as $row ) {
+				array_push( $keys, ...$row );
+			}
+		}
+
+		return $keys;
+	}
+
+	/**
 	 * Adds the points fields to the Settings API.
 	 *
 	 * @since 1.0.0
@@ -218,6 +236,8 @@ final class Points_Screen {
 
 		echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
 		settings_fields( Registry::group( 'points' ) );
+		// The stored values, also while the defaults are shown, so that saving keeps what another tab changed meanwhile.
+		Settings_Screen::render_loaded( 'points', self::keys() );
 		do_settings_sections( self::PAGE );
 		echo '<p class="submit">';
 		submit_button( __( 'Save and Recalculate', 'easyq' ), 'primary', 'submit', false );
@@ -254,6 +274,8 @@ final class Points_Screen {
 
 		echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
 		settings_fields( Registry::group( 'points' ) );
+		// The titles as loaded, so that a tab opened before another saved keeps the titles added there.
+		Settings_Screen::render_loaded( 'points', array( 'user_titles' ) );
 		printf(
 			'<table class="widefat fixed striped" aria-describedby="easyq-titles-description"><thead><tr><th scope="col">%1$s</th><th scope="col">%2$s</th></tr></thead><tbody>',
 			esc_html__( 'Points needed', 'easyq' ),
