@@ -267,7 +267,7 @@ final class Profile_Screen {
 		// saves none of them and is shown with core's errors of the profile.
 		$values = is_array( $input['easyq_fields'] ?? null ) ? $input['easyq_fields'] : array();
 		$user   = get_userdata( $user_id );
-		$fields = Services::user_fields()->filter_input( $values, false === $user ? null : $user, null );
+		$fields = Services::user_fields()->filter_values( $values, false === $user ? null : $user, null );
 		if ( $fields['errors']->has_errors() ) {
 			$this->errors = $fields['errors'];
 		} else {

@@ -204,7 +204,7 @@ final class Registration {
 		}
 
 		// The checks of other plugins, as on the account page (F-439).
-		$refused = Services::user_fields()->filter_input( is_array( $posted ) ? $posted : array(), null, null, $this->fields() )['errors'];
+		$refused = Services::user_fields()->filter_values( is_array( $posted ) ? $posted : array(), null, null, $this->fields() )['errors'];
 		foreach ( $refused->get_error_codes() as $code ) {
 			foreach ( $refused->get_error_messages( $code ) as $message ) {
 				$errors->add( 'easyq_' . $code, $message );
@@ -450,7 +450,7 @@ final class Registration {
 		// As other plugins leave them (F-439); their refusals came with the form (`validate()`).
 		$values = is_array( $input['fields'] ?? null ) ? $input['fields'] : array();
 		$user   = get_userdata( $user_id );
-		$values = Services::user_fields()->filter_input( $values, false === $user ? null : $user, null, $this->fields() )['values'];
+		$values = Services::user_fields()->filter_values( $values, false === $user ? null : $user, null, $this->fields() )['values'];
 		foreach ( $this->fields() as $field ) {
 			if ( isset( $values[ $field->id ] ) ) {
 				Services::user_fields()->set_value( $user_id, $field, $values[ $field->id ] );

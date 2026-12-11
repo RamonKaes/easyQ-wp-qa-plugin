@@ -415,7 +415,7 @@ final class User_Fields {
 	 * @param User_Field[]|null        $fields  Fields that may be sent; all fields if null.
 	 * @return array{values: array<int, string>, errors: WP_Error} Values to save keyed by the ID of the field, and the refusals.
 	 */
-	public function filter_input( array $values, ?WP_User $user, ?WP_REST_Request $request, ?array $fields = null ): array {
+	public function filter_values( array $values, ?WP_User $user, ?WP_REST_Request $request, ?array $fields = null ): array {
 		$by_name = array();
 		$ids     = array();
 		foreach ( $fields ?? $this->all() as $field ) {

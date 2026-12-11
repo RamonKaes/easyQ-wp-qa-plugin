@@ -446,7 +446,7 @@ final class Users_Controller extends Controller {
 			return REST_Errors::permission( 'confirm' );
 		}
 
-		// The profile fields as other plugins leave them, and their refusals (`User_Fields::filter_input()`).
+		// The profile fields as other plugins leave them, and their refusals (`User_Fields::filter_values()`).
 		$sent    = $request->get_param( 'fields' );
 		$by_id   = array();
 		$by_name = array();
@@ -458,7 +458,7 @@ final class Users_Controller extends Controller {
 				$by_id[ $by_name[ $name ] ] = $value;
 			}
 		}
-		$input = Services::user_fields()->filter_input( $by_id, $user, $request );
+		$input = Services::user_fields()->filter_values( $by_id, $user, $request );
 		if ( $input['errors']->has_errors() ) {
 			return REST_Errors::invalid( $input['errors'] );
 		}
