@@ -78,17 +78,17 @@ check C12 "the tools count what is stored" "$(recounted)" same
 
 # ---------------------------------------------------------------------------------------------------------------------
 section "D. Sock puppets: many accounts from one address"
-claim "An address registers a number of accounts per hour (app/limits.php:101, QA_LIMIT_REGISTRATIONS; easyQ ships 5) and fails a number of logins (20)."
+claim "easyQ leaves the registration and the login to WordPress (decision 92 of docs/feature-mapping.md, unlike app/limits.php:101 of Question2Answer): an address registers as many accounts as core lets it, and a failed login gets the error of wp-login.php, however many came before."
 REGISTERED=""
 for i in 1 2 3 4 5 6; do
 	REGISTERED+="$(curl -s -o "$L/page.html" -w '%{http_code}' -H 'X-Forwarded-For: 203.0.113.50' --data "user_login=abusesock$i&user_email=abusesock$i@example.org&wp-submit=Register" "$B/wp-login.php?action=register") "
 done
-check D1 "six registrations from one address: five go through, the sixth sees the form again" "${REGISTERED% }" "302 302 302 302 302 200"
-check D2 "five accounts exist" "$(wp user list --search='abusesock*' --format=count)" 5
+check D1 "six registrations from one address: all go through, as core lets them" "${REGISTERED% }" "302 302 302 302 302 302"
+check D2 "six accounts exist" "$(wp user list --search='abusesock*' --format=count)" 6
 check D3 "a registration from another address" "$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Forwarded-For: 203.0.113.51' --data "user_login=abusesock7&user_email=abusesock7@example.org&wp-submit=Register" "$B/wp-login.php?action=register")" 302
 for i in $(seq 20); do curl -s -o /dev/null -H 'X-Forwarded-For: 203.0.113.52' --data "log=abuseu1&pwd=wrong-$i&wp-submit=Log+In" "$B/wp-login.php"; done
 curl -s -o "$L/page.html" -H 'X-Forwarded-For: 203.0.113.52' --data "log=abuseu1&pwd=wrong-21&wp-submit=Log+In" "$B/wp-login.php"
-check D4 "the twenty-first failed login from one address" "$(grep -c 'Too many failed login attempts' "$L/page.html")" 1
+check D4 "the twenty-first failed login from one address is told the password is wrong, as core tells it" "$(grep -c 'Too many failed login attempts' "$L/page.html") $(grep -c 'login_error' "$L/page.html")" "0 [1-9][0-9]*"
 curl -s -o "$L/page.html" -H 'X-Forwarded-For: 203.0.113.53' --data "log=abuseu1&pwd=wrong-22&wp-submit=Log+In" "$B/wp-login.php"
 check D5 "a failed login from another address is told the password is wrong" "$(grep -c 'Too many failed login attempts' "$L/page.html") $(grep -c 'login_error' "$L/page.html")" "0 [1-9][0-9]*"
 
@@ -117,7 +117,7 @@ check E10 "the tools count what is stored" "$(recounted)" same
 
 # ---------------------------------------------------------------------------------------------------------------------
 section "F. Blocks: the blocked user and the second account"
-claim "A blocked user reads and writes nothing more (app/users.php:1042-1054 and 1123, 'userblock'); a blocked address stops every account that comes from it ('ipblock', app/limits.php:144); only who stands above a user blocks them."
+claim "A blocked user reads and writes nothing more (app/users.php:1042-1054 and 1123, 'userblock'); a blocked address stops every account that comes from it from posting ('ipblock', app/limits.php:144), while WordPress decides who registers (decision 92); only who stands above a user blocks them."
 check F1 "a user blocks another user" "$(req u1 POST "/users/$(id_of u2)" '{"blocked":true}') $(field code)" "403 rest_cannot_edit"
 check F2 "a moderator blocks an administrator" "$(req mod POST "/users/$(id_of admin)" '{"blocked":true}') $(field code)" "404 rest_user_invalid_id"
 check F3 "a moderator blocks a user" "$(req mod POST "/users/$(id_of u7)" '{"blocked":true}') $(field blocked)" "200 true"
@@ -128,7 +128,7 @@ check F7 "the blocked user reads" "$(req u7 GET "/questions/$QC")" 200
 check F8 "a moderator blocks the address of the blocked user" "$(req mod POST /ips/203.0.113.60 '{"blocked":true}') $(field blocked)" "200 true"
 check F9 "a second account from that address asks" "$(FROM=203.0.113.60 flood u9 201 201) $(field code)" "403 easyq_ipblock"
 check F10 "the second account from that address reads" "$(FROM=203.0.113.60 req u9 GET "/questions/$QC")" 200
-check F11 "a new account from that address" "$(curl -s -o "$L/page.html" -w '%{http_code}' -H 'X-Forwarded-For: 203.0.113.60' --data "user_login=abusesock8&user_email=abusesock8@example.org&wp-submit=Register" "$B/wp-login.php?action=register") $(wp user list --search='abusesock8' --format=count)" "200 0"
+check F11 "a new account from that address is registered by core, as WordPress decides (its posts are refused as in F9)" "$(curl -s -o "$L/page.html" -w '%{http_code}' -H 'X-Forwarded-For: 203.0.113.60' --data "user_login=abusesock8&user_email=abusesock8@example.org&wp-submit=Register" "$B/wp-login.php?action=register") $(wp user list --search='abusesock8' --format=count)" "302 1"
 check F12 "the second account from another address asks" "$(FROM=203.0.113.61 flood u9 202 202)" 201
 # The second is refused either way: with 409 when both read the answer before one hid it, with 403 when it reads it hidden.
 check F13 "two moderators hide one answer at the same moment: one does" "$(printf '%s\n' "req mod POST /answers/$AA '{\"status\":\"hidden\"}'" "req admin POST /answers/$AA '{\"status\":\"hidden\"}'" | at_once)" "200 40[39]"
