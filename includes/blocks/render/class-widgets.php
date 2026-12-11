@@ -621,15 +621,17 @@ final class Widgets {
 			}
 			$text = $excerpt ? trim( Services::content_renderer()->text( $post->text() ) ) : '';
 			if ( '' !== $text ) {
+				// Escaped first: `wp_trim_words()` strips tags, and this is plain text in which
+				// angle brackets are text (F-427). Cut is what has more words; it also tidies the white space.
+				$text  = esc_html( $text );
 				$short = wp_trim_words( $text, $length, '' );
-				// Cut is what has more words; `wp_trim_words()` also tidies the white space.
-				$more = wp_trim_words( $text, PHP_INT_MAX - 1, '' ) === $short ? '' : sprintf(
+				$more  = wp_trim_words( $text, PHP_INT_MAX - 1, '' ) === $short ? '' : sprintf(
 					/* translators: 1: URL of a question, 2: question title, hidden accessibility text. */
 					__( '… <a class="wp-block-latest-posts__read-more" href="%1$s">Read more<span class="screen-reader-text">: %2$s</span></a>', 'easyq' ),
 					esc_url( URLs::question( $post ) ),
 					$title
 				);
-				$items .= sprintf( '<div class="wp-block-latest-posts__post-excerpt">%s%s</div>', esc_html( $short ), Content_Renderer::kses_post( $more ) );
+				$items .= sprintf( '<div class="wp-block-latest-posts__post-excerpt">%s%s</div>', $short, Content_Renderer::kses_post( $more ) );
 			}
 			$items .= '</li>';
 		}

@@ -488,7 +488,7 @@ final class Block_Settings_Test extends Test_Case {
 		$question = $this->ask( $author, 'Feeding the walrus module', 'x', array( 'walrus' ) );
 		$hidden   = $this->ask( $author, 'The walrus module again', 'x', array( 'walrus' ) );
 		$long     = $this->ask( $author, 'Walrus module in winter', implode( ' ', array_fill( 0, 30, 'word' ) ), array( 'walrus' ) );
-		$short    = $this->ask( $author, 'About tusks', "Short  &\nplain.", array( 'walrus' ) );
+		$short    = $this->ask( $author, 'About tusks', "Short  &\nplain, a<b or x>y.", array( 'walrus' ) );
 		// A question the index still holds and the viewer may not see: it takes no place in the list.
 		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET type = %s WHERE id = %d', Schema::table( 'posts' ), 'Q_HIDDEN', $hidden->id ) );
 		wp_cache_flush();
@@ -515,8 +515,8 @@ final class Block_Settings_Test extends Test_Case {
 			. '<div class="wp-block-latest-posts__post-excerpt">word( word){9}… <a class="wp-block-latest-posts__read-more" href="[^"]+">Read more<span class="screen-reader-text">: Walrus module in winter</span></a></div></li>~',
 			$full
 		);
-		// A text within the length is whole, escaped, without the link.
-		$this->assertStringContainsString( '<div class="wp-block-latest-posts__post-excerpt">Short &amp; plain.</div></li>', $full );
+		// A text within the length is whole, escaped, without the link; text in angle brackets stays (F-427).
+		$this->assertStringContainsString( '<div class="wp-block-latest-posts__post-excerpt">Short &amp; plain, a&lt;b or x&gt;y.</div></li>', $full );
 		$this->assertSame( 1, substr_count( $full, 'read-more' ) );
 		// A number of words outside the range of block.json gives the default, as core treats an invalid attribute.
 		$this->assertSame( 0, substr_count( $related( '{"displayPostContent":true,"excerptLength":1}' ), 'read-more' ) );
