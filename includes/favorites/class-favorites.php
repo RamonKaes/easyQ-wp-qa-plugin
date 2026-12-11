@@ -69,6 +69,17 @@ final class Favorites {
 	private array $loaded = array();
 
 	/**
+	 * Word IDs of the tags listed by tags() during the current request, keyed by the tag, so that
+	 * the check of each favorite of the list does not look its tag up again (core asks it for the
+	 * hints of the links of each item, `rest_send_allow_header()`).
+	 *
+	 * @since 1.0.2
+	 *
+	 * @var array<string, int>
+	 */
+	private array $tag_ids = array();
+
+	/**
 	 * Sets up the service.
 	 *
 	 * @since 1.0.0
@@ -114,9 +125,8 @@ final class Favorites {
 	 */
 	public function entity_id( string $type, int|string $id, bool $to_add = true ): ?int {
 		if ( 'tag' === $type ) {
-			$tag      = (string) $id;
-			$word_ids = ( new Basic_Search() )->word_ids( array( $tag ), create: false );
-			$word_id  = $word_ids[ $tag ] ?? null;
+			$tag     = (string) $id;
+			$word_id = $this->tag_ids[ $tag ] ?? ( ( new Basic_Search() )->word_ids( array( $tag ), create: false )[ $tag ] ?? null );
 			if ( null === $word_id || ! $to_add ) {
 				return $word_id;
 			}
@@ -290,13 +300,17 @@ final class Favorites {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
 			$wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT w.word, w.tag_count FROM %i AS f JOIN %i AS w ON w.id = f.entity_id WHERE f.user_id = %d AND f.entity_type = 'T' ORDER BY w.tag_count DESC, w.word ASC",
+					"SELECT w.id, w.word, w.tag_count FROM %i AS f JOIN %i AS w ON w.id = f.entity_id WHERE f.user_id = %d AND f.entity_type = 'T' ORDER BY w.tag_count DESC, w.word ASC",
 					Schema::table( 'userfavorites' ),
 					Schema::table( 'words' ),
 					$user_id
 				)
 			)
 		);
+
+		foreach ( $rows as $row ) {
+			$this->tag_ids[ Row::string( $row, 'word' ) ] = Row::int( $row, 'id' );
+		}
 
 		return array_values(
 			array_map(
