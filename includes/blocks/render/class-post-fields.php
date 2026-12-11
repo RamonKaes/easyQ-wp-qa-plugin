@@ -197,11 +197,13 @@ final class Post_Fields {
 
 		// What the store announces after a vote, with the counts in the format of the site
 		// (WCAG 4.1.3): the count changes in place, which screen readers do not notice.
-		$context['announce'] = $separated
+		if ( $separated ) {
 			/* translators: 1: number of upvotes, 2: number of downvotes. */
-			? __( 'Upvotes: %1$s, downvotes: %2$s.', 'easyq' )
+			$context['announce'] = __( 'Upvotes: %1$s, downvotes: %2$s.', 'easyq' );
+		} else {
 			/* translators: %s: number of votes. */
-			: __( 'Votes: %s.', 'easyq' );
+			$context['announce'] = __( 'Votes: %s.', 'easyq' );
+		}
 
 		// Who voted, for those who may view voters and flaggers: on the count as Question2Answer
 		// shows it (`qa-layer-voters-flaggers.php`), and as text, which a mouse is not needed for.

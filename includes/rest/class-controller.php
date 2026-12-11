@@ -481,10 +481,12 @@ abstract class Controller extends WP_REST_Controller {
 	 * @return WP_Error|null
 	 */
 	protected static function force_error( WP_REST_Request $request ): ?WP_Error {
-		return self::bool_param( $request, 'force' )
-			? null
-			/* translators: %s: force=true */
-			: new WP_Error( 'rest_trash_not_supported', sprintf( __( "This item does not support trashing. Set '%s' to delete.", 'easyq' ), 'force=true' ), array( 'status' => 501 ) );
+		if ( self::bool_param( $request, 'force' ) ) {
+			return null;
+		}
+
+		/* translators: %s: force=true */
+		return new WP_Error( 'rest_trash_not_supported', sprintf( __( "This item does not support trashing. Set '%s' to delete.", 'easyq' ), 'force=true' ), array( 'status' => 501 ) );
 	}
 
 	/**

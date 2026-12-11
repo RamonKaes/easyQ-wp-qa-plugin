@@ -385,7 +385,8 @@ final class Privacy {
 					} else {
 						// Stored and erased as the others; the title of a question the person may not see stays out.
 						/* translators: %d: question number. */
-						$rows[] = array( 'question-' . $id, __( 'Question', 'easyq' ), sprintf( __( 'A question that is not shown (number %d)', 'easyq' ), (int) $id ), '' );
+						$hidden = sprintf( __( 'A question that is not shown (number %d)', 'easyq' ), (int) $id );
+						$rows[] = array( 'question-' . $id, __( 'Question', 'easyq' ), $hidden, '' );
 					}
 					break;
 				case 'user':

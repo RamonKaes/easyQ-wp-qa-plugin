@@ -68,9 +68,9 @@ final class Policy_Text {
 			Permits::SUPERS     => __( 'the super administrators of the network', 'easyq' ),
 			default             => __( 'the administrators of the site', 'easyq' ),
 		};
-		$strings[] = '<p>' . $suggested . __( 'When you ask a question, write an answer or a comment, vote, or flag a post, we store it with your user account. Questions, answers and comments are public and show your user name and profile picture.', 'easyq' )
-			/* translators: %s: who may see it, such as "the administrators of the site". */
-			. ' ' . sprintf( __( 'Votes and flags are stored so that each counts only once; who cast them is visible only to %s.', 'easyq' ), $voters ) . '</p>';
+		/* translators: %s: who may see it, such as "the administrators of the site". */
+		$votes     = sprintf( __( 'Votes and flags are stored so that each counts only once; who cast them is visible only to %s.', 'easyq' ), $voters );
+		$strings[] = '<p>' . $suggested . __( 'When you ask a question, write an answer or a comment, vote, or flag a post, we store it with your user account. Questions, answers and comments are public and show your user name and profile picture.', 'easyq' ) . ' ' . $votes . '</p>';
 		$strings[] = '<p>' . ( Options::get_bool( 'spam', 'ip_anonymize' )
 			? __( 'To prevent abuse, we also store the IP address from which a post was written or last changed, shortened by its last part.', 'easyq' )
 			: __( 'To prevent abuse, we also store the IP address from which a post was written or last changed.', 'easyq' ) ) . '</p>';

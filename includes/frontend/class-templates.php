@@ -427,7 +427,7 @@ final class Templates {
 		$custom = array();
 		foreach ( Routes::custom() as $name => $page ) {
 			$custom[ ( new Route( $name ) )->template_slug() ] = array(
-				/* translators: %s: title of a page. */
+				/* translators: %s: name of a Q&A page, e.g. "Ask a question". */
 				'title'       => sprintf( __( 'Q&A: %s', 'easyq' ), $page['title'] ),
 				'description' => $page['description'],
 				'content'     => $page['content'],

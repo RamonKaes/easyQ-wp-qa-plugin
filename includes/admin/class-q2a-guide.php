@@ -1190,7 +1190,7 @@ final class Q2A_Guide {
 			$label        = null === $field ? __( 'Search with, once a plugin adds another search provider', 'easyq' ) : ( $field['short'] ?? $field['label'] );
 			$field_screen = self::field_screen( $to );
 
-			/* translators: 1: screen of easyQ, 2: name of the setting there. */
+			/* translators: 1: a heading, such as the type of a post or a screen of easyQ, 2: what it heads, such as the start of the text of the post or the name of a setting there. */
 			return $field_screen === $screen ? $label : sprintf( __( '%1$s: %2$s', 'easyq' ), self::screens()[ $field_screen ], $label );
 		}
 		if ( 'block' === $kind ) {

@@ -1201,11 +1201,13 @@ final class Forms {
 
 		if ( 'login' === $reason ) {
 			// Whole sentences with their links, as the handbook asks, and as core words the comment form.
-			$sentence = get_option( 'users_can_register' )
+			if ( get_option( 'users_can_register' ) ) {
 				/* translators: 1: address of the login page, 2: address of the registration page. */
-				? sprintf( __( '<a href="%1$s">Log in</a> or <a href="%2$s">register</a> to take part.', 'easyq' ), esc_url( wp_login_url( $current ) ), esc_url( wp_registration_url() ) )
+				$sentence = sprintf( __( '<a href="%1$s">Log in</a> or <a href="%2$s">register</a> to take part.', 'easyq' ), esc_url( wp_login_url( $current ) ), esc_url( wp_registration_url() ) );
+			} else {
 				/* translators: %s: address of the login page. */
-				: sprintf( __( '<a href="%s">Log in</a> to take part.', 'easyq' ), esc_url( wp_login_url( $current ) ) );
+				$sentence = sprintf( __( '<a href="%s">Log in</a> to take part.', 'easyq' ), esc_url( wp_login_url( $current ) ) );
+			}
 
 			// With the class of the comment form of core (`comment_form()`), which themes style.
 			return sprintf( '<p class="must-log-in">%s</p>', wp_kses( $sentence, array( 'a' => array( 'href' => true ) ) ) );

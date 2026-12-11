@@ -254,10 +254,11 @@ final class Mailer {
 		$recipient_name = wp_specialchars_decode( (string) $recipient->name, ENT_QUOTES );
 		$content        = self::content( $name, $placeholders(), $recipient );
 
-		$salutation = '' === $recipient_name
-			? ''
+		$salutation = '';
+		if ( '' !== $recipient_name ) {
 			/* translators: %s: name of the recipient. */
-			: sprintf( __( '%s,', 'easyq' ), $recipient_name ) . "\n\n";
+			$salutation = sprintf( __( '%s,', 'easyq' ), $recipient_name ) . "\n\n";
+		}
 
 		$sent = self::deliver(
 			$name,

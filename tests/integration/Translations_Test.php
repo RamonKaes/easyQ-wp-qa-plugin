@@ -289,4 +289,29 @@ final class Translations_Test extends Test_Case {
 		sort( $keys );
 		$this->assertSame( $template, $keys, "$locale follows languages/easyq.pot; run the import again after a string changes." );
 	}
+
+	/**
+	 * F-470: make-pot attaches a comment for translators only when it stands right before the
+	 * line of the call; inside a `?:` it is lost and translators see a bare placeholder.
+	 */
+	public function test_each_string_with_a_placeholder_reaches_the_template_with_its_comment_for_translators(): void {
+		require_once ABSPATH . WPINC . '/pomo/po.php';
+		$pot = new \PO();
+		$pot->import_from_file( \EasyQ\PLUGIN_DIR . '/languages/easyq.pot' );
+
+		$bare    = array();
+		$checked = 0;
+		foreach ( $pot->entries as $entry ) {
+			if ( ! preg_match( '/%(?:\d+\$)?[sdf]/', (string) $entry->singular ) ) {
+				continue;
+			}
+			++$checked;
+			if ( ! str_contains( (string) $entry->extracted_comments, 'translators:' ) ) {
+				$bare[] = $entry->singular;
+			}
+		}
+
+		$this->assertGreaterThan( 100, $checked, 'The strings with placeholders are read.' );
+		$this->assertSame( array(), $bare, 'Strings with a placeholder but no comment for translators in languages/easyq.pot.' );
+	}
 }

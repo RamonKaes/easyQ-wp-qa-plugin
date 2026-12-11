@@ -387,7 +387,7 @@ final class Posts_List_Table extends WP_List_Table {
 			default      => __( 'Comment', 'easyq' ),
 		};
 
-		/* translators: 1: type of post, 2: start of its text. */
+		/* translators: 1: a heading, such as the type of a post or a screen of easyQ, 2: what it heads, such as the start of the text of the post or the name of a setting there. */
 		return sprintf( __( '%1$s: %2$s', 'easyq' ), $type, wp_trim_words( wp_strip_all_tags( (string) $item->content ), 8 ) );
 	}
 

@@ -220,13 +220,13 @@ final class Post_Validator {
 		$length = Text::length( is_scalar( $fields[ $key ] ) ? (string) $fields[ $key ] : '' );
 
 		if ( $length < $min ) {
-			$errors->add(
-				$key,
-				1 === $min
-					? __( 'Please fill in this field.', 'easyq' )
-					/* translators: %d: minimum number of characters. */
-					: sprintf( _n( 'Please enter at least %d character.', 'Please enter at least %d characters.', $min, 'easyq' ), $min )
-			);
+			if ( 1 === $min ) {
+				$message = __( 'Please fill in this field.', 'easyq' );
+			} else {
+				/* translators: %d: minimum number of characters. */
+				$message = sprintf( _n( 'Please enter at least %d character.', 'Please enter at least %d characters.', $min, 'easyq' ), $min );
+			}
+			$errors->add( $key, $message );
 		} elseif ( null !== $max && $length > $max ) {
 			$errors->add( $key, $this->max_length_message( $max ) );
 		}

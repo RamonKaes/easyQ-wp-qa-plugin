@@ -366,7 +366,7 @@ final class Posts_Screen {
 		printf( '<h1 class="wp-heading-inline">%s</h1>', esc_html__( 'Q&A Posts', 'easyq' ) );
 		if ( '' !== $filters['search'] ) {
 			// As wp-admin/edit.php: the search terms in bold.
-			/* translators: %s: search terms. */
+			/* translators: %s: Search query. */
 			printf( ' <span class="subtitle">' . esc_html__( 'Search results for: %s', 'easyq' ) . '</span>', '<strong>' . esc_html( $filters['search'] ) . '</strong>' );
 		}
 		echo '<hr class="wp-header-end" />';
@@ -437,10 +437,12 @@ final class Posts_Screen {
 			);
 		}
 		if ( $failed > 0 || 'failed' === $did ) {
-			$message = 'failed' === $did
-				? $text
+			if ( 'failed' === $did ) {
+				$message = $text;
+			} else {
 				/* translators: %s: number of posts. */
-				: sprintf( _n( '%s post could not be changed, for example because it changed in the meantime or you may not do this there.', '%s posts could not be changed, for example because they changed in the meantime or you may not do this there.', $failed, 'easyq' ), number_format_i18n( $failed ) );
+				$message = sprintf( _n( '%s post could not be changed, for example because it changed in the meantime or you may not do this there.', '%s posts could not be changed, for example because they changed in the meantime or you may not do this there.', $failed, 'easyq' ), number_format_i18n( $failed ) );
+			}
 			wp_admin_notice(
 				esc_html( $message ),
 				array(
@@ -472,13 +474,13 @@ final class Posts_Screen {
 
 		/* translators: %s: IP address. */
 		printf( '<h2>%s</h2>', esc_html( sprintf( __( 'IP address %s', 'easyq' ), $ip ) ) );
-		printf(
-			'<p>%s</p>',
-			array() === $rules
-				? esc_html__( 'This address is not blocked.', 'easyq' )
-				/* translators: %s: blocking rules. */
-				: esc_html( sprintf( __( 'This address is blocked by: %s', 'easyq' ), implode( ', ', $rules ) ) )
-		);
+		if ( array() === $rules ) {
+			$status = __( 'This address is not blocked.', 'easyq' );
+		} else {
+			/* translators: %s: blocking rules. */
+			$status = sprintf( __( 'This address is blocked by: %s', 'easyq' ), implode( ', ', $rules ) );
+		}
+		printf( '<p>%s</p>', esc_html( $status ) );
 
 		if ( ! IPs_Controller::can_block( $actor ) ) {
 			return;

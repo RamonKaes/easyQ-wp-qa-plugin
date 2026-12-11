@@ -177,10 +177,11 @@ final class Users_Render {
 
 		// A linked avatar names where it leads; a new tab is announced, as the core Avatar block
 		// does with its label. Without a link the image names the user as core's does (F-463).
-		$alt = '_blank' === ( $attributes['linkTarget'] ?? '_self' )
+		$alt = $user->display_name;
+		if ( '_blank' === ( $attributes['linkTarget'] ?? '_self' ) ) {
 			/* translators: %s: user name. */
-			? sprintf( __( '%s (opens in a new tab)', 'easyq' ), $user->display_name )
-			: $user->display_name;
+			$alt = sprintf( __( '%s (opens in a new tab)', 'easyq' ), $user->display_name );
+		}
 		/* translators: %s: user name. */
 		$avatar = Render::avatar( $user->ID, $size, $is_link ? $alt : sprintf( __( '%s Avatar', 'easyq' ), $user->display_name ), Render::shadow_style( $attributes ) );
 
@@ -210,13 +211,15 @@ final class Users_Render {
 		$points = Services::points()->get( $user->ID );
 		$rank   = ! empty( $attributes['showRank'] ) ? Services::points()->rank( $user->ID ) : null;
 		// One sentence with the rank, so a language can order the parts (F-464).
-		$html = null === $rank
+		if ( null === $rank ) {
 			/* translators: %s: number of points. */
-			? esc_html( sprintf( _n( '%s point', '%s points', $points, 'easyq' ), Render::number( $points ) ) )
+			$text = sprintf( _n( '%s point', '%s points', $points, 'easyq' ), Render::number( $points ) );
+		} else {
 			/* translators: 1: number of points, 2: rank of the user by points. */
-			: esc_html( sprintf( _n( '%1$s point (ranked #%2$s)', '%1$s points (ranked #%2$s)', $points, 'easyq' ), Render::number( $points ), number_format_i18n( $rank ) ) );
+			$text = sprintf( _n( '%1$s point (ranked #%2$s)', '%1$s points (ranked #%2$s)', $points, 'easyq' ), Render::number( $points ), number_format_i18n( $rank ) );
+		}
 
-		return sprintf( '<div %s>%s</div>', get_block_wrapper_attributes(), $html );
+		return sprintf( '<div %s>%s</div>', get_block_wrapper_attributes(), esc_html( $text ) );
 	}
 
 	/**
@@ -322,10 +325,12 @@ final class Users_Render {
 					$items .= self::item( __( 'Level', 'easyq' ), esc_html( Levels::labels()[ $level ] ?? '' ) );
 					break;
 				case 'points':
-					$points = null === $rank
-						? esc_html( $number( 'points' ) )
+					$points = $number( 'points' );
+					if ( null !== $rank ) {
 						/* translators: 1: number of points, 2: rank of the user by points. */
-						: esc_html( sprintf( __( '%1$s (ranked #%2$s)', 'easyq' ), $number( 'points' ), number_format_i18n( $rank ) ) );
+						$points = sprintf( __( '%1$s (ranked #%2$s)', 'easyq' ), $points, number_format_i18n( $rank ) );
+					}
+					$points = esc_html( $points );
 					$items .= self::item( __( 'Points', 'easyq' ), $points );
 					break;
 				case 'questions':

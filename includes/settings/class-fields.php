@@ -419,11 +419,13 @@ final class Fields {
 				}
 				$min = is_int( $field['min'] ?? null ) ? $field['min'] : 0;
 				if ( (int) $value !== $saved && is_int( $saved ) ) {
-					return isset( $field['max'] ) && is_int( $field['max'] )
+					if ( isset( $field['max'] ) && is_int( $field['max'] ) ) {
 						/* translators: 1: label of a setting, 2: smallest value, 3: largest value, 4: value saved. */
-						? sprintf( __( '%1$s must be between %2$d and %3$d, so %4$d was saved.', 'easyq' ), $label, $min, $field['max'], $saved )
-						/* translators: 1: label of a setting, 2: smallest value, 3: value saved. */
-						: sprintf( __( '%1$s must be at least %2$d, so %3$d was saved.', 'easyq' ), $label, $min, $saved );
+						return sprintf( __( '%1$s must be between %2$d and %3$d, so %4$d was saved.', 'easyq' ), $label, $min, $field['max'], $saved );
+					}
+
+					/* translators: 1: label of a setting, 2: smallest value, 3: value saved. */
+					return sprintf( __( '%1$s must be at least %2$d, so %3$d was saved.', 'easyq' ), $label, $min, $saved );
 				}
 				return null;
 
