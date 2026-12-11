@@ -716,6 +716,13 @@ final class Block_Settings_Test extends Test_Case {
 			// The element `search` is the landmark of a search, which the ask box is not.
 			$left_out = 'easyq/search' === $name ? array( 'query' ) : array( 'query', 'tagName' );
 			foreach ( array( 'label', 'showLabel', 'placeholder', 'width', 'widthUnit', 'buttonText', 'buttonPosition', 'buttonUseIcon', 'tagName' ) as $attribute ) {
+				// Core's block chooses its element from 7.0 on; the search field offers it on 6.7 too (F-480).
+				if ( 'tagName' === $attribute && ! isset( $core[ $attribute ] ) && version_compare( get_bloginfo( 'version' ), '7.0', '<' ) ) {
+					if ( ! in_array( $attribute, $left_out, true ) ) {
+						$this->assertSame( 'string', $own[ $attribute ]['type'] ?? null, "$name $attribute" );
+					}
+					continue;
+				}
 				$this->assertArrayHasKey( $attribute, $core, "core/search has $attribute" );
 				if ( ! in_array( $attribute, $left_out, true ) ) {
 					$this->assertArrayHasKey( $attribute, $own, "$name has $attribute" );

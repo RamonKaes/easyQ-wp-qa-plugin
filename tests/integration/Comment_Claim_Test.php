@@ -59,9 +59,11 @@ final class Comment_Claim_Test extends Test_Case {
 	 * @var array<string, string>
 	 */
 	private const NEWER_CORE = array(
-		'wp_print_speculation_rules()' => '6.8.0',
-		'wp_is_valid_utf8()'           => '6.9.0',
-		'WP_AI_Client_Cache::clear()'  => '7.0.0',
+		'wp_print_speculation_rules()'                   => '6.8.0',
+		'wp_is_valid_utf8()'                             => '6.9.0',
+		'WP_AI_Client_Cache::clear()'                    => '7.0.0',
+		'render_block_core_breadcrumbs()'                => '7.0.0',
+		'wp_load_classic_theme_block_styles_on_demand()' => '6.9.0',
 	);
 
 	/**

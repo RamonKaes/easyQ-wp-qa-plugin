@@ -1103,7 +1103,17 @@ final class Blocks_Test extends Test_Case {
 		$cloud = $this->render( '<!-- wp:easyq/tag-cloud {"showTagCounts":true,"smallestFontSize":"10px","largestFontSize":"30px","className":"is-style-outline"} /-->' );
 		// One element as core renders it, with the class the rules of core and of themes are written for.
 		$this->assertMatchesRegularExpression( '/^<p class="(?=[^"]*\bwp-block-tag-cloud\b)(?=[^"]*\bwp-block-easyq-tag-cloud\b)(?=[^"]*\bis-style-outline\b)[^"]*">/', $cloud );
-		$this->assertTrue( wp_style_is( 'wp-block-tag-cloud', 'enqueued' ) || wp_style_is( 'wp-block-library', 'enqueued' ) );
+		if ( wp_style_is( 'wp-block-tag-cloud', 'registered' ) ) {
+			$this->assertTrue( wp_style_is( 'wp-block-tag-cloud', 'enqueued' ) || wp_style_is( 'wp-block-library', 'enqueued' ) );
+		} else {
+			// Core registers the style of each of its blocks only when it loads them separately
+			// (`register_core_block_style_handles()`); otherwise every page loads them all in
+			// wp-block-library. Classic themes, as the one of the tests, load them separately from
+			// 6.9 on (`wp_load_classic_theme_block_styles_on_demand()`), not on 6.7 (F-480).
+			$this->assertTrue( version_compare( get_bloginfo( 'version' ), '6.9', '<' ) );
+			$this->assertFalse( wp_should_load_separate_core_block_assets() );
+			$this->assertTrue( wp_style_is( 'wp-block-library', 'registered' ) );
+		}
 		$this->assertMatchesRegularExpression( '/<a href="[^"]+" class="tag-cloud-link[^"]*" style="font-size: 30px;" aria-label="php \(3 questions\)">php<span class="tag-link-count"> \(3\)<\/span><\/a>/', $cloud );
 		$this->assertMatchesRegularExpression( '/style="font-size: 10px;" aria-label="css \(1 question\)">css/', $cloud );
 		$this->assertStringNotContainsString( 'darn', $cloud );

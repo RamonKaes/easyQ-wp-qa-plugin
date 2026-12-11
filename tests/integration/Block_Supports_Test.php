@@ -202,6 +202,31 @@ final class Block_Supports_Test extends Test_Case {
 	private const OPEN_ATTRIBUTES = array();
 
 	/**
+	 * Attributes the counterparts had in WordPress 6.7 and core itself replaced before 7.0, with
+	 * what took their place (F-480). They count only while the running core is older than 7.0;
+	 * from then on `test_every_listed_attribute_is_one_core_has_and_the_block_lacks` holds that
+	 * core no longer has them.
+	 */
+	private const SUPERSEDED_ATTRIBUTES = array(
+		'core/post-title'         => array( 'textAlign' => 'The support typography.textAlign, which the easyQ block offers (6.7 applies it, wp-includes/block-supports/typography.php).' ),
+		'core/post-date'          => array(
+			'textAlign'   => 'The support typography.textAlign, which the easyQ block offers.',
+			'displayType' => 'The binding of the date to the modified date; the easyQ block has showModified.',
+		),
+		'core/post-excerpt'       => array( 'textAlign' => 'The support typography.textAlign, which the easyQ block offers.' ),
+		'core/post-terms'         => array( 'textAlign' => 'The support typography.textAlign, which the easyQ block offers.' ),
+		'core/post-comments-form' => array( 'textAlign' => 'The support typography.textAlign, which the easyQ block offers.' ),
+		'core/query-title'        => array( 'textAlign' => 'The support typography.textAlign, which the easyQ block offers.' ),
+		'core/post-author-name'   => array( 'textAlign' => 'The support typography.textAlign, which the easyQ block offers.' ),
+		'core/search'             => array( 'isSearchFieldHidden' => 'The state of the view of core\'s block (isSearchInputVisible), which the easyQ block prints with buttonPosition button-only.' ),
+		'core/latest-posts'       => array(
+			'postLayout' => 'The layout support of the grid view, which OMITTED leaves out of easyq/related-questions.',
+			'columns'    => 'The layout support of the grid view, which OMITTED leaves out of easyq/related-questions.',
+		),
+		'core/group'              => array( 'allowedBlocks' => 'The support allowedBlocks, a key of the editor the tools leave out (INTERNAL).' ),
+	);
+
+	/**
 	 * Keys of the supports that are no tool of the site owner: how core applies a support, not whether.
 	 */
 	private const INTERNAL = array(
@@ -444,6 +469,10 @@ final class Block_Supports_Test extends Test_Case {
 			$own  = $registry->get_registered( $name );
 			$core = $registry->get_registered( $core_name );
 			$this->assertNotNull( $own, $name );
+			// Core has some counterparts only in later versions, e.g. core/breadcrumbs from 7.0 (F-480).
+			if ( null === $core && version_compare( get_bloginfo( 'version' ), '7.0', '<' ) ) {
+				continue;
+			}
 			$this->assertNotNull( $core, $core_name );
 			foreach ( (array) $core->attributes as $attribute => $schema ) {
 				if ( 'content' !== ( $schema['role'] ?? null ) || ! isset( $own->attributes[ $attribute ] ) ) {
@@ -469,6 +498,7 @@ final class Block_Supports_Test extends Test_Case {
 		$registry = \WP_Block_Type_Registry::get_instance();
 		$missing  = array();
 		$compared = 0;
+		$older    = version_compare( get_bloginfo( 'version' ), '7.0', '<' );
 		foreach ( self::COUNTERPARTS as $name => $counterpart ) {
 			$block = $registry->get_registered( $name );
 			$this->assertNotNull( $block, $name );
@@ -477,6 +507,13 @@ final class Block_Supports_Test extends Test_Case {
 				continue;
 			}
 			foreach ( array_keys( (array) $core->attributes ) as $attribute ) {
+				// An attribute core replaced before 7.0 is no option of the newest WordPress (F-480).
+				if ( $older && isset( self::SUPERSEDED_ATTRIBUTES[ $counterpart ][ $attribute ] ) ) {
+					if ( 'textAlign' === $attribute ) {
+						$this->assertContains( 'typography.textAlign', self::tools( $block->supports ), "$name aligns its text as core does from 7.0" );
+					}
+					continue;
+				}
 				++$compared;
 				$own = self::RENAMED_ATTRIBUTES[ $name ][ $attribute ] ?? $attribute;
 				// A support left out in OMITTED takes its attribute with it (`layout`, `ariaLabel`).
@@ -509,6 +546,14 @@ final class Block_Supports_Test extends Test_Case {
 						$this->assertArrayNotHasKey( $attribute, (array) $block->attributes, "$name lists $attribute, which it has" );
 					}
 				}
+			}
+		}
+		foreach ( self::SUPERSEDED_ATTRIBUTES as $counterpart => $attributes ) {
+			$this->assertContains( $counterpart, self::COUNTERPARTS );
+			$core = $registry->get_registered( $counterpart );
+			$this->assertNotNull( $core, $counterpart );
+			foreach ( array_keys( $attributes ) as $attribute ) {
+				$this->assertArrayNotHasKey( $attribute, (array) $core->attributes, "$counterpart still has $attribute" );
 			}
 		}
 		foreach ( self::RENAMED_ATTRIBUTES as $name => $names ) {
