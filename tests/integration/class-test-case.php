@@ -25,16 +25,24 @@ abstract class Test_Case extends WP_UnitTestCase {
 	protected array $events = array();
 
 	/**
+	 * Static properties new_request() leaves: the router carries the hooks of the plugin and
+	 * forgets its page through set_current(), the services are reset through Services::reset().
+	 *
+	 * @var string[]
+	 */
+	private const KEPT_STATICS = array(
+		'EasyQ\\Blocks\\Block_Context::router',
+		'EasyQ\\Services::instances',
+	);
+
+	/**
 	 * Resets caches and services and starts recording events.
 	 */
 	public function set_up(): void {
 		parent::set_up();
-		\EasyQ\Blocks\Render::reset_ids();
-
 		wp_cache_flush();
 		Services::reset();
-		// The message of a failed form lives for one request; each test is one.
-		( new \ReflectionProperty( \EasyQ\Frontend\Flash::class, 'now' ) )->setValue( null, null );
+		self::new_request();
 
 		$this->events = array();
 		add_action(
@@ -49,6 +57,45 @@ abstract class Test_Case extends WP_UnitTestCase {
 			10,
 			3
 		);
+	}
+
+	/**
+	 * Leaves nothing of the request before: each test is one request.
+	 *
+	 * What core and the plugin keep for the length of a request, they keep in globals and in
+	 * static properties, and a test that finds them as another test left them passes in one
+	 * order of the suite only (F-409, F-413: thirteen tests with `--order-by=random`). The static
+	 * properties are read from the plugin, so a new one is reset too.
+	 */
+	protected static function new_request(): void {
+		// The messages of the settings, the menu of the admin, the title and page of a screen.
+		unset( $GLOBALS['wp_settings_errors'], $GLOBALS['menu'], $GLOBALS['submenu'], $GLOBALS['title'], $GLOBALS['plugin_page'], $GLOBALS['current_screen'] );
+		// Core keeps every screen it made, with the help tabs a test added to it.
+		( new \ReflectionProperty( \WP_Screen::class, '_registry' ) )->setValue( null, array() );
+		$_SERVER['REQUEST_URI'] = '';
+		$_GET                   = array();
+		$_POST                  = array();
+		$_REQUEST               = array();
+		$_COOKIE                = array();
+		$_FILES                 = array();
+		// Core's `wpmu_create_blog()` turns installing on and leaves it on for the rest of the request (wp-includes/ms-functions.php); `get_option()` then reads every missing option from the database.
+		wp_installing( defined( 'WP_INSTALLING' ) && WP_INSTALLING );
+
+		foreach ( get_declared_classes() as $class ) {
+			if ( ! str_starts_with( $class, 'EasyQ\\' ) || str_starts_with( $class, 'EasyQ\\Tests\\' ) ) {
+				continue;
+			}
+			$reflection = new \ReflectionClass( $class );
+			$defaults   = $reflection->getDefaultProperties();
+			foreach ( $reflection->getProperties( \ReflectionProperty::IS_STATIC ) as $property ) {
+				if ( $property->getDeclaringClass()->getName() === $class && ! in_array( $class . '::' . $property->getName(), self::KEPT_STATICS, true ) ) {
+					$property->setValue( null, $defaults[ $property->getName() ] ?? null );
+				}
+			}
+		}
+		\EasyQ\Blocks\Block_Context::router()->set_current( null );
+		// The meta tables are those of the site and prefix the test starts with (Lifecycle_Test installs under another prefix).
+		\EasyQ\Database\Schema::register_meta_tables();
 	}
 
 	/**

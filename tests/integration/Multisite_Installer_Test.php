@@ -152,6 +152,9 @@ final class Multisite_Installer_Test extends Test_Case {
 		$this->assertTrue( $this->table_exists( $prefix . 'easyq_posts' ), 'Core drops only the tables it knows.' );
 
 		// The next daily run of easyQ on any site of the network removes them, and nothing of an existing site.
+		// A day has passed since the last one: creating and dropping tables ends the transaction of a
+		// test, so the time another test swept at may still stand (F-413).
+		delete_network_option( get_main_network_id(), \EasyQ\Uninstaller::SWEEP_OPTION );
 		\EasyQ\Privacy\IP_Retention::run();
 		foreach ( Schema::table_names( $prefix ) as $table ) {
 			$this->assertFalse( $this->table_exists( $table ), "Table $table of the deleted site was kept." );
@@ -176,6 +179,8 @@ final class Multisite_Installer_Test extends Test_Case {
 			return $prefix . 'easyq_posts';
 		};
 
+		// The first run of a day, whatever a test before left (see the test above).
+		delete_network_option( get_main_network_id(), \EasyQ\Uninstaller::SWEEP_OPTION );
 		$first = $deleted();
 		\EasyQ\Privacy\IP_Retention::run();
 		$this->assertFalse( $this->table_exists( $first ) );

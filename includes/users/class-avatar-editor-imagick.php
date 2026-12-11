@@ -13,6 +13,11 @@ use WP_Image_Editor_Imagick;
 
 defined( 'ABSPATH' ) || exit;
 
+// Core loads its image editors only when one is chosen (`_wp_image_editor_choose()` in
+// wp-includes/media.php); the class below extends one of them.
+require_once ABSPATH . 'wp-includes/class-wp-image-editor.php';
+require_once ABSPATH . 'wp-includes/class-wp-image-editor-imagick.php';
+
 /**
  * The image editor of core, with one more step: removing every profile but the colour
  * profiles, the comment and the text chunks.
@@ -23,8 +28,7 @@ defined( 'ABSPATH' ) || exit;
  * photo was taken stay private. The orientation is applied to the pixels first
  * (`maybe_exif_rotate()`). GD writes no metadata, so the GD editor of core needs no such step.
  *
- * Only `Avatars::upload()` uses this editor, through `wp_image_editors`, after core has
- * loaded the class it extends.
+ * Only `Avatars::upload()` uses this editor, through `wp_image_editors`.
  *
  * @since 1.0.0
  */

@@ -47,6 +47,8 @@ final class Lifecycle_Test extends Test_Case {
 			$this->assertFalse( get_option( Installer::FAILED_OPTION ) );
 		} finally {
 			$wpdb->prefix = $prefix;
+			// The installation named the meta tables under the other prefix.
+			Schema::register_meta_tables();
 			update_option( Installer::DB_VERSION_OPTION, $saved );
 			delete_option( Installer::FAILED_OPTION );
 		}
