@@ -143,7 +143,9 @@ final class Frontend_Page_Paths_Test extends Test_Case {
 		// The category dropdown sends `?easyq_route=…&easyq_arg=…`; with permalinks that is a second
 		// address of the page, which core redirects (`redirect_canonical()`, F-431).
 		$this->set_permalink_structure( '/%postname%/' );
-		$parent = Services::categories()->create( null, 'Garden Tools' );
+		// A page that is read; Form_Handler_Test leaves POST behind.
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		$parent                    = Services::categories()->create( null, 'Garden Tools' );
 		$this->assertIsInt( $parent );
 		$child = Services::categories()->create( $parent, 'Hand Tools' );
 		$this->assertIsInt( $child );
@@ -168,6 +170,19 @@ final class Frontend_Page_Paths_Test extends Test_Case {
 			$router->set_current( $router->resolve( $get[ Routes::ROUTE_VAR ], $get[ Routes::ARG_VAR ], null ) );
 			$this->assertSame( $expected[ $name ], $this->redirect_of( array( $router, 'redirect_canonical' ) ), $name );
 		}
+
+		// A form sent to the query address is answered there, as core redirects only GET and HEAD
+		// (wp-includes/canonical.php, F-481); HEAD moves as GET does.
+		foreach ( array(
+			'POST' => null,
+			'post' => null,
+			'HEAD' => $expected['activity'],
+		) as $method => $redirect ) {
+			$_SERVER['REQUEST_METHOD'] = $method;
+			$this->assertSame( $redirect, $this->redirect_of( array( $router, 'redirect_canonical' ) ), $method );
+		}
+		unset( $_SERVER['REQUEST_METHOD'] );
+		$this->assertSame( $expected['activity'], $this->redirect_of( array( $router, 'redirect_canonical' ) ), 'without a method' );
 
 		// The pretty address itself, a page that is not found and a site without permalinks stay.
 		$_GET = array( 'sort' => 'hot' );

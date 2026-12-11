@@ -160,6 +160,14 @@ final class Router {
 	 * @since 1.0.2
 	 */
 	public function redirect_canonical(): void {
+		// Only a page that is read moves, as in core (wp-includes/canonical.php): a form sent without
+		// a script to the query address is answered there, its text kept (F-481).
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Compared with two fixed words only.
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) && is_string( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : 'GET';
+		if ( ! in_array( $method, array( 'GET', 'HEAD' ), true ) ) {
+			return;
+		}
+
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reads which address was asked for; changes nothing.
 		$name = isset( $_GET[ Routes::ROUTE_VAR ] ) && is_string( $_GET[ Routes::ROUTE_VAR ] ) ? sanitize_key( $_GET[ Routes::ROUTE_VAR ] ) : '';
 		if ( '' === $name || ! Routes::pretty() || null === $this->current || 'not_found' === $this->current->name || $name !== $this->current->name ) {
