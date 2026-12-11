@@ -187,17 +187,14 @@ final class Limits_Race_Test extends REST_Test_Case {
 				$actions[] = $constant->getName();
 			}
 		}
-		$this->assertGreaterThanOrEqual( 11, count( $actions ) );
+		$this->assertGreaterThanOrEqual( 9, count( $actions ) );
 
 		$source = '';
 		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( \EasyQ\PLUGIN_DIR . '/includes', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
 			$source .= (string) file_get_contents( (string) $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A file of the plugin.
 		}
-		// Registrations and failed logins are counted by core's forms, which easyQ does not run:
-		// `Account_Limits` refuses them on core's hooks, without a step of its own in between.
-		$elsewhere = array( 'REGISTRATIONS', 'LOGINS' );
-		$open      = array();
-		foreach ( array_diff( $actions, $elsewhere ) as $name ) {
+		$open = array();
+		foreach ( $actions as $name ) {
 			$under_post_lock = 1 === preg_match( '/Post::[A-Z]+\s*=> Limits::' . $name . ',/', $source );
 			$under_own_lock  = 1 === preg_match( '/->within\(\s*Limits::' . $name . ',/', $source );
 			if ( ! $under_post_lock && ! $under_own_lock ) {

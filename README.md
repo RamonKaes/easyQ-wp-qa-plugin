@@ -36,7 +36,7 @@ your theme decides how it looks.
 - Flags, an approval queue, user approval and blocking, rate limits per user and IP
   address, a list of words that are censored
 - A text, terms to accept and a newsletter opt-in on the WordPress registration form,
-  blocked usernames, and limits of registrations and failed logins per IP address
+  and blocked usernames
 - Posting without an account, if you allow it
 - User profiles with custom fields, uploaded avatars and activity lists
 - Private messages, a wall on each profile, favorite questions, users, tags and

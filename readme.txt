@@ -31,7 +31,7 @@ Translations into German (informal and formal), Dutch, French, Italian, Japanese
 * Points for questions, answers, votes and best answers, with user ranks and titles
 * User levels mapped to WordPress roles and capabilities
 * Flags, an approval queue, user approval and blocking, rate limits, censored words
-* A text, terms to accept and a newsletter opt-in on the registration form; blocked usernames and limits of registrations and failed logins per IP address
+* A text, terms to accept and a newsletter opt-in on the registration form; blocked usernames
 * Posting without an account, if you allow it
 * User profiles with custom fields, uploaded avatars and activity lists
 * Private messages, a wall on each profile, favorite questions, users, tags and categories, and a page of updates

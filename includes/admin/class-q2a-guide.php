@@ -150,6 +150,8 @@ final class Q2A_Guide {
 		'captcha_on_reset_password'             => array( 'dropped', 'captcha' ),
 		'captcha_on_unapproved'                 => array( 'dropped', 'captcha' ),
 		'captcha_on_unconfirmed'                => array( 'dropped', 'captcha' ),
+		'max_rate_ip_registers'                 => array( 'dropped', 'login_limits' ),
+		'max_rate_ip_logins'                    => array( 'dropped', 'login_limits' ),
 		'moderate_notify_admin'                 => array( 'field', 'emails.moderate_notify_admin' ),
 		'flagging_notify_first'                 => array( 'field', 'emails.flagging_notify_first' ),
 		'flagging_notify_every'                 => array( 'field', 'emails.flagging_notify_every' ),
@@ -984,6 +986,7 @@ final class Q2A_Guide {
 			'captcha'         => __( 'Left to a captcha plugin: easyQ has none of its own; such a plugin adds its field to the forms to ask, answer, comment and send feedback, and to the login and registration forms of WordPress, and decides when to ask', 'easyq' ),
 			'never_shown'     => __( 'Dropped: Question2Answer never shows it, as these lists need a level, not points', 'easyq' ),
 			'message_avatars' => __( 'Dropped: messages and wall posts are listed without avatars', 'easyq' ),
+			'login_limits'    => __( 'Left to WordPress: easyQ does not change how users log in or register; limits of logins and registrations come from a security plugin', 'easyq' ),
 		);
 	}
 

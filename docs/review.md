@@ -91,7 +91,7 @@ An entry that fits no row is a new row.
 | | Class | Where |
 | --- | --- | --- |
 | A | REST API | `includes/rest/` |
-| B | Forms of the Q&A pages and of the registration | `includes/frontend/class-form-handler.php`, `includes/frontend/class-flash.php`, `includes/users/class-registration.php`, `includes/users/class-blocked-names.php`, `includes/limits/class-account-limits.php` |
+| B | Forms of the Q&A pages and of the registration | `includes/frontend/class-form-handler.php`, `includes/frontend/class-flash.php`, `includes/users/class-registration.php`, `includes/users/class-blocked-names.php` |
 | C | Addresses and query parameters of the Q&A pages | `includes/frontend/class-routes.php`, `includes/blocks/render/` |
 | D | Block attributes and patterns | `blocks/`, `src/`, `includes/blocks/` |
 | E | Text of users on output | `includes/posts/class-content-renderer.php`, `includes/blocks/render/` |

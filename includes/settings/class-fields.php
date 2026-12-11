@@ -1100,8 +1100,6 @@ final class Fields {
 			'max_rate_user_messages' => __( 'Messages per user', 'easyq' ),
 			'max_rate_ip_feedback'   => __( 'Feedback per IP address', 'easyq' ),
 			'max_rate_user_feedback' => __( 'Feedback per user', 'easyq' ),
-			'max_rate_ip_registers'  => __( 'Registrations per IP address', 'easyq' ),
-			'max_rate_ip_logins'     => __( 'Login attempts per IP address', 'easyq' ),
 		);
 
 		$fields = array(
@@ -1128,13 +1126,8 @@ final class Fields {
 
 		foreach ( $limits as $key => $label ) {
 			// The section says that limits count per hour; in their rows, the labels say what they limit.
-			$fields[ $key ] = self::int( $label, 'max_rate_ip_logins' === $key ? 1 : 0 ) + array(
-				'short' => match ( true ) {
-					'max_rate_ip_registers' === $key => __( 'registrations per IP address', 'easyq' ),
-					'max_rate_ip_logins' === $key    => __( 'login attempts per IP address', 'easyq' ),
-					str_contains( $key, '_ip_' )     => __( 'per IP address', 'easyq' ),
-					default                          => __( 'per user', 'easyq' ),
-				},
+			$fields[ $key ] = self::int( $label ) + array(
+				'short' => str_contains( $key, '_ip_' ) ? __( 'per IP address', 'easyq' ) : __( 'per user', 'easyq' ),
 			);
 		}
 

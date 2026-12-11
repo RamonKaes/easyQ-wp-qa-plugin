@@ -66,24 +66,6 @@ final class Limits {
 	public const VOTES = 'V';
 
 	/**
-	 * Rate limit of registrations.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @var string
-	 */
-	public const REGISTRATIONS = 'R';
-
-	/**
-	 * Rate limit of logins.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @var string
-	 */
-	public const LOGINS = 'L';
-
-	/**
 	 * Rate limit of uploads.
 	 *
 	 * @since 1.0.0
@@ -133,20 +115,18 @@ final class Limits {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @var array<string, array{0: string|null, 1: string}>
+	 * @var array<string, array{0: string, 1: string}>
 	 */
 	private const SETTINGS = array(
-		self::QUESTIONS     => array( 'max_rate_user_qs', 'max_rate_ip_qs' ),
-		self::ANSWERS       => array( 'max_rate_user_as', 'max_rate_ip_as' ),
-		self::COMMENTS      => array( 'max_rate_user_cs', 'max_rate_ip_cs' ),
-		self::VOTES         => array( 'max_rate_user_votes', 'max_rate_ip_votes' ),
-		self::REGISTRATIONS => array( null, 'max_rate_ip_registers' ),
-		self::LOGINS        => array( null, 'max_rate_ip_logins' ),
-		self::UPLOADS       => array( 'max_rate_user_uploads', 'max_rate_ip_uploads' ),
-		self::FLAGS         => array( 'max_rate_user_flags', 'max_rate_ip_flags' ),
-		self::MESSAGES      => array( 'max_rate_user_messages', 'max_rate_ip_messages' ),
-		self::WALL_POSTS    => array( 'max_rate_user_messages', 'max_rate_ip_messages' ),
-		self::FEEDBACK      => array( 'max_rate_user_feedback', 'max_rate_ip_feedback' ),
+		self::QUESTIONS  => array( 'max_rate_user_qs', 'max_rate_ip_qs' ),
+		self::ANSWERS    => array( 'max_rate_user_as', 'max_rate_ip_as' ),
+		self::COMMENTS   => array( 'max_rate_user_cs', 'max_rate_ip_cs' ),
+		self::VOTES      => array( 'max_rate_user_votes', 'max_rate_ip_votes' ),
+		self::UPLOADS    => array( 'max_rate_user_uploads', 'max_rate_ip_uploads' ),
+		self::FLAGS      => array( 'max_rate_user_flags', 'max_rate_ip_flags' ),
+		self::MESSAGES   => array( 'max_rate_user_messages', 'max_rate_ip_messages' ),
+		self::WALL_POSTS => array( 'max_rate_user_messages', 'max_rate_ip_messages' ),
+		self::FEEDBACK   => array( 'max_rate_user_feedback', 'max_rate_ip_feedback' ),
 	);
 
 	/**
@@ -245,14 +225,12 @@ final class Limits {
 		$ip_row    = DB::row( $wpdb->get_row( $wpdb->prepare( 'SELECT period, count FROM %i WHERE ip = %s AND action = %s', Schema::table( 'iplimits' ), self::ip_key( $actor ), $action ) ) );
 		$remaining = array( Options::get_int( 'spam', $ip_setting ) - $this->used( $ip_row, $period ) );
 
-		if ( null !== $user_setting ) {
-			$user_row = null;
-			if ( null !== $actor->user_id ) {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
-				$user_row = DB::row( $wpdb->get_row( $wpdb->prepare( 'SELECT period, count FROM %i WHERE user_id = %d AND action = %s', Schema::table( 'userlimits' ), $actor->user_id, $action ) ) );
-			}
-			$remaining[] = Options::get_int( 'spam', $user_setting ) - $this->used( $user_row, $period );
+		$user_row = null;
+		if ( null !== $actor->user_id ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$user_row = DB::row( $wpdb->get_row( $wpdb->prepare( 'SELECT period, count FROM %i WHERE user_id = %d AND action = %s', Schema::table( 'userlimits' ), $actor->user_id, $action ) ) );
 		}
+		$remaining[] = Options::get_int( 'spam', $user_setting ) - $this->used( $user_row, $period );
 
 		return max( 0, min( $remaining ) );
 	}

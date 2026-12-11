@@ -375,8 +375,6 @@ final class Options {
 				'max_rate_user_messages' => 5,
 				'max_rate_ip_feedback'   => 5,
 				'max_rate_user_feedback' => 5,
-				'max_rate_ip_registers'  => 5,
-				'max_rate_ip_logins'     => 20,
 				'ip_retention_days'      => 30,
 				'ip_anonymize'           => false,
 			),

@@ -760,9 +760,7 @@ final class REST_Roles_Test extends REST_Test_Case {
 		$limits = (array) ( new \ReflectionClassConstant( \EasyQ\Limits\Limits::class, 'SETTINGS' ) )->getValue();
 		// Limits of actions outside the REST API, held by the tests named.
 		$elsewhere = array(
-			\EasyQ\Limits\Limits::REGISTRATIONS => 'Account_Limits_Test',
-			\EasyQ\Limits\Limits::LOGINS        => 'Account_Limits_Test',
-			\EasyQ\Limits\Limits::UPLOADS       => 'Users_REST_Test::test_uploads_can_be_disabled_and_are_rate_limited',
+			\EasyQ\Limits\Limits::UPLOADS => 'Users_REST_Test::test_uploads_can_be_disabled_and_are_rate_limited',
 		);
 		$owner     = $this->take_part( (int) $this->user()->user_id );
 		$question  = $this->ask( $this->user() );

@@ -291,7 +291,6 @@ final class Settings_Layout {
 						self::row( __( 'Uploads', 'easyq' ), array( 'max_rate_ip_uploads', 'max_rate_user_uploads' ) ),
 						self::row( __( 'Messages', 'easyq' ), array( 'max_rate_ip_messages', 'max_rate_user_messages' ) ),
 						self::row( __( 'Feedback', 'easyq' ), array( 'max_rate_ip_feedback', 'max_rate_user_feedback' ) ),
-						self::row( __( 'Accounts', 'easyq' ), array( 'max_rate_ip_registers', 'max_rate_ip_logins' ) ),
 					),
 					__( 'How often each IP address or user may do something, per hour; 0 blocks it.', 'easyq' )
 				),

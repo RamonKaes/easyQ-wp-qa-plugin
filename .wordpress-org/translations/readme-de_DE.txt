@@ -35,7 +35,7 @@ easyQ bringt den bewährten Funktionsumfang der Open-Source-Plattform [Question2
 * Punkte für Fragen, Antworten, Stimmen und beste Antworten, mit Rängen und Benutzertiteln
 * Benutzerstufen, die auf WordPress-Rollen und -Berechtigungen abgebildet werden
 * Meldungen, eine Freigabe-Warteschlange, Freigabe und Sperren von Benutzern, Limits, gesperrte Wörter
-* Ein Text, zu akzeptierende Nutzungsbedingungen und eine Newsletter-Anmeldung im Registrierungsformular; gesperrte Benutzernamen und Limits für Registrierungen und fehlgeschlagene Anmeldungen je IP-Adresse
+* Ein Text, zu akzeptierende Nutzungsbedingungen und eine Newsletter-Anmeldung im Registrierungsformular; gesperrte Benutzernamen
 * Beiträge ohne Benutzerkonto, wenn du es erlaubst
 * Benutzerprofile mit eigenen Feldern, hochgeladenen Avataren und Aktivitätslisten
 * Private Nachrichten, eine Pinnwand in jedem Profil, Favoriten für Fragen, Benutzer, Schlagwörter und Kategorien sowie eine Seite mit Neuigkeiten
