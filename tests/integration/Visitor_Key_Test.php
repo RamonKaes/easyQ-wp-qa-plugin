@@ -215,6 +215,38 @@ final class Visitor_Key_Test extends REST_Test_Case {
 		$this->assertSame( 200, $dispatch( 'DELETE', '/notices/visitor' ) );
 	}
 
+	public function test_a_form_shown_without_the_key_holds_after_a_key_comes_unless_it_needs_the_key(): void {
+		// The forms sent without the key of the browser, read from the handler, and core's
+		// registration form: a Q&A page opened in another tab before sending gives the browser a
+		// key, and the form shown before it must not have expired for that.
+		$unbound = ( new \ReflectionClassConstant( Form_Handler::class, 'UNBOUND' ) )->getValue();
+		$this->assertIsArray( $unbound );
+		$this->assertGreaterThanOrEqual( 4, count( $unbound ) );
+		$actions = array( ( new \ReflectionClassConstant( \EasyQ\Users\Registration::class, 'NONCE' ) )->getValue() );
+		foreach ( $unbound as $form ) {
+			$actions[] = Form_Handler::nonce_action( $form );
+			$actions[] = Form_Handler::nonce_action( $form, 5 );
+			$actions[] = Form_Handler::nonce_action( $form, 5, 'up' );
+		}
+
+		foreach ( $actions as $action ) {
+			unset( $_COOKIE[ Cookies::name( Visitor_Key::COOKIE ) ] );
+			$nonce = wp_create_nonce( $action );
+			self::browser( str_repeat( 'c', 32 ) );
+			$this->assertSame( 1, wp_verify_nonce( $nonce, $action ), $action );
+		}
+
+		// Every other form of the handler needs the key it was shown with.
+		$bound = array_diff( array_keys( ( new \ReflectionClassConstant( Form_Handler::class, 'FIELDS' ) )->getValue() ), $unbound );
+		$this->assertGreaterThanOrEqual( 10, count( $bound ) );
+		foreach ( array_merge( array( Visitor_Key::REST_ACTION ), array_map( static fn ( string $form ): string => Form_Handler::nonce_action( $form, 5, 'hide' ), $bound ) ) as $action ) {
+			unset( $_COOKIE[ Cookies::name( Visitor_Key::COOKIE ) ] );
+			$nonce = wp_create_nonce( $action );
+			self::browser( str_repeat( 'c', 32 ) );
+			$this->assertFalse( wp_verify_nonce( $nonce, $action ), $action );
+		}
+	}
+
 	public function test_readers_get_no_cookie(): void {
 		// Visitors see the vote buttons, but never vote; the links of emails need no key.
 		foreach ( array( 'vote', 'unsubscribe', 'newsletter_confirm', 'notice' ) as $form ) {

@@ -8,6 +8,7 @@
 
 namespace EasyQ\Users;
 
+use EasyQ\Frontend\Form_Handler;
 use EasyQ\Util\Cookies;
 
 defined( 'ABSPATH' ) || exit;
@@ -84,7 +85,9 @@ final class Visitor_Key {
 	 * @return mixed
 	 */
 	public function bind( mixed $uid, mixed $action ): mixed {
-		if ( ! is_string( $action ) || ! str_starts_with( $action, 'easyq_' ) ) {
+		// Core's registration form and the forms sent without the key keep core's binding: a key
+		// given in another tab between showing and sending must not expire them (F-441).
+		if ( ! is_string( $action ) || ! str_starts_with( $action, 'easyq_' ) || Registration::NONCE === $action || Form_Handler::is_unbound_action( $action ) ) {
 			return $uid;
 		}
 

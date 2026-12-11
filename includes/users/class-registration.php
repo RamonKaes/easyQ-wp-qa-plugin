@@ -41,7 +41,7 @@ final class Registration {
 	 *
 	 * @var string
 	 */
-	private const NONCE = 'easyq_register';
+	public const NONCE = 'easyq_register';
 
 	/**
 	 * Hooks the parts into the registration form.

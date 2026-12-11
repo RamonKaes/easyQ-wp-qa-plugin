@@ -173,6 +173,21 @@ final class Form_Handler {
 	}
 
 	/**
+	 * Says whether a nonce action belongs to a form sent without the key of the browser
+	 * (UNBOUND), so that a key given between showing and sending does not expire it (F-441).
+	 *
+	 * @since 1.0.2
+	 *
+	 * @param string $nonce_action Nonce action, as nonce_action() builds it.
+	 * @return bool
+	 */
+	public static function is_unbound_action( string $nonce_action ): bool {
+		$forms = implode( '|', array_map( static fn ( string $form ): string => preg_quote( $form, '/' ), self::UNBOUND ) );
+
+		return 1 === preg_match( '/^easyq_(?:' . $forms . ')(?:-[a-z0-9_-]+)?(?:_\d+)?$/', $nonce_action );
+	}
+
+	/**
 	 * Says on a Q&A page that a request was too large for PHP, which then hands on no field at
 	 * all, as Question2Answer checks (`qa_post_limit_exceeded()`); otherwise the request would
 	 * end without a word.
