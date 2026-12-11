@@ -243,16 +243,21 @@ final class Admin_Design_Test extends Test_Case {
 		set_current_screen( 'dashboard' );
 
 		// Categories: a tree without `orderby`, as core lists a hierarchical taxonomy, a flat list by a column.
-		$beta = Services::categories()->create( null, 'Beta' );
+		// Name, slug and description in different orders, so that each column is seen to sort (F-477).
+		$beta = Services::categories()->create( null, 'Beta', 'zz-beta', 'Apple' );
 		$this->assertIsInt( $beta );
-		$this->assertIsInt( Services::categories()->create( $beta, 'Gamma' ) );
-		$this->assertIsInt( Services::categories()->create( null, 'alpha' ) );
+		$this->assertIsInt( Services::categories()->create( $beta, 'Gamma', 'aa-gamma', 'Melon' ) );
+		$this->assertIsInt( Services::categories()->create( null, 'alpha', 'mm-alpha', 'Zebra' ) );
 		$this->ask( $this->user(), 'A question in a subcategory of Beta', 'Text.', array(), $beta );
 		$names = static fn ( array $items ): array => array_map( static fn ( array $item ): string => $item[0]->title, $items );
 		$this->assertSame( array( 'Beta', 'Gamma', 'alpha' ), $names( self::ordered( Categories_List_Table::class ) ) );
 		$this->assertSame( array( 'alpha', 'Beta', 'Gamma' ), $names( self::ordered( Categories_List_Table::class, 'name', 'asc' ) ) );
 		$this->assertSame( array( 'Gamma', 'Beta', 'alpha' ), $names( self::ordered( Categories_List_Table::class, 'name', 'desc' ) ) );
 		$this->assertSame( 'Beta', $names( self::ordered( Categories_List_Table::class, 'questions', 'desc' ) )[0] );
+		$this->assertSame( array( 'Gamma', 'alpha', 'Beta' ), $names( self::ordered( Categories_List_Table::class, 'slug', 'asc' ) ) );
+		$this->assertSame( array( 'Beta', 'alpha', 'Gamma' ), $names( self::ordered( Categories_List_Table::class, 'slug', 'desc' ) ) );
+		$this->assertSame( array( 'Beta', 'Gamma', 'alpha' ), $names( self::ordered( Categories_List_Table::class, 'description', 'asc' ) ) );
+		$this->assertSame( array( 'alpha', 'Gamma', 'Beta' ), $names( self::ordered( Categories_List_Table::class, 'description', 'desc' ) ) );
 		$_GET  = array( 'orderby' => 'name' );
 		$table = new Categories_List_Table( Services::categories() );
 		$table->prepare_items();
