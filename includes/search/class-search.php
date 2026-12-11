@@ -351,8 +351,8 @@ final class Search {
 			if ( count( $shown ) >= $count || count( $found ) < $limit || count( $close ) < count( $found ) || $limit >= self::MAX_RELATED ) {
 				return array_slice( $shown, 0, $count );
 			}
-			// Not reachable: the loop ends through its return only.
 		}
+		// Not reachable: the loop ends through its return only.
 	}
 
 	/**
