@@ -115,6 +115,32 @@ final class Frontend_Page_Paths_Test extends Test_Case {
 		return $redirect;
 	}
 
+	/**
+	 * As `auth_redirect()`, the redirect of a visitor to the login is sent with the headers that
+	 * keep caches from storing it (F-462). In a process of its own, where no output has sent the
+	 * headers yet, so that `nocache_headers()` reaches its filter.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_the_redirect_to_the_login_is_not_cached(): void {
+		$this->assertFalse( headers_sent(), 'The headers of this process are not sent yet.' );
+		$asked = 0;
+		$count = static function ( array $headers ) use ( &$asked ): array {
+			++$asked;
+			return $headers;
+		};
+		add_filter( 'nocache_headers', $count );
+		wp_set_current_user( 0 );
+		$_SERVER['REQUEST_URI'] = '/questions/favorites/';
+		Block_Context::router()->set_current( new Route( 'favorites' ) );
+
+		$this->assertNotNull( $this->redirect_of( array( new Templates( Block_Context::router() ), 'require_login' ) ) );
+		$this->assertSame( 1, $asked );
+		remove_filter( 'nocache_headers', $count );
+		Block_Context::router()->set_current( null );
+	}
+
 	public function test_pages_of_others_keep_the_template_core_chose(): void {
 		Block_Context::router()->set_current( null );
 		$templates = new Templates( Block_Context::router() );

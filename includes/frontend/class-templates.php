@@ -141,6 +141,8 @@ final class Templates {
 			// As auth_redirect(): back to the requested page after logging in.
 			$host = isset( $_SERVER['HTTP_HOST'] ) && is_string( $_SERVER['HTTP_HOST'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '';
 			$path = isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
+			// As auth_redirect(), no cache keeps the redirect of a visitor (F-462).
+			nocache_headers();
 			wp_safe_redirect( wp_login_url( set_url_scheme( 'http://' . $host . $path ) ) );
 			// Not covered: exit ends the process of the test; the redirect before it is tested.
 			exit;
