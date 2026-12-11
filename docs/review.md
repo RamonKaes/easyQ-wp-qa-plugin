@@ -531,6 +531,33 @@ these commits: `Categories_Screen_Test::test_menu_entry_needs_categories_in_use`
 `Docs_Test::test_void_elements_close_themselves` (`<meta>` in `class-q2a-guide.php`).
 Not run: the suites on WordPress 6.7 with PHP 8.2 (the CI runs them). No new finding.
 
+## State on 2026-12-11
+
+`/big-review` over the whole matrix, one session (Opus 5.5), started from the workbench
+session; part readers for the rows A, B–I, C–E, F–G, H–L, M–Q and the files they skipped.
+
+- **Findings:** F-414 to F-466. Fixed with guard and counter-check, one commit each:
+  F-414 to F-419, F-421 to F-424, F-426 to F-431, F-433, F-435 to F-441, F-459, F-461
+  to F-466; F-458 left the list (documentation). Three follow-ups of own fixes were caught by
+  existing guards and fixed (comment of F-438, the method name of F-439, a query per
+  favorite tag after F-422).
+- **Open, should:** F-420 and F-425 wait for the owner's word (each changes what a test
+  holds); F-432 (block options of the core counterparts) and F-434 (sortable columns) are
+  not done in this round.
+- **Open, low:** F-442 to F-457, F-460.
+- **What did not run:** coverage per line, the `decisions` sample of `mutate.py`, the
+  counter-check of all fix commits at once (each fix had its own),
+  `tests/abuse/abuse.sh`, `tests/measure/measure.sh` (mandatory before the release),
+  the mutation of ten Met lines of `docs/guidelines-checklist.md`, and the browser tests
+  after the fixes. The round therefore does not count as complete (see "What counts as a
+  round").
+- **Full suites after the fixes:** unit 170 OK (seed 1796992378); single site 1484, 6 skipped
+  (seed 1796992944); multisite 1520, 1 skipped (seed 1796993061). The first full run (seeds
+  1796992382, 1796992501) found a query per favorite tag after F-422, fixed in a follow-up.
+- **Release gate:** no blocker open; the open cells of the rows A, B, F, G and I are those
+  under "Open cells" in `docs/findings.md`; `languages/easyq.pot` is not regenerated after
+  the changed strings (help, F-435, F-463, F-464): `npm run i18n:pot` before the release.
+
 ## Cross-cutting standards
 
 | Standard | Held by | Not covered |
