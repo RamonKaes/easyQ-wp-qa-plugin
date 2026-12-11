@@ -136,6 +136,15 @@ final class User_Blocks_Test extends Test_Case {
 		$this->assertStringContainsString( 'Wrote the first program.', $html );
 		$this->assertStringContainsString( '120 points', $html );
 		$this->assertStringContainsString( '(ranked #1)', $html );
+		// Points and rank are one sentence a language can order (F-464).
+		$order = static fn ( string $text, string $original ): string => '%1$s (ranked #%2$s)' === $original ? '#%2$s with %1$s' : $text;
+		add_filter( 'gettext_easyq', $order, 10, 2 );
+		$this->assertStringContainsString( '#1 with 120', $this->render_template( 'easyq-user', new Route( 'user', get_userdata( $user->ID ) ) ) );
+		remove_filter( 'gettext_easyq', $order );
+		$plural = static fn ( string $text, string $single ): string => '%1$s point (ranked #%2$s)' === $single ? '#%2$s: %1$s' : $text;
+		add_filter( 'ngettext_easyq', $plural, 10, 2 );
+		$this->assertStringContainsString( '#1: 120', do_blocks( '<!-- wp:easyq/user --><!-- wp:easyq/user-points {"showRank":true} /--><!-- /wp:easyq/user -->' ) );
+		remove_filter( 'ngettext_easyq', $plural );
 		$this->assertStringContainsString( 'Questions (1)', $html );
 		$this->assertStringContainsString( 'aria-current="page"', $html );
 		// As in core, only the user and those who may list users see when an account was registered.

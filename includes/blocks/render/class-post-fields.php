@@ -248,14 +248,18 @@ final class Post_Fields {
 			return '';
 		}
 
-		$text = sprintf(
-			/* translators: %s: number of answers. */
-			_n( '%s answer', '%s answers', $post->answer_count, 'easyq' ),
-			Render::number( $post->answer_count )
-		);
-		if ( null !== $post->selected_child_id ) {
-			$text .= ' ' . __( '(solved)', 'easyq' );
-		}
+		// One sentence each, so a language can order the parts (F-464).
+		$text = null === $post->selected_child_id
+			? sprintf(
+				/* translators: %s: number of answers. */
+				_n( '%s answer', '%s answers', $post->answer_count, 'easyq' ),
+				Render::number( $post->answer_count )
+			)
+			: sprintf(
+				/* translators: %s: number of answers of a question with a selected answer. */
+				_n( '%s answer (solved)', '%s answers (solved)', $post->answer_count, 'easyq' ),
+				Render::number( $post->answer_count )
+			);
 
 		return sprintf( '<div %s>%s</div>', get_block_wrapper_attributes(), esc_html( $text ) );
 	}

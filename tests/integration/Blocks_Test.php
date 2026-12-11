@@ -1209,6 +1209,11 @@ final class Blocks_Test extends Test_Case {
 
 		$this->assertNotSame( '', $this->render_for_post( 'easyq/post-votes', $comment->id ), 'Comments have votes once they are on.' );
 		$this->assertStringContainsString( '1 answer (solved)', $this->render_for_post( 'easyq/post-answer-count', $question->id ) );
+		// One sentence a language can order (F-464).
+		$order = static fn ( string $text, string $single ): string => '%s answer (solved)' === $single ? '(solved:) %s' : $text;
+		add_filter( 'ngettext_easyq', $order, 10, 2 );
+		$this->assertStringContainsString( '(solved:) 1', $this->render_for_post( 'easyq/post-answer-count', $question->id ) );
+		remove_filter( 'ngettext_easyq', $order );
 		$this->assertStringContainsString( 'Best answer', $this->render_for_post( 'easyq/post-status', $answer->id ) );
 	}
 

@@ -206,14 +206,13 @@ final class Users_Render {
 		}
 
 		$points = Services::points()->get( $user->ID );
-		/* translators: %s: number of points. */
-		$html = esc_html( sprintf( _n( '%s point', '%s points', $points, 'easyq' ), Render::number( $points ) ) );
-
-		$rank = ! empty( $attributes['showRank'] ) ? Services::points()->rank( $user->ID ) : null;
-		if ( null !== $rank ) {
-			/* translators: %s: rank of the user by points. */
-			$html .= ' ' . esc_html( sprintf( __( '(ranked #%s)', 'easyq' ), number_format_i18n( $rank ) ) );
-		}
+		$rank   = ! empty( $attributes['showRank'] ) ? Services::points()->rank( $user->ID ) : null;
+		// One sentence with the rank, so a language can order the parts (F-464).
+		$html = null === $rank
+			/* translators: %s: number of points. */
+			? esc_html( sprintf( _n( '%s point', '%s points', $points, 'easyq' ), Render::number( $points ) ) )
+			/* translators: 1: number of points, 2: rank of the user by points. */
+			: esc_html( sprintf( _n( '%1$s point (ranked #%2$s)', '%1$s points (ranked #%2$s)', $points, 'easyq' ), Render::number( $points ), number_format_i18n( $rank ) ) );
 
 		return sprintf( '<div %s>%s</div>', get_block_wrapper_attributes(), $html );
 	}
@@ -321,11 +320,10 @@ final class Users_Render {
 					$items .= self::item( __( 'Level', 'easyq' ), esc_html( Levels::labels()[ $level ] ?? '' ) );
 					break;
 				case 'points':
-					$points = esc_html( $number( 'points' ) );
-					if ( null !== $rank ) {
-						/* translators: %s: rank of the user by points. */
-						$points .= ' ' . esc_html( sprintf( __( '(ranked #%s)', 'easyq' ), number_format_i18n( $rank ) ) );
-					}
+					$points = null === $rank
+						? esc_html( $number( 'points' ) )
+						/* translators: 1: number of points, 2: rank of the user by points. */
+						: esc_html( sprintf( __( '%1$s (ranked #%2$s)', 'easyq' ), $number( 'points' ), number_format_i18n( $rank ) ) );
 					$items .= self::item( __( 'Points', 'easyq' ), $points );
 					break;
 				case 'questions':
