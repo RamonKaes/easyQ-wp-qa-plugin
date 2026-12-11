@@ -94,9 +94,13 @@ final class Mailer {
 			'###SITEURL###'  => Routes::url( 'home' ),
 		);
 
-		// One pass, so that text from users cannot bring in placeholders of its own.
+		// One pass, so that text from users cannot bring in placeholders of its own. The subject
+		// of an edited template is stored through sanitize_text_field(), which turns a lone `<`
+		// into `&lt;`; it is decoded before the values go in, so that only text core stores with
+		// entities (the site name, display names) is decoded, each where it is read, and a value a
+		// user typed as `&amp;` reaches the subject as typed.
 		return array(
-			'subject' => strtr( $template['subject'], $placeholders ),
+			'subject' => strtr( wp_specialchars_decode( $template['subject'], ENT_QUOTES ), $placeholders ),
 			'message' => strtr( $template['body'], $placeholders ),
 		);
 	}
@@ -193,7 +197,8 @@ final class Mailer {
 
 		return wp_mail(
 			is_string( $email['to'] ?? null ) ? $email['to'] : $recipient->email,
-			wp_specialchars_decode( is_string( $email['subject'] ?? null ) ? $email['subject'] : '' ),
+			// Plain text as built: the parts core stores with entities are decoded where they are read.
+			is_string( $email['subject'] ?? null ) ? $email['subject'] : '',
 			is_string( $email['message'] ?? null ) ? $email['message'] : '',
 			// wp_mail() takes the headers as text or as an array of lines; a filter may return either.
 			is_array( $email['headers'] ?? null ) ? array_values( array_filter( $email['headers'], 'is_string' ) ) : ( is_string( $email['headers'] ?? null ) ? $email['headers'] : '' )

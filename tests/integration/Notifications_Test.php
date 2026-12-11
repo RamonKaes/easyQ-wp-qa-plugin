@@ -365,6 +365,19 @@ final class Notifications_Test extends Test_Case {
 		$this->assertStringNotContainsString( '&amp;', $this->sent()[0]['body'] );
 	}
 
+	public function test_the_subject_decodes_what_core_stores_with_entities_and_keeps_what_users_typed(): void {
+		// sanitize_text_field() stores the lone `<` of the edited subject as `&lt;`; core stores
+		// the site name escaped. Both reach the subject as plain text.
+		$this->assertTrue( Templates::save( 'q_answered', 'Re: ###QUESTION_TITLE### < ###SITENAME###', 'Answered: ###URL###' ) );
+		update_option( 'blogname', 'Tom &amp; Jerry' );
+		// Titles are stored as typed (F-262): an `&amp;` typed by the author stays one.
+		$question = $this->question_with_emails( $this->member( 'asker' ), 'Is &amp; the entity of an ampersand?' );
+
+		$this->answer_with_emails( $this->member( 'helper' ), $question );
+
+		$this->assertSame( 'Re: Is &amp; the entity of an ampersand? < Tom & Jerry', $this->sent()[0]['subject'] );
+	}
+
 	public function test_a_long_thread_costs_no_query_per_person(): void {
 		$question = $this->question_with_emails( $this->member( 'asker' ) );
 		$answer   = $this->answer_with_emails( $this->member( 'helper' ), $question );
