@@ -94,14 +94,14 @@ final class Mailer {
 			'###SITEURL###'  => Routes::url( 'home' ),
 		);
 
-		// One pass, so that text from users cannot bring in placeholders of its own. The subject
-		// of an edited template is stored through sanitize_text_field(), which turns a lone `<`
-		// into `&lt;`; it is decoded before the values go in, so that only text core stores with
-		// entities (the site name, display names) is decoded, each where it is read, and a value a
-		// user typed as `&amp;` reaches the subject as typed.
+		// One pass, so that text from users cannot bring in placeholders of its own. An edited
+		// template is stored through sanitize_text_field() and sanitize_textarea_field(), which turn
+		// a lone `<` into `&lt;`; subject and text are decoded before the values go in, so that only
+		// text core stores with entities (the site name, display names) is decoded, each where it
+		// is read, and a value a user typed as `&amp;` reaches the plain-text email as typed.
 		return array(
 			'subject' => strtr( wp_specialchars_decode( $template['subject'], ENT_QUOTES ), $placeholders ),
-			'message' => strtr( $template['body'], $placeholders ),
+			'message' => strtr( wp_specialchars_decode( $template['body'], ENT_QUOTES ), $placeholders ),
 		);
 	}
 

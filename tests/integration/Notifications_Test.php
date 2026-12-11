@@ -378,6 +378,18 @@ final class Notifications_Test extends Test_Case {
 		$this->assertSame( 'Re: Is &amp; the entity of an ampersand? < Tom & Jerry', $this->sent()[0]['subject'] );
 	}
 
+	public function test_the_text_decodes_what_core_stores_with_entities_and_keeps_what_users_typed(): void {
+		// sanitize_textarea_field() stores the lone `<` of the edited text as `&lt;`.
+		$this->assertTrue( Templates::save( 'q_answered', 'Answered', "If a < b, then ###QUESTION_TITLE###\n###URL###" ) );
+		// Titles are stored as typed (F-262): an `&lt;` typed by the author stays one.
+		$question = $this->question_with_emails( $this->member( 'asker' ), 'Is &lt; the entity of a less-than sign?' );
+
+		$this->answer_with_emails( $this->member( 'helper' ), $question );
+
+		$this->assertStringContainsString( 'If a < b, then Is &lt; the entity of a less-than sign?', $this->sent()[0]['body'] );
+		$this->assertStringContainsString( 'text/plain', $this->sent()[0]['header'] );
+	}
+
 	public function test_a_long_thread_costs_no_query_per_person(): void {
 		$question = $this->question_with_emails( $this->member( 'asker' ) );
 		$answer   = $this->answer_with_emails( $this->member( 'helper' ), $question );
