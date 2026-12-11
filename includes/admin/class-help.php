@@ -238,7 +238,7 @@ final class Help {
 				array(
 					__( 'Opened from an IP address, the screen lists the posts from that address and says whether it is blocked, and by which rules.', 'easyq' ),
 					__( 'Moderators and administrators who may view IP addresses can block the address: it is added to the blocked IP addresses on the Spam tab of the settings, and visitors from it can read but not post or vote. Unblocking removes every rule that matches the address, also a range or wildcard that covers other addresses.', 'easyq' ),
-					__( 'While the address is blocked, “Hide all posts from this IP address” hides its visible posts at once.', 'easyq' ),
+					__( 'While the address is blocked, “Hide all posts from this IP address” hides its visible posts and those awaiting approval at once.', 'easyq' ),
 				),
 			),
 		);

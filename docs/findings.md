@@ -36,7 +36,6 @@ with a reason.
 
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
-| F-442 | low | `POST /ips/{ip}/hide-all` leaves the queued posts of the address waiting; Question2Answer hides them too (`qa_db_get_ip_visible_postids()`). | A State | Review of 2026-12-11, old | The test asserts that queued posts stay queued. |
 | F-443 | low | Question2Answer's "Hide all posts" of a blocked user (`pages/user-profile.php`, `dohideall`) has no route and no button. | Mapping | Review of 2026-12-11, old | The mapping compared options, not buttons. |
 | F-446 | low | `Mailer::deliver()` decodes the whole subject: a placeholder with `&amp;` typed by a user reaches the subject as `&`. | J Value | Review of 2026-12-11, old | The tests decode site and display names, which core stores with entities. |
 | F-448 | low | The Points and User Titles screens have no fingerprint of what was loaded (F-169 covered the settings tabs), so a stale tab silently drops a title. | G Concurrency | Review of 2026-12-11, old | `Settings_Test` covers the tabs of the settings screen. |

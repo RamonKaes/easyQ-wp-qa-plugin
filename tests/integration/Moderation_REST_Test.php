@@ -205,7 +205,7 @@ final class Moderation_REST_Test extends REST_Test_Case {
 		$this->assertSame( 404, $this->request( 'GET', '/ips/999.1.1.1' )->get_status() );
 	}
 
-	public function test_hides_all_visible_posts_from_an_ip_address(): void {
+	public function test_hides_all_visible_and_queued_posts_from_an_ip_address(): void {
 		$author   = new Actor( $this->user()->user_id, null, '192.0.2.44' );
 		$question = $this->ask( $author, 'A question from the address' );
 		$answer   = $this->answer( $author, $question, 'An answer from the same address.' );
@@ -218,10 +218,11 @@ final class Moderation_REST_Test extends REST_Test_Case {
 		wp_set_current_user( $this->administrator() );
 		$data = $this->data( $this->request( 'POST', '/ips/192.0.2.44/hide-all' ) );
 
-		$this->assertSame( 2, $data['hidden'] );
+		// Queued posts are hidden too, as Question2Answer selects them (`qa_db_get_ip_visible_postids()`, F-442).
+		$this->assertSame( 3, $data['hidden'] );
 		$this->assertTrue( $this->post( $question->id )->is_hidden() );
 		$this->assertTrue( $this->post( $answer->id )->is_hidden() );
-		$this->assertTrue( $this->post( $queued->id )->is_queued() );
+		$this->assertTrue( $this->post( $queued->id )->is_hidden() );
 		$this->assertTrue( $this->post( $other->id )->is_visible() );
 	}
 

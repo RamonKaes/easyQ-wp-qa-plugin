@@ -84,9 +84,11 @@ final class IP_Blocks {
 	}
 
 	/**
-	 * Returns the visible questions, answers and comments created from an IP address.
+	 * Returns the visible and queued questions, answers and comments created from an IP address,
+	 * as `qa_db_get_ip_visible_postids()` of Question2Answer (`qa-include/db/admin.php`).
 	 *
 	 * @since 1.0.0
+	 * @since 1.1.0 Also returns the posts awaiting approval.
 	 *
 	 * @param string $ip IP address.
 	 * @return int[] Post IDs, comments and answers before their questions.
@@ -100,6 +102,6 @@ final class IP_Blocks {
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
-		return DB::int_col( $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE created_ip = %s AND type IN ('Q', 'A', 'C') ORDER BY FIELD(type, 'C', 'A', 'Q'), id", Schema::table( 'posts' ), $binary ) ) );
+		return DB::int_col( $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE created_ip = %s AND type IN ('Q', 'A', 'C', 'Q_QUEUED', 'A_QUEUED', 'C_QUEUED') ORDER BY FIELD(LEFT(type, 1), 'C', 'A', 'Q'), id", Schema::table( 'posts' ), $binary ) ) );
 	}
 }

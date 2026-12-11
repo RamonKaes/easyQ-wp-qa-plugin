@@ -227,11 +227,14 @@ final class IPs_Controller extends Controller {
 	}
 
 	/**
-	 * Hides the visible posts from an IP address that the current user may hide.
+	 * Hides the visible and queued posts from an IP address that the current user may hide.
 	 *
-	 * Each post is hidden through the REST API (`status` of its route), with its checks.
+	 * Each post is hidden through the REST API (`status` of its route), with its checks; posts
+	 * awaiting approval are hidden too, as Question2Answer hides them (`qa_db_get_ip_visible_postids()`
+	 * in `qa-include/db/admin.php`, called by `qa-include/pages/ip.php`).
 	 *
 	 * @since 1.0.0
+	 * @since 1.1.0 Also hides the posts awaiting approval.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
@@ -247,8 +250,8 @@ final class IPs_Controller extends Controller {
 		foreach ( ( new IP_Blocks() )->visible_post_ids( $ip ) as $post_id ) {
 			$post = Services::posts()->find( $post_id );
 			// Hiding a question earlier in the loop does not hide its answers, so each post is checked when it comes.
-			if ( null === $post || ! $post->is_visible() ) {
-				// Not covered: the list holds visible posts only; this guards a post hidden or deleted while the loop runs.
+			if ( null === $post || $post->is_hidden() ) {
+				// Not covered: the list holds no hidden posts; this guards a post hidden or deleted while the loop runs.
 				continue;
 			}
 
