@@ -54,6 +54,8 @@ final class Navigation {
 	public function register(): void {
 		add_filter( 'get_block_type_variations', array( $this, 'variations' ), 10, 2 );
 		add_filter( 'render_block_core/navigation-link', array( $this, 'render' ), 10, 2 );
+		// A link that gets children becomes a submenu with the same attributes; core marks both.
+		add_filter( 'render_block_core/navigation-submenu', array( $this, 'render' ), 10, 2 );
 	}
 
 	/**
@@ -124,7 +126,7 @@ final class Navigation {
 	}
 
 	/**
-	 * Sets the current address of a Q&A link and marks the link of the current page.
+	 * Sets the current address of a Q&A link or submenu and marks the link of the current page.
 	 *
 	 * @since 1.0.0
 	 *
@@ -152,7 +154,17 @@ final class Navigation {
 		if ( $is_active && $html->next_tag( array( 'tag_name' => 'li' ) ) ) {
 			$html->add_class( 'current-menu-item' );
 		}
-		if ( $html->next_tag( array( 'tag_name' => 'a' ) ) ) {
+		// The own link comes before the list of a submenu; a submenu that opens on click has a
+		// button instead, and the links after it are its children.
+		$own = false;
+		while ( $html->next_tag() ) {
+			$tag = $html->get_tag();
+			if ( 'A' === $tag || 'BUTTON' === $tag || 'UL' === $tag ) {
+				$own = 'A' === $tag;
+				break;
+			}
+		}
+		if ( $own ) {
 			$html->set_attribute( 'href', esc_url( Routes::url( $route ) ) );
 			if ( $is_active ) {
 				$html->set_attribute( 'aria-current', 'page' );

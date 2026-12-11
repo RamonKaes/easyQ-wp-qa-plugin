@@ -57,6 +57,27 @@ final class Navigation_Test extends Test_Case {
 		$this->assertStringNotContainsString( 'aria-current', $this->render_link( 'tags' ) );
 	}
 
+	public function test_a_q_and_a_link_turned_into_a_submenu_keeps_its_address_and_its_mark(): void {
+		// Core marks a submenu as it marks a link (`render_block_core_navigation_submenu()`), and the
+		// editor keeps `kind` and `type` when a link gets children (F-429).
+		Block_Context::router()->set_current( new Route( 'ask' ) );
+		$attributes = wp_json_encode(
+			array(
+				'label' => 'Ask',
+				'kind'  => 'easyq',
+				'type'  => 'ask',
+				'url'   => 'http://example.org/old-base/ask/',
+			)
+		);
+		$html       = render_block( parse_blocks( '<!-- wp:navigation-submenu ' . $attributes . ' --><!-- wp:navigation-link {"label":"Elsewhere","url":"http://example.org/elsewhere/"} /--><!-- /wp:navigation-submenu -->' )[0] );
+
+		$this->assertStringContainsString( 'href="' . esc_url( Routes::url( 'ask' ) ) . '"', $html );
+		$this->assertStringNotContainsString( 'old-base', $html );
+		$this->assertSame( 1, substr_count( $html, 'aria-current="page"' ) );
+		$this->assertMatchesRegularExpression( '~^<li[^>]*current-menu-item~', $html );
+		$this->assertStringContainsString( 'href="http://example.org/elsewhere/"', $html );
+	}
+
 	public function test_leaves_other_links_alone(): void {
 		$html = render_block(
 			parse_blocks( '<!-- wp:navigation-link {"label":"Elsewhere","url":"http://example.org/elsewhere/"} /-->' )[0]
