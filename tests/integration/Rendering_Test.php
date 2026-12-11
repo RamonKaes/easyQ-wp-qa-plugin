@@ -397,7 +397,6 @@ final class Rendering_Test extends Test_Case {
 			new Route( 'question', $question ),
 			new Route( 'ask' ),
 			new Route( 'account' ),
-			new Route( 'feedback' ),
 			new Route( 'messages' ),
 			new Route( 'user', get_userdata( (int) $other->user_id ) ),
 			new Route( 'unsubscribe' ),

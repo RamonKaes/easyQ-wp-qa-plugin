@@ -322,10 +322,6 @@ final class Mailer {
 		$charset = get_option( 'blog_charset' );
 		$headers = 'Content-Type: text/plain; charset="' . ( is_string( $charset ) ? $charset : 'UTF-8' ) . "\"\n";
 
-		if ( null !== $recipient->reply_to && is_email( $recipient->reply_to ) ) {
-			$headers .= 'Reply-To: ' . $recipient->reply_to . "\n";
-		}
-
 		if ( null !== $recipient->post ) {
 			$headers .= 'List-Unsubscribe: <' . Unsubscribe::one_click_url( $recipient->post->id ) . ">\n";
 			$headers .= "List-Unsubscribe-Post: List-Unsubscribe=One-Click\n";

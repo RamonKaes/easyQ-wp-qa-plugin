@@ -93,7 +93,6 @@ final class REST_Errors {
 			'view_wall'             => array( 'rest_cannot_view', __( 'Sorry, you are not allowed to view this wall.', 'easyq' ), null, null ),
 			'create_wall_post'      => array( 'rest_cannot_create', __( 'Sorry, you are not allowed to post on this wall.', 'easyq' ), 'rest_wall_login_required', __( 'Sorry, you must be logged in to post on a wall.', 'easyq' ) ),
 			'delete_wall_post'      => array( 'rest_cannot_delete', __( 'Sorry, you are not allowed to delete this wall post.', 'easyq' ), null, null ),
-			'create_feedback'       => array( 'rest_cannot_create', __( 'Sorry, you are not allowed to send feedback.', 'easyq' ), null, null ),
 			'create_message'        => array( 'rest_cannot_create', __( 'Sorry, you are not allowed to send private messages.', 'easyq' ), 'rest_message_login_required', __( 'Sorry, you must be logged in to send a private message.', 'easyq' ) ),
 			'view_categories'       => array( 'rest_cannot_view', __( 'Sorry, you are not allowed to view categories.', 'easyq' ), null, null ),
 			'create_category'       => array( 'rest_cannot_create', __( 'Sorry, you are not allowed to create categories.', 'easyq' ), null, null ),

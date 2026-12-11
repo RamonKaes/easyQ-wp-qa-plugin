@@ -38,7 +38,6 @@ template of easyQ. `Docs_Test` holds that this list names every template.
 | `easyq-user-wall` | The wall of a user |
 | `easyq-messages` | The private messages of the user |
 | `easyq-message` | A conversation of private messages |
-| `easyq-feedback` | The feedback form |
 | `easyq-favorites` | The favorites of the user |
 | `easyq-updates` | The updates of the user |
 | `easyq-unsubscribe` | Unsubscribing from emails |

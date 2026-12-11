@@ -477,12 +477,6 @@ core and the rules of a theme for that block apply. As in the category navigatio
 Question2Answer, `showAll` adds "All categories", the description of a category is the title
 of its link, and a favorite of the visitor carries the class `is-favorite`.
 
-### `easyq/feedback-form`
-
-**Feedback Form.** Form to send feedback to the site owner.
-
-No attributes of its own.
-
 ### `easyq/messages`
 
 **Private Messages.** Received or sent private messages, or the conversation with a user and the form to write to them.

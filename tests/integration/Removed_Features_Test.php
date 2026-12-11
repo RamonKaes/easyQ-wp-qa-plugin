@@ -76,6 +76,28 @@ final class Removed_Features_Test extends Test_Case {
 		$this->assertFalse( wp_next_scheduled( 'easyq_newsletter_batch' ) );
 	}
 
+	public function test_easyq_offers_no_feedback_form(): void {
+		$this->assertFalse( class_exists( 'EasyQ\\Feedback\\Feedback' ) );
+		$this->assertFalse( class_exists( 'EasyQ\\REST\\Feedback_Controller' ) );
+		$this->assertFalse( \WP_Block_Type_Registry::get_instance()->is_registered( 'easyq/feedback-form' ) );
+		$this->assertSame( array(), preg_grep( '#^/easyq/v1/feedback#', array_keys( rest_get_server()->get_routes( 'easyq/v1' ) ) ) );
+		$this->assertArrayNotHasKey( 'feedback', \EasyQ\Frontend\Routes::SIMPLE );
+		$this->assertSame( 'not_found', \EasyQ\Blocks\Block_Context::router()->resolve( 'feedback', null, null )->name );
+		$this->assertArrayNotHasKey( 'easyq-feedback', ( new \EasyQ\Frontend\Templates( \EasyQ\Blocks\Block_Context::router() ) )->definitions() );
+		$this->assertArrayNotHasKey( 'feedback', \EasyQ\Mail\Templates::defaults() );
+		$this->assertArrayNotHasKey( 'feedback', \EasyQ\Events\Events::HOOKS );
+		$this->assertNotContains( 'K', ( new \ReflectionClass( \EasyQ\Limits\Limits::class ) )->getConstants() );
+		$settings = array_merge( ...array_values( \EasyQ\Settings\Options::defaults() ) );
+		foreach ( array( 'feedback_enabled', 'email_privacy', 'max_rate_ip_feedback', 'max_rate_user_feedback' ) as $key ) {
+			$this->assertArrayNotHasKey( $key, $settings, $key );
+		}
+
+		// The address of the site owner stays: it gets the emails about posts.
+		$this->assertArrayHasKey( 'feedback_email', $settings );
+		// The forms that stay keep the hooks a captcha plugin uses.
+		$this->assertStringContainsString( 'easyq_{$type}_form', (string) file_get_contents( \EasyQ\PLUGIN_DIR . '/includes/blocks/render/class-forms.php' ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A file of the plugin.
+	}
+
 	public function test_wordpress_sets_the_sender_of_the_emails(): void {
 		// A sender address that version 1.0 stored is not used: core sets the sender.
 		update_option( \EasyQ\Settings\Options::option_name( 'emails' ), array( 'from_email' => 'old-sender@example.org' ) + \EasyQ\Settings\Options::get_section( 'emails' ) );

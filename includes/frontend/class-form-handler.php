@@ -63,7 +63,6 @@ final class Form_Handler {
 		'wall'           => array( 'content' ),
 		'wall_delete'    => array(),
 		'message'        => array( 'content', 'to' ),
-		'feedback'       => array( 'message', 'easyq_author', 'email', 'previous' ),
 		'message_delete' => array(),
 	);
 
@@ -92,7 +91,7 @@ final class Form_Handler {
 	 *
 	 * @var string[]
 	 */
-	private const EXTENSIBLE = array( 'ask', 'answer', 'comment', 'feedback' );
+	private const EXTENSIBLE = array( 'ask', 'answer', 'comment' );
 
 	/**
 	 * Fields of the handler itself, which no plugin adds.
@@ -312,7 +311,6 @@ final class Form_Handler {
 			'wall'     => array( 'POST', '/users/' . $target . '/wall' ),
 			'wall_delete' => array( 'DELETE', '/users/' . $target . '/wall/' . $this->message_id() ),
 			'message'  => array( 'POST', '/messages' ),
-			'feedback' => array( 'POST', '/feedback' ),
 			'message_delete' => array( 'DELETE', '/messages/' . $this->message_id() ),
 			'notice'   => array( 'DELETE', '/notices/' . ( isset( $_POST['easyq_notice'] ) && is_string( $_POST['easyq_notice'] ) ? sanitize_key( wp_unslash( $_POST['easyq_notice'] ) ) : '' ) ),
 			'favorite' => $this->favorite_request( $values ),
@@ -573,7 +571,7 @@ final class Form_Handler {
 			return Routes::url( 'home' );
 		}
 
-		if ( in_array( $form, array( 'favorite', 'notice', 'wall', 'wall_delete', 'message', 'message_delete', 'feedback' ), true ) ) {
+		if ( in_array( $form, array( 'favorite', 'notice', 'wall', 'wall_delete', 'message', 'message_delete' ), true ) ) {
 			return $back;
 		}
 

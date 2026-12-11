@@ -928,7 +928,6 @@ export default function editFor( metadata ) {
 					</>
 				);
 			case 'easyq/account':
-			case 'easyq/feedback-form':
 			case 'easyq/tag-cloud':
 				return (
 					<>

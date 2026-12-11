@@ -147,13 +147,15 @@ final class Q2A_Guide {
 		// Admin → Spam.
 		'captcha_module'                        => array( 'dropped', 'captcha' ),
 		'captcha_on_anon_post'                  => array( 'dropped', 'captcha' ),
-		'captcha_on_feedback'                   => array( 'dropped', 'captcha' ),
+		'captcha_on_feedback'                   => array( 'dropped', 'feedback_form' ),
 		'captcha_on_register'                   => array( 'dropped', 'captcha' ),
 		'captcha_on_reset_password'             => array( 'dropped', 'captcha' ),
 		'captcha_on_unapproved'                 => array( 'dropped', 'captcha' ),
 		'captcha_on_unconfirmed'                => array( 'dropped', 'captcha' ),
 		'max_rate_ip_registers'                 => array( 'dropped', 'login_limits' ),
 		'max_rate_ip_logins'                    => array( 'dropped', 'login_limits' ),
+		'feedback_enabled'                      => array( 'dropped', 'feedback_form' ),
+		'email_privacy'                         => array( 'dropped', 'feedback_form' ),
 		'moderate_notify_admin'                 => array( 'field', 'emails.moderate_notify_admin' ),
 		'flagging_notify_first'                 => array( 'field', 'emails.flagging_notify_first' ),
 		'flagging_notify_every'                 => array( 'field', 'emails.flagging_notify_every' ),
@@ -993,11 +995,12 @@ final class Q2A_Guide {
 			'bots'            => __( 'Dropped: search engines see what visitors see; the sitemaps and the search engine setting of WordPress decide what is indexed', 'easyq' ),
 			'microdata'       => __( 'Always on: question pages carry structured data (JSON-LD)', 'easyq' ),
 			'editor'          => __( 'Planned as a separate add-on plugin: 1.0.0 uses the plain text field of the comment form of WordPress', 'easyq' ),
-			'captcha'         => __( 'Left to a captcha plugin: easyQ has none of its own; such a plugin adds its field to the forms to ask, answer, comment and send feedback, and to the login and registration forms of WordPress, and decides when to ask', 'easyq' ),
+			'captcha'         => __( 'Left to a captcha plugin: easyQ has none of its own; such a plugin adds its field to the forms to ask, answer and comment, and to the login and registration forms of WordPress, and decides when to ask', 'easyq' ),
 			'never_shown'     => __( 'Dropped: Question2Answer never shows it, as these lists need a level, not points', 'easyq' ),
 			'message_avatars' => __( 'Dropped: messages and wall posts are listed without avatars', 'easyq' ),
 			'new_user_emails' => __( 'Left to WordPress: core writes and sends the emails about new users; a plugin changes their text or turns them off', 'easyq' ),
 			'login_limits'    => __( 'Left to WordPress: easyQ does not change how users log in or register; limits of logins and registrations come from a security plugin', 'easyq' ),
+			'feedback_form'   => __( 'Left to WordPress: easyQ has no feedback form; a contact form plugin sends messages to the site owner, with its own note on privacy', 'easyq' ),
 		);
 	}
 

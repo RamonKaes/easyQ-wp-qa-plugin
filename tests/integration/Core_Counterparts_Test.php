@@ -115,7 +115,7 @@ final class Core_Counterparts_Test extends Test_Case {
 				}
 			}
 		}
-		$this->assertGreaterThan( 15, count( $classes ) );
+		$this->assertGreaterThan( 14, count( $classes ) );
 
 		$folder = ABSPATH . WPINC . '/rest-api/endpoints/';
 		$this->assertSame(

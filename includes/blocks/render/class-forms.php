@@ -48,7 +48,7 @@ final class Forms {
 	 *
 	 * @var string[]
 	 */
-	public const INLINE_NOTICES = array( 'ask', 'answer', 'comment', 'edit', 'account', 'wall', 'message', 'feedback', 'unsubscribe' );
+	public const INLINE_NOTICES = array( 'ask', 'answer', 'comment', 'edit', 'account', 'wall', 'message', 'unsubscribe' );
 
 	/**
 	 * Forms on the question page that are sent in the background and update the page in place.
@@ -318,46 +318,6 @@ final class Forms {
 	}
 
 	/**
-	 * Renders the feedback form, as `pages/feedback.php`.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @return string
-	 */
-	public static function feedback_form(): string {
-		$viewer = Block_Context::viewer();
-		$reason = Services::feedback()->error( $viewer );
-		if ( 'off' === $reason ) {
-			return '';
-		}
-		if ( null !== $reason ) {
-			return sprintf( '<div %s>%s</div>', get_block_wrapper_attributes(), self::permission_message( $reason ) );
-		}
-
-		$user     = null === $viewer->user_id ? false : get_userdata( $viewer->user_id );
-		$value    = static fn ( string $field, string $fallback ): string => '' === Flash::value( 'feedback', $field ) ? $fallback : Flash::value( 'feedback', $field );
-		$previous = wp_get_referer();
-
-		$fields = self::field(
-			'feedback',
-			'message',
-			/* translators: %s: site name. */
-			sprintf( __( 'Your feedback or suggestion for %s', 'easyq' ), get_bloginfo( 'name' ) ),
-			'textarea',
-			Flash::value( 'feedback', 'message' ),
-			array(
-				'rows'     => '8',
-				'required' => 'required',
-			)
-		);
-		$fields .= self::field( 'feedback', 'easyq_author', __( 'Your name (optional)', 'easyq' ), 'text', $value( 'easyq_author', false === $user ? '' : $user->display_name ), array( 'autocomplete' => 'name' ) );
-		$fields .= self::field( 'feedback', 'email', __( 'Your email address (optional)', 'easyq' ), 'email', $value( 'email', false === $user ? '' : $user->user_email ), array( 'autocomplete' => 'email' ), Options::get_string( 'emails', 'email_privacy' ) );
-		$fields .= self::added_fields( 'feedback', 0 );
-
-		return self::form( 'feedback', 0, $fields, __( 'Send feedback', 'easyq' ), array( 'previous' => false === $previous ? '' : $previous ) );
-	}
-
-	/**
 	 * Renders the form to stop the emails about a post, opened from a link in such an email.
 	 *
 	 * Opening the page changes nothing, as mail programs and scanners open links in emails.
@@ -619,26 +579,26 @@ final class Forms {
 	 * Returns what plugins add to a form before its button, such as a captcha, as core lets them
 	 * add to its registration form (`register_form`) and its comment form (`comment_form`).
 	 *
-	 * The filter `easyq_{$type}_errors` checks what they add before the post is saved or the
-	 * feedback is sent (`Controller::insert_errors()`).
+	 * The filter `easyq_{$type}_errors` checks what they add before the post is saved
+	 * (`Controller::insert_errors()`).
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param string $type    `question`, `answer`, `comment` or `feedback`.
-	 * @param int    $post_id Question the answer is for, post the comment is for; 0 for a question and for feedback.
+	 * @param string $type    `question`, `answer` or `comment`.
+	 * @param int    $post_id Question the answer is for, post the comment is for; 0 for a question.
 	 * @return string HTML.
 	 */
 	private static function added_fields( string $type, int $post_id ): string {
 		ob_start();
 		/**
-		 * Fires in the form to ask a question, answer, comment or send feedback, and in the form
-		 * that edits a question, answer or comment, before its button.
+		 * Fires in the form to ask a question, answer or comment, and in the form that edits a
+		 * question, answer or comment, before its button.
 		 *
-		 * The dynamic portion of the hook name, `$type`, is `question`, `answer`, `comment` or `feedback`.
+		 * The dynamic portion of the hook name, `$type`, is `question`, `answer` or `comment`.
 		 *
 		 * @since 1.0.0
 		 *
-		 * @param int $post_id Question the answer is for, post the comment is for; 0 for a question and for feedback.
+		 * @param int $post_id Question the answer is for, post the comment is for; 0 for a question.
 		 */
 		do_action( "easyq_{$type}_form", $post_id );
 
@@ -984,7 +944,7 @@ final class Forms {
 		}
 
 		// The markup of the comment form block, so that the theme styles the fields as it styles that form.
-		$wrapper = in_array( $form, array( 'ask', 'account', 'unsubscribe', 'feedback' ), true ) ? get_block_wrapper_attributes( array( 'class' => self::FORM_CLASS ) ) : sprintf( 'class="%s"', self::FORM_CLASS );
+		$wrapper = in_array( $form, array( 'ask', 'account', 'unsubscribe' ), true ) ? get_block_wrapper_attributes( array( 'class' => self::FORM_CLASS ) ) : sprintf( 'class="%s"', self::FORM_CLASS );
 		// As the core comment form says what its marker means.
 		if ( str_contains( $fields, 'required="required"' ) ) {
 			$fields = sprintf( '<p class="comment-notes">%s</p>', wp_required_field_message() ) . $fields;

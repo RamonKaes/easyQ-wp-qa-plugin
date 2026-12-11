@@ -105,15 +105,10 @@ final class Policy_Text {
 
 		$strings[] = '<p>' . __( 'We send you emails about answers and comments on your posts only if you ask for them; each of these emails contains a link to turn them off.', 'easyq' ) . '</p>';
 
-		if ( Options::get_bool( 'emails', 'feedback_enabled' ) ) {
-			$strings[] = '<p>' . __( 'If you send us a message with the feedback form, we receive it by email together with your name, your email address and your IP address. It is not stored on the site.', 'easyq' ) . '</p>';
-		}
-
 		$strings[] = '<h3 class="wp-block-heading">' . __( 'Cookies on the question and answer pages', 'easyq' ) . '</h3>';
-		// Forms visitors can send (Visitor_Key): posting without an account and the feedback form.
-		$form_key = $anonymous || Options::get_bool( 'emails', 'feedback_enabled' );
-		if ( $form_key ) {
-			$strings[] = '<p>' . $suggested . __( 'If a page shows you a form you can send while not logged in, such as the feedback form, we set a cookie that ties the form to your browser, so that other websites cannot send it in your name. It contains a random key and is deleted when you close your browser.', 'easyq' ) . '</p>';
+		// Forms visitors can send (Visitor_Key): posting without an account.
+		if ( $anonymous ) {
+			$strings[] = '<p>' . $suggested . __( 'If a page shows you a form you can send while not logged in, such as the form to ask a question, we set a cookie that ties the form to your browser, so that other websites cannot send it in your name. It contains a random key and is deleted when you close your browser.', 'easyq' ) . '</p>';
 		}
 		if ( $anonymous ) {
 			$strings[] = '<p>' . ( get_option( 'show_comments_cookies_opt_in' )
@@ -123,9 +118,9 @@ final class Policy_Text {
 		// The label goes before the first paragraph of the section, as core marks suggested text.
 		$notice = Options::get_bool( 'users', 'show_notice_visitor' );
 		if ( $notice ) {
-			$strings[] = '<p>' . ( $form_key ? '' : $suggested ) . __( 'If you log in on a question and answer page or close the notice for new visitors, we set a cookie so that the notice is not shown again. It contains no personal data and lasts for ten years.', 'easyq' ) . '</p>';
+			$strings[] = '<p>' . ( $anonymous ? '' : $suggested ) . __( 'If you log in on a question and answer page or close the notice for new visitors, we set a cookie so that the notice is not shown again. It contains no personal data and lasts for ten years.', 'easyq' ) . '</p>';
 		}
-		$strings[] = '<p>' . ( $form_key || $notice ? '' : $suggested ) . __( 'Views of questions are counted without cookies. So that a second view in a row does not count, a hash of your IP address is kept with the question for one hour, and WordPress removes it within a day after that; the address itself is not stored.', 'easyq' ) . '</p>';
+		$strings[] = '<p>' . ( $anonymous || $notice ? '' : $suggested ) . __( 'Views of questions are counted without cookies. So that a second view in a row does not count, a hash of your IP address is kept with the question for one hour, and WordPress removes it within a day after that; the address itself is not stored.', 'easyq' ) . '</p>';
 
 		$strings[] = '<h3 class="wp-block-heading">' . __( 'How long we keep the data of the question and answer pages', 'easyq' ) . '</h3>';
 		$strings[] = '<p>' . $suggested . sprintf(

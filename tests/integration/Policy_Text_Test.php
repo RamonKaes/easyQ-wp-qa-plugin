@@ -73,13 +73,10 @@ final class Policy_Text_Test extends Test_Case {
 	}
 
 	public function test_names_the_form_key_while_visitors_can_send_a_form(): void {
-		Options::update( 'emails', array( 'feedback_enabled' => false ) );
 		$this->assertStringNotContainsString( 'ties the form to your browser', Policy_Text::content() );
 
-		Options::update( 'emails', array( 'feedback_enabled' => true ) );
-		$this->assertStringContainsString( 'ties the form to your browser', Policy_Text::content() );
-		Options::update( 'emails', array( 'feedback_enabled' => false ) );
 		Options::update( 'permissions', array( 'permit_post_a' => Permits::ALL ) );
+		$this->assertStringContainsString( 'ties the form to your browser', Policy_Text::content() );
 		$this->assertStringContainsString( 'deleted when you close your browser', Policy_Text::content() );
 
 		// The lifetime in the text is that of the cookie: one of the browser session.
@@ -137,7 +134,6 @@ final class Policy_Text_Test extends Test_Case {
 		$features = array(
 			array( 'users', 'avatar_allow_upload', false, 'media library' ),
 			array( 'users', 'allow_user_walls', true, 'wall of a profile' ),
-			array( 'emails', 'feedback_enabled', true, 'feedback form' ),
 		);
 
 		foreach ( $features as [ $section, $key, $default, $phrase ] ) {

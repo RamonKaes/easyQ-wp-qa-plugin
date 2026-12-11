@@ -29,12 +29,11 @@ final class REST_Roles_Test extends REST_Test_Case {
 		'POST /posts/{}/comments'    => 'Depends on the permission settings.',
 		'POST /posts/{}/vote'        => 'Answers with the reason in the check of the permission.',
 		'DELETE /notices/{}'         => 'First-time visitors dismiss their notice.',
-		'POST /feedback'             => 'Visitors send feedback, as in Q2A (`qa-include/pages/feedback.php`); limited per hour.',
 	);
 
 	/**
 	 * Sends emails through the mock mailer of the test suite with a valid sender, so that the
-	 * routes that send one, such as feedback, can succeed.
+	 * routes that send one, such as a new post that notifies, can succeed.
 	 */
 	public function set_up(): void {
 		parent::set_up();
@@ -157,6 +156,8 @@ final class REST_Roles_Test extends REST_Test_Case {
 				'permit_post_c' => \EasyQ\Users\Permits::ALL,
 			)
 		);
+		// Comments on the question, the target of each route, as on answers.
+		Options::update( 'posting', array( 'comment_on_qs' => true ) );
 		$category = Services::categories()->create( null, 'Target' );
 		$this->assertIsInt( $category );
 		// The links of emails carry a token of their own; dismissing a notice stores nothing.
@@ -205,7 +206,7 @@ final class REST_Roles_Test extends REST_Test_Case {
 
 		$this->assertGreaterThan( 4 * 40, $checked );
 		$this->assertSame( array(), $open, 'Reached the route without the key.' );
-		// Asking, answering and feedback at least pass the permissions of a visitor.
+		// Asking, answering and commenting at least pass the permissions of a visitor.
 		$this->assertGreaterThanOrEqual( 3 * 4, count( $refused ), implode( "\n", $refused ) );
 	}
 
@@ -787,7 +788,6 @@ final class REST_Roles_Test extends REST_Test_Case {
 				),
 			),
 			\EasyQ\Limits\Limits::WALL_POSTS => fn ( int $round ): array => array( 'POST', "/users/$owner/wall", array( 'content' => "A wall post near the limit, round $round." ) ),
-			\EasyQ\Limits\Limits::FEEDBACK   => fn ( int $round ): array => array( 'POST', '/feedback', array( 'message' => "Feedback near the limit, round $round." ) ),
 		);
 		$this->assertSame( array(), array_diff( array_keys( $limits ), array_keys( $recipes ), array_keys( $elsewhere ) ), 'A limit without a request here.' );
 

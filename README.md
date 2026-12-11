@@ -41,7 +41,7 @@ your theme decides how it looks.
 - User profiles with custom fields, uploaded avatars and activity lists
 - Private messages, a wall on each profile, favorite questions, users, tags and
   categories, and a page of updates
-- Email notifications with templates editable in the admin, and a feedback form
+- Email notifications with templates editable in the admin
 
 ### Made for WordPress
 

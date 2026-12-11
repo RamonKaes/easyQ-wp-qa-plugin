@@ -12,8 +12,8 @@ The API uses the WordPress REST API authentication:
 - **Application passwords** for other clients.
 
 Visitors can read whatever the permission settings allow. A change without login
-that the permissions allow (asking, answering or commenting where the site allows it,
-feedback) also needs a nonce bound to the browser, as Question2Answer binds the codes
+that the permissions allow (asking, answering or commenting where the site allows it)
+also needs a nonce bound to the browser, as Question2Answer binds the codes
 of its forms to the cookie `qa_key`: the nonce of the action `easyq_rest`, made with
 the key of the session cookie `easyq_key` (through core's filter
 `nonce_user_logged_out`), sent as the header `X-EasyQ-Nonce` or the parameter
@@ -75,7 +75,7 @@ and tools.
 - Plugins can add fields with `register_rest_field()` for the object types
   `easyq-question`, `easyq-answer`, `easyq-comment`, `easyq-post` (moderation list, votes
   and flags), `easyq-category`, `easyq-tag`, `easyq-user`, `easyq-user-field`,
-  `easyq-ip`, `easyq-tool-batch`, `easyq-email-template`, `easyq-favorite`, `easyq-notice`, `easyq-message`, `easyq-feedback` and `easyq-unsubscribe`. `_fields` limits a response to some fields.
+  `easyq-ip`, `easyq-tool-batch`, `easyq-email-template`, `easyq-favorite`, `easyq-notice`, `easyq-message` and `easyq-unsubscribe`. `_fields` limits a response to some fields.
 
 ## Errors
 
@@ -103,7 +103,7 @@ Errors use the usual WordPress format with `code`, `message` and `data.status`.
 | `rest_post_invalid_id`, `rest_user_invalid_id`, `rest_term_invalid` | 404 | A post (question, answer, comment), user or category that is missing or not visible to the user, with core's codes for them |
 | `easyq_not_found` | 404 | Another item that is missing or not visible to the user: a user field, email template, IP address, notice or message, which core does not have |
 | `rest_invalid_param` | 400 | Invalid input, as core answers invalid parameters: `data.params` holds a message per field, `data.details` its error |
-| The code of a plugin | 400, or the status of the error | A plugin refused a new question, answer or comment or feedback through `easyq_question_errors`, `easyq_answer_errors`, `easyq_comment_errors` or `easyq_feedback_errors`, such as a captcha; the error as the plugin made it, as core answers a comment that `pre_comment_approved` refuses (see `docs/hooks.md`). The fields the plugin checks are sent as further parameters of the request |
+| The code of a plugin | 400, or the status of the error | A plugin refused a new question, answer or comment through `easyq_question_errors`, `easyq_answer_errors` or `easyq_comment_errors`, such as a captcha; the error as the plugin made it, as core answers a comment that `pre_comment_approved` refuses (see `docs/hooks.md`). The fields the plugin checks are sent as further parameters of the request |
 
 ## Posts
 
@@ -231,12 +231,6 @@ the category); a question may always keep the category it has.
 | `GET /messages` | Private messages of the logged in user: `box` (`inbox`, `sent`), `page`, `per_page`; or `with` a user for the latest 20 between both, oldest first. `404` without the message history |
 | `POST /messages` | Send a private message: `to`, a user whose profile the sender may see (else `404`, as for no user), `content`; `201`, without `Location`, since a message has no route to read it alone. It is emailed, and kept if the history is on; otherwise the response has `stored` false |
 | `DELETE /messages/{id}` | Delete a message from your box; it is gone once both sides deleted it, so one request deletes nothing for good and takes no `force` |
-
-### Feedback
-
-| Method and route | Description |
-| --- | --- |
-| `POST /feedback` | Send feedback to the site owner: `message`, and optionally `name`, `email` (the address replies go to) and `previous` (the page the sender came from). Open to visitors, limited per hour like posting; `404` while the form is off |
 
 ### Notices
 

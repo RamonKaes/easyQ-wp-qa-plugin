@@ -260,13 +260,13 @@ final class Q2A_Guide_Test extends Test_Case {
 				++$checked;
 			}
 		}
-		$this->assertGreaterThanOrEqual( 10, $checked );
+		$this->assertGreaterThanOrEqual( 9, $checked );
 
 		$reasons = Q2A_Guide::reasons();
 		$this->assertStringContainsString( 'add-on plugin', $reasons['editor'] );
 		$this->assertStringContainsString( 'captcha plugin', $reasons['captcha'] );
-		$this->assertStringContainsString( 'send feedback', $reasons['captcha'] );
-		$this->assertSame( array( 'dropped', 'captcha' ), Q2A_Guide::target( 'captcha_on_feedback', 'spam' ) );
+		$this->assertStringContainsString( 'ask, answer and comment', $reasons['captcha'] );
+		$this->assertSame( array( 'dropped', 'feedback_form' ), Q2A_Guide::target( 'captcha_on_feedback', 'spam' ) );
 	}
 
 	/**

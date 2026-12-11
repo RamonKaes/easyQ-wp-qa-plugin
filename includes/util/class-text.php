@@ -627,23 +627,4 @@ final class Text {
 
 		return trim( (string) preg_replace( '/[\r\n\t ]+/', ' ', $text ) );
 	}
-
-	/**
-	 * Cleans plain text of several lines as typed: the message of the feedback form.
-	 *
-	 * As `plain_text()`, for text that keeps its lines and goes out as plain text, where
-	 * `sanitize_textarea_field()` would remove `%xx` and every `<word>` and send a lone `<` as
-	 * `&lt;`. Removed are invalid UTF-8 and control characters other than line breaks and tabs;
-	 * line breaks become `\n`, as `sanitize_textarea_field()` keeps them.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param string $text Text.
-	 * @return string
-	 */
-	public static function plain_lines( string $text ): string {
-		$text = str_replace( array( "\r\n", "\r" ), "\n", wp_check_invalid_utf8( $text ) );
-
-		return trim( (string) preg_replace( '/[\x{0}-\x{8}\x{B}\x{C}\x{E}-\x{1F}\x{7F}-\x{9F}]/u', '', $text ) );
-	}
 }

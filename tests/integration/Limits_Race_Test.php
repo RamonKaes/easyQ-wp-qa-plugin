@@ -187,7 +187,7 @@ final class Limits_Race_Test extends REST_Test_Case {
 				$actions[] = $constant->getName();
 			}
 		}
-		$this->assertGreaterThanOrEqual( 9, count( $actions ) );
+		$this->assertGreaterThanOrEqual( 8, count( $actions ) );
 
 		$source = '';
 		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( \EasyQ\PLUGIN_DIR . '/includes', \FilesystemIterator::SKIP_DOTS ) ) as $file ) {

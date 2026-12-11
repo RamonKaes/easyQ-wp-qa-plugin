@@ -521,7 +521,6 @@ final class Help {
 			),
 			'emails'      => array(
 				__( 'Address of the site owner gets the emails to the site owner; if it is empty, they go to the administration email address.', 'easyq' ),
-				__( 'Feedback turns on the feedback form. The note on privacy is shown below its field for the email address.', 'easyq' ),
 				__( 'Emails to the site owner tell about new questions, posts awaiting approval and flagged posts, from a number of flags and then again with every so many further flags. The texts of all emails are on the Email Templates screen.', 'easyq' ),
 			),
 			'users'       => array(

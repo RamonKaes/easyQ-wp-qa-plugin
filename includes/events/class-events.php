@@ -116,7 +116,6 @@ final class Events {
 		'u_wall_delete'   => 'deleted_wall_post',
 		'u_message'       => 'send_message',
 		'search'          => 'search_questions',
-		'feedback'        => 'send_feedback',
 		'ip_block'        => 'block_ip',
 		'ip_unblock'      => 'unblock_ip',
 	);
@@ -221,7 +220,6 @@ final class Events {
 		 *  - `easyq_deleted_wall_post`
 		 *  - `easyq_send_message`
 		 *  - `easyq_search_questions`
-		 *  - `easyq_send_feedback`
 		 *  - `easyq_block_ip`
 		 *  - `easyq_unblock_ip`
 		 *

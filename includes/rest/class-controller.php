@@ -796,7 +796,7 @@ abstract class Controller extends WP_REST_Controller {
 	}
 
 	/**
-	 * Asks the plugins that check a new post or feedback, such as a captcha, whether it may be saved or sent, as
+	 * Asks the plugins that check a new or edited post, such as a captcha, whether it may be saved, as
 	 * core asks them before it registers a user (`registration_errors`) and before it saves a
 	 * comment, also one of its REST API (`pre_comment_approved`, which may return a `WP_Error`).
 	 *
@@ -807,23 +807,22 @@ abstract class Controller extends WP_REST_Controller {
 	 *
 	 * @since 1.0.0
 	 *
-	 * @param string               $type    `question`, `answer`, `comment` or `feedback`.
-	 * @param array<string, mixed> $data    Checked values of the post or the feedback.
+	 * @param string               $type    `question`, `answer` or `comment`.
+	 * @param array<string, mixed> $data    Checked values of the post.
 	 * @param WP_REST_Request      $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
-	 * @return WP_Error|null The errors, or null when the post may be saved or the feedback sent.
+	 * @return WP_Error|null The errors, or null when the post may be saved.
 	 */
 	protected static function insert_errors( string $type, array $data, WP_REST_Request $request ): ?WP_Error {
 		/**
-		 * Filters the errors of a new or edited question, answer or comment before it is saved,
-		 * and of feedback before it is sent.
+		 * Filters the errors of a new or edited question, answer or comment before it is saved.
 		 *
-		 * The dynamic portion of the hook name, `$type`, is `question`, `answer`, `comment` or `feedback`.
+		 * The dynamic portion of the hook name, `$type`, is `question`, `answer` or `comment`.
 		 *
 		 * @since 1.0.0
 		 *
 		 * @param WP_Error             $errors  Errors; empty unless a callback adds one.
-		 * @param array<string, mixed> $data    Checked values of the post or the feedback; with `id` for an edited post.
+		 * @param array<string, mixed> $data    Checked values of the post; with `id` for an edited post.
 		 * @param WP_REST_Request      $request Request, from the REST API or the form.
 		 */
 		$errors = apply_filters( "easyq_{$type}_errors", new WP_Error(), $data, $request );

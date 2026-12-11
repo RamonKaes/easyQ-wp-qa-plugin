@@ -73,7 +73,6 @@ final class Routes {
 		'favorites'   => 'favorites',
 		'updates'     => 'updates',
 		'messages'    => 'messages',
-		'feedback'    => 'feedback',
 		'unsubscribe' => 'unsubscribe',
 	);
 

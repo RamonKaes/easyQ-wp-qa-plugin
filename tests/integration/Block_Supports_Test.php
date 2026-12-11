@@ -44,7 +44,6 @@ final class Block_Supports_Test extends Test_Case {
 		'easyq/answer-form'       => 'core/post-comments-form',
 		'easyq/comment-form'      => 'core/post-comments-form',
 		'easyq/ask-form'          => 'core/post-comments-form',
-		'easyq/feedback-form'     => 'core/post-comments-form',
 		'easyq/unsubscribe'       => 'core/post-comments-form',
 		'easyq/account'           => 'core/post-comments-form',
 		'easyq/page-title'        => 'core/query-title',

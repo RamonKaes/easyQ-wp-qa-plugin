@@ -626,7 +626,6 @@ final class Docs_Test extends Test_Case {
 		$this->assertSame( array( 'search' ), array_values( array_intersect( array( 'search' ), array_keys( \EasyQ\Events\Events::HOOKS ) ) ) );
 		$this->assertLessThan( 30, count( $unfired ), 'Events built from a type (q_, a_, c_) are not named literally; the others are.' );
 		$this->assertNotContains( 'search', $unfired );
-		$this->assertNotContains( 'feedback', $unfired );
 	}
 
 	public function test_actions_are_named_as_core_names_its_actions(): void {

@@ -51,7 +51,6 @@ Every class that serves a route of `easyq/v1`. The files are under
 | `Notices_Controller` | `class-wp-rest-application-passwords-controller.php` | Things of one user that only go away by `DELETE` |
 | `Tools_Controller` | `class-wp-rest-site-health-controller.php` | Operations of the managers that return a result, not a resource |
 | `IPs_Controller` | none | Core blocks no addresses; the rules of the routes hold (`REST_Roles_Test`) |
-| `Feedback_Controller` | none | Core sends no mail over REST |
 | `Unsubscribe_Controller` | none | The model is RFC 8058, not core |
 
 ## Blocks
@@ -85,7 +84,6 @@ its counterpart; the two lists are the same.
 | `easyq/answer-form` | `core/post-comments-form` | |
 | `easyq/comment-form` | `core/post-comments-form` | |
 | `easyq/ask-form` | `core/post-comments-form` | |
-| `easyq/feedback-form` | `core/post-comments-form` | |
 | `easyq/unsubscribe` | `core/post-comments-form` | |
 | `easyq/account` | `core/post-comments-form` | |
 | `easyq/page-title` | `core/query-title` | |

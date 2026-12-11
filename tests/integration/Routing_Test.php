@@ -361,16 +361,6 @@ final class Routing_Test extends Test_Case {
 		$this->assertSame( 'not_found', Block_Context::router()->current()?->name );
 	}
 
-	public function test_the_feedback_page_is_not_found_when_turned_off(): void {
-		\EasyQ\Settings\Options::update( 'emails', array( 'feedback_enabled' => false ) );
-		$this->go_to( Routes::url( 'feedback' ) );
-		$templates = new Templates( Block_Context::router() );
-
-		$template = $templates->template_include( 'index.php' );
-
-		$this->assertTrue( is_404() );
-		$this->assertSame( get_404_template(), $template );
-	}
 
 	public function test_profile_pages_use_their_section_template(): void {
 		switch_theme( 'twentytwentyfive' );

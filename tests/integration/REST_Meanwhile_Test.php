@@ -33,7 +33,6 @@ use WP_REST_Response;
  * @covers \EasyQ\REST\Post_Item_Controller
  * @covers \EasyQ\REST\Messages_Controller
  * @covers \EasyQ\REST\Users_Controller
- * @covers \EasyQ\REST\Feedback_Controller
  * @covers \EasyQ\Messages\Messages
  */
 final class REST_Meanwhile_Test extends REST_Test_Case {
@@ -440,24 +439,5 @@ final class REST_Meanwhile_Test extends REST_Test_Case {
 		$this->assertSame( 429, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
 		$this->assertSame( 'easyq_limit', $response->as_error()?->get_error_code() );
 		$this->assertNull( \EasyQ\Users\Avatars::attachment_id( $user_id ), 'No avatar is stored.' );
-	}
-
-	public function test_feedback_is_not_sent_when_the_limit_is_reached_after_the_check(): void {
-		reset_phpmailer_instance();
-		Options::update( 'emails', array( 'feedback_email' => 'owner@example.org' ) );
-		$user_id = $this->login();
-
-		$response = $this->request_while(
-			static function () use ( $user_id ): void {
-				self::use_up( Limits::FEEDBACK, $user_id );
-			},
-			'POST',
-			'/feedback',
-			array( 'message' => 'The search could be better.' )
-		);
-
-		$this->assertSame( 429, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
-		$this->assertSame( 'easyq_limit', $response->as_error()?->get_error_code() );
-		$this->assertSame( array(), tests_retrieve_phpmailer_instance()->mock_sent, 'No email goes out.' );
 	}
 }

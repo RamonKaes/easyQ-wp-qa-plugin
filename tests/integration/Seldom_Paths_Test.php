@@ -9,7 +9,6 @@ namespace EasyQ\Tests\Integration;
 
 use EasyQ\Actor;
 use EasyQ\Database\Schema;
-use EasyQ\Feedback\Feedback;
 use EasyQ\Messages\Messages;
 use EasyQ\Points\Points;
 use EasyQ\Posts\Post;
@@ -17,15 +16,13 @@ use EasyQ\Services;
 use EasyQ\Settings\Options;
 use EasyQ\Users\Avatar_Editor_Imagick;
 use EasyQ\Users\Avatars;
-use EasyQ\Users\User_Status;
 
 /**
- * Each test takes one path that no other test took: a refusal of feedback, walls and messages
+ * Each test takes one path that no other test took: a refusal of walls and messages
  * with its code and words, the comment a visitor wrote and claims as a user, data stored before
  * a rule existed, a file that only begins like an image, a registration in another language
  * than the request.
  *
- * @covers \EasyQ\Feedback\Feedback
  * @covers \EasyQ\Messages\Messages
  * @covers \EasyQ\REST\REST_Errors
  * @covers \EasyQ\Posts\Post_Service
@@ -50,39 +47,7 @@ final class Seldom_Paths_Test extends REST_Test_Case {
 		parent::tear_down();
 	}
 
-	public function test_a_blocked_user_is_told_why_feedback_is_refused(): void {
-		reset_phpmailer_instance();
-		Options::update( 'emails', array( 'feedback_email' => 'owner@example.org' ) );
-		$user_id = $this->login();
-		User_Status::block( Actor::system(), $user_id );
-		$this->assertTrue( User_Status::is_blocked( $user_id ) );
 
-		$response = $this->request( 'POST', '/feedback', array( 'message' => 'The search could be better.' ) );
-
-		$this->assertSame( 403, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
-		$this->assertSame( 'easyq_userblock', $response->as_error()?->get_error_code() );
-		$this->assertSame( 'Your account is blocked.', $response->as_error()?->get_error_message() );
-		$this->assertSame( array(), tests_retrieve_phpmailer_instance()->mock_sent );
-
-		// The service answers the same to a caller that is no route.
-		$refused = Services::feedback()->send( Actor::user( $user_id ), 'The search could be better.' );
-		$this->assertInstanceOf( \WP_Error::class, $refused );
-		$this->assertSame( 'easyq_userblock', $refused->get_error_code() );
-	}
-
-	public function test_a_refusal_of_feedback_by_level_has_the_code_of_core_for_a_new_item(): void {
-		// A user, as core answers 403 to a user and 401 to a visitor.
-		$this->login();
-		$refused = Feedback::refused( 'level' );
-
-		$this->assertSame( 'rest_cannot_create', $refused->get_error_code() );
-		$this->assertSame( 'Sorry, you are not allowed to send feedback.', $refused->get_error_message() );
-		$this->assertSame( array( 'status' => 403 ), $refused->get_error_data() );
-
-		// The reasons of the form itself keep the code of easyQ.
-		$this->assertSame( 'easyq_off', Feedback::refused( 'off' )->get_error_code() );
-		$this->assertSame( array( 'status' => 429 ), Feedback::refused( 'limit' )->get_error_data() );
-	}
 
 	public function test_a_visitor_who_sends_a_private_message_through_the_service_is_asked_to_log_in(): void {
 		$to = get_userdata( $this->take_part( (int) $this->user()->user_id ) );
