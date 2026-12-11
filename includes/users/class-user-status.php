@@ -9,6 +9,8 @@
 namespace EasyQ\Users;
 
 use EasyQ\Actor;
+use EasyQ\Database\DB;
+use EasyQ\Database\Schema;
 use EasyQ\Events\Events;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
@@ -308,5 +310,37 @@ final class User_Status {
 
 		Site_Meta::delete( $user_id, self::BLOCKED_META );
 		Events::dispatch( 'u_unblock', array( 'user_id' => $user_id ), $actor );
+	}
+
+	/**
+	 * Checks whether an actor may hide all posts of a user, as Question2Answer offers it on the
+	 * profile page (`dohideall` in `qa-include/pages/user-profile.php`): who may block the user,
+	 * with the permission to hide posts on the level of the whole site (`qa_user_permit_error()`).
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param Actor $actor   Moderator.
+	 * @param int   $user_id User ID.
+	 * @return bool
+	 */
+	public static function may_hide_posts( Actor $actor, int $user_id ): bool {
+		return self::may_moderate( $actor, $user_id ) && self::may_be_blocked( $user_id )
+			&& null === Services::permissions()->error( 'permit_hide_show', $actor );
+	}
+
+	/**
+	 * Returns the visible and queued questions, answers and comments of a user, as
+	 * `qa_db_get_user_visible_postids()` of Question2Answer (`qa-include/db/admin.php`).
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param int $user_id User ID.
+	 * @return int[] Post IDs, comments and answers before their questions.
+	 */
+	public static function visible_post_ids( int $user_id ): array {
+		$wpdb = DB::wpdb();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		return DB::int_col( $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE user_id = %d AND type IN ('Q', 'A', 'C', 'Q_QUEUED', 'A_QUEUED', 'C_QUEUED') ORDER BY FIELD(LEFT(type, 1), 'C', 'A', 'Q'), id", Schema::table( 'posts' ), $user_id ) ) );
 	}
 }

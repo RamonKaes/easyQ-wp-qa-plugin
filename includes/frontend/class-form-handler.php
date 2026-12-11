@@ -313,7 +313,7 @@ final class Form_Handler {
 			'message_delete' => array( 'DELETE', '/messages/' . $this->message_id() ),
 			'notice'   => array( 'DELETE', '/notices/' . ( isset( $_POST['easyq_notice'] ) && is_string( $_POST['easyq_notice'] ) ? sanitize_key( wp_unslash( $_POST['easyq_notice'] ) ) : '' ) ),
 			'favorite' => $this->favorite_request( $values ),
-			'user_action' => array( 'PATCH', '/users/' . $target ),
+			'user_action' => 'hide-all' === $action ? array( 'POST', '/users/' . $target . '/hide-all' ) : array( 'PATCH', '/users/' . $target ),
 			default   => array( '', '' ),
 		};
 
@@ -327,13 +327,14 @@ final class Form_Handler {
 			}
 			[ $method, $route, $params ] = $button;
 		}
-		// The buttons of a profile change a field of the user.
+		// The buttons of a profile change a field of the user, or hide all their posts.
 		if ( 'user_action' === $form ) {
 			$params = match ( $action ) {
-				'approve' => array( 'awaiting_approval' => false ),
-				'block'   => array( 'blocked' => true ),
-				'unblock' => array( 'blocked' => false ),
-				default   => null,
+				'approve'  => array( 'awaiting_approval' => false ),
+				'block'    => array( 'blocked' => true ),
+				'unblock'  => array( 'blocked' => false ),
+				'hide-all' => array(),
+				default    => null,
 			};
 			if ( null === $params ) {
 				Flash::keep( REST_Errors::permission( 'level' )->get_error_message(), $form, $target, array(), $values );

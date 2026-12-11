@@ -954,6 +954,7 @@ final class REST_Roles_Test extends REST_Test_Case {
 		'POST /email-templates/{}/test' => 'Sends an email and changes nothing.',
 		'POST /ips/{}/hide-all'         => 'Hides many posts the server finds; core changes several items in one request only through `/batch/v1`, at most 25 that the client lists.',
 		'POST /tools/{}'                => 'Runs one batch of a maintenance tool and changes many items.',
+		'POST /users/{}/hide-all'       => 'Hides many posts the server finds, as `POST /ips/{}/hide-all`.',
 	);
 
 	public function test_deletes_and_changes_of_status_are_delete_and_patch_as_in_core(): void {

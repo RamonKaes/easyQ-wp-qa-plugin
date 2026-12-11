@@ -430,8 +430,9 @@ final class Users_Render {
 	}
 
 	/**
-	 * Renders the buttons to approve, block or unblock a user, for moderators, as on the
-	 * profile page of Question2Answer; they work without JavaScript, through the REST API.
+	 * Renders the buttons to approve, block or unblock a user and to hide all posts of a blocked
+	 * user, for moderators, as on the profile page of Question2Answer; they work without
+	 * JavaScript, through the REST API.
 	 *
 	 * @since 1.0.0
 	 *
@@ -453,6 +454,10 @@ final class Users_Render {
 			$buttons[] = User_Status::is_blocked( $user->ID )
 				? Render::action_button( 'user_action', $user->ID, __( 'Unblock user', 'easyq' ), array( 'easyq_action' => 'unblock' ) )
 				: Render::action_button( 'user_action', $user->ID, __( 'Block user', 'easyq' ), array( 'easyq_action' => 'block' ) );
+		}
+		// Beside "Unblock user" only, as in Question2Answer (`hideall` in `qa-include/pages/user-profile.php`).
+		if ( User_Status::is_blocked( $user->ID ) && User_Status::may_hide_posts( $viewer, $user->ID ) ) {
+			$buttons[] = Render::action_button( 'user_action', $user->ID, __( 'Hide all posts', 'easyq' ), array( 'easyq_action' => 'hide-all' ) );
 		}
 
 		return array() === $buttons ? '' : Render::buttons( implode( '', $buttons ) );

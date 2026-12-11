@@ -9,6 +9,7 @@ namespace EasyQ\Tests\Integration;
 
 use EasyQ\Blocks\Block_Context;
 use EasyQ\Frontend\Route;
+use EasyQ\Services;
 use EasyQ\Settings\Options;
 use EasyQ\Users\Levels;
 use EasyQ\Users\User_Status;
@@ -235,5 +236,87 @@ final class User_Moderation_Test extends REST_Test_Case {
 		$this->assertSame( 1, ( new \EasyQ\Admin\Users_Screen() )->perform( 'easyq_block', array( $user, $other, (int) $moderator->user_id ), $moderator ) );
 		$this->assertTrue( User_Status::is_blocked( $user ) );
 		$this->assertFalse( User_Status::is_blocked( $other ) );
+	}
+
+	public function test_moderators_hide_all_posts_of_a_user_as_in_question2answer(): void {
+		// The button "Hide all posts" of the profile page of Question2Answer (`dohideall` in
+		// `qa-include/pages/user-profile.php`) hides the visible and queued posts of the user
+		// (`qa_db_get_user_visible_postids()`), F-443.
+		$author    = $this->user();
+		$user      = (int) $author->user_id;
+		$question  = $this->ask( $author, 'A question of the blocked user' );
+		$answer    = $this->answer( $author, $question, 'An answer of the same user.' );
+		$comment   = $this->comment( $author, $question, $question, 'A comment of the same user.' );
+		$queued    = $this->ask( $author, 'A queued question of the user', 'x', array(), null, true );
+		$hidden    = $this->ask( $author, 'A question hidden before' );
+		$other     = $this->ask( $this->user(), 'A question of someone else' );
+		$moderator = (int) $this->user( 'editor' )->user_id;
+		$this->assertTrue( Services::posts()->change_type( $hidden->id, 'Q', 'Q_HIDDEN' ) );
+		Services::posts()->forget( $hidden->id );
+
+		$this->assertSame( 401, $this->request( 'POST', '/users/' . $user . '/hide-all' )->get_status() );
+		wp_set_current_user( (int) $this->user()->user_id );
+		$this->assertSame( 403, $this->request( 'POST', '/users/' . $user . '/hide-all' )->get_status() );
+		$this->assertSame( 404, $this->request( 'POST', '/users/999999/hide-all' )->get_status() );
+
+		// Who may edit the user in WordPress may block them, but hides all posts only with the
+		// permission to hide posts, which a user without a level lacks.
+		$manager = (int) $this->user()->user_id;
+		$grant   = static fn ( array $caps, string $cap, int $user_id ): array => 'edit_user' === $cap && $manager === $user_id ? array( 'exist' ) : $caps;
+		add_filter( 'map_meta_cap', $grant, 10, 3 );
+		wp_set_current_user( $manager );
+		$profile = $this->data( $this->request( 'GET', '/users/' . $user ) );
+		$this->assertArrayHasKey( 'blocked', $profile );
+		$this->assertFalse( $profile['can_hide_all'] );
+		$this->assertSame( 403, $this->request( 'POST', '/users/' . $user . '/hide-all' )->get_status() );
+		$this->assertTrue( $this->post( $question->id )->is_visible() );
+		remove_filter( 'map_meta_cap', $grant, 10 );
+
+		wp_set_current_user( $moderator );
+		$this->assertTrue( $this->data( $this->request( 'GET', '/users/' . $user ) )['can_hide_all'] );
+
+		$response = $this->request( 'POST', '/users/' . $user . '/hide-all' );
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 4, $this->data( $response )['hidden'] );
+		$this->assertSame( $user, $this->data( $response )['id'] );
+		foreach ( array( $question, $answer, $comment, $queued, $hidden ) as $post ) {
+			Services::posts()->forget( $post->id );
+			$this->assertTrue( $this->post( $post->id )->is_hidden(), (string) $post->title );
+		}
+		$this->assertTrue( $this->post( $other->id )->is_visible() );
+		// Each post went through its route, which reports the change of each.
+		foreach ( array( 'q_hide', 'a_hide', 'c_hide' ) as $event ) {
+			$this->assertContains( $event, $this->event_names() );
+		}
+
+		// Nobody hides the posts of a moderator, who cannot be blocked either.
+		$this->assertSame( 403, $this->request( 'POST', '/users/' . $this->take_part( (int) $this->user( 'editor' )->user_id ) . '/hide-all' )->get_status() );
+	}
+
+	public function test_the_profile_offers_to_hide_all_posts_of_a_blocked_user(): void {
+		$author = $this->user();
+		$user   = get_userdata( (int) $author->user_id );
+		$this->assertInstanceOf( \WP_User::class, $user );
+		$question = $this->ask( $author, 'A question of the user' );
+		Block_Context::router()->set_current( new Route( 'user', $user ) );
+		$render = static fn (): string => do_blocks( '<!-- wp:easyq/user-navigation /-->' );
+
+		wp_set_current_user( (int) $this->user( 'editor' )->user_id );
+		$this->assertStringNotContainsString( 'value="hide-all"', $render(), 'Only beside "Unblock user", as in Question2Answer.' );
+
+		User_Status::block( \EasyQ\Actor::system(), $user->ID );
+		$html = $render();
+		$this->assertStringContainsString( 'value="hide-all"', $html );
+		$this->assertStringContainsString( '>Hide all posts<', $html );
+
+		// Who may unblock without the permission to hide posts gets no such button.
+		$manager = (int) $this->user()->user_id;
+		$grant   = static fn ( array $caps, string $cap, int $user_id ): array => 'edit_user' === $cap && $manager === $user_id ? array( 'exist' ) : $caps;
+		add_filter( 'map_meta_cap', $grant, 10, 3 );
+		wp_set_current_user( $manager );
+		$this->assertStringNotContainsString( 'value="hide-all"', $render() );
+		$this->assertStringContainsString( '>Unblock user<', $render() );
+		remove_filter( 'map_meta_cap', $grant, 10 );
+		$this->assertTrue( $this->post( $question->id )->is_visible() );
 	}
 }

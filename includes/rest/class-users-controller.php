@@ -36,6 +36,8 @@ defined( 'ABSPATH' ) || exit;
  * - `GET /easyq/v1/users`: users by points, newest users or users with special levels
  * - `GET /easyq/v1/users/{id}`
  * - `PUT|PATCH /easyq/v1/users/{id}`: approves, blocks or unblocks the user (`awaiting_approval`, `blocked`)
+ * - `POST /easyq/v1/users/{id}/hide-all`: hides the visible and queued posts of the user, a
+ *   route of its own for the same reason as `POST /ips/{ip}/hide-all` (see IPs_Controller)
  * - `GET|POST /easyq/v1/users/me`: the profile of the current user; POST changes
  *   profile fields and the choices of emails and messages
  *
@@ -169,6 +171,69 @@ final class Users_Controller extends Controller {
 				'schema' => array( $this, 'get_public_item_schema' ),
 			)
 		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/users/(?P<id>\d+)/hide-all',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'hide_all' ),
+					'permission_callback' => array( $this, 'hide_all_permissions_check' ),
+				),
+				'schema' => array( $this, 'get_public_item_schema' ),
+			)
+		);
+	}
+
+	/**
+	 * Checks whether the actor may hide all posts of the user: who may block the user, with the
+	 * permission to hide posts, as the button "Hide all posts" on the profile page of
+	 * Question2Answer (`dohideall` in `qa-include/pages/user-profile.php`).
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 * @return true|WP_Error
+	 */
+	public function hide_all_permissions_check( $request ): bool|WP_Error {
+		$actor = $this->actor();
+		if ( null === $actor->user_id ) {
+			return REST_Errors::permission( 'login', 'hide_user_posts' );
+		}
+
+		$user_id = (int) self::int_param( $request, 'id' );
+		$user    = get_userdata( $user_id );
+		// A user the actor may not see is not found, as at the route of the user.
+		if ( false === $user || ( ! User_Status::may_moderate( $actor, $user_id ) && ! Services::user_query()->is_shown( $user, $actor->user_id ) ) ) {
+			return REST_Errors::not_found( 'user' );
+		}
+
+		return User_Status::may_hide_posts( $actor, $user_id ) ? true : REST_Errors::permission( 'level', 'hide_user_posts' );
+	}
+
+	/**
+	 * Hides the visible and queued posts of a user, each through `status: hidden` of its route
+	 * and its checks, and responds with the profile and the number of posts hidden in `hidden`.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function hide_all( $request ): WP_REST_Response|WP_Error {
+		$user_id = (int) self::int_param( $request, 'id' );
+		$hidden  = Post_Actions::hide_all( User_Status::visible_post_ids( $user_id ) );
+
+		$user = get_userdata( $user_id );
+		if ( false === $user ) {
+			// Not covered: the permission check found the user; this guards its deletion in between.
+			return REST_Errors::not_found( 'user' );
+		}
+
+		return $this->respond_with( $this->format( $user, true ) + array( 'hidden' => $hidden ), $request, $user );
 	}
 
 	/**
@@ -493,6 +558,7 @@ final class Users_Controller extends Controller {
 			$profile += array(
 				'awaiting_approval' => User_Status::awaits_approval( $user->ID ),
 				'blocked'           => User_Status::is_blocked( $user->ID ),
+				'can_hide_all'      => User_Status::may_hide_posts( $viewer, $user->ID ),
 			);
 		}
 

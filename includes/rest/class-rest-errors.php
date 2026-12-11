@@ -89,6 +89,7 @@ final class REST_Errors {
 			'view_users'            => array( 'rest_cannot_view', __( 'Sorry, you are not allowed to list users.', 'easyq' ), null, null ),
 			'read_user'             => array( 'rest_cannot_read', __( 'Sorry, you are not allowed to view this user.', 'easyq' ), null, null ),
 			'edit_user'             => array( 'rest_cannot_edit', __( 'Sorry, you are not allowed to edit this user.', 'easyq' ), null, null ),
+			'hide_user_posts'       => array( 'rest_cannot_edit', __( 'Sorry, you are not allowed to hide the posts of this user.', 'easyq' ), null, null ),
 			'own'                   => array( 'rest_cannot_edit', __( 'Sorry, you are not allowed to edit this user.', 'easyq' ), 'rest_not_logged_in', __( 'You are not currently logged in.', 'easyq' ) ),
 			'view_wall'             => array( 'rest_cannot_view', __( 'Sorry, you are not allowed to view this wall.', 'easyq' ), null, null ),
 			'create_wall_post'      => array( 'rest_cannot_create', __( 'Sorry, you are not allowed to post on this wall.', 'easyq' ), 'rest_wall_login_required', __( 'Sorry, you must be logged in to post on a wall.', 'easyq' ) ),

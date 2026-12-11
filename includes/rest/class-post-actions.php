@@ -112,4 +112,33 @@ final class Post_Actions {
 
 		return rest_do_request( $rest );
 	}
+
+	/**
+	 * Hides posts one by one through the REST API, as the current user, each through `status`
+	 * of its route and its checks, as the "Hide all posts" buttons of Question2Answer hide each
+	 * post (`qa_post_set_status()` in `qa-include/pages/ip.php` and `pages/user-profile.php`).
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param int[] $post_ids Posts, comments and answers before their questions.
+	 * @return int Number of posts hidden.
+	 */
+	public static function hide_all( array $post_ids ): int {
+		$hidden = 0;
+		foreach ( $post_ids as $post_id ) {
+			$post = Services::posts()->find( $post_id );
+			// Hiding a question earlier in the loop does not hide its answers, so each post is checked when it comes.
+			if ( null === $post || $post->is_hidden() ) {
+				// Not covered: the lists hold no hidden posts; this guards a post hidden or deleted while the loop runs.
+				continue;
+			}
+
+			$response = self::run( $post_id, 'hide' );
+			if ( null !== $response && ! $response->is_error() ) {
+				++$hidden;
+			}
+		}
+
+		return $hidden;
+	}
 }

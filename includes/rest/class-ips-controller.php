@@ -246,20 +246,7 @@ final class IPs_Controller extends Controller {
 			return REST_Errors::not_found( 'other' );
 		}
 
-		$hidden = 0;
-		foreach ( ( new IP_Blocks() )->visible_post_ids( $ip ) as $post_id ) {
-			$post = Services::posts()->find( $post_id );
-			// Hiding a question earlier in the loop does not hide its answers, so each post is checked when it comes.
-			if ( null === $post || $post->is_hidden() ) {
-				// Not covered: the list holds no hidden posts; this guards a post hidden or deleted while the loop runs.
-				continue;
-			}
-
-			$response = Post_Actions::run( $post_id, 'hide' );
-			if ( null !== $response && ! $response->is_error() ) {
-				++$hidden;
-			}
-		}
+		$hidden = Post_Actions::hide_all( ( new IP_Blocks() )->visible_post_ids( $ip ) );
 
 		return $this->respond_with( $this->describe( $ip ) + array( 'hidden' => $hidden ), $request );
 	}

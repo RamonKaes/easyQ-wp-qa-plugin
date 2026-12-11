@@ -36,7 +36,6 @@ with a reason.
 
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
-| F-443 | low | Question2Answer's "Hide all posts" of a blocked user (`pages/user-profile.php`, `dohideall`) has no route and no button. | Mapping | Review of 2026-12-11, old | The mapping compared options, not buttons. |
 | F-446 | low | `Mailer::deliver()` decodes the whole subject: a placeholder with `&amp;` typed by a user reaches the subject as `&`. | J Value | Review of 2026-12-11, old | The tests decode site and display names, which core stores with entities. |
 | F-448 | low | The Points and User Titles screens have no fingerprint of what was loaded (F-169 covered the settings tabs), so a stale tab silently drops a title. | G Concurrency | Review of 2026-12-11, old | `Settings_Test` covers the tabs of the settings screen. |
 | F-450 | low | The notice of the bulk actions of the users list is hooked on every admin screen and can be shown by a link ("42 users blocked." on the dashboard). | F Guidelines | Review of 2026-12-11, old | `Users_Screen_Test` checks the users screen. |

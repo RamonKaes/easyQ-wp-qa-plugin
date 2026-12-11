@@ -139,6 +139,8 @@ final class Schemas {
 				'points'            => self::property( __( 'Points of the user.', 'easyq' ), 'integer', self::EMBED ),
 				'awaiting_approval' => self::WRITABLE + self::property( __( 'Whether the user waits for approval; only for those who may approve, block and unblock the user.', 'easyq' ), 'boolean' ),
 				'blocked'           => self::WRITABLE + self::property( __( 'Whether the user is blocked; only for those who may approve, block and unblock the user.', 'easyq' ), 'boolean' ),
+				'can_hide_all'      => self::property( __( 'Whether the current user may hide all posts of the user; only for those who may approve, block and unblock the user.', 'easyq' ), 'boolean' ),
+				'hidden'            => self::property( __( 'Number of posts that were hidden; only after hiding all posts.', 'easyq' ), 'integer' ),
 				'url'               => self::property( __( 'Website of the user.', 'easyq' ), 'string' ),
 				'description'       => self::property( __( 'Biographical info of the user.', 'easyq' ), 'string' ),
 				'registered'        => self::property( __( 'Time of the registration; in the edit context, as in core.', 'easyq' ), 'string', array( 'edit' ) ) + array( 'format' => 'date-time' ),

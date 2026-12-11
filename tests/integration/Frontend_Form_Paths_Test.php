@@ -466,6 +466,32 @@ final class Frontend_Form_Paths_Test extends REST_Test_Case {
 		$this->assertFalse( User_Status::is_blocked( $blocked ) );
 	}
 
+	public function test_moderators_hide_all_posts_of_a_blocked_user_without_javascript(): void {
+		// The button beside "Unblock user" sends `POST /users/{id}/hide-all` (F-443).
+		$author    = $this->user();
+		$question  = $this->ask( $author, 'A question of a blocked user' );
+		$other     = $this->ask( $this->user(), 'A question of someone else' );
+		$moderator = $this->user( 'editor' );
+		User_Status::block( $moderator, (int) $author->user_id );
+		wp_set_current_user( (int) $moderator->user_id );
+
+		$this->assertNotSame(
+			'',
+			$this->submit(
+				'user_action',
+				array(
+					'easyq_post'   => (string) $author->user_id,
+					'easyq_action' => 'hide-all',
+				)
+			)
+		);
+		$this->assertSame( 'The user was updated.', Flash::current()['message'] ?? null );
+		Services::posts()->forget( $question->id );
+		$this->assertTrue( $this->post( $question->id )->is_hidden() );
+		$this->assertTrue( $this->post( $other->id )->is_visible() );
+		$this->assertTrue( User_Status::is_blocked( (int) $author->user_id ), 'Hiding the posts leaves the block.' );
+	}
+
 	public function test_authors_edit_their_question_without_javascript(): void {
 		$author   = $this->user();
 		$question = $this->ask( $author, 'The title before the edit', 'The text before the edit.' );
