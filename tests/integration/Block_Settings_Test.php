@@ -826,6 +826,20 @@ final class Block_Settings_Test extends Test_Case {
 		$this->assertStringContainsString( '<button type="submit" class="wp-element-button">Go</button>', $dropdown );
 	}
 
+	public function test_without_categories_the_block_says_so_as_core(): void {
+		// render_block_core_categories() passes `show_option_none`: the list holds
+		// "No categories", the dropdown keeps its first option (F-444).
+		$list = do_blocks( '<!-- wp:easyq/categories {"showAll":true} /-->' );
+		$this->assertMatchesRegularExpression( '~^<ul class="[^"]*\bwp-block-categories-list\b[^"]*"><li class="cat-item-none">No categories</li></ul>$~', trim( $list ) );
+		$dropdown = do_blocks( '<!-- wp:easyq/categories {"displayAsDropdown":true} /-->' );
+		$this->assertMatchesRegularExpression( '~<select id="[^"]+" name="easyq_arg" required><option value="">Select category</option></select>~', $dropdown );
+
+		// Without questions in them, empty categories hidden: the same.
+		Services::categories()->create( null, 'Hardware' );
+		$this->assertStringContainsString( '<li class="cat-item-none">No categories</li>', do_blocks( '<!-- wp:easyq/categories {"showEmpty":false} /-->' ) );
+		$this->assertStringNotContainsString( 'cat-item-none', do_blocks( '<!-- wp:easyq/categories /-->' ) );
+	}
+
 	/**
 	 * The categories are the Categories block of core for the categories of questions: its
 	 * attributes, its classes and the markup of `wp_list_categories()` (F-405), with what the

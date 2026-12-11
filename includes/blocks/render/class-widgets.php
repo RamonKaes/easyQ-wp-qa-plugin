@@ -334,6 +334,7 @@ final class Widgets {
 	 * Renders the categories as nested list.
 	 *
 	 * @since 1.0.0
+	 * @since 1.1.0 Says "No categories" without any, and the dropdown keeps its first option, as core.
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
 	 * @return string
@@ -365,16 +366,16 @@ final class Widgets {
 		if ( ! empty( $attributes['showOnlyTopLevel'] ) ) {
 			$tree = array_values( array_filter( $tree, static fn ( array $node ): bool => 0 === $node['depth'] ) );
 		}
-		if ( array() === $tree ) {
-			return '';
-		}
-
+		// Without categories the dropdown keeps its first option and the list says so, as core's
+		// Categories block passes `show_option_none` to `wp_dropdown_categories()` and `wp_list_categories()`.
 		if ( ! empty( $attributes['displayAsDropdown'] ) ) {
 			return self::category_dropdown( $tree, $options );
 		}
 
 		$all = '';
-		if ( $options['all'] ) {
+		if ( array() === $tree ) {
+			$all = sprintf( '<li class="cat-item-none">%s</li>', esc_html__( 'No categories', 'easyq' ) );
+		} elseif ( $options['all'] ) {
 			// "All categories" of Question2Answer (`qa_category_navigation_sub()`), in the markup of `show_option_all` of `wp_list_categories()`.
 			$route   = Block_Context::router()->current();
 			$current = null !== $route && null === $route->category() && ( 'questions' === $route->name || isset( Routes::IN_CATEGORY[ $route->name ] ) );

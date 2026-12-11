@@ -511,7 +511,9 @@ The core Categories block for the categories of questions: one `ul` with the cla
 `ul.children`), or the dropdown with its label (`label`, `showLabel`), so the style sheet of
 core and the rules of a theme for that block apply. As in the category navigation of
 Question2Answer, `showAll` adds "All categories", the description of a category is the title
-of its link, and a favorite of the visitor carries the class `is-favorite`.
+of its link, and a favorite of the visitor carries the class `is-favorite`. Without categories
+the list holds "No categories" (`cat-item-none`) and the dropdown only its first option, as core's
+block passes `show_option_none`.
 
 ### `easyq/messages`
 
