@@ -10,6 +10,7 @@ namespace EasyQ\Feeds;
 
 use EasyQ\Actor;
 use EasyQ\Blocks\Render;
+use EasyQ\Blocks\Render\Query_Resolver;
 use EasyQ\Categories\Category;
 use EasyQ\Frontend\Route;
 use EasyQ\Frontend\Router;
@@ -263,7 +264,7 @@ final class Feeds {
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading the search terms of the page.
-		$query = isset( $_GET['q'] ) && is_string( $_GET['q'] ) ? Text::plain_text( wp_strip_all_tags( wp_unslash( $_GET['q'] ), true ) ) : '';
+		$query = Query_Resolver::search_term();
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading the sort order of the page.
 		$sort = isset( $_GET['sort'] ) && is_string( $_GET['sort'] ) ? sanitize_key( $_GET['sort'] ) : '';
 		$feed = self::for_route( $route, $query, $sort );

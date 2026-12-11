@@ -82,6 +82,20 @@ final class Query_Resolver {
 	);
 
 	/**
+	 * Returns the search term of the request as typed: as core keeps `s` (`get_search_query()`) and
+	 * Question2Answer keeps `q`, text in angle brackets is searched for, not removed. Who prints it
+	 * escapes it.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @return string
+	 */
+	public static function search_term(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Reads the search term of the page; cleaned as a title is stored (Text::plain_text()), escaped where it is printed.
+		return isset( $_GET['q'] ) && is_string( $_GET['q'] ) ? Text::plain_text( wp_unslash( $_GET['q'] ) ) : '';
+	}
+
+	/**
 	 * Lists the questions of a block and stores the result for pagination.
 	 *
 	 * @since 1.0.0
@@ -193,7 +207,7 @@ final class Query_Resolver {
 			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Reading list filters.
 			$sort = isset( $_GET['sort'] ) && is_string( $_GET['sort'] ) ? sanitize_key( $_GET['sort'] ) : '';
 			$by   = isset( $_GET['by'] ) && is_string( $_GET['by'] ) ? sanitize_key( $_GET['by'] ) : '';
-			$q    = isset( $_GET['q'] ) && is_string( $_GET['q'] ) ? Text::plain_text( wp_strip_all_tags( wp_unslash( $_GET['q'] ), true ) ) : '';
+			$q    = self::search_term();
 			// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 			// The lists of `Routes::IN_CATEGORY` are narrowed to the category of their path.

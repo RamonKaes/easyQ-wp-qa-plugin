@@ -766,7 +766,7 @@ final class Forms {
 	public static function search( array $attributes ): string {
 		$placeholder = is_string( $attributes['placeholder'] ?? null ) ? $attributes['placeholder'] : '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Shows the current search terms.
-		$value = isset( $_GET['q'] ) && is_string( $_GET['q'] ) ? Text::plain_text( wp_strip_all_tags( wp_unslash( $_GET['q'] ), true ) ) : '';
+		$value = Query_Resolver::search_term();
 
 		return self::single_field_form( Routes::url( 'search' ), 'q', $attributes, __( 'Search questions', 'easyq' ), $placeholder, _x( 'Search', 'submit button', 'easyq' ), $value, 'search' );
 	}

@@ -157,4 +157,24 @@ final class Search_Args_REST_Test extends REST_Test_Case {
 		$this->request( 'GET', '/questions/similar', array( 'title' => 'Where do the block themes live now' ) );
 		$this->assertSame( 2, $count() );
 	}
+
+	public function test_the_search_page_searches_for_what_was_typed_in_angle_brackets(): void {
+		// As core keeps `s` (`get_search_query()`) and the REST route keeps `search`: a term in angle
+		// brackets is searched for, not stripped, and printed escaped (F-426).
+		$this->ask( $this->user(), 'How do I style the <section> element', 'With the block supports.' );
+		$this->assertSame( 1, (int) $this->request( 'GET', '/questions', array( 'search' => '<section>' ) )->get_headers()['X-WP-Total'] );
+
+		Services::reset();
+		$_GET['q'] = '<section>';
+		\EasyQ\Blocks\Block_Context::router()->set_current( new \EasyQ\Frontend\Route( 'search' ) );
+		$page  = do_blocks( ( new \EasyQ\Frontend\Templates( \EasyQ\Blocks\Block_Context::router() ) )->definitions()['easyq-search']['content'] );
+		$title = \EasyQ\Blocks\Render\Widgets::title_of_page();
+		unset( $_GET['q'] );
+		\EasyQ\Blocks\Block_Context::router()->set_current( null );
+
+		$this->assertStringContainsString( 'How do I style the &lt;section&gt; element', $page );
+		$this->assertStringContainsString( 'value="&lt;section&gt;"', $page );
+		$this->assertStringContainsString( '<section>', $title );
+		$this->assertStringNotContainsString( '<section>', $page );
+	}
 }
