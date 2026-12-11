@@ -10,6 +10,7 @@ namespace EasyQ\Mail;
 
 use EasyQ\Capabilities;
 use EasyQ\Frontend\Routes;
+use EasyQ\Util\Text;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -20,6 +21,7 @@ defined( 'ABSPATH' ) || exit;
  * Placeholders use the format of core's own emails, e.g. `###SITENAME###`. The defaults
  * are translated when they are read, so read them in the language of the recipient.
  * Edited texts win; on multilingual sites they go through the string translation hooks.
+ * They are stored as typed and escaped where they are shown, as the emails are plain text.
  *
  * @since 1.0.0
  */
@@ -117,6 +119,13 @@ final class Templates {
 	 *
 	 * A template of null, or equal to the default, is removed, so that the default applies.
 	 *
+	 * Subject and text are stored as typed, as easyQ stores other text users type (F-262), and
+	 * escaped on output; the emails are plain text (`Mailer::headers()`), so a `<` or a tag is
+	 * text in them. `sanitize_text_field()` and `sanitize_textarea_field()` would store a lone
+	 * `<` as `&lt;` and remove every `<word>` and `%xx` (`_sanitize_text_fields()`); of their
+	 * steps `Text::plain_text()` and `Text::plain_lines()` keep the others: valid UTF-8, no
+	 * control characters, a subject of one line, trimmed.
+	 *
 	 * @since 1.0.0
 	 *
 	 * @param mixed $input Templates to change, keyed by name.
@@ -135,9 +144,9 @@ final class Templates {
 				continue;
 			}
 
-			$subject = is_array( $template ) && is_string( $template['subject'] ?? null ) ? sanitize_text_field( $template['subject'] ) : '';
-			$body    = is_array( $template ) && is_string( $template['body'] ?? null ) ? sanitize_textarea_field( str_replace( "\r\n", "\n", $template['body'] ) ) : '';
-			if ( '' === $subject || '' === trim( $body ) ) {
+			$subject = is_array( $template ) && is_string( $template['subject'] ?? null ) ? Text::plain_text( $template['subject'] ) : '';
+			$body    = is_array( $template ) && is_string( $template['body'] ?? null ) ? Text::plain_lines( $template['body'] ) : '';
+			if ( '' === $subject || '' === $body ) {
 				self::settings_error( 'empty', __( 'An email needs a subject and a text. The template was not changed.', 'easyq' ), 'error' );
 				continue;
 			}
@@ -222,7 +231,7 @@ final class Templates {
 			false
 		);
 
-		return '' !== sanitize_text_field( $subject ) && '' !== trim( sanitize_textarea_field( $body ) ) && null !== $before;
+		return '' !== Text::plain_text( $subject ) && '' !== Text::plain_lines( $body ) && null !== $before;
 	}
 
 	/**

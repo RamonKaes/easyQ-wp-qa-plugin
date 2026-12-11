@@ -42,6 +42,58 @@ final class Installer_Test extends Test_Case {
 		$this->assertSame( Installer::DB_VERSION, (int) get_option( Installer::DB_VERSION_OPTION ) );
 	}
 
+	public function test_the_upgrade_to_1_1_stores_the_edited_templates_as_typed(): void {
+		// As easyQ 1.0 stored "Q&amp;A < x & y, it's" and "Fish &amp; chips" through
+		// sanitize_text_field(): esc_html() from the lone `<` on, the text before it as typed.
+		$stored = array(
+			'q_answered' => array(
+				'subject' => 'Q&amp;A &lt; x &amp; y, it&#039;s',
+				'body'    => "Tom &amp; Jerry\nIf a &lt; b &amp; c, &quot;so&quot;\n&lt;\nend",
+			),
+			'a_selected' => array(
+				'subject' => 'Fish &amp; chips',
+				'body'    => 'No &lt',
+			),
+		);
+		update_option( \EasyQ\Mail\Templates::OPTION, $stored, false );
+		$registered = array();
+		add_action(
+			'wpml_register_single_string',
+			static function ( string $context, string $key, string $text ) use ( &$registered ): void {
+				$registered[ $key ] = $text;
+			},
+			10,
+			3
+		);
+		update_option( Installer::DB_VERSION_OPTION, 4 );
+
+		Installer::install_site();
+
+		$typed = array(
+			'q_answered' => array(
+				'subject' => "Q&amp;A < x & y, it's",
+				'body'    => "Tom &amp; Jerry\nIf a < b & c, \"so\"\n<\nend",
+			),
+			'a_selected' => $stored['a_selected'],
+		);
+		$this->assertSame( $typed, get_option( \EasyQ\Mail\Templates::OPTION ), 'Decoded from the first `&lt;` on; a text without one stays.' );
+		$this->assertSame(
+			array(
+				'email_q_answered_subject' => $typed['q_answered']['subject'],
+				'email_q_answered_body'    => $typed['q_answered']['body'],
+				'email_a_selected_subject' => $typed['a_selected']['subject'],
+				'email_a_selected_body'    => $typed['a_selected']['body'],
+			),
+			$registered,
+			'A translation plugin learns the new originals.'
+		);
+
+		// Once: a site already on version 5 keeps what it stores.
+		update_option( \EasyQ\Mail\Templates::OPTION, $stored, false );
+		Installer::install_site();
+		$this->assertSame( $stored, get_option( \EasyQ\Mail\Templates::OPTION ) );
+	}
+
 	public function test_the_upgrade_to_1_1_removes_what_the_removed_features_stored(): void {
 		global $wpdb;
 		$user       = (int) self::factory()->user->create();

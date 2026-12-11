@@ -366,27 +366,27 @@ final class Notifications_Test extends Test_Case {
 	}
 
 	public function test_the_subject_decodes_what_core_stores_with_entities_and_keeps_what_users_typed(): void {
-		// sanitize_text_field() stores the lone `<` of the edited subject as `&lt;`; core stores
-		// the site name escaped. Both reach the subject as plain text.
-		$this->assertTrue( Templates::save( 'q_answered', 'Re: ###QUESTION_TITLE### < ###SITENAME###', 'Answered: ###URL###' ) );
+		// The edited subject is stored as typed (F-469), so its `<` and its `&amp;` reach the
+		// subject as typed; core stores the site name escaped, which is decoded.
+		$this->assertTrue( Templates::save( 'q_answered', 'Re: ###QUESTION_TITLE### < ###SITENAME### &amp;', 'Answered: ###URL###' ) );
 		update_option( 'blogname', 'Tom &amp; Jerry' );
 		// Titles are stored as typed (F-262): an `&amp;` typed by the author stays one.
 		$question = $this->question_with_emails( $this->member( 'asker' ), 'Is &amp; the entity of an ampersand?' );
 
 		$this->answer_with_emails( $this->member( 'helper' ), $question );
 
-		$this->assertSame( 'Re: Is &amp; the entity of an ampersand? < Tom & Jerry', $this->sent()[0]['subject'] );
+		$this->assertSame( 'Re: Is &amp; the entity of an ampersand? < Tom & Jerry &amp;', $this->sent()[0]['subject'] );
 	}
 
 	public function test_the_text_decodes_what_core_stores_with_entities_and_keeps_what_users_typed(): void {
-		// sanitize_textarea_field() stores the lone `<` of the edited text as `&lt;`.
-		$this->assertTrue( Templates::save( 'q_answered', 'Answered', "If a < b, then ###QUESTION_TITLE###\n###URL###" ) );
+		// The edited text is stored as typed (F-469): its `<` and its `&amp;` reach the email as typed.
+		$this->assertTrue( Templates::save( 'q_answered', 'Answered', "If a < b &amp; c, then ###QUESTION_TITLE###\n###URL###" ) );
 		// Titles are stored as typed (F-262): an `&lt;` typed by the author stays one.
 		$question = $this->question_with_emails( $this->member( 'asker' ), 'Is &lt; the entity of a less-than sign?' );
 
 		$this->answer_with_emails( $this->member( 'helper' ), $question );
 
-		$this->assertStringContainsString( 'If a < b, then Is &lt; the entity of a less-than sign?', $this->sent()[0]['body'] );
+		$this->assertStringContainsString( 'If a < b &amp; c, then Is &lt; the entity of a less-than sign?', $this->sent()[0]['body'] );
 		$this->assertStringContainsString( 'text/plain', $this->sent()[0]['header'] );
 	}
 

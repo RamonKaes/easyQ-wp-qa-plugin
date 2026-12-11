@@ -92,7 +92,10 @@ with `Installer::REMOVED_TRANSIENT_PREFIX` are deleted, as are the user meta
 `Installer::REMOVED_USER_META` of the site, the edited texts of the templates
 `Installer::REMOVED_TEMPLATES`, the counts of the rate limits
 `Installer::REMOVED_LIMITS`, the post meta `_easyq_avatar_user` and the scheduled batches of the newsletter. Images
-uploaded as avatars stay in the Media Library.
+uploaded as avatars stay in the Media Library. It also decodes the entities easyQ 1.0 stored in the
+edited email templates (`sanitize_text_field()` wrote a lone `<` as `&lt;`), from the first
+`&lt;` of a text on, as the templates are stored as typed since 1.1.0 and escaped where
+they are shown.
 
 ## Uninstall
 

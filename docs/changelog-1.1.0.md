@@ -20,6 +20,7 @@ changelog of both files, and the upgrade notice to `readme.txt`.
 * Moderators hide all posts of a blocked user, as in Question2Answer (button on the profile, `POST /users/{id}/hide-all`); hiding all posts of an IP address hides its queued posts too.
 * The Points and User Titles screens keep what another tab saved meanwhile, as the settings tabs; the notice of a bulk action of the users list shows on the users screen only; the search subtitle of the posts screen sets the terms in bold; the bulk delete of user fields does not ask for fields deleted meanwhile.
 * The subject of an email keeps an `&amp;` a user typed in a title.
+* Email templates are stored as typed: a `<` stays a `<` in the form, the REST API and the email, and the update decodes the `&lt;` that easyQ 1.0 stored.
 * Censored words, blocked usernames and blocked IP addresses take entries of at most 100 and 91 characters: a longer entry made every check warn and match nothing.
 * The tool "Refill events" keeps the events the updates pages already hold, as Question2Answer, instead of emptying them first.
 * `wp easyq recalc` says what is wrong: no tool named, or tools named together with `--all`.

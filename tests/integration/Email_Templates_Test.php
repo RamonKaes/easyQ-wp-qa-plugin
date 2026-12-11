@@ -75,11 +75,12 @@ final class Email_Templates_Test extends REST_Test_Case {
 		$default = Templates::get( 'q_answered' );
 		$this->assertFalse( Templates::is_edited( 'q_answered' ) );
 
+		// The email is plain text: a tag is text in it and stays as typed (F-469).
 		$this->assertTrue( Templates::save( 'q_answered', 'New <b>answer</b> on ###SITENAME###', "First line\r\n\r\nby ###AUTHOR###" ) );
 		$this->assertTrue( Templates::is_edited( 'q_answered' ) );
 		$this->assertSame(
 			array(
-				'subject' => 'New answer on ###SITENAME###',
+				'subject' => 'New <b>answer</b> on ###SITENAME###',
 				'body'    => "First line\n\nby ###AUTHOR###",
 			),
 			Templates::get( 'q_answered' )
@@ -91,7 +92,7 @@ final class Email_Templates_Test extends REST_Test_Case {
 		$question = $this->post( Services::post_service()->create_question( $asker, 'A question', 'Text.', '', array(), null, '@' ) );
 		$this->answer( $this->user(), $question );
 		$sent = tests_retrieve_phpmailer_instance()->get_sent();
-		$this->assertStringStartsWith( 'New answer on ', $sent->subject );
+		$this->assertStringStartsWith( 'New <b>answer</b> on ', $sent->subject );
 		$this->assertStringContainsString( 'First line', $sent->body );
 
 		Templates::reset( 'q_answered' );
@@ -113,7 +114,9 @@ final class Email_Templates_Test extends REST_Test_Case {
 		Templates::save( 'moderate', 'Kept subject', 'Kept text' );
 
 		$this->assertFalse( Templates::save( 'moderate', '', 'A text' ) );
-		$this->assertFalse( Templates::save( 'moderate', 'A subject', '<b></b>' ) );
+		// A tag is text in a plain-text email (F-469); empty is what holds nothing but space and control characters.
+		$this->assertFalse( Templates::save( 'moderate', 'A subject', "\n\t \x01\r\n" ) );
+		$this->assertFalse( Templates::save( 'moderate', "\x7F\t", 'A text' ) );
 		$this->assertSame( 'Kept subject', Templates::get( 'moderate' )['subject'] ?? '' );
 		$this->assertArrayHasKey( 'empty', $this->settings_messages() );
 
@@ -130,6 +133,44 @@ final class Email_Templates_Test extends REST_Test_Case {
 				)
 			)
 		);
+	}
+
+	public function test_a_template_is_stored_as_typed_and_escaped_where_it_is_shown(): void {
+		$subject = "Q&amp;A: 100%25 < ###SITENAME###\x01\n";
+		$body    = "If a < b &amp; c,\r\n\t<b>bold</b> stays text: 100%25\x7F";
+		$this->assertTrue( Templates::save( 'q_answered', $subject, $body ) );
+
+		// As typed (F-262), without control characters, the subject on one line; not as
+		// sanitize_text_field() stores it (`&lt;`, without `<b>` and `%25`).
+		$typed = array(
+			'subject' => 'Q&amp;A: 100%25 < ###SITENAME###',
+			'body'    => "If a < b &amp; c,\n\t<b>bold</b> stays text: 100%25",
+		);
+		$this->assertSame( $typed, Templates::get( 'q_answered' ) );
+
+		// The form shows the text as stored: escaped once, so the field holds what was typed.
+		wp_set_current_user( $this->administrator() );
+		$edit = $this->render_screen( array( 'template' => 'q_answered' ) );
+		$this->assertStringContainsString( '[body]" aria-required="true" aria-describedby="easyq-template-placeholders">' . esc_textarea( $typed['body'] ) . '</textarea>', $edit );
+		$this->assertStringContainsString( 'If a &lt; b &amp;amp; c,', $edit );
+		$this->assertStringContainsString( 'value="Q&amp;A: 100%25 &lt; ###SITENAME###"', $edit, 'As core shows a title: esc_attr() keeps an entity.' );
+		$this->assertStringContainsString( 'readonly>' . esc_textarea( $typed['body'] ) . '</textarea>', $edit, 'The preview escapes as the form.' );
+		$this->assertStringNotContainsString( '&amp;lt;', $edit, 'Nothing is escaped twice.' );
+		$this->assertStringNotContainsString( '<b>bold', $edit );
+
+		// The REST API gives the text as stored, as JSON, as core gives `raw` values.
+		$item = $this->data( $this->request( 'GET', '/email-templates/q_answered' ) );
+		$this->assertSame( $typed['subject'], $item['subject'] );
+		$this->assertSame( $typed['body'], $item['body'] );
+		$this->assertSame( $typed['body'], $item['preview']['message'] );
+		$this->assertSame( 'Q&amp;A: 100%25 < ' . wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), $item['preview']['subject'] );
+
+		// Saved again unchanged, through the settings form, it stays as it is.
+		update_option(
+			Templates::OPTION,
+			array( 'q_answered' => $item )
+		);
+		$this->assertSame( $typed, Templates::get( 'q_answered' ) );
 	}
 
 	public function test_unknown_placeholders_are_saved_with_a_warning(): void {

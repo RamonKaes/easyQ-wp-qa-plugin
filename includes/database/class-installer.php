@@ -27,7 +27,8 @@ final class Installer {
 	 * Version 3 keeps the count of the answers under shown questions (F-364), version 4 adds the
 	 * index of the unselected questions (F-371); dbDelta() adds it on the next request. Version 5
 	 * removes what sites stored for the features removed in 1.1.0 (decision 92 of the feature
-	 * mapping), see remove_data_of_removed_features().
+	 * mapping), see remove_data_of_removed_features(), and stores the edited email templates as
+	 * typed, see store_templates_as_typed().
 	 *
 	 * @since 1.0.0
 	 *
@@ -299,6 +300,7 @@ final class Installer {
 			}
 			if ( ! $first && $stored < 5 ) {
 				self::remove_data_of_removed_features();
+				self::store_templates_as_typed();
 			}
 			// The default field comes with the first install only; an upgrade keeps the owner's choice.
 			if ( $first ) {
@@ -369,6 +371,52 @@ final class Installer {
 
 		foreach ( self::REMOVED_CRON_HOOKS as $hook ) {
 			wp_clear_scheduled_hook( $hook );
+		}
+	}
+
+	/**
+	 * Decodes once the entities that easyQ 1.0 stored in the edited email templates, which are
+	 * stored as typed since 1.1.0 (F-469).
+	 *
+	 * Version 1.0 saved them through `sanitize_text_field()` and `sanitize_textarea_field()`, which
+	 * escape a lone `<` and the text after it up to the next `<` with `esc_html()`
+	 * (`wp_pre_kses_less_than()`, `_sanitize_text_fields()`) and leave the text before it as
+	 * typed. So only the part from the first `&lt;` on is decoded, as core decodes what it
+	 * stores with entities (`wp_specialchars_decode( …, ENT_QUOTES )`); a text without `&lt;`
+	 * stays as it is. An entity typed after a `<` cannot be told from one of the escaping and
+	 * is decoded as well.
+	 *
+	 * @since 1.1.0
+	 */
+	private static function store_templates_as_typed(): void {
+		$templates = get_option( \EasyQ\Mail\Templates::OPTION );
+		if ( ! is_array( $templates ) ) {
+			return;
+		}
+
+		$decoded = $templates;
+		foreach ( $templates as $name => $template ) {
+			if ( ! is_array( $template ) ) {
+				continue;
+			}
+
+			foreach ( array( 'subject', 'body' ) as $part ) {
+				$text = is_string( $template[ $part ] ?? null ) ? $template[ $part ] : '';
+				$at   = strpos( $text, '&lt;' );
+				if ( false === $at ) {
+					continue;
+				}
+
+				$template[ $part ] = substr( $text, 0, $at ) . wp_specialchars_decode( substr( $text, $at ), ENT_QUOTES );
+			}
+			$decoded[ $name ] = $template;
+		}
+
+		if ( $decoded !== $templates ) {
+			// Added again, so that the sanitizing of the setting does not merge it into what it reads
+			// stored; it registers each text with a translation plugin, which learns the new originals.
+			delete_option( \EasyQ\Mail\Templates::OPTION );
+			add_option( \EasyQ\Mail\Templates::OPTION, $decoded, '', false );
 		}
 	}
 
