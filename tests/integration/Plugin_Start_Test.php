@@ -52,6 +52,10 @@ final class Plugin_Start_Test extends Test_Case {
 	/**
 	 * Returns the classes of the admin screens of easyQ that have a method on a hook, with the hooks.
 	 *
+	 * Each hook is named with the method on it (`load-users.php Users_Screen::add_notice`): a screen
+	 * may hang two methods on one hook, as core hangs several callbacks on `load-users.php`, and a
+	 * screen started twice shows as the same hook and method twice (F-475).
+	 *
 	 * @return array<class-string, string[]>
 	 */
 	private static function hooked_screens(): array {
@@ -62,7 +66,7 @@ final class Plugin_Start_Test extends Test_Case {
 				foreach ( $callbacks as $callback ) {
 					$object = is_array( $callback['function'] ) ? $callback['function'][0] : null;
 					if ( is_object( $object ) && str_starts_with( $object::class, 'EasyQ\\Admin\\' ) ) {
-						$screens[ $object::class ][] = (string) $name;
+						$screens[ $object::class ][] = $name . ' ' . ( is_string( $callback['function'][1] ?? null ) ? $callback['function'][1] : '' );
 					}
 				}
 			}
@@ -103,7 +107,7 @@ final class Plugin_Start_Test extends Test_Case {
 			$this->assertArrayNotHasKey( Network_Removal_Screen::class, $hooked );
 			$expected = array_values( array_diff( $expected, array( Network_Removal_Screen::class ) ) );
 		} else {
-			$this->assertSame( array( 'network_admin_menu' ), $hooked[ Network_Removal_Screen::class ] );
+			$this->assertSame( array( 'network_admin_menu add_menu' ), $hooked[ Network_Removal_Screen::class ] );
 		}
 		$this->assertSame( $expected, array_keys( $hooked ) );
 		// Each screen is hooked once, not once for every start.
@@ -137,7 +141,7 @@ final class Plugin_Start_Test extends Test_Case {
 		// In the admin area the removal must be able to go on and to be stopped.
 		set_current_screen( 'dashboard' );
 		( new Plugin() )->register();
-		$this->assertSame( array( Network_Removal_Screen::class => array( 'network_admin_menu' ) ), self::hooked_screens() );
+		$this->assertSame( array( Network_Removal_Screen::class => array( 'network_admin_menu add_menu' ) ), self::hooked_screens() );
 		$this->assertSame( $before + 1, $count() );
 	}
 
