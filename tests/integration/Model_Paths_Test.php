@@ -149,7 +149,7 @@ final class Model_Paths_Test extends Test_Case {
 		$user   = (int) $this->user()->user_id;
 		$tmp    = wp_tempnam( 'avatar' );
 		$dir    = wp_upload_dir()['path'];
-		$files  = static fn (): array => (array) glob( $dir . '/canola*' );
+		$files  = static fn (): array => (array) glob( $dir . '/' . \EasyQ\Users\Avatars::FILE_NAME . '*' );
 		copy( DIR_TESTDATA . '/images/canola.jpg', $tmp );
 		$before = $files();
 		// No editor can open the image, as on a host without GD and ImageMagick.

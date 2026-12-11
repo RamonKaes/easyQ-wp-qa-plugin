@@ -61,6 +61,17 @@ final class Avatars {
 	public const BYTES_PER_PIXEL = 8;
 
 	/**
+	 * Name of the file of an uploaded avatar, before its extension: the name the user's file had,
+	 * often a date, a place or a name, stays with the user. Core numbers names that are taken
+	 * (`wp_unique_filename()`).
+	 *
+	 * @since 1.0.2
+	 *
+	 * @var string
+	 */
+	public const FILE_NAME = 'easyq-avatar';
+
+	/**
 	 * Image types accepted as avatar.
 	 *
 	 * @since 1.0.0
@@ -219,6 +230,9 @@ final class Avatars {
 		if ( defined( 'DIR_TESTDATA' ) && DIR_TESTDATA ) {
 			$overrides['action'] = 'wp_handle_mock_upload';
 		}
+
+		// The address of the avatar is public on every page: it keeps the type of the file, not its name.
+		$file['name'] = self::FILE_NAME . '.' . strtolower( pathinfo( $file['name'], PATHINFO_EXTENSION ) );
 
 		// The file comes from `$_FILES`, so core checks that it was uploaded with this request.
 		$uploaded = wp_handle_upload( $file, $overrides );

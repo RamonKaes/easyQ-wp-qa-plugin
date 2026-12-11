@@ -36,7 +36,6 @@ with a reason.
 
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
-| F-419 | should | The address of an uploaded avatar keeps the name of the uploaded file (`IMG_20261211_143502.png`), so a phone photo publishes when it was taken, against the docblock of `Avatar_Editor_Imagick` and `docs/rest-api.md`. | I Value | Review of 2026-12-11, old (63f8779e) | `Avatars_Test` read the profiles of the image, not its address. |
 | F-420 | should | Profile fields are stored through `sanitize_text_field()`: `<3 &` becomes `&lt;3 &amp;`, `<word>` and `%ab` vanish without a word, and the growth past the length check is cut silently in `set_value()`. F-262 stores user text as typed. | B Value | Review of 2026-12-11, old (ee5f48c2) | No test read a stored profile value back. |
 | F-421 | should | A profile field or a tag that is not UTF-8 is dropped with 200 (the stored value of the field is deleted) instead of refused, against F-234 part 10. | A Value | Review of 2026-12-11, old | The guard listed content, title and one message. |
 | F-422 | should | Links of items name routes that are not theirs: a favorite links `self` to the question, favorites of a user, category or tag have none, an IP links `collection` to `/ips`, which does not exist. | A Guidelines | Review of 2026-12-11, old (796e4ed) | `REST_Schemas_Test` checks `self` on a list without favorites. |

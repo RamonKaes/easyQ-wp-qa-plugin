@@ -279,6 +279,36 @@ final class Avatars_Test extends Test_Case {
 		$this->assertSame( UPLOAD_ERR_OK, Avatars::file_entry( array( 'type' => '' ) + $entry + array( 'error' => UPLOAD_ERR_OK ) )['error'] ?? null );
 	}
 
+	public function test_the_address_of_an_uploaded_avatar_keeps_nothing_of_the_name_of_the_file(): void {
+		// A camera names a photo after the moment it was taken, people after themselves; the
+		// avatar is public on every page, as Question2Answer serves it by the ID of its blob.
+		Options::update( 'users', array( 'avatar_allow_upload' => true ) );
+		$tmp = wp_tempnam( 'avatar' );
+		copy( DIR_TESTDATA . '/images/canola.jpg', $tmp );
+
+		$id = Avatars::upload(
+			(int) $this->user()->user_id,
+			array(
+				'name'     => 'IMG_20261211_143502 Max Mustermann.JPG',
+				'type'     => 'image/jpeg',
+				'tmp_name' => $tmp,
+				'size'     => (int) filesize( $tmp ),
+				'error'    => UPLOAD_ERR_OK,
+			)
+		);
+
+		$this->assertIsInt( $id );
+		$names = array( (string) get_post_meta( $id, '_wp_attached_file', true ), (string) wp_get_attachment_url( $id ), (string) get_the_title( $id ) );
+		foreach ( (array) ( wp_get_attachment_metadata( $id )['sizes'] ?? array() ) as $size ) {
+			$names[] = (string) $size['file'];
+		}
+		foreach ( $names as $name ) {
+			$this->assertDoesNotMatchRegularExpression( '/20261211|143502|mustermann|max/i', $name );
+		}
+		$this->assertNotSame( '', $names[0] );
+		wp_delete_attachment( $id, true );
+	}
+
 	public function test_a_file_larger_than_the_site_takes_is_refused_for_its_size(): void {
 		Options::update( 'users', array( 'avatar_allow_upload' => true ) );
 		$tmp = wp_tempnam( 'avatar' );

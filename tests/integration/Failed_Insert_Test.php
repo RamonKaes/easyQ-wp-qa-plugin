@@ -101,7 +101,7 @@ final class Failed_Insert_Test extends REST_Test_Case {
 		Options::update( 'users', array( 'avatar_allow_upload' => true ) );
 		$tmp    = wp_tempnam( 'avatar' );
 		$dir    = wp_upload_dir()['path'];
-		$files  = static fn (): array => (array) glob( $dir . '/canola*' );
+		$files  = static fn (): array => (array) glob( $dir . '/' . \EasyQ\Users\Avatars::FILE_NAME . '*' );
 		copy( DIR_TESTDATA . '/images/canola.jpg', $tmp );
 		$before = $files();
 		// Core refuses an attachment with this filter (`wp_insert_post()`).

@@ -239,7 +239,7 @@ final class Users_REST_Test extends REST_Test_Case {
 		$this->assertSame( 200, $this->upload( DIR_TESTDATA . '/images/canola.jpg' )->get_status() );
 		$first = Avatars::attachment_id( $user );
 		$this->assertNotNull( $first );
-		$this->assertStringContainsString( 'canola', (string) get_avatar_url( $user ) );
+		$this->assertStringContainsString( Avatars::FILE_NAME, (string) get_avatar_url( $user ) );
 		$this->assertSame( (string) $user, get_post_meta( $first, Avatars::ATTACHMENT_META, true ) );
 		$size = wp_getimagesize( (string) get_attached_file( $first ) );
 		$this->assertIsArray( $size );
@@ -273,7 +273,7 @@ final class Users_REST_Test extends REST_Test_Case {
 		$this->assertStringNotContainsString( get_userdata( $user )->display_name, get_the_title( $avatar ) );
 
 		// The image itself is still where the avatar points.
-		$this->assertStringContainsString( 'canola', (string) get_avatar_url( $user ) );
+		$this->assertStringContainsString( Avatars::FILE_NAME, (string) get_avatar_url( $user ) );
 	}
 
 	public function test_no_avatar_is_left_behind_by_two_uploads_at_once(): void {
