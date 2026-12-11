@@ -57,6 +57,15 @@ final class Post_Repository {
 	public const CACHE_GROUP = 'easyq_posts';
 
 	/**
+	 * Columns the sort keys of a post are computed from, see calc_sort_keys().
+	 *
+	 * @since 1.1.0
+	 *
+	 * @var string[]
+	 */
+	private const SORT_KEY_SOURCES = array( 'type', 'parent_id', 'user_id', 'author_name' );
+
+	/**
 	 * Returns a post.
 	 *
 	 * @since 1.0.0
@@ -371,6 +380,7 @@ final class Post_Repository {
 
 		if ( $id > 0 ) {
 			$this->calc_category_path( $id );
+			$this->calc_sort_keys( $id );
 		}
 
 		return $id;
@@ -401,6 +411,9 @@ final class Post_Repository {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Custom table; the cache is cleared below.
 		DB::wpdb()->update( Schema::table( 'posts' ), $columns, array( 'id' => $id ) );
+		if ( array() !== array_intersect_key( $columns, array_flip( self::SORT_KEY_SOURCES ) ) ) {
+			$this->calc_sort_keys( $id );
+		}
 		$this->forget( $id );
 	}
 
@@ -619,6 +632,73 @@ final class Post_Repository {
 		);
 
 		$this->forget_range( $first_id, $last_id );
+	}
+
+	/**
+	 * Recalculates what the posts screen sorts a range of posts by: the question each post belongs
+	 * to and the name of its author.
+	 *
+	 * As core keeps `comment_post_ID` and `comment_author` on each comment, which its comments list
+	 * sorts by (`WP_Comment_Query`), so that an index serves the order. A question belongs to
+	 * itself, an answer to its parent, a comment to the question of its parent (a comment on an
+	 * answer to the answer's question), a note to the question it closes. The name is the display
+	 * name of the account, else the name of an author without one, else empty, as the list shows
+	 * it (`Render::author_name()`); unlike `comment_author`, it follows a changed display name
+	 * (`User_Events::renamed()`). The posts as loaded hold neither, so no cache is cleared.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param int      $first_id First post ID.
+	 * @param int|null $last_id  Last post ID, or null for a single post.
+	 */
+	public function calc_sort_keys( int $first_id, ?int $last_id = null ): void {
+		$wpdb    = DB::wpdb();
+		$last_id = $last_id ?? $first_id;
+		$posts   = Schema::table( 'posts' );
+
+		DB::query_derived(
+			static function () use ( $wpdb, $posts, $first_id, $last_id ): int|bool {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+				return $wpdb->query(
+					$wpdb->prepare(
+						'UPDATE %i AS x, (SELECT p.id, '
+						. "CASE LEFT(p.type, 1) WHEN 'Q' THEN p.id WHEN 'C' THEN IF(LEFT(r.type, 1) = 'A', r.parent_id, r.id) ELSE p.parent_id END AS question_id, "
+						. "LEFT(COALESCE(u.display_name, p.author_name, ''), 191) AS author_key "
+						. 'FROM %i AS p LEFT JOIN %i AS r ON r.id = p.parent_id LEFT JOIN %i AS u ON u.ID = p.user_id '
+						. 'WHERE p.id BETWEEN %d AND %d) AS a '
+						. 'SET x.question_id = a.question_id, x.author_key = a.author_key WHERE x.id = a.id',
+						$posts,
+						$posts,
+						$posts,
+						$wpdb->users,
+						$first_id,
+						$last_id
+					)
+				);
+			}
+		);
+	}
+
+	/**
+	 * Recalculates the name the posts screen sorts the posts of a user by, after the user or their
+	 * display name changed; see calc_sort_keys().
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param int $user_id User ID.
+	 */
+	public function calc_author_keys_of( int $user_id ): void {
+		$wpdb = DB::wpdb();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$wpdb->query(
+			$wpdb->prepare(
+				"UPDATE %i AS x LEFT JOIN %i AS u ON u.ID = x.user_id SET x.author_key = LEFT(COALESCE(u.display_name, x.author_name, ''), 191) WHERE x.user_id = %d",
+				Schema::table( 'posts' ),
+				$wpdb->users,
+				$user_id
+			)
+		);
 	}
 
 	/**

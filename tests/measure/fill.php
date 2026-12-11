@@ -122,8 +122,9 @@ function fill( int $q ): void {
 	);
 	for ( $from = 1; $from <= $q + $a + $c; $from += 100000 ) {
 		Services::posts()->calc_category_path( $from, $from + 99999 );
+		Services::posts()->calc_sort_keys( $from, $from + 99999 );
 	}
-	\WP_CLI::log( 'category paths' );
+	\WP_CLI::log( 'category paths and sort keys' );
 	write( 'category counts', "UPDATE {p}categories AS c SET question_count = (SELECT COUNT(*) FROM {p}posts AS p WHERE p.type = 'Q' AND (p.category_path_1 = c.id OR p.category_path_2 = c.id))" );
 
 	// Tags: three for a question, the first from the few that everybody uses.

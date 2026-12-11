@@ -20,6 +20,19 @@ the count reads the index alone: answers and comments have no selected answer ei
 so the index `selected_child_id` would read every post (F-371; it stays for the
 selected answers of a user).
 
+Each post keeps what the posts screen sorts by, as core keeps `comment_post_ID` and
+`comment_author` on its comments (F-471, schema 6): `question_id` is the question the post
+belongs to (a question itself, an answer its parent, a comment the question of its parent,
+also under an answer, a note the question it closes), `author_key` the name the screen
+shows (the display name of the account, else the name of an author without one, else
+empty). The indexes `type_question_id` and `type_author_key` end with the date, so the
+screen reads the first posts of each type in the order of the column. Every write keeps
+both: a new post, a changed parent, type or author name, a claimed post, erased personal
+data, a deleted user (with an heir or without), and a changed display name
+(`profile_update`), on every site of a network where easyQ has its tables; a large network
+(`wp_is_large_network()`) updates the current site only, and the tool Recount posts
+recomputes both columns on the others. The upgrade to schema 6 fills them for every post.
+
 | Table | Content |
 | --- | --- |
 | `easyq_posts` | Questions, answers and comments with their state, counts, votes and hotness; notes with the reason a question was closed |

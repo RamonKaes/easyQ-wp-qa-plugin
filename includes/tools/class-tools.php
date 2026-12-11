@@ -246,6 +246,8 @@ final class Tools {
 		return match ( true ) {
 			'users' === $step                                => array( 'users', '' ),
 			'recount_posts' === $tool && 'answers' === $step => array( 'posts', 'Q,Q_QUEUED,Q_HIDDEN' ),
+			// With the notes, whose sort keys the step recalculates as well.
+			'recount_posts' === $tool                        => array( 'posts', $all . ',' . Post::NOTE ),
 			'reindex' === $tool                              => array( 'posts', 'Q,Q_QUEUED,Q_HIDDEN' ),
 			'refill_events' === $tool                        => array( 'posts', 'Q,Q_HIDDEN' ),
 			'delete_hidden' === $tool && 'comments' === $step => array( 'posts', 'C_HIDDEN' ),
@@ -275,6 +277,10 @@ final class Tools {
 				foreach ( $ids as $id ) {
 					$posts->recount_votes( $id );
 					$posts->recount_flags( $id );
+				}
+				if ( array() !== $ids ) {
+					// What the posts screen sorts by, also on the sites a large network did not update (User_Events::renamed()).
+					$posts->calc_sort_keys( min( $ids ), max( $ids ) );
 				}
 				break;
 

@@ -28,13 +28,14 @@ final class Installer {
 	 * index of the unselected questions (F-371); dbDelta() adds it on the next request. Version 5
 	 * removes what sites stored for the features removed in 1.1.0 (decision 92 of the feature
 	 * mapping), see remove_data_of_removed_features(), and stores the edited email templates as
-	 * typed, see store_templates_as_typed().
+	 * typed, see store_templates_as_typed(). Version 6 adds the sort keys of the posts screen,
+	 * `question_id` and `author_key`, and fills them for every post (F-471).
 	 *
 	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
-	public const DB_VERSION = 5;
+	public const DB_VERSION = 6;
 
 	/**
 	 * Option that stores the installed schema version of a site.
@@ -301,6 +302,10 @@ final class Installer {
 			if ( ! $first && $stored < 5 ) {
 				self::remove_data_of_removed_features();
 				self::store_templates_as_typed();
+			}
+			if ( ! $first && $stored < 6 ) {
+				// Version 6 added the sort keys of the posts screen (F-471), filled for every post at once.
+				\EasyQ\Services::posts()->calc_sort_keys( 1, PHP_INT_MAX );
 			}
 			// The default field comes with the first install only; an upgrade keeps the owner's choice.
 			if ( $first ) {

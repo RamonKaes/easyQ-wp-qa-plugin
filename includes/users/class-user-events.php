@@ -17,6 +17,7 @@ use EasyQ\Points\Points;
 use EasyQ\Stats\Counts;
 use EasyQ\Votes\Votes;
 use EasyQ\Posts\Post;
+use WP_User;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -56,6 +57,46 @@ final class User_Events {
 		add_action( 'delete_user', array( $this, 'deleting' ), 10, 2 );
 		add_action( 'deleted_user', array( $this, 'deleted' ) );
 		add_action( 'wpmu_delete_user', array( $this, 'deleting_from_network' ) );
+		add_action( 'profile_update', array( $this, 'renamed' ), 10, 2 );
+	}
+
+	/**
+	 * Updates the name the posts screen sorts the posts of a user by, when their display name
+	 * changed (Post_Repository::calc_sort_keys()).
+	 *
+	 * Each site of a network has its own posts, so every site where easyQ created its tables is
+	 * updated; on a large network (`wp_is_large_network()`) only the current site, as core spares
+	 * large networks work per site, and the tool Recount posts repairs the others.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param int     $user_id       User ID.
+	 * @param WP_User $old_user_data The user before the change.
+	 */
+	public function renamed( int $user_id, WP_User $old_user_data ): void {
+		$user = get_userdata( $user_id );
+		if ( false === $user || $user->display_name === $old_user_data->display_name ) {
+			return;
+		}
+
+		if ( ! is_multisite() || wp_is_large_network() ) {
+			if ( \EasyQ\Database\Installer::installed_version() > 0 ) {
+				$this->posts->calc_author_keys_of( $user_id );
+			}
+			return;
+		}
+
+		foreach ( \EasyQ\Database\Installer::installed_sites() as $site_id ) {
+			if ( null === get_site( $site_id ) ) {
+				// The tables of a deleted site wait for the daily clean-up; nobody lists their posts.
+				continue;
+			}
+			switch_to_blog( $site_id );
+			if ( \EasyQ\Database\Installer::installed_version() > 0 ) {
+				$this->posts->calc_author_keys_of( $user_id );
+			}
+			restore_current_blog();
+		}
 	}
 
 	/**
@@ -211,10 +252,12 @@ final class User_Events {
 		if ( null !== $reassign && $reassign > 0 ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
 			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET user_id = %d WHERE user_id = %d', $posts, $reassign, $user_id ) );
+			$this->posts->calc_author_keys_of( $reassign );
 			$this->remove_own_votes( $reassign, $own_ids );
 		} else {
+			// Without an account, the name the posts screen sorts by is the one typed, as Post_Repository::calc_sort_keys() computes it.
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
-			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET user_id = NULL WHERE user_id = %d', $posts, $user_id ) );
+			$wpdb->query( $wpdb->prepare( "UPDATE %i SET user_id = NULL, author_key = LEFT(COALESCE(author_name, ''), 191) WHERE user_id = %d", $posts, $user_id ) );
 		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
 		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET last_user_id = NULL WHERE last_user_id = %d', $posts, $user_id ) );

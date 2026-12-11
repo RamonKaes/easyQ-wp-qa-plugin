@@ -16,7 +16,7 @@ when it is done.
 
 | Tool | What it does |
 | --- | --- |
-| `recount-posts` | Counts the answers, votes and flags of every post again, with its hotness and the counts of the site |
+| `recount-posts` | Counts the answers, votes and flags of every post again, with its hotness, what the posts screen sorts it by and the counts of the site |
 | `reindex` | Rebuilds the search index, for searching and for related questions |
 | `recalc-points` | Recalculates the points and statistics of every user, for ranks and titles |
 | `recalc-categories` | Sets the category of every answer and comment from its question and counts the questions of each category |

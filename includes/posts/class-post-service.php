@@ -1275,6 +1275,7 @@ final class Post_Service {
 				$post->id
 			)
 		);
+		$this->posts->calc_sort_keys( $post->id );
 		$this->posts->forget( $post->id );
 		// The own vote goes, with what follows it: the counts of the post, the highest vote of the
 		// answers of its question, the hotness.

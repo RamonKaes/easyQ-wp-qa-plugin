@@ -23,6 +23,7 @@ changelog of both files, and the upgrade notice to `readme.txt`.
 * Email templates are stored as typed: a `<` stays a `<` in the form, the REST API and the email, and the update decodes the `&lt;` that easyQ 1.0 stored.
 * Censored words, blocked usernames and blocked IP addresses take entries of at most 100 and 91 characters: a longer entry made every check warn and match nothing.
 * The tool "Refill events" keeps the events the updates pages already hold, as Question2Answer, instead of emptying them first.
+* The posts screen sorted by author or by question reads an index instead of the whole posts table: each post keeps its question and the name of its author (database update).
 * `wp easyq recalc` says what is wrong: no tool named, or tools named together with `--all`.
 ```
 

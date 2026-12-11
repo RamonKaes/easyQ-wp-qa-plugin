@@ -321,10 +321,11 @@ final class Admin_Design_Test extends Test_Case {
 		$ids = static fn ( array $items ): array => array_values( array_filter( array_map( static fn ( \EasyQ\Posts\Post $post ): int => $post->id, $items ), static fn ( int $id ): bool => isset( $times[ $id ] ) ) );
 		$this->assertSame( array( $comment->id, $answer->id, $second->id, $first->id ), $ids( self::ordered( Posts_List_Table::class ) ) );
 		$this->assertSame( array( $first->id, $second->id, $answer->id, $comment->id ), $ids( self::ordered( Posts_List_Table::class, 'date', 'asc' ) ) );
-		$this->assertSame( array( $answer->id, $second->id, $comment->id, $first->id ), $ids( self::ordered( Posts_List_Table::class, 'author', 'asc' ) ) );
+		// Among equals by date in the direction of the order, as WP_Comment_Query adds `comment_ID` (F-471).
+		$this->assertSame( array( $second->id, $answer->id, $first->id, $comment->id ), $ids( self::ordered( Posts_List_Table::class, 'author', 'asc' ) ) );
 		$this->assertSame( array( $comment->id, $first->id, $answer->id, $second->id ), $ids( self::ordered( Posts_List_Table::class, 'author', 'desc' ) ) );
-		// The answer and the comment on it belong to the first question; among equals the newest first.
-		$this->assertSame( array( $comment->id, $answer->id, $first->id, $second->id ), $ids( self::ordered( Posts_List_Table::class, 'response', 'asc' ) ) );
+		// The answer and the comment on it belong to the first question.
+		$this->assertSame( array( $first->id, $answer->id, $comment->id, $second->id ), $ids( self::ordered( Posts_List_Table::class, 'response', 'asc' ) ) );
 		$this->assertSame( array( $second->id, $comment->id, $answer->id, $first->id ), $ids( self::ordered( Posts_List_Table::class, 'response', 'desc' ) ) );
 	}
 

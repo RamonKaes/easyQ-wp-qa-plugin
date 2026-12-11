@@ -29,6 +29,9 @@ defined( 'ABSPATH' ) || exit;
  *   exact and new words can be added without table locks.
  * - IP address columns are nullable so they can be purged after the retention
  *   period. The `lastviewip` column is dropped; views are counted without IPs.
+ * - Each post keeps what the posts screen sorts by, with an index: the question it
+ *   belongs to (`question_id`) and the name of its author (`author_key`), as core
+ *   keeps `comment_post_ID` and `comment_author` on its comments (F-471).
  * - The `users`, `userlogins`, `userprofile`,
  *   `usermetas`, `options`, `blobs`, `pages`, `widgets` and `cache` tables are
  *   replaced by WordPress features.
@@ -128,6 +131,8 @@ content longtext,
 tags text,
 author_name varchar(40) default NULL,
 notify varchar(100) default NULL,
+question_id bigint(20) unsigned default NULL,
+author_key varchar(191) NOT NULL default '',
 PRIMARY KEY  (id),
 KEY type_created (type,created),
 KEY type_answer_count (type,answer_count,created),
@@ -152,7 +157,9 @@ KEY category_path_2_updated (category_path_2,updated,type),
 KEY category_path_3_updated (category_path_3,updated,type),
 KEY category_id_updated (category_id,updated,type),
 KEY last_user_id (last_user_id,updated,type),
-KEY last_ip (last_ip,updated,type)",
+KEY last_ip (last_ip,updated,type),
+KEY type_question_id (type,question_id,created),
+KEY type_author_key (type,author_key,created)",
 
 			'categories'    => "id bigint(20) unsigned NOT NULL auto_increment,
 parent_id bigint(20) unsigned default NULL,
