@@ -408,7 +408,8 @@ final class Feeds {
 			'<channel>',
 			'<title>' . self::xml_text( '' === $site ? $channel['title'] : $site . ' – ' . $channel['title'] ) . '</title>',
 			'<link>' . self::xml_text( $channel['link'] ) . '</link>',
-			'<atom:link href="' . self::xml_text( get_self_link() ) . '" rel="self" type="application/rss+xml" />',
+			/** This filter is documented in wp-includes/feed.php */
+			'<atom:link href="' . self::xml_text( esc_url( apply_filters( 'self_link', get_self_link() ) ) ) . '" rel="self" type="application/rss+xml" />', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- The filter of the feeds of core.
 			'<description>' . self::xml_text( get_bloginfo( 'description' ) ) . '</description>',
 			'<lastBuildDate>' . self::xml_text( gmdate( DATE_RSS, self::last_modified( $channel ) ) ) . '</lastBuildDate>',
 			'<language>' . self::xml_text( get_bloginfo( 'language' ) ) . '</language>',

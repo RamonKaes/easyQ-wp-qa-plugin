@@ -162,6 +162,7 @@ easyQ applies these filters of core and of string translation plugins where it d
 | Filter | Where | Arguments |
 | --- | --- | --- |
 | `rss_update_period`, `rss_update_frequency` | The feeds, as `wp-includes/feed-rss2.php` | `string $duration`, `string $frequency` |
+| `self_link` | The own address of a feed (`atom:link`), as `self_link()` in `wp-includes/feed.php` | `string $feed_link` |
 | `user_request_key_expiration` | The key of the newsletter confirmation, as the requests of the privacy tools | `int $expiration` in seconds |
 | `wpml_translate_single_string` | Edited email templates, in the language of the recipient (WPML and Polylang) | `string $text`, `string $domain` (`easyq`), `string $name` |
 

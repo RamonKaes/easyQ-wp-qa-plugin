@@ -219,6 +219,26 @@ final class Feeds_Test extends Test_Case {
 		$this->assertStringNotContainsString( '<img', $description );
 	}
 
+	public function test_the_own_address_of_the_feed_is_a_url_whatever_the_request_brings(): void {
+		// `self_link()` of core: the address of the request, filtered and escaped as a URL.
+		$_SERVER['REQUEST_URI'] = '/questions/feed/qa?x=<![CDATA[zz]]>&y="a"';
+		$this->ask( $this->user() );
+
+		$xml  = $this->feeds->xml( $this->feeds->channel( 'questions', null, new Actor() ) ?? array() );
+		$feed = simplexml_load_string( $xml );
+		$this->assertNotFalse( $feed, $xml );
+		$self = (string) $feed->channel->children( 'http://www.w3.org/2005/Atom' )->link->attributes()['href'];
+		$this->assertStringNotContainsString( '<', $self );
+		$this->assertStringNotContainsString( '"', $self );
+
+		$filter = static fn (): string => 'https://feeds.example.org/qa';
+		add_filter( 'self_link', $filter );
+		$feed   = simplexml_load_string( $this->feeds->xml( $this->feeds->channel( 'questions', null, new Actor() ) ?? array() ) );
+		remove_filter( 'self_link', $filter );
+		$this->assertNotFalse( $feed );
+		$this->assertSame( 'https://feeds.example.org/qa', (string) $feed->channel->children( 'http://www.w3.org/2005/Atom' )->link->attributes()['href'] );
+	}
+
 	public function test_control_characters_keep_the_feed_valid(): void {
 		global $wpdb;
 		$question = $this->ask( $this->user(), 'A title with a control character', 'Content' );
