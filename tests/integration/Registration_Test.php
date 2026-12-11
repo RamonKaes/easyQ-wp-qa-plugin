@@ -20,6 +20,20 @@ use EasyQ\Users\User_Field;
  */
 final class Registration_Test extends Test_Case {
 
+	/**
+	 * Returns the meta of the sign-up of a login, as core stores it.
+	 *
+	 * @param string $login Login.
+	 * @return array<mixed>
+	 */
+	private function signup_meta( string $login ): array {
+		global $wpdb;
+		$meta = maybe_unserialize( (string) $wpdb->get_var( $wpdb->prepare( 'SELECT meta FROM %i WHERE user_login = %s', $wpdb->signups, $login ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The sign-ups of core, in a test.
+		$this->assertIsArray( $meta, $login );
+
+		return $meta;
+	}
+
 	public function tear_down(): void {
 		unset( $_POST['easyq_fields'], $_POST['easyq_register'], $_POST['easyq_terms'], $_POST['easyq_newsletter'], $_POST['stage'] );
 		remove_all_filters( 'login_message' );
@@ -119,6 +133,34 @@ final class Registration_Test extends Test_Case {
 		$this->assertSame( 'Lovelace Ltd', Services::user_fields()->value( $user_id, Services::user_fields()->find( $field ) ) );
 		$this->assertIsArray( Site_Meta::get( $user_id, Registration::TERMS_META ) );
 		$this->assertNotSame( Newsletter::state( $user_id ), Newsletter::state( (int) $this->user()->user_id ), 'The newsletter was asked for.' );
+
+		// Core keeps the meta of the sign-up for good: the input leaves it once it is saved (F-417).
+		$this->assertArrayNotHasKey( 'easyq_registration', $this->signup_meta( 'signupuser' ) );
+	}
+
+	/**
+	 * A sign-up that is never activated keeps the input until the person asks for erasure (F-417);
+	 * the uninstall takes it from every sign-up (`Network_Removal_Test`).
+	 *
+	 * @group ms-required
+	 */
+	public function test_the_input_of_a_sign_up_that_is_never_activated_leaves_with_erasure(): void {
+		$field = Services::user_fields()->create( 'company', 'Company', User_Field::FLAG_ON_REGISTER, null );
+		$this->assertIsInt( $field );
+		foreach ( array( 'erased', 'kept' ) as $login ) {
+			$_POST = array(
+				'easyq_register' => wp_create_nonce( 'easyq_register' ),
+				'easyq_fields'   => array( $field => "Company of $login" ),
+			);
+			wpmu_signup_user( $login, "$login@example.org", apply_filters( 'add_signup_meta', array( 'lang' => 'en' ) ) );
+			$this->assertArrayHasKey( 'easyq_registration', $this->signup_meta( $login ) );
+		}
+		$_POST = array();
+
+		$erased = \EasyQ\Privacy\Profile_Data::erase( 'Erased@Example.org' );
+		$this->assertTrue( $erased['items_removed'] );
+		$this->assertSame( array( 'lang' => 'en' ), $this->signup_meta( 'erased' ), 'Core keeps its own meta.' );
+		$this->assertArrayHasKey( 'easyq_registration', $this->signup_meta( 'kept' ) );
 	}
 
 	/**
@@ -220,6 +262,7 @@ final class Registration_Test extends Test_Case {
 		$this->assertSame( 'Lovelace Ltd', Services::user_fields()->value( $user_id, Services::user_fields()->find( $field ) ) );
 		$this->assertIsArray( Registration::accepted_terms( $user_id ) );
 		$this->assertNotSame( Newsletter::state( $user_id ), Newsletter::state( (int) $this->user()->user_id ), 'The newsletter was asked for.' );
+		$this->assertArrayNotHasKey( 'easyq_registration', $this->signup_meta( 'siteuser' ) );
 	}
 
 	public function test_the_form_keeps_what_was_entered_after_core_refused_it(): void {

@@ -161,17 +161,19 @@ final class Profile_Data {
 	 * @return array{items_removed: bool, items_retained: bool, messages: string[], done: bool}
 	 */
 	public static function erase( string $email ): array {
-		$user = '' === $email ? false : get_user_by( 'email', $email );
+		// What a sign-up of a network carries until it is activated, or kept after (core keeps the meta).
+		$signups = '' === $email ? 0 : Registration::forget_signup_input( 'user_email', $email );
+		$user    = '' === $email ? false : get_user_by( 'email', $email );
 		if ( false === $user ) {
 			return array(
-				'items_removed'  => false,
+				'items_removed'  => $signups > 0,
 				'items_retained' => false,
 				'messages'       => array(),
 				'done'           => true,
 			);
 		}
 
-		$removed = false;
+		$removed = $signups > 0;
 		foreach ( Services::user_fields()->all() as $field ) {
 			if ( '' !== Services::user_fields()->value( $user->ID, $field ) ) {
 				Services::user_fields()->set_value( $user->ID, $field, '' );

@@ -94,6 +94,7 @@ final class Network_Removal_Test extends Test_Case {
 		$this->activate_network_wide();
 		$user_id = self::factory()->user->create();
 		update_user_meta( $user_id, 'easyq_points', 10 );
+		$this->signup( 'stays' );
 		// The main site, installed with the tests, keeps its data; the new sites asked to lose it.
 		$before  = Uninstaller::remaining_sites();
 		$removed = $this->sites( 7, true );
@@ -132,14 +133,53 @@ final class Network_Removal_Test extends Test_Case {
 		}
 		$this->assertTrue( $this->has_tables( get_main_site_id() ), 'The main site keeps its data.' );
 		$this->assertFalse( Uninstaller::removing(), 'The uninstall ends the removal.' );
-		// The main site, done by the removal, kept its data, and with it the meta of the network.
+		// The main site, done by the removal, kept its data, and with it the meta of the network
+		// and the input of the sign-ups.
 		$this->assertSame( '10', get_user_meta( $user_id, 'easyq_points', true ) );
+		$this->assertArrayHasKey( 'easyq_registration', (array) $this->signup_meta( 'stays' ) );
+	}
+
+	/**
+	 * Adds a sign-up whose meta carries the input of easyQ, as `Registration::add_signup_meta()` adds it.
+	 *
+	 * @param string $login Login.
+	 */
+	private function signup( string $login ): void {
+		global $wpdb;
+		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- The sign-ups of core, in a test.
+			$wpdb->signups,
+			array(
+				'user_login'     => $login,
+				'user_email'     => "$login@example.org",
+				'registered'     => current_time( 'mysql', true ),
+				'activation_key' => md5( $login ),
+				'meta'           => maybe_serialize(
+					array(
+						'lang'               => 'en',
+						'easyq_registration' => array( 'fields' => array( 1 => 'Lovelace Ltd' ) ),
+					)
+				),
+			)
+		);
+	}
+
+	/**
+	 * Returns the meta of the sign-up of a login.
+	 *
+	 * @param string $login Login.
+	 * @return mixed
+	 */
+	private function signup_meta( string $login ): mixed {
+		global $wpdb;
+
+		return maybe_unserialize( (string) $wpdb->get_var( $wpdb->prepare( 'SELECT meta FROM %i WHERE user_login = %s', $wpdb->signups, $login ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The sign-ups of core, in a test.
 	}
 
 	public function test_the_uninstall_after_a_finished_removal_visits_no_site(): void {
 		$this->activate_network_wide();
 		$user_id = self::factory()->user->create();
 		update_user_meta( $user_id, 'easyq_points', 10 );
+		$this->signup( 'gone' );
 		// Every site asks to lose its data, those installed with the tests too.
 		foreach ( Uninstaller::remaining_sites() as $site_id ) {
 			switch_to_blog( $site_id );
@@ -157,8 +197,10 @@ final class Network_Removal_Test extends Test_Case {
 		$switches = did_action( 'switch_blog' );
 		Uninstaller::run();
 		$this->assertSame( 0, did_action( 'switch_blog' ) - $switches );
-		// Every site asked to lose its data, so the meta of the network goes too.
+		// Every site asked to lose its data, so the meta of the network goes too, and the input
+		// easyQ added to the sign-ups of the network, which core keeps (F-417).
 		$this->assertSame( '', get_user_meta( $user_id, 'easyq_points', true ) );
+		$this->assertSame( array( 'lang' => 'en' ), $this->signup_meta( 'gone' ) );
 	}
 
 	public function test_while_the_data_is_removed_easyq_is_off_and_installs_nothing(): void {

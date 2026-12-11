@@ -18,6 +18,7 @@ use EasyQ\Privacy\IP_Retention;
 use EasyQ\Settings\Options;
 use EasyQ\Stats\Counts;
 use EasyQ\Users\Avatars;
+use EasyQ\Users\Registration;
 use EasyQ\Users\Site_Meta;
 
 defined( 'ABSPATH' ) || exit;
@@ -115,6 +116,8 @@ final class Uninstaller {
 		// User meta is shared by all sites of a network; keep it while any site keeps its data.
 		if ( $all_opted_in ) {
 			self::delete_user_meta();
+			// So is the input easyQ added to the sign-ups of the network.
+			Registration::forget_signup_input();
 		}
 
 		delete_network_option( get_main_network_id(), self::REMOVAL_OPTION );

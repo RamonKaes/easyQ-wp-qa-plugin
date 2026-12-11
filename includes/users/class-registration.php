@@ -8,6 +8,7 @@
 
 namespace EasyQ\Users;
 
+use EasyQ\Database\DB;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
 use EasyQ\Util\Text;
@@ -333,6 +334,50 @@ final class Registration {
 		if ( $switched ) {
 			restore_current_blog();
 		}
+
+		// Core keeps the meta of a sign-up for good (`wpmu_activate_signup()`); the input now
+		// lives where export and erasure find it.
+		$user = get_userdata( (int) $user_id );
+		if ( false !== $user ) {
+			self::forget_signup_input( 'user_login', $user->user_login );
+		}
+	}
+
+	/**
+	 * Removes the input of the sign-up form from the sign-ups of a network: of one login or
+	 * email address, or of every sign-up.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @param string|null $column `user_login` or `user_email`, or null for every sign-up.
+	 * @param string      $value  Login or email address.
+	 * @return int Number of sign-ups changed.
+	 */
+	public static function forget_signup_input( ?string $column = null, string $value = '' ): int {
+		$wpdb = DB::wpdb();
+		if ( ! is_multisite() || empty( $wpdb->signups ) ) {
+			return 0;
+		}
+
+		$like = '%' . $wpdb->esc_like( 'easyq_registration' ) . '%';
+		$rows = null === $column
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The sign-ups of core have no API to change their meta.
+			? $wpdb->get_results( $wpdb->prepare( 'SELECT signup_id, meta FROM %i WHERE meta LIKE %s', $wpdb->signups, $like ), ARRAY_A )
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The sign-ups of core have no API to change their meta.
+			: $wpdb->get_results( $wpdb->prepare( 'SELECT signup_id, meta FROM %i WHERE %i = %s AND meta LIKE %s', $wpdb->signups, $column, $value, $like ), ARRAY_A );
+
+		$changed = 0;
+		foreach ( (array) $rows as $row ) {
+			$meta = is_array( $row ) && is_string( $row['meta'] ?? null ) ? maybe_unserialize( $row['meta'] ) : null;
+			if ( ! is_array( $meta ) || ! array_key_exists( 'easyq_registration', $meta ) ) {
+				continue;
+			}
+			unset( $meta['easyq_registration'] );
+			// Serialized as core stores it (`wpmu_signup_user()`).
+			$changed += (int) $wpdb->update( $wpdb->signups, array( 'meta' => maybe_serialize( $meta ) ), array( 'signup_id' => $row['signup_id'] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The sign-ups of core have no API to change their meta.
+		}
+
+		return $changed;
 	}
 
 	/**
