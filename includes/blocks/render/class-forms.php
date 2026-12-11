@@ -677,7 +677,8 @@ final class Forms {
 	private static function added_fields( string $type, int $post_id ): string {
 		ob_start();
 		/**
-		 * Fires in the form to ask a question, answer, comment or send feedback, before its button.
+		 * Fires in the form to ask a question, answer, comment or send feedback, and in the form
+		 * that edits a question, answer or comment, before its button.
 		 *
 		 * The dynamic portion of the hook name, `$type`, is `question`, `answer`, `comment` or `feedback`.
 		 *
@@ -845,6 +846,13 @@ final class Forms {
 
 		// Back to the post, as core's link to cancel a reply goes back to the comment form.
 		$cancel = sprintf( '<a href="%s">%s</a>', esc_url( remove_query_arg( self::EDIT_VAR ) . '#easyq-post-' . $post->id ), esc_html__( 'Cancel', 'easyq' ) );
+
+		// What plugins add, such as a captcha, as on the form of a new post (F-440).
+		$fields .= match ( $post->base_type() ) {
+			Post::QUESTION => self::added_fields( 'question', 0 ),
+			Post::ANSWER   => self::added_fields( 'answer', (int) $post->parent_id ),
+			default        => self::added_fields( 'comment', (int) $post->parent_id ),
+		};
 
 		return self::form( 'edit', $post->id, $fields, __( 'Save changes', 'easyq' ), array(), $cancel );
 	}

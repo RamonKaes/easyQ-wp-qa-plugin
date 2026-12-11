@@ -1238,6 +1238,42 @@ final class Form_Handler_Test extends REST_Test_Case {
 		);
 	}
 
+	public function test_a_plugin_checks_an_edited_question_answer_or_comment_and_its_edit_form_has_its_field(): void {
+		// As Question2Answer filters edits and core's `wp_update_comment_data` may refuse an edited
+		// comment (F-440): the edit form has the field, and the check refuses the edit.
+		$author   = $this->login();
+		$actor    = new \EasyQ\Actor( $author, null );
+		$question = $this->ask( $actor, 'A question its author edits' );
+		$answer   = $this->answer( $actor, $this->ask( $this->user(), 'A question with an answer to edit' ) );
+		$comment  = $this->comment( $actor, $question, $question );
+		$calls    = $this->add_captcha();
+
+		foreach ( array(
+			'/questions/' . $question->id => $question,
+			'/answers/' . $answer->id     => $answer,
+			'/comments/' . $comment->id   => $comment,
+		) as $route => $post ) {
+			$this->assertStringContainsString( 'name="easyq_test_captcha"', \EasyQ\Blocks\Render\Forms::edit_form( $post ), $route );
+			$refused = $this->request( 'PUT', $route, array( 'content' => 'Edited without the sum.' ) );
+			$this->assertSame( 400, $refused->get_status(), $route );
+			$this->assertStringNotContainsString( 'without the sum', (string) Services::posts()->find( $post->id )?->content, $route );
+			$checked = $calls->getArrayCopy();
+			$this->assertSame( $post->id, end( $checked )[1]['id'] ?? null, $route );
+			$this->assertSame(
+				200,
+				$this->request(
+					'PUT',
+					$route,
+					array(
+						'content'            => 'Edited with the sum.',
+						'easyq_test_captcha' => '4',
+					)
+				)->get_status(),
+				$route
+			);
+		}
+	}
+
 	public function test_a_plugin_refuses_a_question_answer_comment_or_feedback_of_the_forms_and_gets_its_field(): void {
 		$this->login();
 		$question = $this->ask( $this->user() );

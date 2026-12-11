@@ -815,15 +815,15 @@ abstract class Controller extends WP_REST_Controller {
 	 */
 	protected static function insert_errors( string $type, array $data, WP_REST_Request $request ): ?WP_Error {
 		/**
-		 * Filters the errors of a new question, answer or comment before it is saved, and of
-		 * feedback before it is sent.
+		 * Filters the errors of a new or edited question, answer or comment before it is saved,
+		 * and of feedback before it is sent.
 		 *
 		 * The dynamic portion of the hook name, `$type`, is `question`, `answer`, `comment` or `feedback`.
 		 *
 		 * @since 1.0.0
 		 *
 		 * @param WP_Error             $errors  Errors; empty unless a callback adds one.
-		 * @param array<string, mixed> $data    Checked values of the post or the feedback.
+		 * @param array<string, mixed> $data    Checked values of the post or the feedback; with `id` for an edited post.
 		 * @param WP_REST_Request      $request Request, from the REST API or the form.
 		 */
 		$errors = apply_filters( "easyq_{$type}_errors", new WP_Error(), $data, $request );

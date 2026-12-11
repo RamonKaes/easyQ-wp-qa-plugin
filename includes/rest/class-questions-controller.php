@@ -371,6 +371,24 @@ final class Questions_Controller extends Post_Item_Controller {
 			return REST_Errors::invalid( $errors );
 		}
 
+		// The checks of other plugins also on edits, as Question2Answer filters an edited question
+		// and core's `wp_update_comment_data` may refuse an edited comment (F-440).
+		$refused = self::insert_errors(
+			'question',
+			array(
+				'id'          => $question->id,
+				'title'       => $title,
+				'content'     => $content,
+				'format'      => $format,
+				'tags'        => $tags,
+				'category_id' => $category_id,
+			),
+			$request
+		);
+		if ( null !== $refused ) {
+			return $refused;
+		}
+
 		$silent = self::bool_param( $request, 'silent' );
 		// The level for the category the question ends up in, as Question2Answer takes it.
 		$remoderate = Options::get_bool( 'spam', 'moderate_edited_again' ) && null !== Services::permissions()->moderation_reason( $actor, category_ids: Services::categories()->path_ids( $category_id ) );

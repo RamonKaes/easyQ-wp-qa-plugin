@@ -181,13 +181,15 @@ saved or the feedback sent (`easyq_{type}_errors`); `{type}` is `question`, `ans
 | `easyq_question_form`, `easyq_answer_form`, `easyq_comment_form`, `easyq_feedback_form` | Action | `int $post_id`: the question an answer is for, the post a comment is for, 0 for a question and for feedback | `register_form`, `comment_form` |
 | `easyq_question_errors`, `easyq_answer_errors`, `easyq_comment_errors`, `easyq_feedback_errors` | Filter | `WP_Error $errors` (empty), `array $data` (the checked values: `title`, `content`, `format`, `tags`, `category_id` of a question; `question_id`, `content`, `format` of an answer; `parent_id`, `question_id`, `content`, `format` of a comment; `message`, `name`, `email`, `previous` of feedback), `WP_REST_Request $request` | `registration_errors`; `pre_comment_approved`, which may return a `WP_Error` |
 
-The check runs for every new question, answer and comment and for all feedback, from the
+The check runs for every new or edited question, answer and comment and for all feedback, from the
 forms and from the REST API alike: the forms send their request to the REST API, and hand on the text fields a
 plugin added, so that `$request->get_param()` reads them in both cases. It runs after the
 checks of easyQ and before the post is saved or the feedback sent. When the filter returns
 errors, nothing is saved or sent: the REST API answers with them (status 400 unless the error carries one, as core
 answers a comment it refuses), and the form shows the first message and keeps what was
-typed. Editing a post runs no check, as core's comment form has none for edits.
+typed. Editing a question, answer or comment runs the same check, as Question2Answer filters
+edits and core lets `wp_update_comment_data` refuse an edited comment: the edit form has the
+fields of `easyq_{type}_form`, and `$data` then also holds the `id` of the edited post.
 
 ```php
 add_action( 'easyq_answer_form', static function ( int $question_id ): void {

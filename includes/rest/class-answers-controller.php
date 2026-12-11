@@ -338,6 +338,21 @@ final class Answers_Controller extends Post_Item_Controller {
 			return REST_Errors::invalid( $errors );
 		}
 
+		// The checks of other plugins also on edits (F-440).
+		$refused = self::insert_errors(
+			'answer',
+			array(
+				'id'          => $answer->id,
+				'question_id' => $question->id,
+				'content'     => $content,
+				'format'      => $format,
+			),
+			$request
+		);
+		if ( null !== $refused ) {
+			return $refused;
+		}
+
 		$remoderate = Options::get_bool( 'spam', 'moderate_edited_again' ) && null !== Services::permissions()->moderation_reason( $actor, $answer );
 		$notify     = $request->has_param( 'notify' ) ? Post_Input::author( $actor, $request )['notify'] : $answer->notify;
 
