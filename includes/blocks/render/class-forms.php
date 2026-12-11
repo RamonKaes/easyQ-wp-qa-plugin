@@ -1096,12 +1096,19 @@ final class Forms {
 			$attributes['aria-describedby'] = implode( ' ', $described );
 		}
 
+		// The size of core's comment field, unless the form gives its own (F-461: twice was invalid).
+		if ( 'textarea' === $type ) {
+			$attributes += array(
+				'cols' => '45',
+				'rows' => '8',
+			);
+		}
 		foreach ( $attributes as $attribute => $attribute_value ) {
 			$attrs .= sprintf( ' %s="%s"', esc_attr( $attribute ), esc_attr( $attribute_value ) );
 		}
 
 		$input = 'textarea' === $type
-			? sprintf( '<textarea id="%s" name="%s" cols="45" rows="8"%s>%s</textarea>', esc_attr( $id ), esc_attr( $name ), $attrs, esc_textarea( $value ) )
+			? sprintf( '<textarea id="%s" name="%s"%s>%s</textarea>', esc_attr( $id ), esc_attr( $name ), $attrs, esc_textarea( $value ) )
 			: sprintf( '<input type="%s" id="%s" name="%s" value="%s"%s />', esc_attr( $type ), esc_attr( $id ), esc_attr( $name ), esc_attr( $value ), $attrs );
 
 		// The classes of the fields of the core comment form, which themes style.

@@ -64,6 +64,25 @@ final class Messages_Test extends REST_Test_Case {
 		return array_column( tests_retrieve_phpmailer_instance()->mock_sent, 'subject' );
 	}
 
+	public function test_the_fields_of_the_wall_and_the_message_form_have_each_attribute_once(): void {
+		// `Forms::field()` wrote rows="8" and the rows it was given: twice, invalid, and the
+		// size of the form did not apply (F-461).
+		\EasyQ\Settings\Options::update( 'users', array( 'allow_private_messages' => true ) );
+		$owner = get_userdata( $this->take_part( (int) $this->user()->user_id ) );
+		wp_set_current_user( $this->take_part( (int) $this->user()->user_id ) );
+		$pages = array(
+			'wall'    => $this->page( 'easyq-user-wall', new Route( 'user', $owner, 'wall' ) ),
+			'message' => $this->page( 'easyq-message', new Route( 'message', $owner ) ),
+		);
+		foreach ( $pages as $page => $html ) {
+			$this->assertSame( 1, preg_match_all( '/<textarea\b([^>]*)>/', $html, $fields ), $page );
+			preg_match_all( '/\s([a-z-]+)=/', $fields[1][0], $names );
+			$this->assertSame( array(), array_keys( array_filter( array_count_values( $names[1] ), static fn ( int $count ): bool => $count > 1 ) ), $page );
+		}
+		$this->assertMatchesRegularExpression( '/<textarea[^>]*\srows="3"/', $pages['wall'] );
+		$this->assertMatchesRegularExpression( '/<textarea[^>]*\srows="6"/', $pages['message'] );
+	}
+
 	public function test_posts_lists_and_deletes_on_a_wall(): void {
 		$owner  = get_userdata( $this->take_part( (int) $this->user()->user_id ) );
 		$author = (int) $this->user()->user_id;
