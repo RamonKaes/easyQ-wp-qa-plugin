@@ -7,6 +7,7 @@
 
 namespace EasyQ\Tests\Integration;
 
+use EasyQ\Actor;
 use EasyQ\Mail\Unsubscribe;
 use EasyQ\REST\Schemas;
 use EasyQ\Services;
@@ -216,14 +217,24 @@ final class REST_Schemas_Test extends REST_Test_Case {
 
 	public function test_every_item_links_itself_and_can_be_changed_by_its_filter_as_in_core(): void {
 		$author   = $this->user();
-		$question = $this->ask( $author );
+		$question = $this->ask( $author, 'A question with links to follow', 'Text of the question.', array( 'linked' ) );
 		$answer   = $this->answer( $this->user(), $question );
 		$category = Services::categories()->create( null, 'Linked' );
 		$field    = Services::user_fields()->create( 'linked', 'Linked', 0, null );
 		$this->take_part( (int) $author->user_id );
 		wp_set_current_user( $this->administrator() );
+		// Favorites of every type, read at their own route (F-422).
+		$fan = Actor::current();
+		Services::favorites()->set( $fan, 'question', $question->id, true );
+		Services::favorites()->set( $fan, 'user', (int) $author->user_id, true );
+		Services::favorites()->set( $fan, 'category', (int) $category, true );
+		Services::favorites()->set( $fan, 'tag', 'linked', true );
 		// Every route that reads one item; the test of the routes checks that this list is complete.
 		$items   = array(
+			'/favorites/question/' . $question->id,
+			'/favorites/user/' . $author->user_id,
+			'/favorites/category/' . $category,
+			'/favorites/tag/linked',
 			'/questions/' . $question->id,
 			'/answers/' . $answer->id,
 			'/comments/' . $this->comment( $author, $question, $answer )->id,
@@ -252,6 +263,15 @@ final class REST_Schemas_Test extends REST_Test_Case {
 			$canonical = str_starts_with( $path, '/posts/' ) ? '/answers/' . $answer->id : $path;
 			if ( rest_url( 'easyq/v1' . $canonical ) !== ( $response->get_links()['self'][0]['href'] ?? null ) ) {
 				$wrong[] = "$path: no link to itself";
+			}
+			// Every link leads to a route that is there (F-422: an IP linked a collection `/ips`).
+			foreach ( $response->get_links() as $relation => $links ) {
+				foreach ( $links as $link ) {
+					$target = substr( (string) $link['href'], strlen( rest_url( 'easyq/v1' ) ) );
+					if ( 'rest_no_route' === ( $this->request( 'GET', rawurldecode( $target ) )->get_data()['code'] ?? null ) ) {
+						$wrong[] = "$path: $relation leads nowhere";
+					}
+				}
 			}
 			$filter = 'easyq_rest_prepare_' . substr( self::object_type( $path ), strlen( 'easyq-' ) );
 			add_filter( $filter, $mark );

@@ -68,6 +68,15 @@ final class IPs_Controller extends Controller {
 	protected string $item_key = 'ip';
 
 	/**
+	 * Addresses are read one by one; there is no list of them.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @var bool
+	 */
+	protected bool $collection_route = false;
+
+	/**
 	 * Pattern of an IP address in a route.
 	 *
 	 * @since 1.0.0

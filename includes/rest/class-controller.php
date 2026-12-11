@@ -92,6 +92,16 @@ abstract class Controller extends WP_REST_Controller {
 	protected string $item_key = 'id';
 
 	/**
+	 * Whether the items of the controller are listed at `{rest_base}`, the collection their
+	 * links name.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @var bool
+	 */
+	protected bool $collection_route = true;
+
+	/**
 	 * Sets up the controller.
 	 *
 	 * @since 1.0.0
@@ -202,8 +212,10 @@ abstract class Controller extends WP_REST_Controller {
 		$type  = is_string( $data['type'] ?? null ) ? $data['type'] : '';
 		$route = self::POST_ROUTES[ $type ] ?? ( $this->item_route ? (string) $this->rest_base : '' );
 		if ( '' !== $route && ( is_int( $id ) || ( is_string( $id ) && '' !== $id ) ) ) {
-			$links['self']       = array( 'href' => rest_url( $base . $route . '/' . rawurlencode( (string) $id ) ) );
-			$links['collection'] = array( 'href' => rest_url( $base . ( isset( self::POST_ROUTES[ $type ] ) ? 'questions' : $route ) ) );
+			$links['self'] = array( 'href' => rest_url( $base . $route . '/' . rawurlencode( (string) $id ) ) );
+			if ( isset( self::POST_ROUTES[ $type ] ) || $this->collection_route ) {
+				$links['collection'] = array( 'href' => rest_url( $base . ( isset( self::POST_ROUTES[ $type ] ) ? 'questions' : $route ) ) );
+			}
 		}
 
 		$author = is_array( $data['author'] ?? null ) ? ( $data['author']['id'] ?? null ) : null;

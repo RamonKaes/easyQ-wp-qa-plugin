@@ -383,6 +383,30 @@ final class Favorites_Controller extends Controller {
 	}
 
 	/**
+	 * Links a favorite to its own route and to the list of favorites, as core links an item to
+	 * the route that reads and deletes it (`WP_REST_Application_Passwords_Controller::prepare_links()`):
+	 * the question, user, category or tag it names has links of its own.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @param array<string, mixed> $data Data of the favorite.
+	 * @return array<string, array<int|string, mixed>>
+	 */
+	protected function item_links( array $data ): array {
+		$type = is_string( $data['type'] ?? null ) ? $data['type'] : '';
+		$id   = $data['id'] ?? null;
+		if ( ! isset( Favorites::TYPES[ $type ] ) || ! ( is_int( $id ) || ( is_string( $id ) && '' !== $id ) ) ) {
+			return array();
+		}
+		$base = '/' . self::NAMESPACE . '/' . $this->rest_base;
+
+		return array(
+			'self'       => array( 'href' => rest_url( $base . '/' . $type . '/' . rawurlencode( (string) $id ) ) ),
+			'collection' => array( 'href' => rest_url( $base ) ),
+		);
+	}
+
+	/**
 	 * Builds the schema of the response.
 	 *
 	 * @since 1.0.0
