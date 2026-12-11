@@ -78,10 +78,10 @@ final class Admin_Guards_Test extends Test_Case {
 		};
 
 		return array(
-			'class-categories-screen.php: self::NONCE'     => array( $form( Categories_Screen::class, 'easyq_action', array( 'title' => 'Added without a nonce' ) ) ),
-			'class-email-templates-screen.php: self::NONCE' => array( $form( Email_Templates_Screen::class, 'easyq_action', array() ) ),
-			'class-tools-screen.php: self::NONCE'          => array( $form( Tools_Screen::class, 'easyq_tool', array() ) ),
-			'class-user-fields-screen.php: self::NONCE'    => array( $form( User_Fields_Screen::class, 'easyq_action', array( 'label' => 'Added without a nonce' ) ) ),
+			'class-categories-screen.php: self::NONCE, self::nonce_name( $form )' => array( $form( Categories_Screen::class, 'easyq_action', array( 'title' => 'Added without a nonce' ) ) ),
+			'class-email-templates-screen.php: self::NONCE, self::nonce_name( $form )' => array( $form( Email_Templates_Screen::class, 'easyq_action', array() ) ),
+			'class-tools-screen.php: self::NONCE, self::nonce_name( $form )' => array( $form( Tools_Screen::class, 'easyq_tool', array() ) ),
+			'class-user-fields-screen.php: self::NONCE, self::nonce_name( $form )' => array( $form( User_Fields_Screen::class, 'easyq_action', array( 'label' => 'Added without a nonce' ) ) ),
 			'class-categories-screen.php: \'bulk-easyq-categories\'' => array(
 				static function (): void {
 					$_POST    = array(
@@ -128,7 +128,7 @@ final class Admin_Guards_Test extends Test_Case {
 					( new \EasyQ\Admin\Users_Screen() )->handle_bulk_request();
 				},
 			),
-			'class-settings-screen.php: \'easyq_newsletter\'' => array(
+			'class-settings-screen.php: \'easyq_newsletter\', \'_wpnonce_easyq-newsletter\'' => array(
 				static function (): void {
 					$_POST    = array( 'do' => 'cancel' );
 					$_REQUEST = $_POST;

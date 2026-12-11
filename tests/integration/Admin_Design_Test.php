@@ -27,7 +27,8 @@ final class Admin_Design_Test extends Test_Case {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 		$question = $this->ask( $this->user(), 'A question listed on the screens' );
 		$this->answer( $this->user(), $question );
-		$this->assertIsInt( Services::categories()->create( null, 'A category of the screens' ) );
+		$category = Services::categories()->create( null, 'A category of the screens' );
+		$this->assertIsInt( $category );
 
 		wp_set_current_user( $this->administrator() );
 		set_current_screen( 'dashboard' );
@@ -58,6 +59,23 @@ final class Admin_Design_Test extends Test_Case {
 		foreach ( array_keys( Fields::tabs() ) as $tab ) {
 			$requests[] = array( 'easyq-settings', array( 'tab' => $tab ) );
 		}
+		// The edit forms of the lists (F-437).
+		$field      = Services::user_fields()->create( 'screens', 'A field of the screens', 0, null );
+		$requests[] = array(
+			'easyq-categories',
+			array(
+				'action'   => 'edit',
+				'category' => (string) $category,
+			),
+		);
+		$requests[] = array(
+			'easyq-user-fields',
+			array(
+				'action' => 'edit',
+				'field'  => (string) $field,
+			),
+		);
+		$requests[] = array( 'easyq-email-templates', array( 'template' => 'flagged' ) );
 
 		$pagenow = $GLOBALS['pagenow'] ?? null;
 		$html    = array();
@@ -83,6 +101,22 @@ final class Admin_Design_Test extends Test_Case {
 		$this->assertGreaterThanOrEqual( 17, count( $html ) );
 
 		return $html;
+	}
+
+	public function test_no_id_is_printed_twice_on_a_screen(): void {
+		// Core names a second nonce field of a screen after its form (`_wpnonce_add-tag`,
+		// wp-admin/edit-tags.php), so every ID of the page is one element's (F-437).
+		$twice = array();
+		foreach ( $this->screens() as $screen => $html ) {
+			preg_match_all( '/\sid=["\']([^"\']+)["\']/', $html, $ids );
+			foreach ( array_count_values( $ids[1] ) as $id => $count ) {
+				if ( $count > 1 ) {
+					$twice[] = "$screen: $id ×$count";
+				}
+			}
+		}
+
+		$this->assertSame( array(), $twice );
 	}
 
 	public function test_each_screen_has_at_most_one_primary_button(): void {

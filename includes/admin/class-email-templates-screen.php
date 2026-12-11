@@ -117,7 +117,8 @@ final class Email_Templates_Screen {
 			return;
 		}
 
-		check_admin_referer( self::NONCE );
+		$form = is_string( $_POST['easyq_action'] ) ? sanitize_key( $_POST['easyq_action'] ) : '';
+		check_admin_referer( self::NONCE, self::nonce_name( $form ) );
 
 		wp_safe_redirect( $this->handle( wp_unslash( $_POST ) ) );
 		// Not covered: exit ends the process of the test; the redirect before it is tested.
@@ -306,7 +307,7 @@ final class Email_Templates_Screen {
 	 */
 	private function render_action( string $name, string $action, string $label, string $type ): void {
 		echo '<form method="post" action="' . esc_url( self::edit_url( $name ) ) . '">';
-		wp_nonce_field( self::NONCE );
+		wp_nonce_field( self::NONCE, self::nonce_name( $action ) );
 		printf(
 			'<input type="hidden" name="easyq_action" value="%1$s" /><input type="hidden" name="template" value="%2$s" />',
 			esc_attr( $action ),
@@ -339,5 +340,19 @@ final class Email_Templates_Screen {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Returns the name of the nonce field of a form of the screen: core names a second nonce
+	 * field of a screen after its form (`_wpnonce_add-tag`, wp-admin/edit-tags.php), so the
+	 * page has no ID twice next to the nonce of the list.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @param string $form Action of the form.
+	 * @return string
+	 */
+	public static function nonce_name( string $form ): string {
+		return '_wpnonce_easyq-' . str_replace( '_', '-', $form );
 	}
 }

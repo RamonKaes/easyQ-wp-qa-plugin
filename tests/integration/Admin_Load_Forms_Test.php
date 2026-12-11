@@ -106,12 +106,12 @@ final class Admin_Load_Forms_Test extends Test_Case {
 		set_current_screen( 'easyq_page_' . Categories_Screen::PAGE );
 		$screen = new Categories_Screen();
 		$form   = array(
-			'easyq_action' => 'add',
-			'title'        => 'Block Themes',
-			'slug'         => '',
-			'description'  => '',
-			'parent'       => '',
-			'_wpnonce'     => wp_create_nonce( 'easyq-categories' ),
+			'easyq_action'       => 'add',
+			'title'              => 'Block Themes',
+			'slug'               => '',
+			'description'        => '',
+			'parent'             => '',
+			'_wpnonce_easyq-add' => wp_create_nonce( 'easyq-categories' ),
 		);
 
 		$this->assertSame(
@@ -139,10 +139,10 @@ final class Admin_Load_Forms_Test extends Test_Case {
 		$before = count( Services::user_fields()->all() );
 		$screen = new User_Fields_Screen();
 		$form   = array(
-			'easyq_action' => 'add',
-			'label'        => 'Favourite Book',
-			'type'         => 'text',
-			'_wpnonce'     => wp_create_nonce( 'easyq-user-fields' ),
+			'easyq_action'       => 'add',
+			'label'              => 'Favourite Book',
+			'type'               => 'text',
+			'_wpnonce_easyq-add' => wp_create_nonce( 'easyq-user-fields' ),
 		);
 
 		$this->assertSame( User_Fields_Screen::url( array( 'message' => 'added' ) ), $this->send( array( $screen, 'load' ), $form ) );
@@ -166,9 +166,9 @@ final class Admin_Load_Forms_Test extends Test_Case {
 		$redirect = $this->send(
 			array( new Email_Templates_Screen(), 'load' ),
 			array(
-				'easyq_action' => 'reset',
-				'template'     => 'flagged',
-				'_wpnonce'     => wp_create_nonce( 'easyq-email-templates' ),
+				'easyq_action'         => 'reset',
+				'template'             => 'flagged',
+				'_wpnonce_easyq-reset' => wp_create_nonce( 'easyq-email-templates' ),
 			)
 		);
 
@@ -188,10 +188,10 @@ final class Admin_Load_Forms_Test extends Test_Case {
 			$this->send(
 				array( $screen, 'load' ),
 				array(
-					'easyq_tool' => 'reindex',
-					'step'       => '',
-					'after'      => '0',
-					'_wpnonce'   => $nonce,
+					'easyq_tool'             => 'reindex',
+					'step'                   => '',
+					'after'                  => '0',
+					'_wpnonce_easyq-reindex' => $nonce,
 				)
 			)
 		);
@@ -211,13 +211,13 @@ final class Admin_Load_Forms_Test extends Test_Case {
 			$this->send(
 				array( new Tools_Screen(), 'load' ),
 				array(
-					'easyq_tool' => 'reindex',
-					'step'       => 'questions',
-					'after'      => $matches[1],
-					'total'      => $matches[2],
-					'done'       => $matches[3],
-					'run'        => $matches[4],
-					'_wpnonce'   => $nonce,
+					'easyq_tool'             => 'reindex',
+					'step'                   => 'questions',
+					'after'                  => $matches[1],
+					'total'                  => $matches[2],
+					'done'                   => $matches[3],
+					'run'                    => $matches[4],
+					'_wpnonce_easyq-reindex' => $nonce,
 				)
 			)
 		);

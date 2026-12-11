@@ -276,7 +276,8 @@ final class Settings_Screen {
 		// style of its own and no field repeats its ID.
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><p class="submit">';
 		echo '<input type="hidden" name="action" value="easyq_newsletter" />';
-		wp_nonce_field( 'easyq_newsletter' );
+		// Named after its form, beside the nonce of the settings (`settings_fields()`), as core's `_wpnonce_add-tag`.
+		wp_nonce_field( 'easyq_newsletter', '_wpnonce_easyq-newsletter' );
 		// Secondary buttons: the primary button of the tab is the one that saves (one per screen).
 		$button = static function ( string $action, string $label ): void {
 			printf( '<button type="submit" name="do" value="%1$s" class="button">%2$s</button> ', esc_attr( $action ), esc_html( $label ) );
@@ -296,7 +297,7 @@ final class Settings_Screen {
 	 * @since 1.0.0
 	 */
 	public function newsletter_action(): void {
-		check_admin_referer( 'easyq_newsletter' );
+		check_admin_referer( 'easyq_newsletter', '_wpnonce_easyq-newsletter' );
 		$action = isset( $_POST['do'] ) && is_string( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
 
 		// Starting and cancelling change whether it runs; a test has a route of its own.

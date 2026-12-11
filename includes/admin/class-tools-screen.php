@@ -134,7 +134,8 @@ final class Tools_Screen {
 			return;
 		}
 
-		check_admin_referer( self::NONCE );
+		$form = is_string( $_POST['easyq_tool'] ) ? sanitize_key( $_POST['easyq_tool'] ) : '';
+		check_admin_referer( self::NONCE, self::nonce_name( $form ) );
 		// The address comes from handle().
 		$redirect = $this->handle( wp_unslash( $_POST ) );
 		if ( null !== $redirect ) {
@@ -268,7 +269,7 @@ final class Tools_Screen {
 			esc_attr( $tool ),
 			esc_attr( $id )
 		);
-		wp_nonce_field( self::NONCE );
+		wp_nonce_field( self::NONCE, self::nonce_name( $tool ) );
 		printf( '<input type="hidden" name="easyq_tool" value="%s" />', esc_attr( $tool ) );
 		printf( '<input type="hidden" name="step" value="%s" />', esc_attr( $state['step'] ?? '' ) );
 		printf( '<input type="hidden" name="after" value="%d" />', (int) ( $state['after'] ?? 0 ) );
@@ -320,5 +321,19 @@ final class Tools_Screen {
 				)
 		);
 		echo '</form></td></tr>';
+	}
+
+	/**
+	 * Returns the name of the nonce field of a form of the screen: core names a second nonce
+	 * field of a screen after its form (`_wpnonce_add-tag`, wp-admin/edit-tags.php), so the
+	 * page has no ID twice next to the nonce of the list.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @param string $form Action of the form.
+	 * @return string
+	 */
+	public static function nonce_name( string $form ): string {
+		return '_wpnonce_easyq-' . str_replace( '_', '-', $form );
 	}
 }

@@ -137,8 +137,8 @@ final class Settings_Test extends Test_Case {
 	 */
 	private function press_newsletter_button( string $action ): string {
 		$_POST    = array(
-			'do'       => $action,
-			'_wpnonce' => wp_create_nonce( 'easyq_newsletter' ),
+			'do'                        => $action,
+			'_wpnonce_easyq-newsletter' => wp_create_nonce( 'easyq_newsletter' ),
 		);
 		$_REQUEST = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Builds the request of the test.
 		$redirect = static function ( string $location ): never {

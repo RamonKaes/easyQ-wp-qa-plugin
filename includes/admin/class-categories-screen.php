@@ -171,7 +171,8 @@ final class Categories_Screen {
 			return;
 		}
 
-		check_admin_referer( self::NONCE );
+		$form = is_string( $_POST['easyq_action'] ) ? sanitize_key( $_POST['easyq_action'] ) : '';
+		check_admin_referer( self::NONCE, self::nonce_name( $form ) );
 
 		$redirect = $this->handle( wp_unslash( $_POST ) );
 		if ( null !== $redirect ) {
@@ -402,7 +403,7 @@ final class Categories_Screen {
 		echo '<div id="col-container" class="wp-clearfix"><div id="col-left"><div class="col-wrap"><div class="form-wrap">';
 		printf( '<h2 id="easyq-category-add">%s</h2>', esc_html__( 'Add Category', 'easyq' ) );
 		echo '<form method="post" action="' . esc_url( self::url() ) . '">';
-		wp_nonce_field( self::NONCE );
+		wp_nonce_field( self::NONCE, self::nonce_name( 'add' ) );
 		echo '<input type="hidden" name="easyq_action" value="add" />';
 
 		$this->render_input( 'title', __( 'Name', 'easyq' ), $adding ? $this->input['title'] : '', true );
@@ -443,7 +444,7 @@ final class Categories_Screen {
 		printf( '<p>%s</p>', esc_html( _n( 'You have chosen this category for deletion:', 'You have chosen these categories for deletion:', count( $chosen ), 'easyq' ) ) );
 
 		echo '<form method="post" action="' . esc_url( self::url() ) . '">';
-		wp_nonce_field( self::NONCE );
+		wp_nonce_field( self::NONCE, self::nonce_name( 'bulk_delete' ) );
 		echo '<input type="hidden" name="easyq_action" value="bulk_delete" />';
 		echo '<ul>';
 		$deletable = array();
@@ -519,7 +520,7 @@ final class Categories_Screen {
 		printf( '<p><a href="%s">%s</a></p>', esc_url( self::url() ), esc_html__( '← Back to Categories', 'easyq' ) );
 
 		echo '<form method="post" action="' . esc_url( self::edit_url( $category->id ) ) . '">';
-		wp_nonce_field( self::NONCE );
+		wp_nonce_field( self::NONCE, self::nonce_name( 'save' ) );
 		echo '<input type="hidden" name="easyq_action" value="save" />';
 		printf( '<input type="hidden" name="category" value="%d" />', (int) $category->id );
 		echo '<table class="form-table" role="presentation"><tbody>';
@@ -595,7 +596,7 @@ final class Categories_Screen {
 		}
 
 		echo '<form method="post" action="' . esc_url( self::edit_url( $category->id ) ) . '">';
-		wp_nonce_field( self::NONCE );
+		wp_nonce_field( self::NONCE, self::nonce_name( 'delete' ) );
 		echo '<input type="hidden" name="easyq_action" value="delete" />';
 		printf( '<input type="hidden" name="category" value="%d" />', (int) $category->id );
 		echo '<p>';
@@ -649,7 +650,7 @@ final class Categories_Screen {
 				)
 			)
 		) . '">';
-		wp_nonce_field( self::NONCE );
+		wp_nonce_field( self::NONCE, self::nonce_name( 'reassign' ) );
 		echo '<input type="hidden" name="easyq_action" value="reassign" />';
 		printf( '<input type="hidden" name="category" value="%d" />', (int) ( $category->id ?? 0 ) );
 		echo '<p>';
@@ -988,5 +989,19 @@ final class Categories_Screen {
 		$id = (int) $value;
 
 		return $id > 0 ? $id : null;
+	}
+
+	/**
+	 * Returns the name of the nonce field of a form of the screen: core names a second nonce
+	 * field of a screen after its form (`_wpnonce_add-tag`, wp-admin/edit-tags.php), so the
+	 * page has no ID twice next to the nonce of the list.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @param string $form Action of the form.
+	 * @return string
+	 */
+	public static function nonce_name( string $form ): string {
+		return '_wpnonce_easyq-' . str_replace( '_', '-', $form );
 	}
 }
