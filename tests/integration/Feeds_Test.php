@@ -202,6 +202,23 @@ final class Feeds_Test extends Test_Case {
 		$this->assertNotSame( '', (string) $xml->channel->item[0]->pubDate );
 	}
 
+	public function test_the_reader_gets_the_html_of_the_page_and_markup_typed_as_text_stays_text(): void {
+		// A reader takes the description as HTML, as core writes it in CDATA (`feed-rss2.php`): the
+		// HTML of the page arrives as the page has it, and markup typed as plain text stays text.
+		Options::update( 'feeds', array( 'feed_full_text' => true ) );
+		$question = $this->ask( $this->user(), 'Typed markup in the feed', 'Plain <script>alert(1)</script> & <img src=x onerror=alert(2)> ]]> end' );
+		$html     = Services::content_renderer()->html( (string) $question->content, $question->format, $question->base_type() );
+		$this->assertStringContainsString( '&lt;script&gt;', $html );
+
+		$xml  = $this->feeds->xml( $this->feeds->channel( 'questions', null, new Actor() ) ?? array() );
+		$feed = simplexml_load_string( $xml );
+		$this->assertNotFalse( $feed, $xml );
+		$description = (string) $feed->channel->item[0]->description;
+		$this->assertSame( $html, $description );
+		$this->assertStringNotContainsString( '<script', $description );
+		$this->assertStringNotContainsString( '<img', $description );
+	}
+
 	public function test_control_characters_keep_the_feed_valid(): void {
 		global $wpdb;
 		$question = $this->ask( $this->user(), 'A title with a control character', 'Content' );

@@ -424,7 +424,8 @@ final class Feeds {
 			// As `feed-rss2.php` prints the author.
 			$lines[] = '<dc:creator>' . self::xml_text( $item['author'] ) . '</dc:creator>';
 			if ( null !== $item['description'] ) {
-				$lines[] = '<description>' . self::xml_text( $item['description'] ) . '</description>';
+				// HTML for the reader, in CDATA as core writes it (`feed-rss2.php`).
+				$lines[] = '<description>' . self::xml_cdata( $item['description'] ) . '</description>';
 			}
 			if ( null !== $item['category'] ) {
 				$lines[] = '<category>' . self::xml_text( $item['category'] ) . '</category>';
@@ -454,7 +455,33 @@ final class Feeds {
 	 * @return string
 	 */
 	private static function xml_text( string $text ): string {
-		return esc_xml( (string) preg_replace( '/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', $text ) );
+		return esc_xml( self::xml_characters( $text ) );
+	}
+
+	/**
+	 * Returns HTML for XML as a CDATA section, without the characters XML 1.0 forbids; an end
+	 * of CDATA in the HTML is split across two sections, so the reader gets the HTML as it is.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @param string $html HTML.
+	 * @return string
+	 */
+	private static function xml_cdata( string $html ): string {
+		return '<![CDATA[' . str_replace( ']]>', ']]]]><![CDATA[>', self::xml_characters( $html ) ) . ']]>';
+	}
+
+	/**
+	 * Removes the characters XML 1.0 forbids, such as control characters, which would make the
+	 * whole feed invalid.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @param string $text Text.
+	 * @return string
+	 */
+	private static function xml_characters( string $text ): string {
+		return (string) preg_replace( '/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', $text );
 	}
 
 	/**
