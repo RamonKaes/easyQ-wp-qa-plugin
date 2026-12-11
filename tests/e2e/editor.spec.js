@@ -710,8 +710,12 @@ test.describe( 'Block editor', () => {
 			.getByRole( 'checkbox', { name: 'Display post date' } )
 			.check();
 		await settings
-			.getByRole( 'checkbox', { name: 'Display excerpt' } )
+			.getByRole( 'checkbox', { name: 'Display post content' } )
 			.check();
+		// Core's Latest Posts offers the length of the content once the content is shown (F-467).
+		await expect(
+			settings.getByRole( 'radio', { name: 'Excerpt' } )
+		).toBeChecked();
 		await expect( list ).toHaveClass( /has-dates/ );
 		await expect( list ).toHaveClass( /has-author/ );
 		await expect(

@@ -16,6 +16,7 @@ import {
 	BaseControl,
 	ComboboxControl,
 	PanelBody,
+	RadioControl,
 	RangeControl,
 	SelectControl,
 	TextControl,
@@ -333,6 +334,11 @@ const ADVANCED = [ 'tagName', 'enhancedPagination' ];
  *
  * @type {Object<string, Array<{value: string, label: string}>>}
  */
+
+/**
+ * Attributes core offers as radio buttons rather than a dropdown.
+ */
+const RADIOS = [ 'displayPostContentRadio' ];
 const OPTIONS = {
 	order: [
 		SITE_DEFAULT,
@@ -818,6 +824,18 @@ function AttributeControl( {
 	}
 
 	const options = OPTIONS[ `${ blockName }:${ name }` ] ?? OPTIONS[ name ];
+	// Core's Latest Posts offers the length of the content as radio buttons.
+	if ( definition.enum && RADIOS.includes( name ) ) {
+		return (
+			<RadioControl
+				label={ label }
+				help={ help }
+				selected={ value }
+				options={ options }
+				onChange={ onChange }
+			/>
+		);
+	}
 	if ( definition.enum ) {
 		return (
 			<SelectControl
