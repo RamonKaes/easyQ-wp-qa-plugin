@@ -396,9 +396,12 @@ final class Feeds {
 		/** This filter is documented in wp-includes/feed-rss2.php */
 		$period = apply_filters( 'rss_update_period', 'hourly' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- The filter of the feeds of core.
 		/** This filter is documented in wp-includes/feed-rss2.php */
-		$frequency  = apply_filters( 'rss_update_frequency', '1' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- The filter of the feeds of core.
+		$frequency = apply_filters( 'rss_update_frequency', '1' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- The filter of the feeds of core.
+		/** This filter is documented in wp-includes/feed.php */
+		$self       = apply_filters( 'self_link', get_self_link() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- The filter of the feeds of core.
 		$period     = is_scalar( $period ) ? (string) $period : 'hourly';
 		$frequency  = is_scalar( $frequency ) ? (string) $frequency : '1';
+		$self       = is_string( $self ) ? $self : get_self_link();
 		$namespaces = self::output( 'rss2_ns' );
 		// The elements and hooks of `wp-includes/feed-rss2.php`, so plugins that extend the feeds of core extend these.
 		$lines = array(
@@ -408,8 +411,7 @@ final class Feeds {
 			'<channel>',
 			'<title>' . self::xml_text( '' === $site ? $channel['title'] : $site . ' – ' . $channel['title'] ) . '</title>',
 			'<link>' . self::xml_text( $channel['link'] ) . '</link>',
-			/** This filter is documented in wp-includes/feed.php */
-			'<atom:link href="' . self::xml_text( esc_url( apply_filters( 'self_link', get_self_link() ) ) ) . '" rel="self" type="application/rss+xml" />', // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- The filter of the feeds of core.
+			'<atom:link href="' . self::xml_text( esc_url( $self ) ) . '" rel="self" type="application/rss+xml" />',
 			'<description>' . self::xml_text( get_bloginfo( 'description' ) ) . '</description>',
 			'<lastBuildDate>' . self::xml_text( gmdate( DATE_RSS, self::last_modified( $channel ) ) ) . '</lastBuildDate>',
 			'<language>' . self::xml_text( get_bloginfo( 'language' ) ) . '</language>',
