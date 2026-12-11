@@ -141,6 +141,52 @@ final class Frontend_Page_Paths_Test extends Test_Case {
 		Block_Context::router()->set_current( null );
 	}
 
+	public function test_a_query_address_of_a_page_leads_to_its_pretty_address(): void {
+		// The category dropdown sends `?easyq_route=…&easyq_arg=…`; with permalinks that is a second
+		// address of the page, which core redirects (`redirect_canonical()`, F-431).
+		$this->set_permalink_structure( '/%postname%/' );
+		$parent = Services::categories()->create( null, 'Garden Tools' );
+		$this->assertIsInt( $parent );
+		$child = Services::categories()->create( $parent, 'Hand Tools' );
+		$this->assertIsInt( $child );
+		$router   = Block_Context::router();
+		$sent     = array(
+			'category' => array(
+				Routes::ROUTE_VAR => 'category',
+				Routes::ARG_VAR   => 'garden-tools/hand-tools',
+			),
+			'activity' => array(
+				Routes::ROUTE_VAR => 'activity',
+				Routes::ARG_VAR   => 'garden-tools',
+				'sort'            => 'hot',
+			),
+		);
+		$expected = array(
+			'category' => Routes::url( 'category', 'garden-tools/hand-tools' ),
+			'activity' => Routes::url( 'activity', 'garden-tools', null, array( 'sort' => 'hot' ) ),
+		);
+		foreach ( $sent as $name => $get ) {
+			$_GET = $get;
+			$router->set_current( $router->resolve( $get[ Routes::ROUTE_VAR ], $get[ Routes::ARG_VAR ], null ) );
+			$this->assertSame( $expected[ $name ], $this->redirect_of( array( $router, 'redirect_canonical' ) ), $name );
+		}
+
+		// The pretty address itself, a page that is not found and a site without permalinks stay.
+		$_GET = array( 'sort' => 'hot' );
+		$this->assertNull( $this->redirect_of( array( $router, 'redirect_canonical' ) ) );
+		$_GET = array(
+			Routes::ROUTE_VAR => 'category',
+			Routes::ARG_VAR   => 'no-such-category',
+		);
+		$router->set_current( $router->resolve( 'category', 'no-such-category', null ) );
+		$this->assertNull( $this->redirect_of( array( $router, 'redirect_canonical' ) ) );
+		$this->set_permalink_structure( '' );
+		$_GET = $sent['category'];
+		$router->set_current( $router->resolve( 'category', 'garden-tools/hand-tools', null ) );
+		$this->assertNull( $this->redirect_of( array( $router, 'redirect_canonical' ) ) );
+		$router->set_current( null );
+	}
+
 	public function test_pages_of_others_keep_the_template_core_chose(): void {
 		Block_Context::router()->set_current( null );
 		$templates = new Templates( Block_Context::router() );

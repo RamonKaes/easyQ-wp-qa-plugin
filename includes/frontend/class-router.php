@@ -56,6 +56,7 @@ final class Router {
 		add_action( 'init', array( $this, 'add_rewrite_rules' ) );
 		add_filter( 'query_vars', array( $this, 'query_vars' ) );
 		add_action( 'parse_request', array( $this, 'parse_request' ) );
+		add_action( 'template_redirect', array( $this, 'redirect_canonical' ) );
 		add_filter( 'posts_pre_query', array( $this, 'skip_posts_query' ), 10, 2 );
 		add_filter( 'pre_handle_404', array( $this, 'handle_404' ) );
 		add_action( 'wp_loaded', array( $this, 'maybe_flush_rules' ) );
@@ -149,6 +150,37 @@ final class Router {
 		$arg           = $wp->query_vars[ Routes::ARG_VAR ] ?? null;
 		$section       = $wp->query_vars[ Routes::SECTION_VAR ] ?? null;
 		$this->current = $this->resolve( $name, is_string( $arg ) ? self::decode( $arg ) : null, is_string( $section ) ? self::decode( $section ) : null );
+	}
+
+	/**
+	 * Redirects the query address of a Q&A page to its pretty address when the site has
+	 * permalinks, as core's `redirect_canonical()` redirects `?cat=` or `?p=`: the category
+	 * dropdown, which works without a script, sends one (F-431).
+	 *
+	 * @since 1.0.2
+	 */
+	public function redirect_canonical(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reads which address was asked for; changes nothing.
+		$name = isset( $_GET[ Routes::ROUTE_VAR ] ) && is_string( $_GET[ Routes::ROUTE_VAR ] ) ? sanitize_key( $_GET[ Routes::ROUTE_VAR ] ) : '';
+		if ( '' === $name || ! Routes::pretty() || null === $this->current || 'not_found' === $this->current->name || $name !== $this->current->name ) {
+			return;
+		}
+
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- As above.
+		$arg     = isset( $_GET[ Routes::ARG_VAR ] ) && is_string( $_GET[ Routes::ARG_VAR ] ) ? sanitize_text_field( wp_unslash( $_GET[ Routes::ARG_VAR ] ) ) : null;
+		$section = isset( $_GET[ Routes::SECTION_VAR ] ) && is_string( $_GET[ Routes::SECTION_VAR ] ) ? sanitize_key( $_GET[ Routes::SECTION_VAR ] ) : null;
+		// The other parameters stay, as core keeps them; they are encoded again by add_query_arg().
+		$query = array();
+		foreach ( wp_unslash( $_GET ) as $key => $value ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Handed on as it came, encoded, as core keeps the query of the request.
+			if ( is_string( $key ) && is_string( $value ) && ! in_array( $key, array( Routes::ROUTE_VAR, Routes::ARG_VAR, Routes::SECTION_VAR ), true ) ) {
+				$query[ $key ] = rawurlencode( $value );
+			}
+		}
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		wp_safe_redirect( Routes::url( $name, '' === $arg ? null : $arg, $section, $query ), 301 );
+		// Not covered: exit ends the process of the test; the redirect before it is tested.
+		exit;
 	}
 
 	/**
