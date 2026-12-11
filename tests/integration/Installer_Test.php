@@ -10,6 +10,7 @@ namespace EasyQ\Tests\Integration;
 use EasyQ\Database\Installer;
 use EasyQ\Database\Schema;
 use EasyQ\Settings\Options;
+use EasyQ\Users\Site_Meta;
 
 /**
  * @covers \EasyQ\Database\Installer
@@ -40,6 +41,87 @@ final class Installer_Test extends Test_Case {
 
 		$this->assertSame( Installer::DB_VERSION, (int) get_option( Installer::DB_VERSION_OPTION ) );
 	}
+
+	public function test_the_upgrade_to_1_1_removes_what_the_removed_features_stored(): void {
+		global $wpdb;
+		$user       = (int) self::factory()->user->create();
+		$attachment = (int) self::factory()->attachment->create();
+		$users      = (array) get_option( Options::option_name( 'users' ) );
+		update_option(
+			Options::option_name( 'users' ),
+			array(
+				'allow_user_walls'    => false,
+				'avatar_allow_upload' => true,
+			) + $users
+		);
+		update_option( 'easyq_settings_newsletter', array( 'newsletter_enabled' => true ) );
+		update_option( 'easyq_newsletter_run', array( 'after' => 3 ) );
+		update_option( 'easyq_newsletter_run_lock', time() );
+		set_transient( Installer::REMOVED_TRANSIENT_PREFIX . '7', 'Could not send.' );
+		$edited = array(
+			'subject' => 'Kept subject',
+			'body'    => 'Kept body',
+		);
+		update_option(
+			\EasyQ\Mail\Templates::OPTION,
+			array(
+				'welcome'    => $edited,
+				'feedback'   => $edited,
+				'q_answered' => $edited,
+			),
+			false
+		);
+		foreach ( Installer::REMOVED_USER_META as $key ) {
+			Site_Meta::update( $user, $key, 'old' );
+		}
+		Site_Meta::update( $user, 'easyq_level', 'kept' );
+		update_post_meta( $attachment, Installer::REMOVED_ATTACHMENT_META, $user );
+		foreach ( array_merge( Installer::REMOVED_LIMITS, array( 'Q' ) ) as $action ) {
+			$wpdb->insert(
+				Schema::table( 'iplimits' ),
+				array(
+					'ip'     => inet_pton( '192.0.2.1' ),
+					'action' => $action,
+					'period' => 1,
+					'count'  => 1,
+				)
+			); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Rows of easyQ 1.0.
+			$wpdb->insert(
+				Schema::table( 'userlimits' ),
+				array(
+					'user_id' => $user,
+					'action'  => $action,
+					'period'  => 1,
+					'count'   => 1,
+				)
+			); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Rows of easyQ 1.0.
+		}
+		wp_schedule_single_event( time() + 60, 'easyq_newsletter_batch' );
+		update_option( Installer::DB_VERSION_OPTION, 4 );
+
+		Installer::install_site();
+
+		$this->assertSame( Installer::DB_VERSION, (int) get_option( Installer::DB_VERSION_OPTION ) );
+		$stored = (array) get_option( Options::option_name( 'users' ) );
+		$this->assertArrayNotHasKey( 'avatar_allow_upload', $stored );
+		$this->assertFalse( $stored['allow_user_walls'], 'The settings that stay keep their value.' );
+		foreach ( Installer::REMOVED_OPTIONS as $option ) {
+			$this->assertFalse( get_option( $option ), $option );
+		}
+		$this->assertFalse( get_transient( Installer::REMOVED_TRANSIENT_PREFIX . '7' ) );
+		$this->assertSame( array( 'q_answered' => $edited ), get_option( \EasyQ\Mail\Templates::OPTION ) );
+		foreach ( Installer::REMOVED_USER_META as $key ) {
+			$this->assertSame( '', Site_Meta::get( $user, $key ), $key );
+		}
+		$this->assertSame( 'kept', Site_Meta::get( $user, 'easyq_level' ) );
+		$this->assertSame( '', get_post_meta( $attachment, Installer::REMOVED_ATTACHMENT_META, true ) );
+		$this->assertNotNull( get_post( $attachment ), 'The image stays in the Media Library.' );
+		foreach ( array( 'iplimits', 'userlimits' ) as $table ) {
+			$this->assertSame( array( 'Q' ), $wpdb->get_col( $wpdb->prepare( 'SELECT action FROM %i', Schema::table( $table ) ) ), $table ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reads the rows.
+		}
+		$this->assertFalse( wp_next_scheduled( 'easyq_newsletter_batch' ) );
+	}
+
 
 	public function test_an_upgrade_waits_for_init_where_translations_load(): void {
 		global $wp_actions;

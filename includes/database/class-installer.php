@@ -25,13 +25,15 @@ final class Installer {
 	 * Current database schema version. Increase it with every schema change.
 	 *
 	 * Version 3 keeps the count of the answers under shown questions (F-364), version 4 adds the
-	 * index of the unselected questions (F-371); dbDelta() adds it on the next request.
+	 * index of the unselected questions (F-371); dbDelta() adds it on the next request. Version 5
+	 * removes what sites stored for the features removed in 1.1.0 (decision 92 of the feature
+	 * mapping), see remove_data_of_removed_features().
 	 *
 	 * @since 1.0.0
 	 *
 	 * @var int
 	 */
-	public const DB_VERSION = 4;
+	public const DB_VERSION = 5;
 
 	/**
 	 * Option that stores the installed schema version of a site.
@@ -93,6 +95,53 @@ final class Installer {
 	 * @var string
 	 */
 	public const REMOVED_ATTACHMENT_META = '_easyq_avatar_user';
+
+	/**
+	 * Options of the features removed in 1.1.0: the settings of the newsletter and its run.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @var string[]
+	 */
+	public const REMOVED_OPTIONS = array( 'easyq_settings_newsletter', 'easyq_newsletter_run', 'easyq_newsletter_run_lock' );
+
+	/**
+	 * Start of the names of the transients of the features removed in 1.1.0: the errors of a
+	 * newsletter run, kept for the settings screen.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @var string
+	 */
+	public const REMOVED_TRANSIENT_PREFIX = 'easyq_newsletter_error_';
+
+	/**
+	 * User meta of the features removed in 1.1.0, without the site prefix (`Site_Meta::key()`):
+	 * the subscription of the newsletter and the uploaded avatar.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @var string[]
+	 */
+	public const REMOVED_USER_META = array( 'easyq_newsletter', 'easyq_newsletter_key', 'easyq_newsletter_consent', 'easyq_newsletter_sent', 'easyq_avatar_id' );
+
+	/**
+	 * Email templates of the features removed in 1.1.0, whose edited texts a site may have stored.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @var string[]
+	 */
+	public const REMOVED_TEMPLATES = array( 'welcome', 'u_registered', 'u_to_approve', 'feedback' );
+
+	/**
+	 * Actions of the rate limits removed in 1.1.0: registrations, logins, feedback and uploads.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @var string[]
+	 */
+	public const REMOVED_LIMITS = array( 'R', 'L', 'K', 'U' );
 
 	/**
 	 * Hooks the installer into WordPress.
@@ -248,6 +297,9 @@ final class Installer {
 				// Version 3 added the count of the answers under shown questions (F-364).
 				\EasyQ\Services::points()->recount_answers_shown();
 			}
+			if ( ! $first && $stored < 5 ) {
+				self::remove_data_of_removed_features();
+			}
 			// The default field comes with the first install only; an upgrade keeps the owner's choice.
 			if ( $first ) {
 				( new User_Fields() )->install_defaults();
@@ -261,6 +313,62 @@ final class Installer {
 		} finally {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- A lock, not data.
 			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+		}
+	}
+
+	/**
+	 * Removes what the current site stored for the features removed in 1.1.0 (decision 92 of the
+	 * feature mapping): settings without a field, the options, transients and user meta of the
+	 * newsletter and of uploaded avatars, the edited templates of the removed emails, the counts
+	 * of the removed rate limits and the scheduled batches of the newsletter. Images uploaded as
+	 * avatars stay in the Media Library and lose only their mark.
+	 *
+	 * @since 1.1.0
+	 */
+	private static function remove_data_of_removed_features(): void {
+		$wpdb = DB::wpdb();
+
+		foreach ( Options::defaults() as $section => $defaults ) {
+			$stored = get_option( Options::option_name( $section ) );
+			if ( is_array( $stored ) && array() !== array_diff_key( $stored, $defaults ) ) {
+				// Keeps the settings of the section, which are the only ones update() writes.
+				Options::update( $section, array() );
+			}
+		}
+		foreach ( self::REMOVED_OPTIONS as $option ) {
+			delete_option( $option );
+		}
+
+		$templates = get_option( \EasyQ\Mail\Templates::OPTION );
+		if ( is_array( $templates ) && array() !== array_intersect_key( $templates, array_flip( self::REMOVED_TEMPLATES ) ) ) {
+			// Added again, so that the sanitizing of the setting does not keep what it reads stored.
+			delete_option( \EasyQ\Mail\Templates::OPTION );
+			add_option( \EasyQ\Mail\Templates::OPTION, array_diff_key( $templates, array_flip( self::REMOVED_TEMPLATES ) ), '', false );
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-off cleanup on upgrade; no API deletes transients by prefix.
+		$wpdb->query(
+			$wpdb->prepare(
+				'DELETE FROM %i WHERE option_name LIKE %s OR option_name LIKE %s',
+				$wpdb->options,
+				$wpdb->esc_like( '_transient_' . self::REMOVED_TRANSIENT_PREFIX ) . '%',
+				$wpdb->esc_like( '_transient_timeout_' . self::REMOVED_TRANSIENT_PREFIX ) . '%'
+			)
+		);
+		wp_cache_delete( 'alloptions', 'options' );
+
+		foreach ( self::REMOVED_USER_META as $key ) {
+			delete_metadata( 'user', 0, \EasyQ\Users\Site_Meta::key( $key ), '', true );
+		}
+		delete_post_meta_by_key( self::REMOVED_ATTACHMENT_META );
+
+		foreach ( array( 'iplimits', 'userlimits' ) as $table ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-off cleanup on upgrade; the counts have no cache.
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE action IN (%s, %s, %s, %s)', Schema::table( $table ), self::REMOVED_LIMITS[0], self::REMOVED_LIMITS[1], self::REMOVED_LIMITS[2], self::REMOVED_LIMITS[3] ) );
+		}
+
+		foreach ( self::REMOVED_CRON_HOOKS as $hook ) {
+			wp_clear_scheduled_hook( $hook );
 		}
 	}
 

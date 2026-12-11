@@ -77,11 +77,22 @@ the mark goes with the update to 1.1.0.
 
 It is cleared on deactivation, together with `easyq_newsletter_batch`, the event of the newsletter of easyQ 1.0, which a site may still have scheduled (`Installer::REMOVED_CRON_HOOKS`).
 
+## Upgrade to 1.1.0
+
+Schema version 5 removes, once per site, what easyQ 1.0 stored for the features removed in
+1.1.0 (decision 92 of the [feature mapping](feature-mapping.md)): settings without a field
+leave their sections, the options `Installer::REMOVED_OPTIONS` and the transients starting
+with `Installer::REMOVED_TRANSIENT_PREFIX` are deleted, as are the user meta
+`Installer::REMOVED_USER_META` of the site, the edited texts of the templates
+`Installer::REMOVED_TEMPLATES`, the counts of the rate limits
+`Installer::REMOVED_LIMITS`, the post meta `_easyq_avatar_user` and the scheduled batches of the newsletter. Images
+uploaded as avatars stay in the Media Library.
+
 ## Uninstall
 
 Deleting the plugin keeps everything unless the site owner chose "Delete all Q&A
 data when the plugin is deleted" (easyQ → Settings → General). Then `uninstall.php`
 drops the tables and removes the options, transients, user meta, the avatar post
-meta of easyQ 1.0 and the scheduled events above (`EasyQ\Uninstaller`). On a network each site
-decides for its own data; a large network removes it first under Network Admin →
-Plugins → Remove Q&A Data, five sites a request.
+meta of easyQ 1.0 and the scheduled events above (`EasyQ\Uninstaller`). On a
+network each site decides for its own data; a large network removes it first
+under Network Admin → Plugins → Remove Q&A Data, five sites a request.
