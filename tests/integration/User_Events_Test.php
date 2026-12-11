@@ -193,8 +193,24 @@ final class User_Events_Test extends Test_Case {
 
 		$this->assertGreaterThan( 10, count( $schema ) );
 		$this->assertSame( array(), array_values( array_diff( $schema, $listed ) ) );
-		// Favorites of a user name them in another column.
-		$this->assertContains( 'userfavorites.entity_id', $listed );
+		// Favorites of a user name them in another column, and so does every table of entities
+		// (`entity_type` and `entity_id`): there the type `U` is a user. The levels of a user
+		// hold categories only (`User_Levels::ENTITY_CATEGORY`), as `qa_userlevels`.
+		$entities = array();
+		foreach ( \EasyQ\Database\Schema::definitions( $wpdb->prefix, '' ) as $sql ) {
+			if ( 1 === preg_match( '/CREATE TABLE ' . preg_quote( $wpdb->prefix, '/' ) . 'easyq_(\w+) \(/', $sql, $table ) && 1 === preg_match( '/^entity_type /m', $sql ) && 1 === preg_match( '/^entity_id /m', $sql ) ) {
+				$entities[] = $table[1] . '.entity_id';
+			}
+		}
+		$this->assertContains( 'userlevels.entity_id', $entities );
+		$entities = array_values( array_diff( $entities, array( 'userlevels.entity_id' ) ) );
+		$this->assertContains( 'userfavorites.entity_id', $entities );
+		$this->assertGreaterThanOrEqual( 3, count( $entities ) );
+		$by_user = array_map(
+			static fn ( array $source ): string => $source[0] . '.' . $source[1],
+			array_filter( (array) ( new \ReflectionClassConstant( \EasyQ\Users\User_Events::class, 'USER_COLUMNS' ) )->getValue(), static fn ( array $source ): bool => 'U' === ( $source[2] ?? null ) )
+		);
+		$this->assertSame( array(), array_values( array_diff( $entities, $by_user ) ) );
 	}
 
 	public function test_the_daily_run_removes_a_deleted_user_who_is_only_a_favorite(): void {

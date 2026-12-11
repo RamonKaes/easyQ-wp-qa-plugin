@@ -261,6 +261,41 @@ final class Updates_Test extends Test_Case {
 		$this->assertNotSame( array(), $this->items( $asker ) );
 	}
 
+	public function test_the_stream_of_a_user_goes_with_the_user_whether_erased_or_deleted(): void {
+		// What a followed user did is their stream: the followers read it under the name of the
+		// user (entity `U`), so it is personal data of the user as the posts are.
+		update_option( Updates::THRESHOLD_OPTION, 2, false );
+		$stream = static fn ( int $user_id ): string => "entity_type = 'U' AND entity_id = " . $user_id;
+		foreach ( array( 'erase', 'delete' ) as $way ) {
+			$star = $this->user();
+			$fans = array( $this->user(), $this->user(), $this->user() );
+			$this->ask( $star, "A question of the star to $way" );
+			foreach ( $fans as $fan ) {
+				Services::favorites()->set( $fan, 'user', (int) $star->user_id, true );
+			}
+			$this->ask( $star, "A second question of the star to $way" );
+			$this->assertGreaterThan( 0, $this->count_rows( 'sharedevents', $stream( (int) $star->user_id ) ), $way );
+			$this->assertGreaterThan( 0, $this->count_rows( 'userevents', $stream( (int) $star->user_id ) ), $way );
+
+			if ( 'erase' === $way ) {
+				$this->assertTrue( Privacy::erase_updates( get_userdata( (int) $star->user_id )->user_email )['items_removed'] );
+			} else {
+				require_once ABSPATH . 'wp-admin/includes/user.php';
+				if ( is_multisite() ) {
+					require_once ABSPATH . 'wp-admin/includes/ms.php';
+				}
+				// On a network a user leaves the install with `wpmu_delete_user()`, not a site.
+				is_multisite() ? wpmu_delete_user( (int) $star->user_id ) : wp_delete_user( (int) $star->user_id );
+			}
+
+			$this->assertSame( 0, $this->count_rows( 'sharedevents', $stream( (int) $star->user_id ) ), $way );
+			$this->assertSame( 0, $this->count_rows( 'userevents', $stream( (int) $star->user_id ) ), $way );
+			foreach ( $fans as $fan ) {
+				$this->assertSame( array(), $this->items( $fan, content: false ), $way );
+			}
+		}
+	}
+
 	public function test_the_author_hears_that_a_hidden_answer_or_comment_is_shown_again(): void {
 		$helper   = $this->user();
 		$question = $this->ask( $this->user() );

@@ -462,7 +462,8 @@ final class Updates {
 	}
 
 	/**
-	 * Removes a user from the streams: their own, and as who caused events in others.
+	 * Removes a user from the streams: their own, their stream as a followed user, and as who
+	 * caused events in others.
 	 *
 	 * @since 1.0.0
 	 *
@@ -476,6 +477,9 @@ final class Updates {
 		$changed += (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE user_id = %d', Schema::table( 'userevents' ), $user_id ) );
 
 		foreach ( array( 'userevents', 'sharedevents' ) as $table ) {
+			// What the user did, as their followers read it under their name.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+			$changed += (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE entity_type = %s AND entity_id = %d', Schema::table( $table ), Favorites::TYPES['user'], $user_id ) );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
 			$changed += (int) $wpdb->query( $wpdb->prepare( 'UPDATE %i SET last_user_id = NULL WHERE last_user_id = %d', Schema::table( $table ), $user_id ) );
 		}
