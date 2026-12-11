@@ -495,9 +495,15 @@ final class Post_Fields {
 		}
 
 		$renderer = Services::content_renderer();
-		$links    = array_map(
-			static fn ( string $tag ): string => sprintf( '<a href="%s" rel="tag">%s</a>', esc_url( URLs::tag( $tag ) ), esc_html( $renderer->text( $tag ) ) ),
-			$post->tag_list()
+		// A tag with a blocked word is left out, as Question2Answer skips censored tags
+		// (app/format.php): its link would lead to a page that names the word (F-430).
+		$tags = array_filter( $post->tag_list(), static fn ( string $tag ): bool => $renderer->text( $tag ) === $tag );
+		if ( array() === $tags ) {
+			return '';
+		}
+		$links = array_map(
+			static fn ( string $tag ): string => sprintf( '<a href="%s" rel="tag">%s</a>', esc_url( URLs::tag( $tag ) ), esc_html( $tag ) ),
+			$tags
 		);
 
 		$separator = is_string( $attributes['separator'] ?? null ) ? $attributes['separator'] : ', ';

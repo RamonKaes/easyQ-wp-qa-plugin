@@ -846,6 +846,18 @@ final class Blocks_Test extends Test_Case {
 		$this->assertStringContainsString( 'Closed: **** spam.', $html );
 	}
 
+	public function test_a_tag_with_a_blocked_word_is_left_out_of_the_tags_of_a_question(): void {
+		// As Question2Answer (app/format.php, "skip censored tags"): a link would lead to a page
+		// that names the word in its heading, title and address (F-430).
+		$question = $this->ask( $this->user(), 'A tagged question here', 'x', array( 'php', 'darn' ) );
+		Options::update( 'posting', array( 'block_bad_words' => 'darn' ) );
+
+		$html = $this->render_for_post( 'easyq/post-tags', $question->id );
+		$this->assertStringContainsString( '>php</a>', $html );
+		$this->assertStringNotContainsString( 'darn', $html );
+		$this->assertStringNotContainsString( '****', $html );
+	}
+
 	public function test_duplicate_notes_censor_the_original_title(): void {
 		Options::update( 'posting', array( 'block_bad_words' => 'darn' ) );
 		$original = $this->ask( $this->user(), 'Darn widget settings' );
