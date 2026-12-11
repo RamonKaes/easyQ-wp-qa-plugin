@@ -36,7 +36,6 @@ with a reason.
 
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
-| F-456 | low | `docs/data.md` lacks five options (`easyq_tools_run`, `easyq_db_upgrade_failed`, `easyq_updates_threshold`, `easyq_sites`, `easyq_deleted_sites_swept`) and the streams of users. | O Docs | Review of 2026-12-11, old | `Docs_Test` checks a fixed list of constants. |
 | F-457 | low | The changelog of 1.0.2 lacks the hook `easyq_search_questions` and several fixes. | Delivery | Review of 2026-12-11, new (b877343) | Nothing compares the changelog with the history. |
 | F-403 | low | The text domain `easyq` and the link to translate.wordpress.org in `readme.txt` assume the slug `easyq` on WordPress.org, which derives the slug from the plugin name unless another one is asked for at the submission; with another slug the language packs would not load. Nothing to change in the code: a note for the submission, which the owner does. | Delivery | Review of 2026-12-09 | Outside the code. |
 

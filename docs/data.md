@@ -38,8 +38,8 @@ selected answers of a user).
 | `easyq_userfields` | The fields of the user profiles |
 | `easyq_userfavorites` | Favorite questions, users, tags and categories |
 | `easyq_usernotices` | Notices for single users |
-| `easyq_userevents` | Events of the updates page of each user |
-| `easyq_sharedevents` | Events of questions, tags and categories that the updates pages share |
+| `easyq_userevents` | Events of the updates page of each user: their own posts, and the questions, users, tags and categories they follow while those have few followers |
+| `easyq_sharedevents` | Events of questions, users, tags and categories that the updates pages share: an entity with many followers keeps one stream for all of them instead of one per follower (`easyq_updates_threshold`) |
 | `easyq_messages` | Private messages and wall posts |
 | `easyq_userlimits` | Counters of the rate limits per user |
 | `easyq_iplimits` | Counters of the rate limits per IP address |
@@ -56,6 +56,11 @@ selected answers of a user).
 | `easyq_counts_changed` | Mark of the last change of the counts; a count taken before it is not read again |
 | `easyq_rewrite_rules_hash` | Fingerprint of the rewrite rules of the Q&A addresses |
 | `easyq_removal` | Progress of removing the data from a network (network option) |
+| `easyq_db_upgrade_failed` | Time of the last upgrade of the schema that left work for `dbDelta()`; the next try waits an hour |
+| `easyq_tools_run` | Lock of the tool that runs, with its token and the time of its last batch; gone when the run ends, taken over after five minutes without a batch |
+| `easyq_updates_threshold` | Number of followers from which an entity moves to its shared stream (10 at first); it grows with the shared streams a follower reads |
+| `easyq_sites` | The sites of a network on which easyQ created its tables, so that only their tables are ever dropped (network option) |
+| `easyq_deleted_sites_swept` | Time of the last daily run that removed the tables of sites deleted from the network without easyQ (network option) |
 
 Transients start with `easyq_`.
 
@@ -65,7 +70,8 @@ Values that belong to a site, such as the values of profile fields, are user met
 with the table prefix of the site in front, as core keeps capabilities
 (`EasyQ\Users\Site_Meta`): `wp_easyq_field_<name>` on a single site,
 `wp_2_easyq_field_<name>` on site 2 of a network. Values of a user for all sites
-start with `easyq_`. easyQ 1.0 marked an avatar uploaded to the Media Library with the
+start with `easyq_`, such as `easyq_posts_per_page`, the rows per page the user chose in
+Screen Options of the posts screen, as core keeps `edit_post_per_page`. easyQ 1.0 marked an avatar uploaded to the Media Library with the
 post meta `_easyq_avatar_user` (`Installer::REMOVED_ATTACHMENT_META`); the image stays,
 the mark goes with the update to 1.1.0.
 

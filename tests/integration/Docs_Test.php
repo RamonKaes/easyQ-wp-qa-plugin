@@ -518,9 +518,25 @@ final class Docs_Test extends Test_Case {
 		sort( $names );
 		sort( $listed );
 		$this->assertSame( $names, $listed, 'docs/data.md names every table.' );
-		$this->assertSame( array(), array_values( array_diff( array_filter( $tables[1], static fn ( string $name ): bool => ! str_starts_with( $name, 'easyq_settings' ) ), $names, array( 'easyq_db_version', 'easyq_counts', 'easyq_removal' ) ) ), 'Only tables and options in the tables of docs/data.md.' );
 
-		foreach ( array( \EasyQ\Mail\Templates::OPTION, \EasyQ\Database\Installer::DB_VERSION_OPTION, \EasyQ\Stats\Counts::OPTION, \EasyQ\Stats\Counts::CHANGED_OPTION, \EasyQ\Frontend\Router::RULES_OPTION, \EasyQ\Uninstaller::REMOVAL_OPTION, \EasyQ\Settings\Options::OPTION_PREFIX, \EasyQ\Database\Installer::REMOVED_ATTACHMENT_META, \EasyQ\Privacy\IP_Retention::CRON_HOOK ) as $name ) {
+		// Every option the plugin names, read from its constants (`*OPTION*` with a text as value), so
+		// that a new option without a line here fails (F-456); arrays such as Installer::REMOVED_OPTIONS
+		// are lists of other names.
+		$options = array();
+		foreach ( $this->sources( 'includes' ) as $path => $source ) {
+			preg_match_all( "/const\\s+(\\w*OPTION\\w*)\\s*=\\s*'([^']+)'/", $source, $found, PREG_SET_ORDER );
+			foreach ( $found as $constant ) {
+				$options[ $constant[2] ] = basename( $path ) . ' ' . $constant[1];
+			}
+		}
+		$this->assertGreaterThanOrEqual( 13, count( $options ), 'The constants are read.' );
+		$this->assertArrayHasKey( \EasyQ\Database\Installer::SITES_OPTION, $options );
+		foreach ( $options as $name => $constant ) {
+			$this->assertStringContainsString( "`$name", $text, "docs/data.md names $name ($constant)." );
+		}
+		$this->assertSame( array(), array_values( array_diff( array_filter( $tables[1], static fn ( string $name ): bool => ! str_starts_with( $name, 'easyq_settings' ) ), $names, array_keys( $options ) ) ), 'Only tables and options in the tables of docs/data.md.' );
+
+		foreach ( array( \EasyQ\Database\Installer::REMOVED_ATTACHMENT_META, \EasyQ\Privacy\IP_Retention::CRON_HOOK ) as $name ) {
 			$this->assertStringContainsString( "`$name", $text, "docs/data.md names $name." );
 		}
 	}
