@@ -558,6 +558,24 @@ session; part readers for the rows A, B–I, C–E, F–G, H–L, M–Q and the 
   under "Open cells" in `docs/findings.md`; `languages/easyq.pot` is not regenerated after
   the changed strings (help, F-435, F-463, F-464): `npm run i18n:pot` before the release.
 
+## Removals of 1.1.0 on 2026-12-11
+
+On the owner's rule of 2026-12-11 (decision 92 of the feature mapping) six features left
+the plugin, one commit each, each with a guard in `Removed_Features_Test` and a red
+counter-check: the limits and blocked addresses on core's login and registration, the
+rewritten new-user emails of core, the newsletter, the own sender address, the feedback
+form and the avatar upload. Schema version 5 removes what sites stored for them
+(`Installer_Test`).
+
+- **Matrix:** row I (Uploads) has no input left; its cells lapse until a feature takes
+  files again. Row K holds the daily IP clean-up and the clearing of the removed newsletter
+  event; row J lost the newsletter, the feedback and the new-user emails, row B the
+  feedback form and the file field of the account form.
+- **Findings:** F-447 and F-449 left with their feature (`docs/findings.md`, "Left with
+  their feature"); F-420 and F-425 are fixed on the owner's word of the same day.
+- **Not done:** the readme entry of 1.1.0 waits for the version (the release rules of
+  `Docs_Test` start the changelog with the current version).
+
 ## Cross-cutting standards
 
 | Standard | Held by | Not covered |
