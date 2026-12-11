@@ -270,9 +270,9 @@ final class Tools_Test extends Test_Case {
 
 		// Five minutes without a batch end a run (F-287), not less.
 		update_option( Tools::RUN_OPTION, 'live|' . ( time() - 5 * MINUTE_IN_SECONDS + 10 ), false );
-		$this->assertWPError( $tools->run( $actor, 'refill_events' ), 'A run that sent a batch in the last five minutes goes on.' );
+		$this->assertWPError( $tools->run( $actor, 'recount_posts' ), 'A run that sent a batch in the last five minutes goes on.' );
 		update_option( Tools::RUN_OPTION, 'gone|' . ( time() - 5 * MINUTE_IN_SECONDS - 1 ), false );
-		$taken = $tools->run( $actor, 'refill_events' );
+		$taken = $tools->run( $actor, 'recount_posts' );
 		$this->assertIsArray( $taken );
 		$this->assertStringStartsWith( $taken['run'] . '|', (string) get_option( Tools::RUN_OPTION ) );
 
@@ -288,7 +288,7 @@ final class Tools_Test extends Test_Case {
 			return $query;
 		};
 		add_filter( 'query', $race );
-		$second = $tools->run( $actor, 'refill_events' );
+		$second = $tools->run( $actor, 'recount_posts' );
 		remove_filter( 'query', $race );
 		$this->assertWPError( $second );
 		$this->assertSame( 409, $second->get_error_data()['status'] ?? null );
@@ -297,7 +297,7 @@ final class Tools_Test extends Test_Case {
 
 		// A persistent cache that still lists the option as missing does not hide a live lock.
 		wp_cache_set( 'notoptions', array( Tools::RUN_OPTION => true ), 'options' );
-		$this->assertWPError( $tools->run( $actor, 'refill_events' ) );
+		$this->assertWPError( $tools->run( $actor, 'recount_posts' ) );
 	}
 
 	public function test_the_command_line_offers_every_tool(): void {

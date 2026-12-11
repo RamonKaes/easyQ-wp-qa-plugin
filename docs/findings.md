@@ -36,7 +36,6 @@ with a reason.
 
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
-| F-454 | low | The tool "refill events" (part of `--all`) empties both stream tables and loses events no post keeps; Question2Answer does not empty them. | M State | Review of 2026-12-11, old | `Updates_Test` compares with what the posts hold. |
 | F-455 | low | `wp easyq recalc --all <tool>` says "Name the tools to run, or use --all.", which does not say what is wrong. | M Error path | Review of 2026-12-11, old | `CLI_Command_Test` asserts this message. |
 | F-456 | low | `docs/data.md` lacks five options (`easyq_tools_run`, `easyq_db_upgrade_failed`, `easyq_updates_threshold`, `easyq_sites`, `easyq_deleted_sites_swept`) and the streams of users. | O Docs | Review of 2026-12-11, old | `Docs_Test` checks a fixed list of constants. |
 | F-457 | low | The changelog of 1.0.2 lacks the hook `easyq_search_questions` and several fixes. | Delivery | Review of 2026-12-11, new (b877343) | Nothing compares the changelog with the history. |

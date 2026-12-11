@@ -20,7 +20,7 @@ when it is done.
 | `reindex` | Rebuilds the search index, for searching and for related questions |
 | `recalc-points` | Recalculates the points and statistics of every user, for ranks and titles |
 | `recalc-categories` | Sets the category of every answer and comment from its question and counts the questions of each category |
-| `refill-events` | Refills what the updates pages of users show from the posts that exist |
+| `refill-events` | Refills what the updates pages of users show from the posts that exist; the events already stored stay, as in Question2Answer |
 | `delete-hidden` | Deletes every hidden question, answer and comment without answers or comments of its own; cannot be undone |
 
 | Flag | Meaning |

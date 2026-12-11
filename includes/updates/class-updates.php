@@ -387,7 +387,9 @@ final class Updates {
 	}
 
 	/**
-	 * Deletes all streams, before they are filled again.
+	 * Deletes all streams. Only the tests call it: the tool that refills the streams keeps
+	 * what they hold, as `dorefillevents` in Question2Answer deletes nothing, since a stream
+	 * holds events no post keeps (what was hidden, deleted or followed meanwhile).
 	 *
 	 * @since 1.0.0
 	 */

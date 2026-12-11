@@ -55,8 +55,8 @@ final class Tools {
 			'posts'     => 1000,
 			'counts'    => 0,
 		),
+		// As `dorefillevents` in Question2Answer: the streams are added to, not emptied first.
 		'refill_events'     => array(
-			'truncate'  => 0,
 			'questions' => 20,
 		),
 		'delete_hidden'     => array(
@@ -292,10 +292,6 @@ final class Tools {
 
 			case 'recount_posts/counts':
 				Counts::invalidate( Counts::QUESTIONS, Counts::ANSWERS, Counts::COMMENTS, Counts::UNANSWERED, Counts::UNSELECTED, Counts::UNUPVOTED, Counts::QUEUED, Counts::FLAGGED, Counts::TAGS );
-				break;
-
-			case 'refill_events/truncate':
-				Services::updates()->truncate();
 				break;
 
 			case 'refill_events/questions':

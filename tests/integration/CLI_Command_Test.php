@@ -180,11 +180,11 @@ final class CLI_Command_Test extends Test_Case {
 		// The step takes 20 questions with each batch: the bar shows what each batch did, never the sum twice.
 		$this->assertCount( 1, CLI_Progress_Bar::$bars );
 		$bar = CLI_Progress_Bar::$bars[0];
-		$this->assertSame( 'Refill events, step 2 of 2', $bar->message );
+		$this->assertSame( 'Refill events, step 1 of 1', $bar->message );
 		$this->assertSame( 26, $bar->total );
 		$this->assertSame( array( 20, 6, 0 ), $bar->ticks );
 		$this->assertSame( 1, $bar->finished );
-		$this->assertSame( 4, CLI_Progress_Bar::$cache_clears, 'The step without items and three batches.' );
+		$this->assertSame( 3, CLI_Progress_Bar::$cache_clears, 'Three batches: the tool empties no stream first (F-454).' );
 	}
 
 	public function test_all_runs_every_tool_but_the_one_that_deletes(): void {

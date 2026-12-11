@@ -231,6 +231,51 @@ final class Updates_Test extends Test_Case {
 		$this->assertSame( 'your comment followed', Services::updates()->items( (int) $author_of_first )[0]->label() );
 	}
 
+	public function test_the_tool_keeps_the_events_no_post_keeps(): void {
+		$helper   = $this->user();
+		$question = $this->ask( $this->user(), 'A question with an answer edited twice', 'Text.', array( 'kept' ) );
+		$answer   = $this->answer( $helper, $question );
+		Services::favorites()->set( $this->user(), 'tag', 'kept', true );
+		$first_editor = $this->user( 'editor' );
+		// The answer keeps the second edit only: the first is an event of the streams alone.
+		Services::post_service()->edit_answer( $first_editor, $this->post( $answer->id ), $this->post( $question->id ), 'Changed by a first editor.', '', null );
+		Services::post_service()->edit_answer( $this->user( 'editor' ), $this->post( $answer->id ), $this->post( $question->id ), 'Changed by a second editor.', '', null );
+
+		global $wpdb;
+		$rows   = static function () use ( $wpdb ): array {
+			$all = array();
+			foreach ( array( 'userevents', 'sharedevents' ) as $table ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reads the streams as they are stored.
+				foreach ( $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i', Schema::table( $table ) ), ARRAY_A ) as $row ) {
+					unset( $row['id'] );
+					$all[] = $table . ' ' . wp_json_encode( $row );
+				}
+			}
+
+			return $all;
+		};
+		$before = $rows();
+		$by     = static fn (): array => array_map( 'intval', array_column( $wpdb->get_results( $wpdb->prepare( 'SELECT last_user_id FROM %i', Schema::table( 'userevents' ) ), ARRAY_A ), 'last_user_id' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reads the stream as it is stored.
+		$this->assertContains( (int) $first_editor->user_id, $by() );
+
+		// As `dorefillevents` of Question2Answer, which deletes nothing.
+		$tools  = new Tools();
+		$result = array(
+			'step'  => '',
+			'after' => 0,
+			'total' => null,
+			'done'  => 0,
+			'run'   => '',
+		);
+		do {
+			$result = $tools->run( Actor::system(), 'refill_events', $result['step'], $result['after'], 0 === $result['after'] ? null : $result['total'], $result['done'], $result['run'] );
+			$this->assertIsArray( $result );
+		} while ( ! $result['complete'] );
+
+		$this->assertContains( (int) $first_editor->user_id, $by(), 'The first edit is still told.' );
+		$this->assertSame( array(), array_values( array_diff( $before, $rows() ) ) );
+	}
+
 	public function test_privacy_tools_export_and_erase_the_user(): void {
 		$asker    = $this->user();
 		$helper   = $this->user();
