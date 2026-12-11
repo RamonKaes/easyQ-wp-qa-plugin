@@ -9,7 +9,6 @@
 namespace EasyQ\Mail;
 
 use EasyQ\Frontend\Routes;
-use EasyQ\Settings\Options;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -322,11 +321,6 @@ final class Mailer {
 	private function headers( Recipient $recipient ): string {
 		$charset = get_option( 'blog_charset' );
 		$headers = 'Content-Type: text/plain; charset="' . ( is_string( $charset ) ? $charset : 'UTF-8' ) . "\"\n";
-
-		$from = Options::get_string( 'emails', 'from_email' );
-		if ( '' !== $from ) {
-			$headers = 'From: "' . self::site_name() . '" <' . $from . ">\n" . $headers;
-		}
 
 		if ( null !== $recipient->reply_to && is_email( $recipient->reply_to ) ) {
 			$headers .= 'Reply-To: ' . $recipient->reply_to . "\n";

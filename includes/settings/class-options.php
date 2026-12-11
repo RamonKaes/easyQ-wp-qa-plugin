@@ -177,7 +177,6 @@ final class Options {
 				'permit_post_wall_points'               => 0,
 			),
 			'emails'      => array(
-				'from_email'            => '',
 				'feedback_email'        => '',
 				'feedback_enabled'      => true,
 				'email_privacy'         => __( 'Privacy: Your email address will not be shared or sold to third parties.', 'easyq' ),

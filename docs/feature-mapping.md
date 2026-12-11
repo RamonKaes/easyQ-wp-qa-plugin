@@ -405,7 +405,7 @@ checks that every setting, block attribute, place and reason it names exists.
 
 | Option | Target |
 | --- | --- |
-| `from_email` | **P** optional, otherwise WP default |
+| `from_email` | **WP** the sender of core's `wp_mail()`; a plugin that sends email sets another (decision 92) |
 | `feedback_email` | **P**; empty means the administration email address |
 | `notify_admin_q_post` | **P** |
 | `feedback_enabled` | **P** |
@@ -641,7 +641,8 @@ no action of easyQ: `u_register` is `user_register`, `u_login` and `u_logout` ar
 **Sending (phase 7a):** `EasyQ\Mail\Mailer` follows core's `wp_notify_postauthor()` and
 `wp_notify_moderator()`: filters for sending, recipients and each email; each email in
 the language of its recipient, with the text read after switching; the decoded site
-name; plain text with `blog_charset`; `From` only if a sender address is set. Unlike
+name; plain text with `blog_charset`; no `From` of its own, core's `wp_mail()` sets the
+sender (decision 92). Unlike
 core it sets no `Reply-To` with the address of the author, as addresses stay private,
 and adds neither the IP address and host name of the author nor links to delete, as
 Q2A does not either; a host name would also be an external request. The emails about

@@ -103,10 +103,10 @@ final class Settings_Test extends Test_Case {
 
 
 	public function test_an_address_or_role_levels_of_another_type_keep_the_stored_value(): void {
-		Options::update( 'emails', array( 'from_email' => 'owner@example.org' ) );
+		Options::update( 'emails', array( 'feedback_email' => 'owner@example.org' ) );
 		$levels = Options::get( 'general', 'role_levels' );
 
-		$this->assertSame( 'owner@example.org', Fields::sanitize( 'emails', array( 'from_email' => array( 'x@example.org' ) ) + Options::get_section( 'emails' ) )['from_email'] );
+		$this->assertSame( 'owner@example.org', Fields::sanitize( 'emails', array( 'feedback_email' => array( 'x@example.org' ) ) + Options::get_section( 'emails' ) )['feedback_email'] );
 		$this->assertSame( $levels, Fields::sanitize( 'general', array( 'role_levels' => 'administrator' ) + Options::get_section( 'general' ) )['role_levels'] );
 
 		// The messages of the settings form are a global of core; they leave with this test.
@@ -199,14 +199,13 @@ final class Settings_Test extends Test_Case {
 		$sanitized = Fields::sanitize(
 			'emails',
 			array(
-				'from_email'            => 'from@example.com',
 				'feedback_email'        => '<b>not an address',
 				'flagging_notify_every' => '0',
 			)
 		);
 
-		$this->assertSame( 'from@example.com', $sanitized['from_email'] );
 		$this->assertSame( '', $sanitized['feedback_email'], 'Empty means the default address.' );
+		$this->assertSame( 'owner@example.com', Fields::sanitize( 'emails', array( 'feedback_email' => 'owner@example.com' ) )['feedback_email'] );
 		$this->assertSame( 1, $sanitized['flagging_notify_every'], 'At least one, as the count is divided by it.' );
 
 		$html = $this->render( 'emails' );
@@ -437,12 +436,12 @@ final class Settings_Test extends Test_Case {
 	public function test_rest_endpoint_checks_email_addresses(): void {
 		wp_set_current_user( $this->administrator() );
 
-		$this->assertSame( 400, $this->settings_request( 'POST', array( 'easyq_settings_emails' => array( 'from_email' => 'not an address' ) ) )->get_status() );
-		$this->assertSame( 200, $this->settings_request( 'POST', array( 'easyq_settings_emails' => array( 'from_email' => 'qa@example.org' ) ) )->get_status() );
-		$this->assertSame( 'qa@example.org', Options::get( 'emails', 'from_email' ) );
-		// Empty means the address of the site.
-		$this->assertSame( 200, $this->settings_request( 'POST', array( 'easyq_settings_emails' => array( 'from_email' => '' ) ) )->get_status() );
-		$this->assertSame( 'email', Fields::schema( 'emails' )['properties']['from_email']['oneOf'][0]['format'] ?? null );
+		$this->assertSame( 400, $this->settings_request( 'POST', array( 'easyq_settings_emails' => array( 'feedback_email' => 'not an address' ) ) )->get_status() );
+		$this->assertSame( 200, $this->settings_request( 'POST', array( 'easyq_settings_emails' => array( 'feedback_email' => 'qa@example.org' ) ) )->get_status() );
+		$this->assertSame( 'qa@example.org', Options::get( 'emails', 'feedback_email' ) );
+		// Empty means the administration email address.
+		$this->assertSame( 200, $this->settings_request( 'POST', array( 'easyq_settings_emails' => array( 'feedback_email' => '' ) ) )->get_status() );
+		$this->assertSame( 'email', Fields::schema( 'emails' )['properties']['feedback_email']['oneOf'][0]['format'] ?? null );
 	}
 
 	public function test_users_who_manage_easyq_may_save_its_settings(): void {

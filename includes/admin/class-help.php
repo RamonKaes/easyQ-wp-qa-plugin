@@ -520,7 +520,7 @@ final class Help {
 				__( 'The permissions under Moderation decide who works on the Posts screen: who approves waiting posts, hides and shows posts, deletes hidden posts, and sees IP addresses and who voted or flagged.', 'easyq' ),
 			),
 			'emails'      => array(
-				__( 'Sender address is the address the emails of easyQ come from. Address of the site owner gets the emails to the site owner; if it is empty, they go to the administration email address.', 'easyq' ),
+				__( 'Address of the site owner gets the emails to the site owner; if it is empty, they go to the administration email address.', 'easyq' ),
 				__( 'Feedback turns on the feedback form. The note on privacy is shown below its field for the email address.', 'easyq' ),
 				__( 'Emails to the site owner tell about new questions, posts awaiting approval and flagged posts, from a number of flags and then again with every so many further flags. The texts of all emails are on the Email Templates screen.', 'easyq' ),
 			),

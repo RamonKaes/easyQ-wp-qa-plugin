@@ -76,6 +76,24 @@ final class Removed_Features_Test extends Test_Case {
 		$this->assertFalse( wp_next_scheduled( 'easyq_newsletter_batch' ) );
 	}
 
+	public function test_wordpress_sets_the_sender_of_the_emails(): void {
+		// A sender address that version 1.0 stored is not used: core sets the sender.
+		update_option( \EasyQ\Settings\Options::option_name( 'emails' ), array( 'from_email' => 'old-sender@example.org' ) + \EasyQ\Settings\Options::get_section( 'emails' ) );
+		add_filter( 'wp_mail_from', static fn (): string => 'core-sender@example.com' );
+		reset_phpmailer_instance();
+		( new \EasyQ\Mail\Mailer() )->send( 'u_approved', array( new \EasyQ\Mail\Recipient( 'someone@example.com' ) ), static fn (): array => array( '###URL###' => 'https://example.com' ) );
+		$sent = tests_retrieve_phpmailer_instance()->get_sent( 0 );
+		$this->assertNotFalse( $sent );
+		$this->assertStringNotContainsString( 'old-sender@example.org', (string) $sent->header );
+		$this->assertStringContainsString( 'From: WordPress <core-sender@example.com>', (string) $sent->header );
+
+		$this->assertArrayNotHasKey( 'from_email', \EasyQ\Settings\Fields::section( 'emails' ) );
+		$this->assertArrayNotHasKey( 'from_email', \EasyQ\Settings\Options::get_section( 'emails' ) );
+		foreach ( array( 'wp_mail_from', 'wp_mail_from_name' ) as $hook ) {
+			$this->assertSame( array(), self::callbacks_of_easyq( $hook ), $hook );
+		}
+	}
+
 	/**
 	 * Returns the callbacks of easyQ on a hook as class and method, sorted.
 	 *

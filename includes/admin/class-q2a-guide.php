@@ -85,6 +85,7 @@ final class Q2A_Guide {
 		'smtp_authenticate'                     => array( 'wp', 'mail' ),
 		'smtp_username'                         => array( 'wp', 'mail' ),
 		'smtp_password'                         => array( 'wp', 'mail' ),
+		'from_email'                            => array( 'wp', 'mail' ),
 		// Admin → Users.
 		'allow_login_email_only'                => array( 'wp', 'login_email' ),
 		'allow_change_usernames'                => array( 'wp', 'usernames' ),
@@ -959,7 +960,7 @@ final class Q2A_Guide {
 			'language'       => __( 'In WordPress: Settings → General, Site Language, and the language in each user’s profile', 'easyq' ),
 			'theme'          => __( 'In WordPress: Appearance → Themes; a block theme fits every screen size', 'easyq' ),
 			'text_direction' => __( 'In WordPress: follows the language of the site', 'easyq' ),
-			'mail'           => __( 'In WordPress: WordPress sends the emails; for SMTP, use a plugin that sends email', 'easyq' ),
+			'mail'           => __( 'In WordPress: WordPress sends the emails from its own address; for SMTP or another sender, use a plugin that sends email', 'easyq' ),
 			'login_email'    => __( 'In WordPress: users log in with their username or their email address', 'easyq' ),
 			'usernames'      => __( 'In WordPress: usernames cannot be changed; the public name is the “Display name” in each user’s profile', 'easyq' ),
 			'registration'   => __( 'In WordPress: Settings → General, Membership, “Anyone can register”', 'easyq' ),

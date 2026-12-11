@@ -590,21 +590,10 @@ final class Notifications_Test extends Test_Case {
 		$this->assertSame( array(), $this->addresses() );
 	}
 
-	public function test_the_sender_address_is_optional(): void {
+	public function test_an_address_that_is_none_is_not_handed_to_wp_mail(): void {
 		$mailer = new Mailer();
-		$list   = array( new Recipient( 'someone@example.com' ) );
-
-		$mailer->send( 'u_approved', $list, static fn (): array => array( '###URL###' => 'https://example.com' ) );
-		$this->assertStringNotContainsString( 'from@example.com', $this->sent()[0]['header'] );
-
-		reset_phpmailer_instance();
-		Options::update( 'emails', array( 'from_email' => 'from@example.com' ) );
-		$mailer->send( 'u_approved', $list, static fn (): array => array( '###URL###' => 'https://example.com' ) );
-		$this->assertStringContainsString( 'from@example.com', $this->sent()[0]['header'] );
-
-		reset_phpmailer_instance();
-		$tried = 0;
-		$count = static function ( $result ) use ( &$tried ) {
+		$tried  = 0;
+		$count  = static function ( $result ) use ( &$tried ) {
 			++$tried;
 			return $result;
 		};

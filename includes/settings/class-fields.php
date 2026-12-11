@@ -815,11 +815,6 @@ final class Fields {
 	 */
 	private static function emails(): array {
 		return array(
-			'from_email'            => array(
-				'type'        => 'email',
-				'label'       => __( 'Sender address', 'easyq' ),
-				'description' => __( 'Address that emails come from. Leave empty for the default of WordPress.', 'easyq' ),
-			),
 			'feedback_email'        => array(
 				'type'        => 'email',
 				'label'       => __( 'Address of the site owner', 'easyq' ),

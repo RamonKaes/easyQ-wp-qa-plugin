@@ -132,7 +132,7 @@ final class Settings_Layout {
 				self::section( __( 'Users', 'easyq' ), array( 'permit_view_new_users_page', 'permit_view_special_users_page', 'permit_post_wall' ) ),
 			),
 			'emails'      => array(
-				self::section( '', array( 'from_email', 'feedback_email' ) ),
+				self::section( '', array( 'feedback_email' ) ),
 				self::section( __( 'Feedback', 'easyq' ), array( self::row( __( 'Form', 'easyq' ), array( 'feedback_enabled' ) ), 'email_privacy' ) ),
 				self::section(
 					__( 'Emails to the site owner', 'easyq' ),
