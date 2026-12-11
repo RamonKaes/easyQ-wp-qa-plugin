@@ -99,6 +99,9 @@ final class Moderation_Query {
 	 *     @type string      $month       Only posts created in this month, as `YYYYMM`.
 	 *     @type int         $page        Page number, starting at 1.
 	 *     @type int         $per_page    Posts per page, at most MAX_PER_PAGE.
+	 *     @type string      $orderby     `date`, `author` or `response`, the sortable columns of
+	 *                                    core's comments list; empty for the default order.
+	 *     @type string      $order       `asc` or `desc`; default `desc` for the date, `asc` otherwise.
 	 * }
 	 * @return array{posts: Post[], total: int}
 	 */
@@ -108,9 +111,20 @@ final class Moderation_Query {
 		$page     = max( 1, is_int( $args['page'] ?? null ) ? $args['page'] : 1 );
 		$per_page = max( 1, min( self::MAX_PER_PAGE, is_int( $args['per_page'] ?? null ) ? $args['per_page'] : 20 ) );
 		$v        = $this->values( $actor, $view, $args );
+		$orderby  = is_string( $args['orderby'] ?? null ) && in_array( $args['orderby'], array( 'date', 'author', 'response' ), true ) ? $args['orderby'] : '';
+		$asc      = 'asc' === ( $args['order'] ?? ( 'date' === $orderby ? 'desc' : 'asc' ) );
 
-		// The newest first, the most flagged first in the flagged view, as core lists its posts by date.
-		$order = 1 === $v['flagged'] ? 'flag_count DESC, created DESC, id DESC' : 'created DESC, id DESC';
+		// The newest first, the most flagged first in the flagged view, as core lists its posts by
+		// date; ordered by a column as core's comments list orders by `comment_author`,
+		// `comment_post_ID` and `comment_date`, the newest first among equals.
+		$order = match ( true ) {
+			'date' === $orderby && $asc => 'created ASC, id ASC',
+			'date' === $orderby         => 'created DESC, id DESC',
+			'' !== $orderby && $asc     => 'sort_key ASC, created DESC, id DESC',
+			'' !== $orderby             => 'sort_key DESC, created DESC, id DESC',
+			1 === $v['flagged']         => 'flag_count DESC, created DESC, id DESC',
+			default                     => 'created DESC, id DESC',
+		};
 		$table = Schema::table( 'posts' );
 		$start = ( $page - 1 ) * $per_page;
 
@@ -126,6 +140,12 @@ final class Moderation_Query {
 			foreach ( $state['types'] as $type ) {
 				// One type at a time: its index ends with the date, so the database reads the newest
 				// posts of the type and stops; of all types at once it would sort every post.
+				if ( 'author' === $orderby || 'response' === $orderby ) {
+					[ $key, $key_args ] = self::sort_key( $orderby, $type );
+					$newest[]           = "(SELECT p.id, p.created, p.flag_count, $key AS sort_key FROM %i AS p WHERE type = %s{$state['sql']}$filters ORDER BY $order LIMIT %d)";
+					$args               = array_merge( $args, $key_args, array( $table, $type ), $state['values'], $filter_args, array( $start + $per_page ) );
+					continue;
+				}
 				$newest[] = "(SELECT id, created, flag_count FROM %i WHERE type = %s{$state['sql']}$filters ORDER BY $order LIMIT %d)";
 				$args     = array_merge( $args, array( $table, $type ), $state['values'], $filter_args, array( $start + $per_page ) );
 			}
@@ -152,6 +172,27 @@ final class Moderation_Query {
 			'posts' => $posts,
 			'total' => $this->total( $v ),
 		);
+	}
+
+	/**
+	 * Returns the value a post of one type is ordered by: the name of the author, as core
+	 * orders by `comment_author`, or the question a post belongs to, as core orders by the
+	 * post a comment replies to; a question belongs to itself.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @param string $orderby `author` or `response`.
+	 * @param string $type    Type of the posts.
+	 * @return array{0: literal-string, 1: list<string>} SQL with placeholders, and their values.
+	 */
+	private static function sort_key( string $orderby, string $type ): array {
+		return match ( true ) {
+			'author' === $orderby           => array( "COALESCE((SELECT u.display_name FROM %i AS u WHERE u.ID = p.user_id), p.author_name, '')", array( DB::wpdb()->users ) ),
+			str_starts_with( $type, 'Q' ) => array( 'p.id', array() ),
+			str_starts_with( $type, 'A' ) => array( 'p.parent_id', array() ),
+			// A comment on an answer belongs to the question of the answer.
+			default                         => array( "(SELECT IF(LEFT(r.type, 1) = 'A', r.parent_id, r.id) FROM %i AS r WHERE r.id = p.parent_id)", array( Schema::table( 'posts' ) ) ),
+		};
 	}
 
 	/**

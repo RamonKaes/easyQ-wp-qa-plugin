@@ -76,6 +76,26 @@ final class User_Fields_List_Table extends WP_List_Table {
 				static fn ( User_Field $field ): bool => '' === $search || false !== mb_stripos( $field->display_label(), $search ) || false !== mb_stripos( $field->name, $search )
 			)
 		);
+
+		// Without `orderby` in the order of the profile, which the moves set.
+		[ $orderby, $order ] = List_Order::current( array_keys( $this->get_sortable_columns() ) );
+		if ( '' !== $orderby ) {
+			$this->items = List_Order::sort( $this->items, static fn ( User_Field $field ): string => 'name' === $orderby ? $field->name : $field->display_label(), $order );
+		}
+	}
+
+	/**
+	 * Returns the sortable columns, the name and the slug as in `WP_Terms_List_Table::get_sortable_columns()`.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @return array<string, array{0: string, 1: bool, 2: string, 3: string}>
+	 */
+	protected function get_sortable_columns(): array {
+		return array(
+			'label' => array( 'label', false, __( 'Label', 'easyq' ), __( 'Table ordered by Label.', 'easyq' ) ),
+			'name'  => array( 'name', false, __( 'Name', 'easyq' ), __( 'Table ordered by Name.', 'easyq' ) ),
+		);
 	}
 
 	/**

@@ -52,7 +52,24 @@ final class Email_Templates_List_Table extends WP_List_Table {
 			$items[] = array( 'name' => $name ) + $info;
 		}
 
-		$this->items = $items;
+		// Without `orderby` in the order of Templates::info(), the order in which they are sent.
+		[ $orderby, $order ] = List_Order::current( array_keys( $this->get_sortable_columns() ) );
+		$this->items         = '' === $orderby ? $items : List_Order::sort( $items, static fn ( array $item ): string => 'audience' === $orderby ? $item['audience'] : $item['label'], $order );
+	}
+
+	/**
+	 * Returns the sortable columns: the title, as `WP_Posts_List_Table::get_sortable_columns()`,
+	 * and who gets the email.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @return array<string, array{0: string, 1: bool, 2: string, 3: string}>
+	 */
+	protected function get_sortable_columns(): array {
+		return array(
+			'label'    => array( 'label', false, _x( 'Email', 'email message', 'easyq' ), __( 'Table ordered by Email.', 'easyq' ) ),
+			'audience' => array( 'audience', false, __( 'Goes to', 'easyq' ), __( 'Table ordered by Recipient.', 'easyq' ) ),
+		);
 	}
 
 	/**

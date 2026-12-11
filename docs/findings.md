@@ -36,7 +36,6 @@ with a reason.
 
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
-| F-434 | should | None of the four list tables has sortable columns, unlike their core counterparts (`get_sortable_columns()`). | F Guidelines | Review of 2026-12-11, old | `Admin_Design_Test` does not compare columns with core. |
 | F-467 | should | Blocks still lack options of their core counterpart: `tagName` of the container blocks (post-content, the two queries, ask-box, answer-list, comment-list, messages, user-wall, question, user), `enhancedPagination` of the two queries, `templateLock` of question and user, `displayPostContentRadio` of related-questions. | D Guidelines | Guard of F-432 (2026-12-11), old | `Block_Supports_Test` compared supports, not attributes; it names them now in `OPEN_ATTRIBUTES`. |
 | F-442 | low | `POST /ips/{ip}/hide-all` leaves the queued posts of the address waiting; Question2Answer hides them too (`qa_db_get_ip_visible_postids()`). | A State | Review of 2026-12-11, old | The test asserts that queued posts stay queued. |
 | F-443 | low | Question2Answer's "Hide all posts" of a blocked user (`pages/user-profile.php`, `dohideall`) has no route and no button. | Mapping | Review of 2026-12-11, old | The mapping compared options, not buttons. |

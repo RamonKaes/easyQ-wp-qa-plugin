@@ -7,6 +7,11 @@
 
 namespace EasyQ\Tests\Integration;
 
+use EasyQ\Admin\Categories_List_Table;
+use EasyQ\Admin\Email_Templates_List_Table;
+use EasyQ\Admin\Posts_List_Table;
+use EasyQ\Admin\User_Fields_List_Table;
+use EasyQ\Database\Schema;
 use EasyQ\Services;
 use EasyQ\Settings\Fields;
 
@@ -14,6 +19,55 @@ use EasyQ\Settings\Fields;
  * @coversNothing
  */
 final class Admin_Design_Test extends Test_Case {
+
+	/**
+	 * The list of core each list table of easyQ is built after, with the screen core shows it
+	 * on, and the column of easyQ for each sortable column of core; null with the reason where
+	 * easyQ has no such column (F-434).
+	 */
+	private const SORTABLE_LISTS = array(
+		Categories_List_Table::class      => array(
+			'core'    => 'WP_Terms_List_Table',
+			'screen'  => 'edit-category',
+			'columns' => array(
+				'name'        => 'name',
+				'description' => 'description',
+				'slug'        => 'slug',
+				'posts'       => 'questions',
+				'links'       => null, // The links of core's link categories; categories hold questions.
+			),
+		),
+		User_Fields_List_Table::class     => array(
+			'core'    => 'WP_Terms_List_Table',
+			'screen'  => 'edit-category',
+			'columns' => array(
+				'name'        => 'label',
+				'slug'        => 'name',
+				'description' => null, // A field has a label and a name, no description.
+				'posts'       => null, // A field counts no posts.
+				'links'       => null, // A field counts no links.
+			),
+		),
+		Email_Templates_List_Table::class => array(
+			'core'    => 'WP_Posts_List_Table',
+			'screen'  => 'edit-page',
+			'columns' => array(
+				'title'    => 'label',
+				'parent'   => null, // Emails have no parent.
+				'comments' => null, // Emails have no comments.
+				'date'     => null, // An email is a text of the plugin, edited or not, without a date.
+			),
+		),
+		Posts_List_Table::class           => array(
+			'core'    => 'WP_Comments_List_Table',
+			'screen'  => 'edit-comments',
+			'columns' => array(
+				'author'   => 'author',
+				'response' => 'response',
+				'date'     => 'date',
+			),
+		),
+	);
 
 	/**
 	 * Renders every screen of the easyQ menu and every tab of the settings, as wp-admin/admin.php does.
@@ -101,6 +155,172 @@ final class Admin_Design_Test extends Test_Case {
 		$this->assertGreaterThanOrEqual( 17, count( $html ) );
 
 		return $html;
+	}
+
+	/**
+	 * Returns a list table of easyQ as its screen builds it.
+	 *
+	 * @param string $table_class Class of the list table.
+	 * @return \WP_List_Table
+	 */
+	private static function list_table( string $table_class ): \WP_List_Table {
+		return match ( $table_class ) {
+			Categories_List_Table::class => new Categories_List_Table( Services::categories() ),
+			Posts_List_Table::class      => new Posts_List_Table( array() ),
+			default                      => new $table_class(),
+		};
+	}
+
+	/**
+	 * Returns the sortable columns of a list table.
+	 *
+	 * @param \WP_List_Table $table List table.
+	 * @return array<string, mixed>
+	 */
+	private static function sortable( \WP_List_Table $table ): array {
+		return (array) ( new \ReflectionMethod( $table, 'get_sortable_columns' ) )->invoke( $table );
+	}
+
+	public function test_each_list_offers_the_sortable_columns_of_its_core_list(): void {
+		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
+		wp_set_current_user( $this->administrator() );
+		set_current_screen( 'dashboard' );
+
+		// The list tables are read from the plugin, not listed here.
+		$tables = array_map(
+			static fn ( string $file ): string => 'EasyQ\\Admin\\' . str_replace( ' ', '_', ucwords( str_replace( '-', ' ', substr( basename( $file, '.php' ), strlen( 'class-' ) ) ) ) ),
+			(array) glob( dirname( __DIR__, 2 ) . '/includes/admin/class-*-list-table.php' )
+		);
+		sort( $tables );
+		$listed = array_keys( self::SORTABLE_LISTS );
+		sort( $listed );
+		$this->assertSame( $listed, $tables );
+
+		$missing = array();
+		foreach ( self::SORTABLE_LISTS as $class => $list ) {
+			$own  = self::sortable( self::list_table( $class ) );
+			$core = self::sortable( _get_list_table( $list['core'], array( 'screen' => $list['screen'] ) ) );
+			$this->assertNotEmpty( $core, $list['core'] );
+			// Each sortable column of core is named in the map, each one easyQ has is sortable.
+			$this->assertSame( array(), array_values( array_diff( array_keys( $core ), array_keys( $list['columns'] ) ) ), $class );
+			foreach ( $list['columns'] as $column ) {
+				if ( null !== $column && ! isset( $own[ $column ] ) ) {
+					$missing[] = "$class: $column";
+				}
+			}
+			// A sortable column is a column of the table.
+			$this->assertSame( array(), array_values( array_diff( array_keys( $own ), array_keys( self::list_table( $class )->get_columns() ) ) ), $class );
+		}
+
+		$this->assertSame( array(), $missing );
+	}
+
+	/**
+	 * Returns the rows of a list table, prepared for the address with `orderby` and `order`.
+	 *
+	 * @param string $table_class Class of the list table.
+	 * @param string $orderby     Column.
+	 * @param string $order       `asc` or `desc`.
+	 * @return array<mixed>
+	 */
+	private static function ordered( string $table_class, string $orderby = '', string $order = '' ): array {
+		$_GET  = array_filter(
+			array(
+				'orderby' => $orderby,
+				'order'   => $order,
+			)
+		);
+		$table = self::list_table( $table_class );
+		$table->prepare_items();
+		$_GET = array();
+
+		return $table->items;
+	}
+
+	public function test_the_lists_are_ordered_by_their_sortable_columns(): void {
+		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
+		wp_set_current_user( $this->administrator() );
+		set_current_screen( 'dashboard' );
+
+		// Categories: a tree without `orderby`, as core lists a hierarchical taxonomy, a flat list by a column.
+		$beta = Services::categories()->create( null, 'Beta' );
+		$this->assertIsInt( $beta );
+		$this->assertIsInt( Services::categories()->create( $beta, 'Gamma' ) );
+		$this->assertIsInt( Services::categories()->create( null, 'alpha' ) );
+		$this->ask( $this->user(), 'A question in a subcategory of Beta', 'Text.', array(), $beta );
+		$names = static fn ( array $items ): array => array_map( static fn ( array $item ): string => $item[0]->title, $items );
+		$this->assertSame( array( 'Beta', 'Gamma', 'alpha' ), $names( self::ordered( Categories_List_Table::class ) ) );
+		$this->assertSame( array( 'alpha', 'Beta', 'Gamma' ), $names( self::ordered( Categories_List_Table::class, 'name', 'asc' ) ) );
+		$this->assertSame( array( 'Gamma', 'Beta', 'alpha' ), $names( self::ordered( Categories_List_Table::class, 'name', 'desc' ) ) );
+		$this->assertSame( 'Beta', $names( self::ordered( Categories_List_Table::class, 'questions', 'desc' ) )[0] );
+		$_GET  = array( 'orderby' => 'name' );
+		$table = new Categories_List_Table( Services::categories() );
+		$table->prepare_items();
+		$gamma = array_values( array_filter( $table->items, static fn ( array $item ): bool => 'Gamma' === $item[0]->title ) )[0];
+		$this->assertStringNotContainsString( '— ', $table->column_name( $gamma ), 'A flat list shows no depth.' );
+		$_GET = array();
+
+		// User fields: in the order of the profile without `orderby`.
+		// Label and name in different orders, so that each column is seen to sort.
+		$this->assertIsInt( Services::user_fields()->create( 'zz-age', 'Age', 0, null ) );
+		$labels = static fn ( array $items ): array => array_map( static fn ( \EasyQ\Users\User_Field $field ): string => $field->display_label(), $items );
+		$this->assertSame( 'Age', $labels( self::ordered( User_Fields_List_Table::class ) )[1] );
+		$this->assertSame( 'Age', $labels( self::ordered( User_Fields_List_Table::class, 'label', 'asc' ) )[0] );
+		$this->assertSame( 'Age', $labels( self::ordered( User_Fields_List_Table::class, 'label', 'desc' ) )[1] );
+		$this->assertSame( 'Age', $labels( self::ordered( User_Fields_List_Table::class, 'name', 'desc' ) )[0] );
+
+		// Emails: in the order of Templates::info() without `orderby`.
+		$emails = array_map( static fn ( array $item ): string => $item['label'], self::ordered( Email_Templates_List_Table::class, 'label', 'asc' ) );
+		$sorted = $emails;
+		usort( $sorted, static fn ( string $a, string $b ): int => strcmp( mb_strtolower( $a ), mb_strtolower( $b ) ) );
+		$this->assertSame( $sorted, $emails );
+		$this->assertNotSame( $emails, array_map( static fn ( array $item ): string => $item['label'], self::ordered( Email_Templates_List_Table::class ) ) );
+		$this->assertSame( array_reverse( $emails ), array_map( static fn ( array $item ): string => $item['label'], self::ordered( Email_Templates_List_Table::class, 'label', 'desc' ) ) );
+		$audiences = array_map( static fn ( array $item ): string => $item['audience'], self::ordered( Email_Templates_List_Table::class, 'audience', 'asc' ) );
+		$sorted    = $audiences;
+		usort( $sorted, static fn ( string $a, string $b ): int => strcmp( mb_strtolower( $a ), mb_strtolower( $b ) ) );
+		$this->assertSame( $sorted, $audiences );
+		$this->assertSame( array_reverse( $audiences ), array_map( static fn ( array $item ): string => $item['audience'], self::ordered( Email_Templates_List_Table::class, 'audience', 'desc' ) ) );
+
+		// Posts: by author, by the question replied to, by date, as core's comments list.
+		$zed = $this->user();
+		$amy = $this->user();
+		wp_update_user(
+			array(
+				'ID'           => (int) $zed->user_id,
+				'display_name' => 'Zed',
+			)
+		);
+		wp_update_user(
+			array(
+				'ID'           => (int) $amy->user_id,
+				'display_name' => 'Amy',
+			)
+		);
+		$first   = $this->ask( $zed, 'The first question of the order' );
+		$second  = $this->ask( $amy, 'The second question of the order' );
+		$answer  = $this->answer( $amy, $first );
+		$comment = $this->comment( $zed, $first, $answer );
+		$times   = array(
+			$first->id   => '2026-01-01 10:00:00',
+			$second->id  => '2026-01-02 10:00:00',
+			$answer->id  => '2026-01-03 10:00:00',
+			$comment->id => '2026-01-04 10:00:00',
+		);
+		foreach ( $times as $id => $time ) {
+			\EasyQ\Database\DB::wpdb()->update( Schema::table( 'posts' ), array( 'created' => $time ), array( 'id' => $id ) );
+		}
+		Services::reset();
+		wp_cache_flush();
+		// The question of the categories above stays out of the comparison.
+		$ids = static fn ( array $items ): array => array_values( array_filter( array_map( static fn ( \EasyQ\Posts\Post $post ): int => $post->id, $items ), static fn ( int $id ): bool => isset( $times[ $id ] ) ) );
+		$this->assertSame( array( $comment->id, $answer->id, $second->id, $first->id ), $ids( self::ordered( Posts_List_Table::class ) ) );
+		$this->assertSame( array( $first->id, $second->id, $answer->id, $comment->id ), $ids( self::ordered( Posts_List_Table::class, 'date', 'asc' ) ) );
+		$this->assertSame( array( $answer->id, $second->id, $comment->id, $first->id ), $ids( self::ordered( Posts_List_Table::class, 'author', 'asc' ) ) );
+		$this->assertSame( array( $comment->id, $first->id, $answer->id, $second->id ), $ids( self::ordered( Posts_List_Table::class, 'author', 'desc' ) ) );
+		// The answer and the comment on it belong to the first question; among equals the newest first.
+		$this->assertSame( array( $comment->id, $answer->id, $first->id, $second->id ), $ids( self::ordered( Posts_List_Table::class, 'response', 'asc' ) ) );
+		$this->assertSame( array( $second->id, $comment->id, $answer->id, $first->id ), $ids( self::ordered( Posts_List_Table::class, 'response', 'desc' ) ) );
 	}
 
 	public function test_no_id_is_printed_twice_on_a_screen(): void {

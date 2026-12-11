@@ -57,6 +57,15 @@ final class Categories_List_Table extends WP_List_Table {
 	private string $search = '';
 
 	/**
+	 * Column the list is ordered by, empty for the tree.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @var string
+	 */
+	private string $orderby = '';
+
+	/**
 	 * Sets up the table.
 	 *
 	 * @since 1.0.0
@@ -98,6 +107,42 @@ final class Categories_List_Table extends WP_List_Table {
 				$this->tree,
 				static fn ( array $item ): bool => false !== mb_stripos( $item[0]->title, $search ) || false !== mb_stripos( $item[0]->slug, $search )
 			)
+		);
+
+		// Ordered by a column the list is flat, as core lists a hierarchical taxonomy only
+		// without `orderby` as a tree (`WP_Terms_List_Table::display_rows_or_placeholder()`).
+		[ $this->orderby, $order ] = List_Order::current( array_keys( $this->get_sortable_columns() ) );
+		if ( '' !== $this->orderby ) {
+			$orderby     = $this->orderby;
+			$this->items = List_Order::sort(
+				$this->items,
+				static fn ( array $item ): string|int => match ( $orderby ) {
+					'description' => $item[0]->description,
+					'slug'        => $item[0]->slug,
+					'questions'   => $item[0]->question_count,
+					default       => $item[0]->title,
+				},
+				$order
+			);
+		}
+	}
+
+	/**
+	 * Returns the sortable columns, those of `WP_Terms_List_Table::get_sortable_columns()`.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @return array<string, array{0: string, 1: bool, 2: string, 3: string, 4?: string}>
+	 */
+	protected function get_sortable_columns(): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only names the order of the list, as core does.
+		$name_order = isset( $_GET['orderby'] ) ? __( 'Table ordered by Name.', 'easyq' ) : __( 'Table ordered hierarchically.', 'easyq' );
+
+		return array(
+			'name'        => array( 'name', false, __( 'Name', 'easyq' ), $name_order, 'asc' ),
+			'description' => array( 'description', false, __( 'Description', 'easyq' ), __( 'Table ordered by Description.', 'easyq' ) ),
+			'slug'        => array( 'slug', false, __( 'Slug', 'easyq' ), __( 'Table ordered by Slug.', 'easyq' ) ),
+			'questions'   => array( 'questions', false, __( 'Questions', 'easyq' ), __( 'Table ordered by Questions Count.', 'easyq' ) ),
 		);
 	}
 
@@ -203,7 +248,7 @@ final class Categories_List_Table extends WP_List_Table {
 		// A search lists the matches without their tree, as core does (`WP_Terms_List_Table::_rows()`).
 		$name = sprintf(
 			'<strong>%1$s<a class="row-title" href="%2$s">%3$s</a></strong>',
-			esc_html( str_repeat( '— ', '' === $this->search ? $depth : 0 ) ),
+			esc_html( str_repeat( '— ', '' === $this->search && '' === $this->orderby ? $depth : 0 ) ),
 			esc_url( Categories_Screen::edit_url( $category->id ) ),
 			esc_html( $category->title )
 		);

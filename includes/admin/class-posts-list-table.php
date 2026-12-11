@@ -131,12 +131,15 @@ final class Posts_List_Table extends WP_List_Table {
 	 * @since 1.0.0
 	 */
 	public function prepare_items(): void {
-		$per_page = $this->get_items_per_page( Posts_Screen::PER_PAGE_OPTION, Posts_Screen::PER_PAGE_DEFAULT );
-		$result   = Services::moderation_query()->find(
+		$per_page            = $this->get_items_per_page( Posts_Screen::PER_PAGE_OPTION, Posts_Screen::PER_PAGE_DEFAULT );
+		[ $orderby, $order ] = List_Order::current( array_keys( $this->get_sortable_columns() ) );
+		$result              = Services::moderation_query()->find(
 			$this->actor,
 			$this->filters + array(
 				'page'     => $this->get_pagenum(),
 				'per_page' => $per_page,
+				'orderby'  => $orderby,
+				'order'    => $order,
 			)
 		);
 
@@ -147,6 +150,21 @@ final class Posts_List_Table extends WP_List_Table {
 				'total_items' => $result['total'],
 				'per_page'    => $per_page,
 			)
+		);
+	}
+
+	/**
+	 * Returns the sortable columns, those of `WP_Comments_List_Table::get_sortable_columns()`.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @return array<string, array{0: string, 1: bool, 2: string, 3: string}>
+	 */
+	protected function get_sortable_columns(): array {
+		return array(
+			'author'   => array( 'author', false, __( 'Author', 'easyq' ), __( 'Table ordered by Post Author.', 'easyq' ) ),
+			'response' => array( 'response', false, __( 'In response to', 'easyq' ), __( 'Table ordered by Question Replied To.', 'easyq' ) ),
+			'date'     => array( 'date', true, __( 'Date', 'easyq' ), __( 'Table ordered by Date.', 'easyq' ) ),
 		);
 	}
 
