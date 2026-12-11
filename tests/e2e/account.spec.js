@@ -63,6 +63,25 @@ test.describe( 'Q&A users, profiles and account', () => {
 		// The web server of wp-env has ImageMagick with its formats (the CLI container of the PHP
 		// tests has none), so this upload goes through Avatar_Editor_Imagick::strip_profiles(),
 		// as on most hosts. Core's editor keeps the EXIF, IPTC and XMP profiles (F-276).
+		// Said by the web server itself, not assumed: with GD the test would pass whatever easyQ
+		// does, as GD writes no metadata. Read from Site Health, where core names the editor it
+		// chooses (`WP_Debug_Data`, "Active editor") and the formats of its ImageMagick.
+		await page.goto( '/wp-admin/site-health.php?tab=debug' );
+		const told = ( label ) =>
+			page
+				.locator( 'tr', {
+					has: page.locator( 'th', {
+						hasText: new RegExp( `^${ label }$` ),
+					} ),
+				} )
+				.locator( 'td' );
+		await expect( told( 'Active editor' ) ).toHaveText(
+			'WP_Image_Editor_Imagick'
+		);
+		await expect(
+			told( 'ImageMagick supported file formats' )
+		).toContainText( 'JPEG' );
+
 		const marker = `easyq-private-place-${ Date.now() }`;
 		const segment = ( type, payload ) => {
 			const head = Buffer.alloc( 4 );
