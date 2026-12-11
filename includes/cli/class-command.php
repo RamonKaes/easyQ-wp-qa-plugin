@@ -84,8 +84,13 @@ final class Command {
 	public function recalc( array $args, array $assoc_args ): void {
 		$all    = (bool) Utils\get_flag_value( $assoc_args, 'all', false );
 		$listed = array() !== $args;
-		if ( $all === $listed ) {
-			WP_CLI::error( __( 'Name the tools to run, or use --all.', 'easyq' ) );
+		// In the words of WP-CLI's own commands: `wp plugin update` without plugins, `wp db export`
+		// with two options that exclude each other.
+		if ( $all && $listed ) {
+			WP_CLI::error( __( 'Tool names and --all cannot be used together.', 'easyq' ) );
+		}
+		if ( ! $all && ! $listed ) {
+			WP_CLI::error( __( 'Please specify one or more tools, or use --all.', 'easyq' ) );
 		}
 
 		// WP-CLI has checked the names against the synopsis.

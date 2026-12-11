@@ -99,10 +99,15 @@ final class CLI_Command_Test extends Test_Case {
 		$question = $this->ask( $this->user() );
 		$this->corrupt( $question->id, array( 'answer_count' => 5 ) );
 
-		foreach ( array( array( array(), array() ), array( array( 'recount-posts' ), array( 'all' => true ) ) ) as [ $args, $flags ] ) {
+		// Each error says what is wrong, in the words of WP-CLI's commands (F-455).
+		$calls = array(
+			array( array(), array(), 'Please specify one or more tools, or use --all.' ),
+			array( array( 'recount-posts' ), array( 'all' => true ), 'Tool names and --all cannot be used together.' ),
+		);
+		foreach ( $calls as [ $args, $flags, $error ] ) {
 			WP_CLI::reset();
 			$this->assertSame( 1, $this->recalc( $args, $flags ) );
-			$this->assertSame( array( array( 'error', 'Name the tools to run, or use --all.' ) ), WP_CLI::$lines );
+			$this->assertSame( array( array( 'error', $error ) ), WP_CLI::$lines );
 			$this->assertSame( 5, $this->post( $question->id )->answer_count, 'No tool has run.' );
 			$this->assertFalse( get_option( Tools::RUN_OPTION ) );
 		}

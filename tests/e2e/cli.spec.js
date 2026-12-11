@@ -107,12 +107,16 @@ test.describe( 'WP-CLI', () => {
 			'Invalid value specified for positional arg.'
 		);
 
-		for ( const args of [ [], [ 'reindex', '--all' ] ] ) {
+		for ( const [ args, error ] of [
+			[ [], 'Please specify one or more tools, or use --all.' ],
+			[
+				[ 'reindex', '--all' ],
+				'Tool names and --all cannot be used together.',
+			],
+		] ) {
 			const result = wp( [ 'easyq', 'recalc', ...args ] );
 			expect( result.status ).toBe( 1 );
-			expect( result.stderr ).toContain(
-				'Name the tools to run, or use --all.'
-			);
+			expect( result.stderr ).toContain( error );
 		}
 	} );
 
