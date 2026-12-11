@@ -118,6 +118,16 @@ final class Avatars {
 			return $args;
 		}
 
+		// What core decides before any avatar is looked up (`get_avatar_data()`): the default
+		// avatar wanted, as the choices of the discussion settings show it, and comments of a
+		// type that has no avatar, such as pingbacks.
+		if ( ! empty( $args['force_default'] ) ) {
+			return $args;
+		}
+		if ( $id_or_email instanceof WP_Comment && ! is_avatar_comment_type( get_comment_type( $id_or_email ) ) ) {
+			return $args;
+		}
+
 		$user_id = self::user_id( $id_or_email );
 		if ( null === $user_id ) {
 			return $args;

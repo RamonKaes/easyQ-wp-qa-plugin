@@ -136,6 +136,50 @@ final class Avatars_Test extends Test_Case {
 		$this->assertStringNotContainsString( 'gravatar', $url );
 	}
 
+	public function test_the_uploaded_avatar_leaves_the_default_and_the_comments_without_avatar_to_core(): void {
+		// Core asks for the default image with `force_default` (Settings → Discussion lists every
+		// default avatar so, `wp-admin/options-discussion.php`), and gives comments of a type
+		// without avatar none (`get_avatar_data()` in `wp-includes/link-template.php`).
+		Options::update( 'users', array( 'avatar_allow_upload' => true ) );
+		$user = self::factory()->user->create();
+		$this->assertTrue( Avatars::set( $user, self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' ) ) );
+		$this->assertStringContainsString( 'canola', (string) get_avatar_url( $user ) );
+
+		foreach ( array( 'mystery', 'identicon', 'blank' ) as $default ) {
+			$url = (string) get_avatar_url(
+				$user,
+				array(
+					'default'       => $default,
+					'force_default' => true,
+				)
+			);
+			$this->assertStringNotContainsString( 'canola', $url, $default );
+			$this->assertStringContainsString( 'f=y', $url, $default );
+		}
+
+		$post    = self::factory()->post->create();
+		$comment = get_comment(
+			self::factory()->comment->create(
+				array(
+					'comment_post_ID' => $post,
+					'user_id'         => $user,
+					'comment_type'    => 'pingback',
+				)
+			)
+		);
+		$this->assertFalse( get_avatar_url( $comment ) );
+
+		$comment = get_comment(
+			self::factory()->comment->create(
+				array(
+					'comment_post_ID' => $post,
+					'user_id'         => $user,
+				)
+			)
+		);
+		$this->assertStringContainsString( 'canola', (string) get_avatar_url( $comment ) );
+	}
+
 	public function test_falls_back_to_gravatar(): void {
 		$user          = self::factory()->user->create();
 		$attachment_id = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );

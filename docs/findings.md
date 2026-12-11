@@ -36,7 +36,6 @@ with a reason.
 
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
-| F-418 | should | An uploaded avatar ignores core's `force_default` (Settings → Discussion shows the admin's photo for every default avatar) and gives comments of a type without avatar one (`get_avatar_data()`). | I Guidelines | Review of 2026-12-11, old | The tests asked for the avatar of a user only. |
 | F-419 | should | The address of an uploaded avatar keeps the name of the uploaded file (`IMG_20261211_143502.png`), so a phone photo publishes when it was taken, against the docblock of `Avatar_Editor_Imagick` and `docs/rest-api.md`. | I Value | Review of 2026-12-11, old (63f8779e) | `Avatars_Test` read the profiles of the image, not its address. |
 | F-420 | should | Profile fields are stored through `sanitize_text_field()`: `<3 &` becomes `&lt;3 &amp;`, `<word>` and `%ab` vanish without a word, and the growth past the length check is cut silently in `set_value()`. F-262 stores user text as typed. | B Value | Review of 2026-12-11, old (ee5f48c2) | No test read a stored profile value back. |
 | F-421 | should | A profile field or a tag that is not UTF-8 is dropped with 200 (the stored value of the field is deleted) instead of refused, against F-234 part 10. | A Value | Review of 2026-12-11, old | The guard listed content, title and one message. |
