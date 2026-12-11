@@ -215,6 +215,14 @@ function urls( int $member ): void {
 	line( 'admin', 'admin posts month', admin_url( 'admin.php?page=easyq-posts&month=' . gmdate( 'Ym' ) ) );
 	line( 'admin', 'admin posts ip', admin_url( 'admin.php?page=easyq-posts&ip=198.51.2.2' ) );
 	line( 'admin', 'admin posts of a member', admin_url( "admin.php?page=easyq-posts&author=$member" ) );
+	// The sortable columns of the posts screen (F-434), each in both directions, as the column headers link them.
+	foreach ( array( 'author', 'response', 'date' ) as $orderby ) {
+		foreach ( array( 'asc', 'desc' ) as $order ) {
+			line( 'admin', "admin posts orderby=$orderby&order=$order", admin_url( "admin.php?page=easyq-posts&orderby=$orderby&order=$order" ) );
+		}
+	}
+	line( 'admin', 'admin posts orderby=author view=hidden', admin_url( 'admin.php?page=easyq-posts&orderby=author&order=asc&view=hidden' ) );
+	line( 'admin', 'admin posts orderby=response page 2', admin_url( 'admin.php?page=easyq-posts&orderby=response&order=asc&paged=2' ) );
 }
 
 urls( (int) ( $args[0] ?? 0 ) );
