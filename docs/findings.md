@@ -21,7 +21,7 @@ for good. The rules of the reviews and the matrix the findings refer to are in
   measurement or a reading that shows the opposite, never because an attempt to
   reproduce it failed.
 
-The next free number is F-459.
+The next free number is F-465.
 
 ## Open
 
@@ -78,6 +78,12 @@ with a reason.
 | F-456 | low | `docs/data.md` lacks six options (`easyq_tools_run`, `easyq_newsletter_run`, `easyq_db_upgrade_failed`, `easyq_updates_threshold`, `easyq_sites`, `easyq_deleted_sites_swept`) and the streams of users. | O Docs | Review of 2026-12-11, old | `Docs_Test` checks a fixed list of constants. |
 | F-457 | low | The changelog of 1.0.2 lacks the hook `easyq_search_questions` and several fixes. | Delivery | Review of 2026-12-11, new (b877343) | Nothing compares the changelog with the history. |
 | F-458 | low | `docs/findings.md` named F-404 as the next free number while F-404 to F-413 were taken. | Docs | Review of 2026-12-11, new | Nothing compares the number with the history. |
+| F-459 | should | `Limits::within()` runs the action when a lock is not free within 10 seconds, even with no request of the hour left: two slow requests (mail of a message, wall, feedback, upload) pass the limit together again (F-352). | B Identity | Review of 2026-12-11, new (ebe8f7c) | `Limits_Race_Test` holds the lock while it is free, not a lock that stays taken. |
+| F-460 | low | The wall and the message boxes answer a page past the last with 200 and "Nothing posted yet.", where the lists of questions answer 404 as core does. | C Error path | Review of 2026-12-11, old | `Page_State_Test` measures the lists of questions only. |
+| F-461 | should | `Forms::field()` writes `rows="8"` and adds the `rows` it is given: the textarea of the wall and of the message form has the attribute twice, invalid HTML, and their rows do not apply. | D Presentation | Review of 2026-12-11, old | No test reads the attributes of a rendered field twice. |
+| F-462 | should | `Templates::require_login()` names `auth_redirect()` as its model but sends no `nocache_headers()`, so a cache may keep the redirect of a visitor. | C Guidelines | Review of 2026-12-11, old | `Frontend_Page_Paths_Test` reads the target of the redirect, not its headers. |
+| F-463 | should | `easyq/user-avatar` without a link prints `alt=""`, where `core/avatar` always names the user ("%s Avatar"). | D Guidelines | Review of 2026-12-11, old | `User_Blocks_Test` compares the classes of the markup, not the alternative text. |
+| F-464 | should | Translated parts are joined with spaces: "(solved)" after the number of answers, "(ranked #%s)" after the points; a language cannot change the order. | E Guidelines | Review of 2026-12-11, old | PHPCS sees one string per call, not two joined. |
 | F-403 | low | The text domain `easyq` and the link to translate.wordpress.org in `readme.txt` assume the slug `easyq` on WordPress.org, which derives the slug from the plugin name unless another one is asked for at the submission; with another slug the language packs would not load. Nothing to change in the code: a note for the submission, which the owner does. | Delivery | Review of 2026-12-09 | Outside the code. |
 
 F-382 to F-403 are from the review of 2026-12-09 on commit 1fd07c7, which laid easyQ next to Question2Answer page by page, option by option and widget by widget, and the blocks next to their core counterparts; the cell "Mapping" names the section of `docs/feature-mapping.md` a missing feature belongs to.
