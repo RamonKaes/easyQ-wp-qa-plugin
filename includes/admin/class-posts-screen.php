@@ -517,7 +517,8 @@ final class Posts_Screen {
 			'type'        => isset( Moderation_Query::TYPES[ $type ] ) ? $type : '',
 			'category_id' => Number::int_in_range( $get( 'category' ), 1 ),
 			'user_id'     => Number::int_in_range( $get( 'author' ), 1 ),
-			'ip'          => false !== filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : null,
+			// Only who may see addresses lists by one, as the REST API (`Posts_Controller::list_permissions_check()`).
+			'ip'          => false !== filter_var( $ip, FILTER_VALIDATE_IP ) && current_user_can( 'easyq_view_ips' ) ? $ip : null,
 			'search'      => $get( 's' ),
 			'month'       => 1 === preg_match( '/^\d{6}$/', $get( 'month' ) ) ? $get( 'month' ) : '',
 		);

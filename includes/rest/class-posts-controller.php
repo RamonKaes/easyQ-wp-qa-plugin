@@ -188,7 +188,9 @@ final class Posts_Controller extends Controller {
 
 	/**
 	 * Checks whether the current user may list posts: moderators, and users who may
-	 * see IP addresses when the list is limited to one address.
+	 * see IP addresses when the list is limited to one address. A list by address needs
+	 * that right of everyone, as the page of an address in Question2Answer
+	 * (`qa-include/pages/ip.php`): its number of posts says whether the address wrote here.
 	 *
 	 * @since 1.0.0
 	 *
@@ -197,7 +199,7 @@ final class Posts_Controller extends Controller {
 	 * @return true|WP_Error
 	 */
 	public function list_permissions_check( $request ): bool|WP_Error {
-		if ( current_user_can( Capabilities::MODERATE ) || ( $request->has_param( 'ip' ) && current_user_can( 'easyq_view_ips' ) ) ) {
+		if ( $request->has_param( 'ip' ) ? current_user_can( 'easyq_view_ips' ) : current_user_can( Capabilities::MODERATE ) ) {
 			return true;
 		}
 

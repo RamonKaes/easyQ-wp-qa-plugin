@@ -244,6 +244,40 @@ final class Moderation_REST_Test extends REST_Test_Case {
 		$this->assertSame( '192.0.2.44', $data[0]['ip'] );
 	}
 
+	public function test_a_moderator_who_may_not_see_addresses_cannot_ask_by_address(): void {
+		// The number of posts of an address says whether it wrote here: Question2Answer refuses the
+		// page of an address to whoever may not see addresses (`qa-include/pages/ip.php`).
+		$this->ask( new Actor( null, null, '192.0.2.45' ), 'A question by a visitor with an address' );
+		// A setting the screen offers: users of the level editor moderate, addresses need a moderator.
+		Options::update(
+			'permissions',
+			array(
+				'permit_moderate'      => Permits::EDITORS,
+				'permit_hide_show'     => Permits::EDITORS,
+				'permit_anon_view_ips' => Permits::MODERATORS,
+			)
+		);
+		$editor = (int) $this->user( 'subscriber' )->user_id;
+		Services::user_levels()->set_level( Actor::system(), $editor, Levels::EDITOR );
+		wp_set_current_user( $editor );
+		$this->assertTrue( current_user_can( 'easyq_moderate' ) );
+		$this->assertFalse( current_user_can( 'easyq_view_ips' ) );
+
+		$this->assertSame( 200, $this->request( 'GET', '/posts' )->get_status() );
+		foreach ( array( '192.0.2.45', '192.0.2.46', '' ) as $ip ) {
+			$response = $this->request( 'GET', '/posts', array( 'ip' => $ip ) );
+			$this->assertSame( 403, $response->get_status(), $ip );
+			$this->assertArrayNotHasKey( 'X-WP-Total', $response->get_headers(), $ip );
+		}
+
+		// The screen shows such a moderator the list of every address.
+		$_GET = array( 'ip' => '192.0.2.45' );
+		$this->assertNull( \EasyQ\Admin\Posts_Screen::filters()['ip'] );
+		wp_set_current_user( (int) $this->administrator() );
+		$this->assertSame( '192.0.2.45', \EasyQ\Admin\Posts_Screen::filters()['ip'] );
+		$this->assertSame( 200, $this->request( 'GET', '/posts', array( 'ip' => '192.0.2.45' ) )->get_status() );
+	}
+
 	public function test_the_list_says_which_hidden_posts_may_be_deleted(): void {
 		// F-357: the list loads the replies and the duplicates of its hidden posts at once; what it says about each post stays what the post itself says.
 		$admin    = Actor::user( $this->administrator() );
