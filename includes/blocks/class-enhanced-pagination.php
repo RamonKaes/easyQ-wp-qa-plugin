@@ -153,7 +153,8 @@ final class Enhanced_Pagination {
 	/**
 	 * Adds the directives of core's pagination links to the links of a pagination in an
 	 * enhanced list: the next and previous link are followed, prefetched on hover and after a
-	 * page was loaded (`render_block_core_query_pagination_next()`, `_previous()`), the page
+	 * page was loaded (`render_block_core_query_pagination_next()`,
+	 * `render_block_core_query_pagination_previous()`), the page
 	 * numbers are followed and keyed by their place (`render_block_core_query_pagination_numbers()`).
 	 *
 	 * @since 1.1.0
