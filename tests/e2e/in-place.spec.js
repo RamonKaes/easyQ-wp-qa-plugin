@@ -141,7 +141,8 @@ test.describe( 'Question page in place', () => {
 		// (F-278). Core marks a wrapped action with `sync` and hands any other the event late,
 		// warning for currentTarget, preventDefault() and stop*Propagation() only
 		// (wrapEventAsync() of the interactivity module). Three actions read only event.target
-		// and one reads no event, so they stay asynchronous, as core prefers; every other
+		// and two read no event, so they stay asynchronous, as core prefers; prefetchList is
+		// the prefetch of core/query's view, which core leaves unwrapped (F-467); every other
 		// action must be wrapped. The two of the ask form (F-388) are clicked through in
 		// frontend.spec.js, which listens for the same warning (F-410).
 		const unwrapped = [
@@ -149,6 +150,7 @@ test.describe( 'Question page in place', () => {
 			'suggestTags',
 			'checkTitle',
 			'addExampleTag',
+			'prefetchList',
 		];
 		const actions = await page.evaluate( async () => {
 			const interactivity = await import( '@wordpress/interactivity' );
