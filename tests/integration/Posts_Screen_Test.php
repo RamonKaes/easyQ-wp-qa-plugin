@@ -264,7 +264,10 @@ final class Posts_Screen_Test extends Test_Case {
 	public function test_a_search_names_its_terms_as_core_does(): void {
 		$this->request( array( 's' => 'widget' ) );
 
-		$this->assertStringContainsString( '<span class="subtitle">Search results for: widget</span>', $this->render() );
+		// In bold, as wp-admin/edit.php and the other lists of easyQ (F-451), and escaped.
+		$this->assertStringContainsString( '<span class="subtitle">Search results for: <strong>widget</strong></span>', $this->render() );
+		$this->request( array( 's' => 'R&D "x"' ) );
+		$this->assertStringContainsString( 'Search results for: <strong>R&amp;D &quot;x&quot;</strong></span>', $this->render() );
 	}
 
 	public function test_each_action_reports_what_it_did(): void {

@@ -365,8 +365,9 @@ final class Posts_Screen {
 		echo '<div class="wrap">';
 		printf( '<h1 class="wp-heading-inline">%s</h1>', esc_html__( 'Q&A Posts', 'easyq' ) );
 		if ( '' !== $filters['search'] ) {
+			// As wp-admin/edit.php: the search terms in bold.
 			/* translators: %s: search terms. */
-			printf( ' <span class="subtitle">%s</span>', esc_html( sprintf( __( 'Search results for: %s', 'easyq' ), $filters['search'] ) ) );
+			printf( ' <span class="subtitle">' . esc_html__( 'Search results for: %s', 'easyq' ) . '</span>', '<strong>' . esc_html( $filters['search'] ) . '</strong>' );
 		}
 		echo '<hr class="wp-header-end" />';
 

@@ -37,7 +37,6 @@ with a reason.
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
 | F-446 | low | `Mailer::deliver()` decodes the whole subject: a placeholder with `&amp;` typed by a user reaches the subject as `&`. | J Value | Review of 2026-12-11, old | The tests decode site and display names, which core stores with entities. |
-| F-451 | low | The search subtitle of the posts screen lacks the `<strong>` that core and the other lists of easyQ use. | F Presentation | Review of 2026-12-11, old | The test checks the words. |
 | F-452 | low | The bulk delete of user fields asks to confirm fields deleted meanwhile; the categories screen guards this. | F State | Review of 2026-12-11, new (F-334) | No test deleted a field between the two steps. |
 | F-453 | low | One block word of about 20,000 characters or one IP rule of about 5,000 makes PCRE fail: a warning on every check and nothing is blocked; the `// Not covered` of `Text::block_words_match_all()` says it cannot happen. | G Value | Review of 2026-12-11, old | The settings take any length. |
 | F-454 | low | The tool "refill events" (part of `--all`) empties both stream tables and loses events no post keeps; Question2Answer does not empty them. | M State | Review of 2026-12-11, old | `Updates_Test` compares with what the posts hold. |
