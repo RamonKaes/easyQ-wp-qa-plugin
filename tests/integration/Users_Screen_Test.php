@@ -270,4 +270,30 @@ final class Users_Screen_Test extends Test_Case {
 
 		$this->assertStringContainsString( '3 users blocked.', $html );
 	}
+
+	public function test_the_notice_of_a_bulk_action_is_shown_on_the_users_screen_only(): void {
+		// Core prints the messages of its bulk actions in `wp-admin/users.php` alone; a link with
+		// `easyq_done` showed "42 users blocked." on the dashboard (F-450).
+		$this->screen->register();
+		$_GET['easyq_done']  = 'easyq_block';
+		$_GET['easyq_count'] = '42';
+		$notices             = static function (): string {
+			ob_start();
+			do_action( 'admin_notices' );
+			return (string) ob_get_clean();
+		};
+
+		set_current_screen( 'dashboard' );
+		$this->assertStringNotContainsString( '42 users blocked.', $notices() );
+
+		// Nor on the users screen of the network, which offers none of these actions.
+		set_current_screen( 'users-network' );
+		$this->assertTrue( is_network_admin() );
+		do_action( 'load-users.php' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- The hook of core's users list (wp-admin/admin.php).
+		$this->assertStringNotContainsString( '42 users blocked.', $notices() );
+
+		set_current_screen( 'users' );
+		do_action( 'load-users.php' ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- The hook of core's users list (wp-admin/admin.php).
+		$this->assertStringContainsString( '42 users blocked.', $notices() );
+	}
 }

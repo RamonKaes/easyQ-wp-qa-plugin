@@ -67,7 +67,7 @@ final class Users_Screen {
 		add_filter( 'bulk_actions-users', array( $this, 'bulk_actions' ) );
 		add_action( 'load-users.php', array( $this, 'handle_bulk_request' ) );
 		add_action( 'load-users.php', array( Help::class, 'add_to_users_list' ) );
-		add_action( 'admin_notices', array( $this, 'notice' ) );
+		add_action( 'load-users.php', array( $this, 'add_notice' ) );
 		add_filter( 'removable_query_args', array( $this, 'removable_query_args' ) );
 	}
 
@@ -349,6 +349,20 @@ final class Users_Screen {
 		}
 
 		return $count;
+	}
+
+	/**
+	 * Hooks the notice of a bulk action on the users screen of the site only, as core prints the
+	 * messages of its bulk actions on that screen alone (`$messages` in `wp-admin/users.php`), so
+	 * that a link cannot show "42 users blocked." on another screen.
+	 *
+	 * @since 1.1.0
+	 */
+	public function add_notice(): void {
+		// The bulk actions are offered on the users screen of the site (`bulk_actions-users`), not of the network.
+		if ( ! is_network_admin() ) {
+			add_action( 'admin_notices', array( $this, 'notice' ) );
+		}
 	}
 
 	/**
