@@ -157,6 +157,10 @@ final class Avatars_Test extends Test_Case {
 	}
 
 	public function test_an_uploaded_avatar_keeps_no_metadata_of_the_photo(): void {
+		// Loaded as core loads the editors before it chooses one (`_wp_image_editor_choose()`), not by
+		// a test that ran before (F-465).
+		require_once ABSPATH . WPINC . '/class-wp-image-editor.php';
+		require_once ABSPATH . WPINC . '/class-wp-image-editor-imagick.php';
 		if ( ! \WP_Image_Editor_Imagick::test() || ! \WP_Image_Editor_Imagick::supports_mime_type( 'image/png' ) ) {
 			// The ImageMagick of wp-env reads no image formats, so core takes GD, which keeps no profiles.
 			$this->markTestSkipped( 'Needs ImageMagick with PNG, as the editor that removes the profiles.' );
