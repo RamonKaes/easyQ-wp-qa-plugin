@@ -170,7 +170,7 @@ final class Router {
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reads which address was asked for; changes nothing.
 		$name = isset( $_GET[ Routes::ROUTE_VAR ] ) && is_string( $_GET[ Routes::ROUTE_VAR ] ) ? sanitize_key( $_GET[ Routes::ROUTE_VAR ] ) : '';
-		if ( '' === $name || ! Routes::pretty() || null === $this->current || 'not_found' === $this->current->name || $name !== $this->current->name ) {
+		if ( '' === $name || ! Routes::pretty() || null === $this->current || 'not_found' === $this->current->name ) {
 			return;
 		}
 
