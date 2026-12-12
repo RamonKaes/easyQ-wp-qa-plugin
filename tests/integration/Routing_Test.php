@@ -400,7 +400,8 @@ final class Routing_Test extends Test_Case {
 	public function test_classic_themes_show_q_and_a_pages_with_their_page_template(): void {
 		wp_set_current_user( $this->administrator() );
 		$question = $this->ask( $this->user() );
-		$this->go_to( get_permalink( self::factory()->post->create() ) );
+		$other    = self::factory()->post->create();
+		$this->go_to( get_permalink( $other ) );
 		the_post();
 		$this->assertNotSame( '', (string) get_edit_post_link(), 'Other posts keep their edit link.' );
 		$this->assertSame( '<p>Post</p>', trim( (string) apply_filters( 'the_content', 'Post' ) ) );
@@ -419,6 +420,8 @@ final class Routing_Test extends Test_Case {
 		$this->assertStringNotContainsString( '<h1', $content );
 		$this->assertSame( Templates::classic_html(), $content );
 		$this->assertSame( '', get_edit_post_link() );
+		// A post the page shows elsewhere, e.g. in a widget of the theme, keeps its link.
+		$this->assertNotSame( '', (string) get_edit_post_link( $other ), 'Another post on a Q&A page keeps its edit link.' );
 		remove_filter( 'get_edit_post_link', array( Templates::class, 'classic_edit_link' ) );
 		$this->assertStringContainsString( 'post=0', (string) get_edit_post_link(), 'Without the filter, core links to editing post 0.' );
 		$this->assertStringEndsWith( '/includes/frontend/views/no-comments.php', (string) apply_filters( 'comments_template', 'comments.php' ) );
