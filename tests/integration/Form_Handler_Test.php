@@ -98,6 +98,13 @@ final class Form_Handler_Test extends REST_Test_Case {
 		$_SERVER['CONTENT_LENGTH'] = '10';
 		$this->assertNull( ( new Form_Handler() )->process() );
 		$this->assertNull( Flash::current() );
+
+		// F-492: only a POST loses its fields; a GET with a body names no form.
+		$_SERVER['CONTENT_LENGTH'] = (string) ( $limit + 1 );
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		$this->assertNull( ( new Form_Handler() )->process() );
+		$this->assertNull( Flash::current() );
+		$_SERVER['REQUEST_METHOD'] = 'POST';
 		unset( $_SERVER['CONTENT_LENGTH'] );
 		\EasyQ\Blocks\Block_Context::router()->set_current( null );
 	}
