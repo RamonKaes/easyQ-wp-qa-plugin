@@ -324,4 +324,60 @@ final class Activity_Query_Test extends Test_Case {
 		}
 		$this->assertSame( array( 'type, created', 'updated, type' ), array_keys( $orders ) );
 	}
+	public function test_each_kind_of_activity_reads_its_posts_before_their_questions_whatever_the_statistics_say(): void {
+		// F-494: on a site with 319,050 questions the newest answers read 1,732,874 rows after a bulk load. The
+		// optimizer read the questions first, through `type_hotness` into a temporary table and a filesort, because
+		// the statistics InnoDB sampled made that look cheap. Here few questions are visible and answers under hidden ones fill
+		// the table, which makes the questions first the plan the optimizer likes; the statement must keep
+		// the posts of the kind first, so the newest of them end the read after the rows of one page.
+		$wpdb  = DB::wpdb();
+		$posts = Schema::table( 'posts' );
+		$add   = static function ( string $type, int $parent_id, int $ago ) use ( $wpdb, $posts ): int {
+			$time = gmdate( 'Y-m-d H:i:s', time() - $ago );
+			$row  = array(
+				'type'      => $type,
+				'parent_id' => $parent_id ? $parent_id : null,
+				'title'     => str_starts_with( $type, 'Q' ) ? "Question $ago" : null,
+				'created'   => $time,
+				'updated'   => 'Q_HIDDEN' === $type ? null : $time,
+			);
+			$wpdb->insert( $posts, $row );
+			return (int) $wpdb->insert_id;
+		};
+		for ( $i = 0; $i < 3; $i++ ) {
+			$add( 'Q', 0, $i );
+		}
+		for ( $i = 0; $i < 20; $i++ ) {
+			$question = $add( 'Q_HIDDEN', 0, 10 + $i );
+			for ( $j = 0; $j < 50; $j++ ) {
+				$answer = $add( 'A', $question, 1000 + 50 * $i + $j );
+			}
+			$add( 'C', $answer, 1000 + 50 * $i + 50 );
+		}
+
+		$log    = array();
+		$record = static function ( string $query ) use ( &$log ): string {
+			if ( str_contains( $query, ' AS question_id' ) ) {
+				$log[] = $query;
+			}
+			return $query;
+		};
+		add_filter( 'query', $record );
+		$this->query->recent( Activity_Query::KINDS, array(), 10 );
+		remove_filter( 'query', $record );
+
+		$this->assertCount( count( Activity_Query::KINDS ), $log );
+		foreach ( $log as $statement ) {
+			$explain = (array) $wpdb->get_results( 'EXPLAIN ' . $statement, ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The statement the plugin prepared and sent.
+			$first   = (string) preg_replace( '/^SELECT .*? FROM `[^`]+` AS (\w+).*$/s', '$1', $statement );
+			$this->assertSame( $first, $explain[0]['table'] ?? null, "The posts of the kind are read first: $statement" );
+			foreach ( $explain as $index => $row ) {
+				$this->assertStringNotContainsString( 'temporary', (string) $row['Extra'], $statement );
+				$this->assertStringNotContainsString( 'filesort', (string) $row['Extra'], $statement );
+				if ( 0 < $index ) {
+					$this->assertSame( array( 'eq_ref', 'PRIMARY' ), array( $row['type'], $row['key'] ), "The parent and the question of each post are read by their key: $statement" );
+				}
+			}
+		}
+	}
 }

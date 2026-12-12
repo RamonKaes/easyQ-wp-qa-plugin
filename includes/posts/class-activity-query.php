@@ -167,6 +167,12 @@ final class Activity_Query {
 			default     => 'p.id AS post_id, q.id AS question_id, p.type, p.created AS time, NULL AS update_type, p.user_id',
 		};
 
+		// The statement reads the parent and the question of each post by its primary key, as Question2Answer joins
+		// the newest answers to their questions (`qa_db_recent_a_qs_selectspec()`). With the forced index a scan of
+		// the questions counts as very expensive, so the posts of the kind come first and their newest, through the
+		// index of the order or of the filter, end the read after the rows of one page. Left to the statistics InnoDB
+		// samples, the optimizer read every visible question first, or into a join buffer, and sorted the whole join
+		// (F-494). The index of the posts of the kind stays its choice, so a filter by category or user keeps its own.
 		$wpdb = DB::wpdb();
 		$rows = DB::rows(
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- The fields, tables, conditions and order are fixed SQL with a placeholder for every value, assembled per query as core assembles the WHERE of WP_Query; custom tables without a WordPress API.
@@ -233,10 +239,10 @@ final class Activity_Query {
 		$posts                                    = Schema::table( 'posts' );
 		[ $from, $tables, $where, $order, $user ] = match ( $kind ) {
 			'questions' => array( '%i AS q', 1, '', 'q.created DESC, q.id DESC', 'q.user_id' ),
-			'answers'   => array( '%i AS p JOIN %i AS q ON q.id = p.parent_id', 2, " AND p.type = 'A'", 'p.created DESC, p.id DESC', 'p.user_id' ),
-			'comments'  => array( "%i AS p JOIN %i AS parent ON parent.id = p.parent_id JOIN %i AS q ON q.id = IF(parent.type = 'Q', parent.id, parent.parent_id)", 3, " AND p.type = 'C' AND parent.type IN ('Q', 'A')", 'p.created DESC, p.id DESC', 'p.user_id' ),
+			'answers'   => array( '%i AS p JOIN %i AS q FORCE INDEX (PRIMARY) ON q.id = p.parent_id', 2, " AND p.type = 'A'", 'p.created DESC, p.id DESC', 'p.user_id' ),
+			'comments'  => array( "%i AS p JOIN %i AS parent FORCE INDEX (PRIMARY) ON parent.id = p.parent_id JOIN %i AS q FORCE INDEX (PRIMARY) ON q.id = IF(parent.type = 'Q', parent.id, parent.parent_id)", 3, " AND p.type = 'C' AND parent.type IN ('Q', 'A')", 'p.created DESC, p.id DESC', 'p.user_id' ),
 			// The index of the time of the change goes on with the type and ends with the ID.
-			default     => array( "%i AS p LEFT JOIN %i AS parent ON parent.id = p.parent_id JOIN %i AS q ON q.id = IF(p.type = 'Q', p.id, IF(parent.type = 'Q', parent.id, parent.parent_id))", 3, " AND p.updated IS NOT NULL AND p.type IN ('Q', 'A', 'C') AND (p.type = 'Q' OR parent.type IN ('Q', 'A'))", 'p.updated DESC, p.type DESC, p.id DESC', 'p.last_user_id' ),
+			default     => array( "%i AS p LEFT JOIN %i AS parent FORCE INDEX (PRIMARY) ON parent.id = p.parent_id JOIN %i AS q FORCE INDEX (PRIMARY) ON q.id = IF(p.type = 'Q', p.id, IF(parent.type = 'Q', parent.id, parent.parent_id))", 3, " AND p.updated IS NOT NULL AND p.type IN ('Q', 'A', 'C') AND (p.type = 'Q' OR parent.type IN ('Q', 'A'))", 'p.updated DESC, p.type DESC, p.id DESC', 'p.last_user_id' ),
 		};
 
 		$args = array();
