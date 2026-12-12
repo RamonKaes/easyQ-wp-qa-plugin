@@ -158,6 +158,58 @@ final class Admin_Load_Forms_Test extends Test_Case {
 		$this->assertCount( $before + 1, Services::user_fields()->all() );
 	}
 
+	public function test_the_forms_mark_what_they_require_and_keep_the_search(): void {
+		// F-492: required marks as core's `edit-tags.php`, the search kept as core's term list does.
+		$category = Services::categories()->create( null, 'Hardware' );
+		$this->assertIsInt( $category );
+		$field = Services::user_fields()->all()[0];
+
+		set_current_screen( 'easyq_page_' . Categories_Screen::PAGE );
+		$screen = new Categories_Screen();
+		$html   = $this->render(
+			static function () use ( $screen, $category ): void {
+				$_GET = array(
+					'action'   => 'edit',
+					'category' => (string) $category,
+				);
+				$screen->render();
+			},
+			'Edit Category'
+		);
+		$this->assertMatchesRegularExpression( '~<tr class="form-field form-required[^"]*"><th scope="row"><label for="easyq-category-title"~', $html );
+		$this->assertMatchesRegularExpression( '~<tr class="form-field"><th scope="row"><label for="easyq-category-slug"~', $html );
+		$this->assertDoesNotMatchRegularExpression( '~<input [^>]*id="easyq-category-slug"[^>]*aria-required~', $html );
+
+		set_current_screen( 'easyq_page_' . User_Fields_Screen::PAGE );
+		$screen = new User_Fields_Screen();
+		$html   = $this->render(
+			static function () use ( $screen, $field ): void {
+				$_GET = array(
+					'action' => 'edit',
+					'field'  => (string) $field->id,
+				);
+				$screen->render();
+			},
+			'Edit User Field'
+		);
+		$this->assertMatchesRegularExpression( '~<input [^>]*id="easyq-user-field-label"[^>]*aria-required="true"~', $html );
+		$html = $this->render(
+			static function () use ( $screen ): void {
+				$_GET     = array( 's' => 'loc' );
+				$_REQUEST = $_GET; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Builds the request of the test.
+				$screen->render();
+				$_REQUEST = array();
+			},
+			'User Fields'
+		);
+		$this->assertStringContainsString( '<form id="posts-filter" method="post" action="' . esc_url( User_Fields_Screen::url( array( 's' => 'loc' ) ) ) . '">', $html );
+		$html = $this->render( array( $screen, 'render' ), 'User Fields' );
+		$this->assertStringContainsString( '<form id="posts-filter" method="post" action="' . esc_url( User_Fields_Screen::url( array() ) ) . '">', $html );
+
+		// A tool is marked invalid only after it was sent without its confirmation.
+		$this->assertStringNotContainsString( 'form-invalid', $this->render( array( new Tools_Screen(), 'render' ), 'Q&A Tools' ) );
+	}
+
 	public function test_the_email_templates_form_resets_and_redirects_to_the_template(): void {
 		set_current_screen( 'easyq_page_' . Email_Templates_Screen::PAGE );
 		Templates::save( 'flagged', 'A subject', 'A post by ###AUTHOR###' );

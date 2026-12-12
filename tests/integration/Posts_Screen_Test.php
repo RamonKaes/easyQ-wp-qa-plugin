@@ -11,6 +11,7 @@ use EasyQ\Actor;
 use EasyQ\Admin\Dashboard_Screen;
 use EasyQ\Admin\Posts_Screen;
 use EasyQ\Posts\Post;
+use EasyQ\Frontend\URLs;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
 use WP_Admin_Bar;
@@ -67,6 +68,26 @@ final class Posts_Screen_Test extends Test_Case {
 		( new Posts_Screen() )->render();
 
 		return (string) ob_get_clean();
+	}
+
+	public function test_the_views_the_months_and_the_column_in_response_to_say_what_they_select(): void {
+		// F-492: the view links, the chosen month and the question of an answer, as in core's lists.
+		$question = $this->ask( $this->user(), 'A question the answer responds to' );
+		$this->answer( $this->user(), $question, 'An answer in the list of the screen.' );
+		$month = gmdate( 'Ym' );
+		$this->request( array( 'month' => $month ) );
+
+		$html = $this->render();
+
+		// The view All is the screen without a view, as core's `edit.php`; every other names its view.
+		$this->assertMatchesRegularExpression( '~<li class=\'all\'><a href="[^"]*page=easyq-posts"[^>]*>All~', $html );
+		foreach ( array( 'pending', 'flagged', 'hidden', 'closed' ) as $view ) {
+			$this->assertMatchesRegularExpression( "~<li class='$view'><a href=\"[^\"]*view=$view\"~", $html );
+		}
+		// The month of the list is the chosen option of the dropdown.
+		$this->assertMatchesRegularExpression( "~<select id=\"easyq-filter-month\" name=\"month\"><option value=\"\">All dates</option><option value=\"$month\" selected='selected'>~", $html );
+		// The answer names its question with a link.
+		$this->assertStringContainsString( sprintf( '<a href="%s">A question the answer responds to</a>', esc_url( URLs::question( $question ) ) ), $html );
 	}
 
 	public function test_screen_options_set_the_number_of_posts_per_page(): void {

@@ -150,6 +150,8 @@ final class Profile_Screen_Test extends Test_Case {
 		$html = $this->render( $admin, $user );
 		$this->assertStringContainsString( 'name="easyq_level"', $html );
 		$this->assertStringContainsString( 'easyq_category_levels[' . $category . ']', $html );
+		// F-492: Expert is the lowest level a category gives, as `qa_get_user_level_category_ids()` reads.
+		$this->assertMatchesRegularExpression( '~name="easyq_category_levels\[' . $category . '\]">.*?<option value="' . Levels::EXPERT . '"~s', $html );
 
 		$this->screen->save(
 			$user,

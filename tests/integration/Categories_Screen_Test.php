@@ -346,7 +346,10 @@ final class Categories_Screen_Test extends Test_Case {
 		);
 		$this->assertSame( $child, $this->post( $loose->id )->category_id );
 
-		$html = $this->render( $screen );
+		// The list, as the next request shows it (F-492): no warning about 0 questions.
+		$_GET = array();
+		$html = $this->render( new Categories_Screen() );
+		$this->assertStringContainsString( '<h1 class="wp-heading-inline">Categories</h1>', $html );
 		$this->assertStringNotContainsString( 'have no category', $html );
 		$this->assertStringNotContainsString( 'has no category', $html );
 
@@ -359,7 +362,7 @@ final class Categories_Screen_Test extends Test_Case {
 				'allow_no_sub_category' => true,
 			)
 		);
-		$this->assertStringNotContainsString( 'notice-warning', $this->render( $screen ) );
+		$this->assertStringNotContainsString( 'notice-warning', $this->render( new Categories_Screen() ) );
 	}
 
 	public function test_refused_requests_say_why(): void {

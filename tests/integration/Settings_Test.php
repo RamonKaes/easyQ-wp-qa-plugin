@@ -682,6 +682,12 @@ final class Settings_Test extends Test_Case {
 		$html = $this->render( 'general' );
 		$this->assertStringContainsString( '<th scope="row"><label for="easyq-general-role-levels-author">Author</label></th><td><select id="easyq-general-role-levels-author" name="easyq_settings_general[role_levels][author]" class="regular-text">', $html );
 		$this->assertStringContainsString( '<th scope="row">Maintenance</th>', $html );
+
+		// F-492: the stored choice is the selected option, in its place.
+		Options::update( 'general', array( 'tags_or_categories' => 'c' ) );
+		$html = $this->render( 'general' );
+		$this->assertStringContainsString( "<option value=\"t\">Tags</option><option value=\"c\" selected='selected'>Categories</option>", $html );
+		$this->assertStringContainsString( '<option value="tc">Tags and categories</option>', $html );
 	}
 
 	public function test_permissions_line_up_and_keep_their_points_in_place(): void {
