@@ -216,7 +216,13 @@ final class Messages_Test extends REST_Test_Case {
 		wp_set_current_user( $recipient->ID );
 		$this->assertSame( array( $id ), array_column( $this->data( $this->request( 'GET', '/messages' ) ), 'id' ) );
 		$this->assertSame( array( $id ), array_column( $this->data( $this->request( 'GET', '/messages', array( 'with' => $sender->ID ) ) ), 'id' ) );
-		$this->assertStringContainsString( 'A private hello', $this->page( 'easyq-messages', new Route( 'messages' ) ) );
+		$box = $this->page( 'easyq-messages', new Route( 'messages' ) );
+		$this->assertStringContainsString( 'A private hello', $box );
+		// The box names the sender with a link to the profile and offers a reply, as Question2Answer's
+		// `qa-include/pages/messages.php` leads its Reply button to the conversation with the sender.
+		$this->assertStringContainsString( '<a href="' . esc_url( \EasyQ\Frontend\URLs::user( $sender ) ) . '">' . esc_html( $sender->display_name ) . '</a>', $box );
+		$this->assertStringContainsString( esc_url( \EasyQ\Frontend\Routes::url( 'message', $sender->user_nicename ) ), $box );
+		$this->assertStringNotContainsString( 'Deleted user', $box );
 
 		// Each side deletes it from its own box; it is gone once both did.
 		$this->assertSame( 200, $this->request( 'DELETE', '/messages/' . $id )->get_status() );

@@ -1324,6 +1324,17 @@ final class Blocks_Test extends Test_Case {
 			new Route( 'question', $question )
 		);
 		$this->assertMatchesRegularExpression( '#<p[^>]*></p>#', $extra() );
+		// Each of the two settings alone shows nothing, as `qa-include/pages/question-view.php` asks both.
+		foreach ( array( array( true, false ), array( false, true ) ) as [ $active, $display ] ) {
+			Options::update(
+				'posting',
+				array(
+					'extra_field_active'  => $active,
+					'extra_field_display' => $display,
+				)
+			);
+			$this->assertMatchesRegularExpression( '#<p[^>]*></p>#', $extra(), $active ? 'Active, not displayed.' : 'Displayed, not active.' );
+		}
 		Options::update(
 			'posting',
 			array(
