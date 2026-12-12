@@ -126,6 +126,24 @@ final class Counts {
 	public const FLAGGED = 'flagged';
 
 	/**
+	 * Count of hidden posts, for the view Hidden of the posts screen.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @var string
+	 */
+	public const HIDDEN = 'hidden';
+
+	/**
+	 * Count of closed questions that are shown, for the view Closed of the posts screen.
+	 *
+	 * @since 1.0.2
+	 *
+	 * @var string
+	 */
+	public const CLOSED = 'closed';
+
+	/**
 	 * Count of tags used by visible questions.
 	 *
 	 * @since 1.0.0
@@ -161,7 +179,7 @@ final class Counts {
 	 *
 	 * @var string[]
 	 */
-	public const QUESTION_COUNTS = array( self::QUESTIONS, self::UNANSWERED, self::UNSELECTED, self::UNUPVOTED, self::TAGS );
+	public const QUESTION_COUNTS = array( self::QUESTIONS, self::UNANSWERED, self::UNSELECTED, self::UNUPVOTED, self::CLOSED, self::TAGS );
 
 	/**
 	 * Returns a count, calculating it if it is not cached.
@@ -239,6 +257,8 @@ final class Counts {
 			self::UNUPVOTED         => $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE type = 'Q' AND answer_max_votes = 0 AND closed_by_id IS NULL", $posts ) ),
 			self::QUEUED            => $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE type IN ('Q_QUEUED', 'A_QUEUED', 'C_QUEUED')", $posts ) ),
 			self::FLAGGED           => $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE flag_count > 0 AND type IN ('Q', 'A', 'C')", $posts ) ),
+			self::HIDDEN            => $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE type IN ('Q_HIDDEN', 'A_HIDDEN', 'C_HIDDEN')", $posts ) ),
+			self::CLOSED            => $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE type = 'Q' AND closed_by_id IS NOT NULL", $posts ) ),
 			// Not reachable from the plugin: no screen reads the count of tags today; it stays for other code.
 			self::TAGS              => $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE tag_count > 0', Schema::table( 'words' ) ) ),
 			self::USERS_WITH_POINTS => $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', Schema::table( 'userpoints' ) ) ),

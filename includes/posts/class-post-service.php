@@ -781,6 +781,7 @@ final class Post_Service {
 			$this->search->unindex( $note->id );
 			$this->posts->delete( $note->id );
 		}
+		Counts::invalidate( Counts::HIDDEN );
 		$this->categories->recount( $category_ids );
 
 		$this->points->update( $question->user_id, array( Points::QUESTIONS, Points::SELECTIONS, Points::QUESTION_VOTE_POINTS, Points::UPVOTES_RECEIVED, Points::DOWNVOTES_RECEIVED ) );
@@ -826,6 +827,7 @@ final class Post_Service {
 			return self::conflict();
 		}
 		$this->search->unindex( $answer->id );
+		Counts::invalidate( Counts::HIDDEN );
 
 		// Not reachable today: hiding an answer clears the selection first; this repairs data stored before that.
 		if ( $question->selected_child_id === $answer->id ) {
@@ -876,6 +878,7 @@ final class Post_Service {
 			return self::conflict();
 		}
 		$this->search->unindex( $comment->id );
+		Counts::invalidate( Counts::HIDDEN );
 
 		$this->points->update( $comment->user_id, array( Points::COMMENTS, Points::COMMENT_VOTE_POINTS, Points::UPVOTES_RECEIVED, Points::DOWNVOTES_RECEIVED ) );
 		foreach ( $voters as $voter_id => $vote ) {

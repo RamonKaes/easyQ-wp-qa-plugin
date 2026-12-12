@@ -297,7 +297,7 @@ final class Tools {
 				break;
 
 			case 'recount_posts/counts':
-				Counts::invalidate( Counts::QUESTIONS, Counts::ANSWERS, Counts::COMMENTS, Counts::UNANSWERED, Counts::UNSELECTED, Counts::UNUPVOTED, Counts::QUEUED, Counts::FLAGGED, Counts::TAGS );
+				Counts::invalidate( Counts::QUESTIONS, Counts::ANSWERS, Counts::COMMENTS, Counts::UNANSWERED, Counts::UNSELECTED, Counts::UNUPVOTED, Counts::QUEUED, Counts::FLAGGED, Counts::HIDDEN, Counts::CLOSED, Counts::TAGS );
 				break;
 
 			case 'refill_events/questions':

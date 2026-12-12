@@ -333,7 +333,12 @@ final class Moderation_Query {
 	/**
 	 * Returns the count the site keeps of the posts of a state, if it keeps one.
 	 *
+	 * Every view of the screen has one, as core keeps the count of every status of its posts and
+	 * comments for the views of its lists (`wp_count_posts()`, `wp_count_comments()`); the
+	 * hidden posts alone were counted again on every page, three times on the default screen.
+	 *
 	 * @since 1.0.1
+	 * @since 1.0.2 Also the hidden posts and the closed questions (F-472).
 	 *
 	 * @param array{name: string, types: list<string>, sql: string, values: list<int|string>, everywhere: bool} $state A state of states().
 	 * @return int|null Null if the posts have to be counted.
@@ -353,6 +358,8 @@ final class Moderation_Query {
 			'visible' => array_sum( array_map( static fn ( string $type ): int => Counts::get( $names[ $type ] ?? '' ), $state['types'] ) ),
 			'flagged' => 3 === count( $state['types'] ) ? Counts::get( Counts::FLAGGED ) : null,
 			'queued'  => 3 === count( $state['types'] ) ? Counts::get( Counts::QUEUED ) : null,
+			'hidden'  => 3 === count( $state['types'] ) ? Counts::get( Counts::HIDDEN ) : null,
+			'closed'  => Counts::get( Counts::CLOSED ),
 			default   => null,
 		};
 	}

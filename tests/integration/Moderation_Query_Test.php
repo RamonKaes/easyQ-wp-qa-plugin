@@ -256,14 +256,13 @@ final class Moderation_Query_Test extends Test_Case {
 				)
 			)
 		);
-		$this->assertCount( 2, $log, implode( "\n", $log ) );
+		// Every state of the list has a kept count, the hidden posts too (F-472).
+		$this->assertCount( 1, $log, implode( "\n", $log ) );
 		$this->assertSame( 9, preg_match_all( "/\\(SELECT id, created, flag_count FROM \S+ WHERE type = '[A-Z_]+' ORDER BY created DESC, id DESC LIMIT 6\\)/", $log[0] ), $log[0] );
 		$this->assertStringEndsWith( 'ORDER BY created DESC, id DESC LIMIT 4, 2', $log[0] );
 		$this->assertStringNotContainsString( ' OR ', $log[0] );
-		// Of the states of the list, only the hidden posts have no kept count.
-		$this->assertMatchesRegularExpression( "/^SELECT COUNT\\(\\*\\) FROM \S+ WHERE \\(\\(type IN \\('Q_HIDDEN','A_HIDDEN','C_HIDDEN'\\)\\)\\)$/", $log[1] );
 
-		foreach ( array( 'pending', 'flagged' ) as $view ) {
+		foreach ( array( 'pending', 'flagged', 'hidden', 'closed' ) as $view ) {
 			$log = $this->statements( static fn () => $query->find( $admin, array( 'view' => $view ) ) );
 			$this->assertCount( 1, $log, "The $view view counts nothing: " . implode( "\n", $log ) );
 		}
@@ -317,6 +316,75 @@ final class Moderation_Query_Test extends Test_Case {
 		// A category that does not exist holds nothing.
 		$this->assertSame( 0, $query->find( $admin, array( 'category_id' => 999999 ) )['total'] );
 		$this->assertSame( array(), $this->ids( $admin, array( 'category_id' => 999999 ) ) );
+	}
+
+	public function test_the_counts_of_the_views_are_kept_and_right_after_every_event(): void {
+		global $wpdb;
+
+		// F-472: the posts screen counted the hidden posts of the site three times on every page.
+		$admin   = Actor::user( $this->administrator() );
+		$service = Services::post_service();
+		$query   = Services::moderation_query();
+		$this->stock( $admin );
+		$posts = Schema::table( 'posts' );
+		$sql   = array(
+			'all'     => "type IN ('Q', 'A', 'C', 'Q_QUEUED', 'A_QUEUED', 'C_QUEUED', 'Q_HIDDEN', 'A_HIDDEN', 'C_HIDDEN')",
+			'pending' => "type IN ('Q_QUEUED', 'A_QUEUED', 'C_QUEUED')",
+			'flagged' => "type IN ('Q', 'A', 'C') AND flag_count > 0",
+			'hidden'  => "type IN ('Q_HIDDEN', 'A_HIDDEN', 'C_HIDDEN')",
+			'closed'  => "type = 'Q' AND closed_by_id IS NOT NULL",
+		);
+		$holds = function ( string $after ) use ( $wpdb, $query, $admin, $posts, $sql ): void {
+			$fresh = array();
+			foreach ( $sql as $view => $where ) {
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed conditions of the test.
+				$fresh[ $view ] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE $where", $posts ) );
+			}
+			$this->assertSame( $fresh, $query->counts( $admin ), "Views after: $after" );
+			$this->assertSame( $fresh['all'], $query->find( $admin, array() )['total'], "Total after: $after" );
+			// Kept: a second screen counts nothing.
+			$log = $this->statements(
+				static function () use ( $query, $admin ): void {
+					$query->counts( $admin );
+					$query->find( $admin, array() );
+				}
+			);
+			$this->assertSame( array(), preg_grep( '/^SELECT COUNT/', $log ), "Counted again after: $after" );
+		};
+		$holds( 'the stock' );
+
+		$question = $this->ask( $this->user(), 'A question for the events of the views' );
+		$answer   = $this->answer( $this->user(), $question );
+		$comment  = $this->comment( $this->user(), $question, $answer );
+		$holds( 'three new posts' );
+
+		$service->set_comment_status( $admin, $this->post( $comment->id ), $this->post( $question->id ), $this->post( $answer->id ), Post::STATUS_HIDDEN );
+		$holds( 'a comment hidden' );
+		$this->assertTrue( $service->delete_comment( $admin, $this->post( $comment->id ), $this->post( $question->id ), $this->post( $answer->id ) ) );
+		$holds( 'the hidden comment deleted' );
+		$service->set_answer_status( $admin, $this->post( $answer->id ), $this->post( $question->id ), Post::STATUS_HIDDEN );
+		$holds( 'an answer hidden' );
+		$service->set_answer_status( $admin, $this->post( $answer->id ), $this->post( $question->id ), Post::STATUS_NORMAL );
+		$holds( 'the answer shown again' );
+		$service->set_answer_status( $admin, $this->post( $answer->id ), $this->post( $question->id ), Post::STATUS_HIDDEN );
+		$holds( 'the answer hidden again' );
+		$this->assertTrue( $service->delete_answer( $admin, $this->post( $answer->id ), $this->post( $question->id ) ) );
+		$holds( 'the hidden answer deleted' );
+
+		$this->assertTrue( $service->close_with_note( $admin, $this->post( $question->id ), 'Answered elsewhere.' ) );
+		$holds( 'a question closed' );
+		$this->assertNotNull( $service->reopen( $admin, $this->post( $question->id ) ) );
+		$holds( 'the question reopened' );
+		$this->assertTrue( $service->close_with_note( $admin, $this->post( $question->id ), 'Answered elsewhere, again.' ) );
+		$service->set_question_status( $admin, $this->post( $question->id ), Post::STATUS_HIDDEN );
+		$holds( 'the closed question hidden' );
+		$this->assertTrue( $service->delete_question( $admin, $this->post( $question->id ) ) );
+		$holds( 'the hidden question deleted with its note' );
+
+		$waiting = $this->ask( $this->user(), 'A question waiting for the events of the views', 'x', array(), null, true );
+		$holds( 'a question waiting' );
+		$service->set_question_status( $admin, $waiting, Post::STATUS_HIDDEN );
+		$holds( 'the waiting question rejected' );
 	}
 
 	public function test_the_pages_of_the_list_follow_each_other_across_the_types(): void {
