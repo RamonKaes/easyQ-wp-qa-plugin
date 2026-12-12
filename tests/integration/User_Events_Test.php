@@ -79,6 +79,47 @@ final class User_Events_Test extends Test_Case {
 	}
 
 	/**
+	 * @group ms-excluded
+	 */
+	public function test_deleting_a_user_with_the_heir_0_keeps_posts_without_author(): void {
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+
+		// F-492: 0 names no user, as null; the posts must not belong to the user 0.
+		$author   = $this->user();
+		$question = $this->ask( $author );
+
+		wp_delete_user( (int) $author->user_id, 0 );
+
+		$this->assertNull( $this->post( $question->id )->user_id );
+	}
+
+	public function test_a_rename_before_easyq_installed_its_tables_reads_none(): void {
+		global $wpdb;
+
+		// F-492: a name changed while easyQ is active but not yet installed on the site touches no table of easyQ.
+		$user = self::factory()->user->create( array( 'display_name' => 'Before' ) );
+		update_option( \EasyQ\Database\Installer::DB_VERSION_OPTION, 0 );
+		$log    = array();
+		$record = static function ( string $query ) use ( &$log, $wpdb ): string {
+			if ( str_contains( $query, $wpdb->prefix . 'easyq_' ) ) {
+				$log[] = $query;
+			}
+			return $query;
+		};
+		add_filter( 'query', $record );
+		wp_update_user(
+			array(
+				'ID'           => $user,
+				'display_name' => 'After',
+			)
+		);
+		remove_filter( 'query', $record );
+		update_option( \EasyQ\Database\Installer::DB_VERSION_OPTION, \EasyQ\Database\Installer::DB_VERSION );
+
+		$this->assertSame( array(), $log );
+	}
+
+	/**
 	 * On a network, `wp_delete_user()` only removes the user from the site (`remove_user_from_blog()`
 	 * in `wp-admin/includes/user.php`): their posts keep their author until the network deletes them.
 	 *

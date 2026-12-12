@@ -266,5 +266,14 @@ final class Blocked_Names_Test extends Test_Case {
 			)
 		);
 		$this->assertSame( 'ada', get_userdata( $user_id )->user_nicename );
+
+		// F-492: a name that is not blocked is taken, as core takes it.
+		wp_update_user(
+			array(
+				'ID'            => $user_id,
+				'user_nicename' => 'ada-lovelace',
+			)
+		);
+		$this->assertSame( 'ada-lovelace', get_userdata( $user_id )->user_nicename );
 	}
 }

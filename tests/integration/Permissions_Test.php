@@ -261,6 +261,98 @@ final class Permissions_Test extends Test_Case {
 		}
 	}
 
+	public function test_claiming_keeps_the_rules_about_answering_own_questions(): void {
+		// F-492: as `qa_page_q_post_rules()`, claiming must not make a self-answer, and only that.
+		Options::update( 'posting', array( 'allow_self_answer' => false ) );
+		$service     = Services::post_service();
+		$permissions = Services::permissions();
+		$member      = self::factory()->user->create();
+		$claimer     = new Actor( $member, 777 );
+		$theirs      = $this->ask( $this->user(), 'A question of another member' );
+		$own         = $this->ask( new Actor( $member ), 'A question of the member who claims' );
+		$on_theirs   = $this->post( $service->create_answer( new Actor( null, 777 ), $theirs, 'An answer written before logging in.', '', null, 'Guest' ) );
+		$on_own      = $this->post( $service->create_answer( new Actor( null, 777 ), $own, 'Another answer written before logging in.', '', null, 'Guest' ) );
+
+		$this->assertTrue( $permissions->post_rules( $on_theirs, $claimer, $theirs )['claimable'], 'An answer to the question of another member.' );
+		$this->assertFalse( $permissions->post_rules( $on_own, $claimer, $own )['claimable'], 'It would answer the own question.' );
+
+		// A question written before logging in, which the member has answered since.
+		$question = $this->post( $service->create_question( new Actor( null, 777 ), 'A question written before logging in', 'Text.', '', array() ) );
+		$this->answer( new Actor( $member ), $question );
+		$children = Services::posts()->children( $question->id );
+		$this->assertFalse( $permissions->post_rules( $question, $claimer, null, array(), $children )['claimable'], 'The answer would answer the own question.' );
+		Options::update( 'posting', array( 'allow_self_answer' => true ) );
+		$this->assertTrue( $permissions->post_rules( $question, $claimer, null, array(), $children )['claimable'] );
+		$this->assertTrue( $permissions->post_rules( $on_own, $claimer, $own )['claimable'] );
+	}
+
+	public function test_the_flag_that_hides_is_offered_as_in_q2a(): void {
+		// F-492: as `qa_page_q_post_rules()`, `flagtohide` is the flag button of a member who may flag, on a post one flag short of hiding.
+		Options::update(
+			'spam',
+			array(
+				'flagging_of_posts'   => true,
+				'flagging_hide_after' => 2,
+			)
+		);
+		$question = $this->ask( $this->user() );
+		$member   = $this->user();
+		$rules    = fn ( Post $post, Actor $actor ): array => Services::permissions()->post_rules( $post, $actor );
+
+		$this->assertTrue( $rules( $question, $member )['flag_button'] );
+		$this->assertFalse( $rules( $question, $member )['flag_to_hide'], 'Two flags hide it; this is the first.' );
+		$GLOBALS['wpdb']->update( \EasyQ\Database\Schema::table( 'posts' ), array( 'flag_count' => 1 ), array( 'id' => $question->id ) );
+		Services::posts()->forget( $question->id );
+		$question = $this->post( $question->id );
+		$this->assertTrue( $rules( $question, $member )['flag_to_hide'] );
+
+		// A blocked member sees the button, as in Q2A, but the flag would be refused: it hides nothing.
+		Site_Meta::update( (int) $member->user_id, User_Status::BLOCKED_META, 1 );
+		$this->assertTrue( $rules( $question, $member )['flag_button'] );
+		$this->assertFalse( $rules( $question, $member )['flag_to_hide'] );
+	}
+
+	public function test_a_post_of_a_member_is_not_by_a_visitor_with_the_same_cookie(): void {
+		// F-492: as `qa_post_is_by_user()`, the accounts decide as soon as one side has one.
+		$member = self::factory()->user->create();
+		$post   = $this->post( Services::post_service()->create_question( new Actor( $member, 777 ), 'A question of a member with a cookie', 'Text.', '', array() ) );
+		// Q2A keeps the cookie of a member's post too (`qa_question_create()`); set here whatever easyQ stores.
+		$GLOBALS['wpdb']->update( \EasyQ\Database\Schema::table( 'posts' ), array( 'cookie_id' => 777 ), array( 'id' => $post->id ) );
+		Services::posts()->forget( $post->id );
+		$post = $this->post( $post->id );
+		$this->assertSame( 777, $post->cookie_id );
+
+		$this->assertTrue( Services::permissions()->is_by( $post, new Actor( $member, 777 ) ) );
+		$this->assertFalse( Services::permissions()->is_by( $post, new Actor( null, 777 ) ), 'The member logged out.' );
+	}
+
+	public function test_the_edit_button_follows_the_state_of_the_post_as_in_q2a(): void {
+		// F-492: as `qa_page_q_post_rules()`: no edit button on a hidden post, none for others on a queued one.
+		$author = $this->user();
+		$editor = $this->user( 'editor' );
+		$queued = $this->ask( $author, 'A queued question to edit', 'x', array(), null, true );
+		$hidden = $this->ask( $author, 'A hidden question to edit' );
+		$rules  = static fn ( Post $post, Actor $actor ): array => Services::permissions()->post_rules( $post, $actor );
+		$this->assertTrue( Services::posts()->change_type( $hidden->id, 'Q', 'Q_HIDDEN' ) );
+		Services::posts()->forget( $hidden->id );
+		$hidden = $this->post( $hidden->id );
+
+		$this->assertTrue( $rules( $queued, $author )['edit_button'], 'The author edits the waiting question.' );
+		$this->assertFalse( $rules( $queued, $editor )['edit_button'], 'Others moderate it instead.' );
+		$this->assertFalse( $rules( $hidden, $author )['edit_button'] );
+		$this->assertFalse( $rules( $hidden, $editor )['edit_button'] );
+	}
+
+	public function test_a_blocked_member_still_views_what_everyone_views(): void {
+		// F-492: as Question2Answer, a block takes the right to write, not the right to read.
+		$question = $this->ask( $this->user() );
+		$member   = $this->user();
+		Site_Meta::update( (int) $member->user_id, User_Status::BLOCKED_META, 1 );
+
+		$this->assertNull( Services::permissions()->view_error( $question, $member ) );
+		$this->assertNotNull( Services::permissions()->error( 'permit_post_a', $member, $question ), 'The block itself holds.' );
+	}
+
 	public function test_anonymous_posts_can_be_claimed_with_the_same_cookie(): void {
 		$question = $this->post( Services::post_service()->create_question( new Actor( null, 777 ), 'Anonymous question title', 'Text.', '', array() ) );
 		$user_id  = self::factory()->user->create();

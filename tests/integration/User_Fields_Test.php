@@ -78,6 +78,9 @@ final class User_Fields_Test extends Test_Case {
 		$this->assertInstanceOf( WP_Error::class, $this->fields->create( '!!!', '', 0, null ) );
 		$this->assertInstanceOf( WP_Error::class, $this->fields->create( 'ok', str_repeat( 'x', 41 ), 0, null ) );
 		$this->assertInstanceOf( WP_Error::class, $this->fields->update( 999, 'x', 0, null ) );
+		// F-492: the longest name is kept, one character more is refused.
+		$this->assertIsInt( $this->fields->create( str_repeat( 'n', \EasyQ\Users\User_Fields::MAX_NAME_LENGTH ), 'The longest name', 0, null ) );
+		$this->assertInstanceOf( WP_Error::class, $this->fields->create( str_repeat( 'm', \EasyQ\Users\User_Fields::MAX_NAME_LENGTH + 1 ), 'One character too long', 0, null ) );
 	}
 
 	public function test_a_label_names_one_field_as_a_name_names_one_term(): void {
