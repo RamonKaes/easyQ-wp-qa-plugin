@@ -148,29 +148,33 @@ final class Rendering_Test extends Test_Case {
 		wp_set_current_user( $this->administrator() );
 
 		$seen = array();
-		foreach ( array( new Route( 'question', $question ), new Route( 'user', get_userdata( (int) $author->user_id ) ) ) as $route ) {
-			Block_Context::router()->set_current( $route );
-			foreach ( WP_Block_Type_Registry::get_instance()->get_all_registered() as $name => $type ) {
-				if ( ! str_starts_with( $name, 'easyq/' ) || ! block_has_support( $type, 'anchor' ) ) {
-					continue;
-				}
-				Lists::reset();
-				$markup = ( new WP_Block(
-					array(
-						'blockName'    => $name,
-						'attrs'        => array(
-							'questionId' => $question->id,
-							'anchor'     => 'mine',
+		// The answer form behind its button (the question has an answer) and open at once (F-382).
+		foreach ( array( 'if_no_as', 'always' ) as $immediate ) {
+			Options::update( 'viewing', array( 'show_a_form_immediate' => $immediate ) );
+			foreach ( array( new Route( 'question', $question ), new Route( 'user', get_userdata( (int) $author->user_id ) ) ) as $route ) {
+				Block_Context::router()->set_current( $route );
+				foreach ( WP_Block_Type_Registry::get_instance()->get_all_registered() as $name => $type ) {
+					if ( ! str_starts_with( $name, 'easyq/' ) || ! block_has_support( $type, 'anchor' ) ) {
+						continue;
+					}
+					Lists::reset();
+					$markup = ( new WP_Block(
+						array(
+							'blockName'    => $name,
+							'attrs'        => array(
+								'questionId' => $question->id,
+								'anchor'     => 'mine',
+							),
+							'innerBlocks'  => array(),
+							'innerHTML'    => '',
+							'innerContent' => array(),
 						),
-						'innerBlocks'  => array(),
-						'innerHTML'    => '',
-						'innerContent' => array(),
-					),
-					array( 'easyq/postId' => $question->id )
-				) )->render();
-				$this->assertSame( 0, preg_match( '/<[a-z][^>]*\sid="[^"]*"[^>]*\sid="/', $markup ), "$name prints one id on an element" );
-				if ( '' !== $markup ) {
-					$seen[ $name ] = true;
+						array( 'easyq/postId' => $question->id )
+					) )->render();
+					$this->assertSame( 0, preg_match( '/<[a-z][^>]*\sid="[^"]*"[^>]*\sid="/', $markup ), "$name prints one id on an element ($immediate)" );
+					if ( '' !== $markup ) {
+						$seen[ $name ] = true;
+					}
 				}
 			}
 		}

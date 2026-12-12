@@ -418,7 +418,19 @@ final class Forms {
 		$heading = Render::heading( $attributes, __( 'Your answer', 'easyq' ) );
 		$id      = Render::unique_id( 'easyq-answer-form' );
 		if ( null !== $reason || self::answer_form_open( $question ) ) {
-			return sprintf( '<section %s>%s%s</section>', get_block_wrapper_attributes( array( 'id' => $id ) ), $heading, $body );
+			// Its own namespace, as the closed form and the comment form have it: the form is sent in place
+			// wherever the block stands, also outside the Question block (F-485).
+			return sprintf(
+				'<section %s>%s%s</section>',
+				get_block_wrapper_attributes(
+					array(
+						'id'                  => $id,
+						'data-wp-interactive' => 'easyq',
+					)
+				),
+				$heading,
+				$body
+			);
 		}
 		$body_id = Render::unique_id( 'easyq-answer-body' );
 
