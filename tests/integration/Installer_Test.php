@@ -42,6 +42,25 @@ final class Installer_Test extends Test_Case {
 		$this->assertSame( Installer::DB_VERSION, (int) get_option( Installer::DB_VERSION_OPTION ) );
 	}
 
+	/**
+	 * A site stored at the version before a step reaches the step through `Installer::maybe_upgrade()`, as
+	 * on the first request after an update: a step whose number is above `Installer::DB_VERSION` would
+	 * never run on a site that is already at that version (F-484).
+	 */
+	public function test_every_upgrade_step_is_reached_from_the_version_before_it(): void {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file in a test.
+		$source = (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/database/class-installer.php' );
+		preg_match_all( '/\$stored < (\d+) \)/', $source, $matches );
+		$steps = array_map( 'intval', $matches[1] );
+		$this->assertGreaterThanOrEqual( 3, count( $steps ), 'The steps of the upgrade are read from the installer.' );
+
+		foreach ( $steps as $step ) {
+			update_option( Installer::DB_VERSION_OPTION, $step - 1 );
+			Installer::maybe_upgrade();
+			$this->assertGreaterThanOrEqual( $step, (int) get_option( Installer::DB_VERSION_OPTION ), "The step to schema $step runs on a site at schema " . ( $step - 1 ) . '.' );
+		}
+	}
+
 	public function test_the_upgrade_to_1_1_stores_the_edited_templates_as_typed(): void {
 		// As easyQ 1.0 stored "Q&amp;A < x & y, it's" and "Fish &amp; chips" through
 		// sanitize_text_field(): esc_html() from the lone `<` on, the text before it as typed.
