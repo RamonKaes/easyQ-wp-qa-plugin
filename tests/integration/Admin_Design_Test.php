@@ -203,9 +203,13 @@ final class Admin_Design_Test extends Test_Case {
 			$this->assertNotEmpty( $core, $list['core'] );
 			// Each sortable column of core is named in the map, each one easyQ has is sortable.
 			$this->assertSame( array(), array_values( array_diff( array_keys( $core ), array_keys( $list['columns'] ) ) ), $class );
-			foreach ( $list['columns'] as $column ) {
+			foreach ( $list['columns'] as $core_column => $column ) {
 				if ( null !== $column && ! isset( $own[ $column ] ) ) {
 					$missing[] = "$class: $column";
+				}
+				// The first click sorts as core's column does (F-493): `$desc_first` of WP_List_Table::get_sortable_columns().
+				if ( null !== $column && isset( $own[ $column ], $core[ $core_column ] ) ) {
+					$this->assertSame( is_array( $core[ $core_column ] ) && ! empty( $core[ $core_column ][1] ), ! empty( $own[ $column ][1] ), "$class: $column" );
 				}
 			}
 			// A sortable column is a column of the table.

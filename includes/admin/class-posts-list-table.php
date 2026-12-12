@@ -164,7 +164,7 @@ final class Posts_List_Table extends WP_List_Table {
 		return array(
 			'author'   => array( 'author', false, __( 'Author', 'easyq' ), __( 'Table ordered by Post Author.', 'easyq' ) ),
 			'response' => array( 'response', false, __( 'In response to', 'easyq' ), __( 'Table ordered by Question Replied To.', 'easyq' ) ),
-			'date'     => array( 'date', true, __( 'Date', 'easyq' ), __( 'Table ordered by Date.', 'easyq' ) ),
+			'date'     => array( 'date', false, __( 'Date', 'easyq' ), __( 'Table ordered by Date.', 'easyq' ) ),
 		);
 	}
 
