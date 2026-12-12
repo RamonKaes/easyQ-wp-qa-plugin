@@ -11,6 +11,7 @@ use EasyQ\Blocks\Block_Context;
 use EasyQ\Frontend\Route;
 use EasyQ\Frontend\Routes;
 use EasyQ\Settings\Options;
+use WP_Block;
 use WP_Block_Type_Registry;
 
 /**
@@ -76,6 +77,30 @@ final class Navigation_Test extends Test_Case {
 		$this->assertSame( 1, substr_count( $html, 'aria-current="page"' ) );
 		$this->assertMatchesRegularExpression( '~^<li[^>]*current-menu-item~', $html );
 		$this->assertStringContainsString( 'href="http://example.org/elsewhere/"', $html );
+	}
+
+	/**
+	 * A submenu that opens on click has a button where the link stood (`render_block_core_navigation_submenu()`
+	 * with `openSubmenusOnClick`); the first link after it is a child and keeps its own address (F-429).
+	 */
+	public function test_a_q_and_a_submenu_that_opens_on_click_leaves_its_children_alone(): void {
+		Block_Context::router()->set_current( new Route( 'ask' ) );
+		$attributes = wp_json_encode(
+			array(
+				'label' => 'Ask',
+				'kind'  => 'easyq',
+				'type'  => 'ask',
+				'url'   => 'http://example.org/old-base/ask/',
+			)
+		);
+		$parsed     = parse_blocks( '<!-- wp:navigation-submenu ' . $attributes . ' --><!-- wp:navigation-link {"label":"Elsewhere","url":"http://example.org/elsewhere/"} /--><!-- /wp:navigation-submenu -->' )[0];
+		$html       = ( new WP_Block( $parsed, array( 'openSubmenusOnClick' => true ) ) )->render();
+
+		$this->assertStringContainsString( '<button', $html, 'Core renders the submenu with a button.' );
+		$this->assertStringContainsString( 'href="http://example.org/elsewhere/"', $html );
+		$this->assertStringNotContainsString( 'href="' . esc_url( Routes::url( 'ask' ) ) . '"', $html );
+		$this->assertStringNotContainsString( 'aria-current="page"', $html );
+		$this->assertMatchesRegularExpression( '~^<li[^>]*current-menu-item~', $html );
 	}
 
 	public function test_leaves_other_links_alone(): void {
