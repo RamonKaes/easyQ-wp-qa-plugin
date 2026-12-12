@@ -1462,6 +1462,81 @@ final class Blocks_Test extends Test_Case {
 		$this->assertMatchesRegularExpression( '/edited <time[^>]*>[^<]*<\/time> by ' . preg_quote( get_userdata( (int) $editor->user_id )->display_name, '/' ) . '/', $this->render_for_post( 'easyq/post-date', $question->id ) );
 	}
 
+	public function test_the_fields_of_a_post_show_what_belongs_to_it_and_to_its_author(): void {
+		// F-492: what a field shows depends on the post, its author and the settings, each in turn.
+		Options::update(
+			'viewing',
+			array(
+				'do_count_q_views' => true,
+				'show_user_points' => true,
+			)
+		);
+		$author   = $this->user();
+		$question = $this->ask( $author );
+		$answer   = $this->answer( $this->user(), $question );
+		$name     = get_userdata( (int) $author->user_id )->display_name;
+
+		// Views are counted for questions only.
+		$this->assertStringContainsString( 'view', $this->render_for_post( 'easyq/post-view-count', $question->id ) );
+		$this->assertSame( '', $this->render_for_post( 'easyq/post-view-count', $answer->id ) );
+
+		// The avatar of the author, as core's Post Author block.
+		$this->assertStringContainsString(
+			sprintf( '<div class="wp-block-avatar">%s</div>', \EasyQ\Blocks\Render::avatar( (int) $author->user_id, 48, '' ) ),
+			$this->render_for_post( 'easyq/post-author', $question->id )
+		);
+
+		// The points of the author of the activity, unless the block or the site leaves them out.
+		$points = '/' . preg_quote( $name, '/' ) . '<\/a> \(\d+ points?\)/';
+		$this->assertMatchesRegularExpression( $points, $this->render_for_post( 'easyq/post-activity', $question->id ) );
+		$this->assertDoesNotMatchRegularExpression( $points, $this->render_for_post( 'easyq/post-activity', $question->id, array(), array( 'showPoints' => false ) ) );
+		Options::update( 'viewing', array( 'show_user_points' => false ) );
+		$this->assertDoesNotMatchRegularExpression( $points, $this->render_for_post( 'easyq/post-activity', $question->id ) );
+	}
+
+	public function test_the_widgets_of_a_user_page_belong_to_the_page_they_are_on(): void {
+		// F-492: the current link, the favorite button and the title follow the page.
+		// Members who wrote something, so their profiles are shown.
+		$member = get_userdata( (int) $this->ask( $this->user() )->user_id );
+		$other  = get_userdata( (int) $this->ask( $this->user() )->user_id );
+		$block  = static function ( string $name, \WP_User $user ): string {
+			\EasyQ\Blocks\Render::reset_ids();
+
+			return ( new \WP_Block(
+				array(
+					'blockName'    => $name,
+					'attrs'        => array(),
+					'innerBlocks'  => array(),
+					'innerHTML'    => '',
+					'innerContent' => array(),
+				),
+				array( 'easyq/userId' => $user->ID )
+			) )->render();
+		};
+
+		// The navigation of a user marks the section only on the profile of that user.
+		Block_Context::router()->set_current( new Route( 'user', $member, 'questions' ) );
+		$this->assertStringContainsString( 'aria-current="page"', $block( 'easyq/user-navigation', $member ) );
+		$this->assertStringNotContainsString( 'aria-current', $block( 'easyq/user-navigation', $other ) );
+		Block_Context::router()->set_current( new Route( 'questions' ) );
+		$this->assertStringNotContainsString( 'aria-current', $block( 'easyq/user-navigation', $member ) );
+
+		// No favorite button for the own profile, as Q2A's `qa_page_user_profile` offers none.
+		wp_set_current_user( $member->ID );
+		$this->assertSame( '', $this->render( '<!-- wp:easyq/favorite-button /-->', new Route( 'user', $member ) ) );
+		$this->assertStringContainsString( '"favoriteType":"user","favoriteId":' . $other->ID, $this->render( '<!-- wp:easyq/favorite-button /-->', new Route( 'user', $other ) ) );
+
+		// The box of the messages names the page.
+		$this->assertStringContainsString( '>Private messages</h1>', $this->render( '<!-- wp:easyq/page-title /-->', new Route( 'messages' ) ) );
+		$_GET['box'] = 'sent';
+		$this->assertStringContainsString( '>Sent messages</h1>', $this->render( '<!-- wp:easyq/page-title /-->', new Route( 'messages' ) ) );
+		unset( $_GET['box'] );
+
+		// A block takes the right to write, not to see the members (`qa_user_level_permit_error()` without blocks).
+		\EasyQ\Users\Site_Meta::update( $member->ID, \EasyQ\Users\User_Status::BLOCKED_META, 1 );
+		$this->assertNull( \EasyQ\Blocks\Render\Users_Render::permission_error( '' ) );
+	}
+
 	public function test_the_activity_names_visitors_and_leaves_out_unknown_users_of_changes(): void {
 		$question = Services::post_service()->create_question( new Actor( null, null, '192.0.2.8' ), 'A question by a visitor', 'Text.', '', array(), null, null, 'Pat' );
 		$this->assertIsInt( $question );

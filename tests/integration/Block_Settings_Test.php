@@ -112,6 +112,8 @@ final class Block_Settings_Test extends Test_Case {
 		$this->assertStringNotContainsString( 'Comment number one here.', $html );
 		// The link is part of the list, so the layout classes of the block land on the list.
 		$this->assertMatchesRegularExpression( '~<ul class="[^"]*wp-block-easyq-comment-template[^"]*is-layout-flow[^"]*"[^>]*><li><a [^>]*>Show 2 previous comments</a></li><li id="easyq-post-~', $html );
+		// F-492: the link is a directive of the store, so the list is a region of it.
+		$this->assertMatchesRegularExpression( '~<ul (?=[^>]*wp-block-easyq-comment-template)(?=[^>]*data-wp-interactive="easyq")[^>]*><li><a [^>]*data-wp-on--click="actions.navigate"[^>]*>Show 2 previous comments~', $html );
 	}
 
 	public function test_two_fixed_lists_on_one_page_are_paginated_separately(): void {
