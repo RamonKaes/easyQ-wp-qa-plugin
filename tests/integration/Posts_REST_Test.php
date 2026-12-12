@@ -181,6 +181,22 @@ final class Posts_REST_Test extends REST_Test_Case {
 			)
 		);
 		$this->assertTrue( $data['closed'] );
+
+		// Closing does not end the request: a status sent with it is set too.
+		$this->request( 'PATCH', '/questions/' . $question->id, array( 'closed' => false ) );
+		$data = $this->data(
+			$this->request(
+				'PATCH',
+				'/questions/' . $question->id,
+				array(
+					'closed' => true,
+					'note'   => 'Not a question.',
+					'status' => 'hidden',
+				)
+			)
+		);
+		$this->assertTrue( $data['closed'] );
+		$this->assertSame( 'hidden', $data['status'] );
 	}
 
 	public function test_converts_answers_to_comments(): void {
