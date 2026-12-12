@@ -13,6 +13,7 @@ use EasyQ\Database\Installer;
 use EasyQ\Database\Schema;
 use EasyQ\Points\Points;
 use EasyQ\Posts\Post;
+use EasyQ\Privacy\Post_Data;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
 use EasyQ\Stats\Counts;
@@ -265,5 +266,83 @@ final class Points_Test extends Test_Case {
 		$this->assertSame( 77, Services::points()->answers_shown( $id ) );
 		Services::points()->update_all( $id );
 		$holds( 1, 'all statistics of the user counted again' );
+	}
+
+	public function test_the_kept_count_of_members_who_wrote_something_is_right_after_every_event(): void {
+		global $wpdb;
+
+		// F-473: every page of the sitemap of the users counted them with a scan of the points.
+		$posts   = Schema::table( 'posts' );
+		$table   = Schema::table( 'userpoints' );
+		$service = Services::post_service();
+		$admin   = Actor::user( $this->administrator() );
+		$asker   = $this->user();
+		$replier = $this->user();
+		$claimer = $this->user();
+		// Rows first: a new row drops the counts on its own.
+		foreach ( array( $asker, $replier, $claimer ) as $member ) {
+			$this->take_part( (int) $member->user_id );
+		}
+		$holds = function ( int $expected, string $after ) use ( $wpdb, $table ): void {
+			$counted = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE questions > 0 OR answers > 0 OR comments > 0', $table ) );
+			$this->assertSame( $expected, $counted, "Fresh count after: $after" );
+			// Read, so the next event finds a stored count.
+			$this->assertSame( $counted, Counts::get( Counts::AUTHORS ), "Kept count after: $after" );
+		};
+		$holds( 0, 'three members without posts' );
+
+		$question = $this->ask( $asker, 'A question of the member who asks' );
+		$holds( 1, 'a question' );
+		$this->comment( $replier, $question, $question );
+		$holds( 2, 'a comment' );
+
+		$service->set_question_status( $admin, $this->post( $question->id ), Post::STATUS_HIDDEN );
+		$holds( 1, 'the question hidden; the comment under it still counts' );
+		$service->set_question_status( $admin, $this->post( $question->id ), Post::STATUS_NORMAL );
+		$holds( 2, 'the question shown again' );
+
+		// The answer of a visitor, claimed: the claim drops no count of its own.
+		$guests = $this->post( $service->create_answer( new Actor( null, 4713, '192.0.2.11' ), $this->post( $question->id ), 'An anonymous answer to claim.', '', null, 'Guest' ) );
+		$holds( 2, 'the answer of a visitor' );
+		$service->claim( $claimer, $guests );
+		$holds( 3, 'the answer claimed' );
+		$service->set_answer_status( $admin, $this->post( $guests->id ), $this->post( $question->id ), Post::STATUS_HIDDEN );
+		$holds( 2, 'the answer hidden' );
+		$service->set_answer_status( $admin, $this->post( $guests->id ), $this->post( $question->id ), Post::STATUS_NORMAL );
+		$holds( 3, 'the answer shown again' );
+
+		// Who still has other posts stays.
+		$this->comment( $asker, $this->post( $question->id ), $this->post( $question->id ), 'A comment of the member who asked.' );
+		$holds( 3, 'a comment of the member who asked' );
+		$service->set_question_status( $admin, $this->post( $question->id ), Post::STATUS_HIDDEN );
+		$holds( 3, 'the question hidden again; its author still has a comment' );
+		$this->assertSame( 1, Services::points()->stats( (int) $asker->user_id )[ Points::COMMENTS ], 'The comment is kept.' );
+		$service->set_question_status( $admin, $this->post( $question->id ), Post::STATUS_NORMAL );
+		$holds( 3, 'the question shown once more' );
+
+		// A change no service made, counted again as the tool that recalculates the points does.
+		$wpdb->query( $wpdb->prepare( "UPDATE %i SET type = 'C_HIDDEN' WHERE user_id = %d", $posts, $replier->user_id ) );
+		Services::points()->update_all( (int) $replier->user_id );
+		$holds( 2, 'the statistics of the member who commented counted again' );
+
+		// What changes nothing keeps the counts: neither a statistic of the posts that stays above 0, nor a vote.
+		$mark = get_option( Counts::CHANGED_OPTION );
+		Services::points()->update( (int) $asker->user_id, array( Points::QUESTIONS, Points::QUESTION_UPVOTES ) );
+		Services::points()->update( (int) $replier->user_id, array( Points::COMMENTS, Points::ANSWERS ) );
+		$this->assertSame( $mark, get_option( Counts::CHANGED_OPTION ), 'No count dropped without a change.' );
+
+		// The posts of the member who asked erased for privacy, and the member who claimed deleted.
+		$email = get_userdata( (int) $asker->user_id );
+		$this->assertNotFalse( $email );
+		Post_Data::erase_posts( $email->user_email );
+		$holds( 1, 'the posts of a member erased' );
+		if ( is_multisite() ) {
+			require_once ABSPATH . 'wp-admin/includes/ms.php';
+			wpmu_delete_user( (int) $claimer->user_id );
+		} else {
+			require_once ABSPATH . 'wp-admin/includes/user.php';
+			wp_delete_user( (int) $claimer->user_id );
+		}
+		$holds( 0, 'a member deleted' );
 	}
 }

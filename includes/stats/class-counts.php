@@ -144,6 +144,17 @@ final class Counts {
 	public const USERS_WITH_POINTS = 'users_with_points';
 
 	/**
+	 * Count of members who wrote a visible question, answer or comment: the profiles the
+	 * sitemap of users lists. The statistics of the points count these posts of a user
+	 * (`Points::update()` drops the count when one of them changes from or to 0).
+	 *
+	 * @since 1.0.2
+	 *
+	 * @var string
+	 */
+	public const AUTHORS = 'authors';
+
+	/**
 	 * Counts that depend on visible questions.
 	 *
 	 * @since 1.0.0
@@ -231,6 +242,7 @@ final class Counts {
 			// Not reachable from the plugin: no screen reads the count of tags today; it stays for other code.
 			self::TAGS              => $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE tag_count > 0', Schema::table( 'words' ) ) ),
 			self::USERS_WITH_POINTS => $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', Schema::table( 'userpoints' ) ) ),
+			self::AUTHORS           => $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE questions > 0 OR answers > 0 OR comments > 0', Schema::table( 'userpoints' ) ) ),
 			default                 => null,
 		};
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching

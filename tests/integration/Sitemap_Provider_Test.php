@@ -121,13 +121,18 @@ final class Sitemap_Provider_Test extends Test_Case {
 		wp_cache_flush();
 		Services::reset();
 		$provider = new Sitemap_Provider();
-		// Once before: the first list after a new post stores the count the next ones read.
+		// Once before: the first list after a new post stores the counts the next ones read.
 		$provider->get_max_num_pages( 'questions' );
+		$provider->get_max_num_pages( 'users' );
 
 		$log    = array();
-		$record = static function ( string $query ) use ( &$log ): string {
+		$counts = array();
+		$record = static function ( string $query ) use ( &$log, &$counts ): string {
 			if ( str_contains( $query, Schema::table( 'posts' ) ) ) {
 				$log[] = $query;
+			}
+			if ( str_contains( $query, 'COUNT(' ) ) {
+				$counts[] = $query;
 			}
 			return $query;
 		};
@@ -141,6 +146,8 @@ final class Sitemap_Provider_Test extends Test_Case {
 		remove_filter( 'query', $record );
 
 		$this->assertSame( array(), $log, 'No statement reads the posts.' );
+		// F-473: the members who wrote something are the count the site keeps, not a scan of the points on every page.
+		$this->assertSame( array(), $counts, 'No statement counts.' );
 		$this->assertSame( 1, $questions, 'The hidden question is not counted.' );
 		$this->assertSame( 3, $pages, 'One page per author with one address per page.' );
 		$expected = array();

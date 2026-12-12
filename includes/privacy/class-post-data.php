@@ -213,7 +213,7 @@ final class Post_Data {
 
 		if ( $removed && $user_id > 0 ) {
 			Services::points()->update_all( $user_id );
-			Counts::invalidate( Counts::USERS_WITH_POINTS );
+			Counts::invalidate( Counts::USERS_WITH_POINTS, Counts::AUTHORS );
 		}
 
 		return array(

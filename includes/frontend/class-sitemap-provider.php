@@ -139,14 +139,14 @@ final class Sitemap_Provider extends WP_Sitemaps_Provider {
 			return 0;
 		}
 
-		$wpdb  = DB::wpdb();
 		$total = match ( $object_subtype ) {
-			// The count the site keeps, as the lists of questions read it.
+			// The counts the site keeps, as the lists of questions read them and as core keeps the
+			// counts of its posts and comments (wp_count_posts(), wp_count_comments()): counting the
+			// members who wrote something reads the whole table of the points on every page (F-473).
 			'questions'  => Counts::get( Counts::QUESTIONS ),
 			'tags'       => ( new Tags() )->popular( '', 1, 1 )['total'],
 			'categories' => count( self::listed_categories() ),
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
-			'users'      => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE questions > 0 OR answers > 0 OR comments > 0', Schema::table( 'userpoints' ) ) ),
+			'users'      => Counts::get( Counts::AUTHORS ),
 			// Not reachable: only the four subtypes reach this; the arm keeps match() from throwing.
 			default      => 0,
 		};

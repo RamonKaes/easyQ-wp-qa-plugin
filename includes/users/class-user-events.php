@@ -285,7 +285,7 @@ final class User_Events {
 			$this->points->update_all( $reassign );
 		}
 
-		Counts::invalidate( Counts::USERS_WITH_POINTS, Counts::FLAGGED );
+		Counts::invalidate( Counts::USERS_WITH_POINTS, Counts::AUTHORS, Counts::FLAGGED );
 	}
 
 	/**

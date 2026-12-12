@@ -459,7 +459,9 @@ final class Points {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
 		$inserted = $wpdb->query( $wpdb->prepare( 'INSERT INTO %i (user_id, points) VALUES (%d, %d) ON DUPLICATE KEY UPDATE user_id = user_id', $table, $user_id, Options::get_int( 'points', 'points_base' ) ) );
 		if ( 1 === $inserted ) {
-			Counts::invalidate( Counts::USERS_WITH_POINTS );
+			Counts::invalidate( Counts::USERS_WITH_POINTS, Counts::AUTHORS );
+		} elseif ( $this->becomes_author_or_not( $user_id, $values ) ) {
+			Counts::invalidate( Counts::AUTHORS );
 		}
 
 		if ( array() !== $values ) {
@@ -467,6 +469,61 @@ final class Points {
 			$wpdb->update( $table, $values, array( 'user_id' => $user_id ) );
 		}
 		$this->store_totals( $user_id );
+	}
+
+	/**
+	 * Stores the posts a user wrote when that makes them an author or ends it, and says so.
+	 *
+	 * The site keeps the number of members with a visible question, answer or comment
+	 * (`Counts::AUTHORS`). It changes only when all three statistics turn 0 or one of them stops
+	 * being 0, and is dropped only then, as core drops its counts of posts only when a status
+	 * changes (`_transition_post_status()` in wp-includes/post.php). The stored row is compared
+	 * in the statement that writes it, so a change another request makes at the same moment is
+	 * not compared with an older reading (as store_totals() adds up in the database).
+	 *
+	 * @since 1.0.2
+	 *
+	 * @param int                $user_id User ID; the row exists.
+	 * @param array<string, int> $values  New statistics by column.
+	 * @return bool Whether the user became an author or stopped being one.
+	 */
+	private function becomes_author_or_not( int $user_id, array $values ): bool {
+		if ( ! isset( $values[ self::QUESTIONS ] ) && ! isset( $values[ self::ANSWERS ] ) && ! isset( $values[ self::COMMENTS ] ) ) {
+			return false;
+		}
+
+		// A column without a new value keeps its own: IF(0, 0, column).
+		$set_q = (int) isset( $values[ self::QUESTIONS ] );
+		$set_a = (int) isset( $values[ self::ANSWERS ] );
+		$set_c = (int) isset( $values[ self::COMMENTS ] );
+		$q     = $values[ self::QUESTIONS ] ?? 0;
+		$a     = $values[ self::ANSWERS ] ?? 0;
+		$c     = $values[ self::COMMENTS ] ?? 0;
+		$wpdb  = DB::wpdb();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$changed = $wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i SET questions = IF(%d, %d, questions), answers = IF(%d, %d, answers), comments = IF(%d, %d, comments)
+					WHERE user_id = %d AND (questions > 0 OR answers > 0 OR comments > 0) <> (IF(%d, %d, questions) > 0 OR IF(%d, %d, answers) > 0 OR IF(%d, %d, comments) > 0)',
+				Schema::table( 'userpoints' ),
+				$set_q,
+				$q,
+				$set_a,
+				$a,
+				$set_c,
+				$c,
+				$user_id,
+				$set_q,
+				$q,
+				$set_a,
+				$a,
+				$set_c,
+				$c
+			)
+		);
+
+		return 1 === $changed;
 	}
 
 	/**

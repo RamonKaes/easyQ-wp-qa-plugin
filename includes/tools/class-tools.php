@@ -319,7 +319,7 @@ final class Tools {
 				break;
 
 			case 'recalc_points/counts':
-				Counts::invalidate( Counts::USERS_WITH_POINTS );
+				Counts::invalidate( Counts::USERS_WITH_POINTS, Counts::AUTHORS );
 				break;
 
 			case 'recalc_categories/backpaths':
