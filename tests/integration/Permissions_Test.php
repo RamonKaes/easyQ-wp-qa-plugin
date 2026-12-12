@@ -188,6 +188,12 @@ final class Permissions_Test extends Test_Case {
 		$this->assertSame( 'points', $permissions->moderation_reason( $this->actor( 'basic' ) ) );
 		$this->assertNull( $permissions->moderation_reason( $this->actor( 'expert' ) ) );
 		$this->assertNull( $permissions->moderation_reason( $this->actor( 'editor_role' ) ) );
+		// Exactly the limit is enough, as `qa_user_moderation_reason()` asks for fewer points.
+		$basic = $this->actor( 'basic' );
+		Options::update( 'spam', array( 'moderate_points_limit' => Services::points()->get( (int) $basic->user_id ) ) );
+		$this->assertNull( $permissions->moderation_reason( $basic ) );
+		Options::update( 'spam', array( 'moderate_points_limit' => Services::points()->get( (int) $basic->user_id ) + 1 ) );
+		$this->assertSame( 'points', $permissions->moderation_reason( $basic ) );
 
 		// Approved for a category is approved there, as Question2Answer compares the level.
 		Options::update( 'spam', array( 'moderate_by_points' => false ) );
@@ -226,6 +232,33 @@ final class Permissions_Test extends Test_Case {
 		$this->assertTrue( $permissions->post_rules( $question, $this->user(), null, array(), $children )['answer_button'] );
 		$this->assertFalse( $permissions->post_rules( $question, $this->user( 'editor' ), null, array(), $children )['deletable'] );
 		$this->assertTrue( $permissions->post_rules( $answer, $answerer )['by_user'] );
+	}
+
+	public function test_buttons_that_belong_to_one_kind_of_post_are_offered_on_that_kind_only(): void {
+		Options::update( 'posting', array( 'allow_close_questions' => true ) );
+		Options::update( 'viewing', array( 'show_c_reply_buttons' => true ) );
+		$this->assertNotSame( '', Options::get_string( 'general', 'tags_or_categories' ) );
+		$question = $this->ask( $this->user() );
+		$answer   = $this->answer( $this->user(), $question );
+		$comment  = $this->comment( $this->user(), $question, $answer );
+		// An administrator may do everything, so only the kind of the post decides.
+		$admin       = new Actor( $this->administrator() );
+		$permissions = Services::permissions();
+
+		$rules = $permissions->post_rules( $question, $admin );
+		$this->assertTrue( $rules['retag_button'], 'Questions are retagged.' );
+		$this->assertTrue( $rules['retaggable'] );
+		$this->assertTrue( $rules['closeable'], 'Questions are closed.' );
+		$this->assertFalse( $rules['reply_button'] );
+
+		// As `qa_page_q_post_rules()`: answers and comments are neither retagged nor closed.
+		foreach ( array( array( $answer, $question ), array( $comment, $answer ) ) as [ $post, $parent_post ] ) {
+			$rules = $permissions->post_rules( $post, $admin, $parent_post );
+			$this->assertFalse( $rules['retag_button'], "No retag button on the $post->type." );
+			$this->assertFalse( $rules['retaggable'] );
+			$this->assertFalse( $rules['closeable'], "The $post->type is not closed." );
+			$this->assertSame( Post::COMMENT === $post->type, $rules['reply_button'], 'Only comments have a Reply button.' );
+		}
 	}
 
 	public function test_anonymous_posts_can_be_claimed_with_the_same_cookie(): void {
