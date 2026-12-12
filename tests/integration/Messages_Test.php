@@ -209,7 +209,18 @@ final class Messages_Test extends REST_Test_Case {
 		$this->assertSame( $recipient->user_email, $mail->to[0][0] );
 		$this->assertStringContainsString( 'A private hello', $mail->body );
 
-		$this->assertSame( array( $id ), array_column( $this->data( $this->request( 'GET', '/messages', array( 'box' => 'sent' ) ) ), 'id' ) );
+		$listed = $this->data( $this->request( 'GET', '/messages', array( 'box' => 'sent' ) ) );
+		$this->assertSame( array( $id ), array_column( $listed, 'id' ) );
+		// F-492: sender and recipient by ID, name and profile.
+		$this->assertSame(
+			array(
+				'id'   => $recipient->ID,
+				'name' => $recipient->display_name,
+				'link' => \EasyQ\Frontend\URLs::user( $recipient ),
+			),
+			$listed[0]['to']
+		);
+		$this->assertSame( $sender->ID, $listed[0]['from']['id'] );
 		$this->assertSame( array(), $this->data( $this->request( 'GET', '/messages' ) ) );
 		$this->assertStringContainsString( 'A private hello', $this->page( 'easyq-message', new Route( 'message', $recipient ) ) );
 

@@ -697,7 +697,8 @@ abstract class Controller extends WP_REST_Controller {
 			$chain[] = $parent;
 		}
 
-		$view = $this->check_view( 'permit_view_q_page', $actor, end( $chain ), false, $task );
+		// With a post the level is the one for its category (Permissions::error()), so no maximum level is asked.
+		$view = $this->check_view( 'permit_view_q_page', $actor, end( $chain ), task: $task );
 		if ( true !== $view ) {
 			return $view;
 		}

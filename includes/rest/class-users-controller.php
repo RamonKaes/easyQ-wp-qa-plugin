@@ -256,10 +256,14 @@ final class Users_Controller extends Controller {
 
 		$user_id = (int) self::int_param( $request, 'id' );
 		$user    = get_userdata( $user_id );
-		$allowed = false !== $user && User_Status::may_moderate( $actor, $user_id );
+		if ( false === $user ) {
+			return REST_Errors::not_found( 'user' );
+		}
+
 		// A user the actor may not see is not found, as at every other route of a user; who may
 		// moderate the user sees them, also a new user without points who waits for approval.
-		if ( false === $user || ( ! $allowed && ! Services::user_query()->is_shown( $user, $actor->user_id ) ) ) {
+		$allowed = User_Status::may_moderate( $actor, $user_id );
+		if ( ! $allowed && ! Services::user_query()->is_shown( $user, $actor->user_id ) ) {
 			return REST_Errors::not_found( 'user' );
 		}
 		if ( ! $allowed ) {

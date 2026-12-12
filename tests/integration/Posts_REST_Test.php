@@ -30,6 +30,43 @@ final class Posts_REST_Test extends REST_Test_Case {
 		$this->assertSame( 400, $this->request( 'POST', '/posts/' . $question->id . '/vote', array( 'vote' => 2 ) )->get_status() );
 	}
 
+	public function test_a_post_tells_its_reader_what_they_may_do_and_shows_its_source_only_to_edit(): void {
+		// F-492: `can.vote` for a member, not for a visitor; the raw content only in `context=edit`, as core's posts.
+		$question = $this->ask( $this->user() );
+
+		wp_set_current_user( 0 );
+		$this->assertFalse( $this->data( $this->request( 'GET', '/posts/' . $question->id ) )['can']['vote'] );
+		$this->login();
+		$this->assertTrue( $this->data( $this->request( 'GET', '/posts/' . $question->id ) )['can']['vote'] );
+
+		wp_set_current_user( $this->administrator() );
+		$view = $this->data( $this->request( 'GET', '/posts/' . $question->id ) );
+		$this->assertTrue( $view['can']['edit'] );
+		$this->assertArrayNotHasKey( 'raw', $view['content'] );
+		$this->assertArrayHasKey( 'raw', $this->data( $this->request( 'GET', '/posts/' . $question->id, array( 'context' => 'edit' ) ) )['content'] );
+
+		// Only questions have a title, in the schema as in the data.
+		$schema = static fn ( string $route ): array => (array) ( rest_get_server()->dispatch( new \WP_REST_Request( 'OPTIONS', '/easyq/v1' . $route ) )->get_data()['schema']['properties'] ?? array() );
+		$this->assertArrayHasKey( 'title', $schema( '/questions' ) );
+		$this->assertArrayNotHasKey( 'title', $schema( '/questions/' . $question->id . '/answers' ) );
+	}
+
+	public function test_viewing_a_post_needs_the_level_of_its_category_not_of_another(): void {
+		// F-492: as `qa_user_post_permit_error()`, the level that counts is the one for the post's category.
+		Options::update( 'general', array( 'tags_or_categories' => 'c' ) );
+		remove_all_filters( 'sanitize_option_' . Options::option_name( 'permissions' ) );
+		Options::update( 'permissions', array( 'permit_view_q_page' => \EasyQ\Users\Permits::EXPERTS ) );
+		$here     = (int) Services::categories()->create( null, 'Here' );
+		$there    = (int) Services::categories()->create( null, 'There' );
+		$question = $this->ask( $this->user(), 'A question in the other category', 'x', array(), $there );
+		$expert   = $this->login();
+		Services::user_levels()->set_category_level( Actor::system(), $expert, $here, \EasyQ\Users\Levels::EXPERT );
+
+		$this->assertSame( 403, $this->request( 'GET', '/posts/' . $question->id )->get_status() );
+		Services::user_levels()->set_category_level( Actor::system(), $expert, $there, \EasyQ\Users\Levels::EXPERT );
+		$this->assertSame( 200, $this->request( 'GET', '/posts/' . $question->id )->get_status() );
+	}
+
 	public function test_a_downvote_needs_its_own_permission(): void {
 		$question = $this->ask( $this->user() );
 		Options::update( 'permissions', array( 'permit_vote_down' => \EasyQ\Users\Permits::EXPERTS ) );
@@ -388,6 +425,14 @@ final class Posts_REST_Test extends REST_Test_Case {
 		$this->assertSame( 200, $this->request( 'PUT', '/questions/' . $question->id, array( 'name' => "Ada <3 %ab\t" ) )->get_status() );
 		Services::posts()->forget( $question->id );
 		$this->assertSame( 'Ada <3 %ab', $this->post( $question->id )->author_name );
+
+		// F-492: not while the site lets no visitor name themselves.
+		\EasyQ\Settings\Options::update( 'posting', array( 'allow_anonymous_naming' => false ) );
+		$this->assertStringNotContainsString( 'name="easyq_author"', \EasyQ\Blocks\Render\Forms::edit_form( $this->post( $question->id ) ) );
+		$this->request( 'PUT', '/questions/' . $question->id, array( 'name' => 'Renamed while not allowed' ) );
+		Services::posts()->forget( $question->id );
+		$this->assertSame( 'Ada <3 %ab', $this->post( $question->id )->author_name );
+		\EasyQ\Settings\Options::update( 'posting', array( 'allow_anonymous_naming' => true ) );
 
 		// Not someone else, who edits with an account.
 		unset( $_COOKIE[ $cookie ] );

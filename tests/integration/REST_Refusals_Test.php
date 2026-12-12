@@ -74,6 +74,16 @@ final class REST_Refusals_Test extends REST_Test_Case {
 		$this->assertRefused( 'rest_invalid_param', 400, $response );
 	}
 
+	public function test_an_answer_or_a_comment_without_content_is_refused_as_core_refuses_a_missing_parameter(): void {
+		// F-492: `content` is required, as `content_args( required: true )` says; WP_REST_Request::has_valid_params().
+		$question = $this->ask( $this->user() );
+		wp_set_current_user( $this->administrator() );
+
+		$this->assertRefused( 'rest_missing_callback_param', 400, $this->request( 'POST', '/questions/' . $question->id . '/answers', array() ) );
+		$this->assertRefused( 'rest_missing_callback_param', 400, $this->request( 'POST', '/posts/' . $question->id . '/comments', array() ) );
+		$this->assertSame( 201, $this->request( 'POST', '/questions/' . $question->id . '/answers', array( 'content' => 'An answer with its content.' ) )->get_status() );
+	}
+
 	public function test_a_wall_of_a_user_who_does_not_exist_and_a_post_of_another_wall_are_not_found(): void {
 		Options::update( 'users', array( 'allow_user_walls' => true ) );
 		$owner = $this->login();
