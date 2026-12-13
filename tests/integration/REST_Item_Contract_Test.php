@@ -151,6 +151,25 @@ final class REST_Item_Contract_Test extends REST_Test_Case {
 					),
 				)
 			);
+			// F-495: a route that describes a path part itself keeps its own words.
+			register_rest_route(
+				'easyq/v1',
+				'/gadgets/(?P<name>[a-z]+)',
+				array(
+					array(
+						'methods'             => 'GET',
+						'callback'            => '__return_null',
+						'permission_callback' => '__return_true',
+						'args'                => array(
+							'name' => array(
+								'description' => 'Name of the gadget.',
+								'type'        => 'string',
+								'enum'        => array( 'lamp', 'clock' ),
+							),
+						),
+					),
+				)
+			);
 		};
 		add_action( 'rest_api_init', $register );
 		$wp_rest_server = new \Spy_REST_Server();
@@ -168,6 +187,11 @@ final class REST_Item_Contract_Test extends REST_Test_Case {
 		// A pattern that is no list of words has no enumeration.
 		$this->assertSame( 'string', $args['name']['type'] );
 		$this->assertArrayNotHasKey( 'enum', $args['name'] );
+
+		$this->assertArrayHasKey( '/easyq/v1/gadgets/(?P<name>[a-z]+)', $routes );
+		$own = $routes['/easyq/v1/gadgets/(?P<name>[a-z]+)']['endpoints'][0]['args']['name'];
+		$this->assertSame( 'Name of the gadget.', $own['description'] );
+		$this->assertSame( array( 'lamp', 'clock' ), $own['enum'] );
 	}
 
 	public function test_the_button_of_a_comment_sends_its_request_to_the_route_of_comments(): void {

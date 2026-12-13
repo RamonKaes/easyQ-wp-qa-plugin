@@ -37,7 +37,6 @@ with a reason.
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
 | F-403 | low | The text domain `easyq` and the link to translate.wordpress.org in `readme.txt` assume the slug `easyq` on WordPress.org, which derives the slug from the plugin name unless another one is asked for at the submission; with another slug the language packs would not load. Nothing to change in the code: a note for the submission, which the owner does. | Delivery | Review of 2026-12-09 | Outside the code. |
-| F-495 | low | Two lines of F-492 stayed green and were not settled on 2026-12-12: `class-page-meta.php` 95 (`! defined( 'WPSEO_VERSION' ) && ! defined( 'RANK_MATH_VERSION' )` differs only with one of the constants defined, which cannot be undefined inside the test process) and `class-rest-api.php` 73 (the generated arguments of a path parameter would replace arguments a route declares itself; no route was checked for its own path arguments). | Q × Tests | `mutate.py run`, 2026-12-12 | The case needs a process of its own (95) or a list of the routes that declare path arguments (73). |
 
 F-382 to F-403 are from the review of 2026-12-09 on commit 1fd07c7, which laid easyQ next to Question2Answer page by page, option by option and widget by widget, and the blocks next to their core counterparts; the cell "Mapping" names the section of `docs/feature-mapping.md` a missing feature belongs to.
 

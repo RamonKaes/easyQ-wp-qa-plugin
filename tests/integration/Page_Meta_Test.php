@@ -94,6 +94,54 @@ final class Page_Meta_Test extends Test_Case {
 		$this->assertSame( '', (string) ob_get_clean() );
 	}
 
+	/**
+	 * The constants of the SEO plugins whose canonical address and structured data easyQ leaves to them.
+	 *
+	 * @return array<string, array{string}>
+	 */
+	public static function provide_seo_plugins(): array {
+		return array(
+			'Yoast SEO' => array( 'WPSEO_VERSION' ),
+			'Rank Math' => array( 'RANK_MATH_VERSION' ),
+		);
+	}
+
+	/**
+	 * A constant cannot be undefined again, so each runs in a process of its own.
+	 *
+	 * @dataProvider provide_seo_plugins
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 *
+	 * @param string $constant Constant the SEO plugin defines.
+	 */
+	public function test_an_active_seo_plugin_prints_the_canonical_address_and_the_structured_data_itself( string $constant ): void {
+		// F-495: the default of `easyq_print_seo_meta` follows the two plugins; no test defined their constants.
+		$question = $this->ask( $this->user() );
+		Block_Context::router()->set_current( new Route( 'question', $question ) );
+		define( $constant, '99.0' );
+
+		$default = null;
+		$read    = static function ( $value ) use ( &$default ) {
+			$default = $value;
+			return $value;
+		};
+		add_filter( 'easyq_print_seo_meta', $read );
+		ob_start();
+		( new Page_Meta( Block_Context::router() ) )->head();
+		$this->assertSame( '', (string) ob_get_clean(), "With $constant easyQ prints nothing." );
+		$this->assertFalse( $default );
+		remove_filter( 'easyq_print_seo_meta', $read );
+
+		// A site that wants them anyway asks the filter.
+		add_filter( 'easyq_print_seo_meta', '__return_true' );
+		ob_start();
+		( new Page_Meta( Block_Context::router() ) )->head();
+		$this->assertStringContainsString( 'rel="canonical"', (string) ob_get_clean() );
+		remove_filter( 'easyq_print_seo_meta', '__return_true' );
+		Block_Context::router()->set_current( null );
+	}
+
 	public function test_keeps_the_account_page_out_of_search_engines(): void {
 		$meta = new Page_Meta( Block_Context::router() );
 
