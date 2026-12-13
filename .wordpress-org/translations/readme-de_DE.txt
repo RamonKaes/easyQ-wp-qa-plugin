@@ -8,7 +8,7 @@ Tags: questions, answers, q&a, community, forum
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -130,14 +130,12 @@ WordPress 6.7 oder neuer, PHP 8.2 oder neuer, sprechende Permalinks (Einstellung
 
 == Änderungsprotokoll ==
 
-= 1.0.2 =
+= 1.0.3 =
+* Entfernt: Newsletter, Feedback-Formular, Avatar-Upload, eigener Absender, Anmeldelimits, Mails zu neuen Benutzern.
 * Blöcke folgen den Blöcken von Core; neuer Block Schlagwörter-Wolke.
-* Listen in einer Kategorie; verwandte Fragen mit Details.
-* Neue Hooks, z. B. das Suchereignis `easyq_search_questions`.
-* Korrekturen aus einem Review gegen Core und Question2Answer.
 * Alle Änderungen (englisch): changelog.txt
 
 == Upgrade-Hinweis ==
 
-= 1.0.2 =
-Die Blöcke folgen den Blöcken von Core. Die Kategorienliste ist eine Liste (ul), kein nav.
+= 1.0.3 =
+Entfernt Newsletter, Feedback-Formular, Avatar-Upload, eigenen E-Mail-Absender, Anmeldelimits und Mails zu neuen Benutzern: Das übernehmen WordPress und seine Plugins. Ihre Daten werden beim Update gelöscht; hochgeladene Bilder bleiben in der Mediathek.

@@ -12,7 +12,7 @@ picks the best answer. easyQ brings the proven feature set of
 the WordPress way: every page is a block template, every part of it a block, and
 your theme decides how it looks.
 
-> **Status: testing phase of version 1.0.2**, before it goes to the WordPress.org plugin
+> **Status: testing phase of version 1.0.3**, before it goes to the WordPress.org plugin
 > directory. Every feature of the phase plan up to the release works. Please
 > [try it on a test site](#try-it) and [tell us what you find](#feedback).
 
