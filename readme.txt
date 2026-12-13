@@ -62,7 +62,7 @@ The source code is on GitHub: [RamonKaes/easyQ-wp-qa-plugin](https://github.com/
 
 == External services ==
 
-easyQ itself sends no data to external services. It shows profile pictures through the avatar function of WordPress (`get_avatar()`), as WordPress does for comments. While avatars are shown (Settings → Discussion, on by default) and a user has not uploaded a picture to easyQ, WordPress loads the picture from Gravatar, a service of Automattic: the visitor's browser requests the image from `secure.gravatar.com` with a hash of the user's email address, on every page with a user's avatar. Gravatar's [terms of service](https://gravatar.com/legal/terms) and [privacy policy](https://automattic.com/privacy/) apply. Turn avatars off under Settings → Discussion, or choose a default avatar other than Gravatar's, to avoid these requests; the suggested privacy policy text of easyQ names Gravatar only while avatars are shown.
+easyQ itself sends no data to external services. It shows profile pictures through the avatar function of WordPress (`get_avatar()`), as WordPress does for comments. While avatars are shown (Settings → Discussion, on by default) and no plugin provides another picture, WordPress loads the picture from Gravatar, a service of Automattic: the visitor's browser requests the image from `secure.gravatar.com` with a hash of the user's email address, on every page with a user's avatar. Gravatar's [terms of service](https://gravatar.com/legal/terms) and [privacy policy](https://automattic.com/privacy/) apply. Turn avatars off under Settings → Discussion, or choose a default avatar other than Gravatar's, to avoid these requests; the suggested privacy policy text of easyQ names Gravatar only while avatars are shown.
 
 == Installation ==
 

@@ -2,8 +2,9 @@
 
 ## Supported versions
 
-Security fixes are made for the latest released version of easyQ, which is the
-version the WordPress.org plugin directory offers.
+Security fixes are made for the latest released version of easyQ: the latest release
+on GitHub and, once easyQ is in the WordPress.org plugin directory, the version
+offered there.
 
 ## Reporting a vulnerability
 

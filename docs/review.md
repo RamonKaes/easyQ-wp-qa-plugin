@@ -144,7 +144,7 @@ Coverage (`mutate.py coverage`, Xdebug in the process, past PHPUnit, both suites
 with 781 and 796 tests): 830 executable lines under `includes/` run in no test, and two
 files are loaded by none (`includes/frontend/views/classic.php`,
 `includes/frontend/views/no-comments.php`). Calibrated: `Post_Service::edit_answer()` and
-`Privacy::export_newsletter()`, which the first measurement through the report of PHPUnit
+`Privacy::export_newsletter()` (removed in 1.1.0), which the first measurement through the report of PHPUnit
 listed as not covered (it counts only the units a test names in `@covers`), are covered;
 in the first only the branch that queues an answer with comments again is not. Each line
 was decided on 2026-11-19, in 370 blocks (four reading agents, each Claude Opus 5.5): 52

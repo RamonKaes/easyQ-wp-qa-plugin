@@ -24,6 +24,7 @@ changelog of both files, and the upgrade notice to `readme.txt`.
 * Censored words, blocked usernames and blocked IP addresses take entries of at most 100 and 91 characters: a longer entry made every check warn and match nothing.
 * The tool "Refill events" keeps the events the updates pages already hold, as Question2Answer, instead of emptying them first.
 * The posts screen sorted by author or by question reads an index instead of the whole posts table: each post keeps its question and the name of its author (database update).
+* On large sites the views of the posts screen, the sitemap of users and the activity lists read kept counts and indexes instead of every post; the first click on Date of the posts screen sorts oldest first, as core's comments list; the posts screen reflows at 320 pixels on WordPress 6.7; a form sent to a query address of a page is answered there.
 * `wp easyq recalc` says what is wrong: no tool named, or tools named together with `--all`.
 ```
 

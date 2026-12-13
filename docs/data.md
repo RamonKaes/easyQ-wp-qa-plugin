@@ -65,7 +65,7 @@ recomputes both columns on the others. The upgrade to schema 6 fills them for ev
 | `easyq_settings_<section>` | The settings of one tab, e.g. `easyq_settings_general`; all registered with the Settings API and in `/wp/v2/settings` |
 | `easyq_db_version` | Version of the schema |
 | `easyq_email_templates` | Email templates changed by the site owner |
-| `easyq_counts` | Cached counts of the dashboard, recalculated after a change |
+| `easyq_counts` | Kept counts of the site (dashboard, views of the posts screen, sitemap of users, lists), recalculated after a change |
 | `easyq_counts_changed` | Mark of the last change of the counts; a count taken before it is not read again |
 | `easyq_rewrite_rules_hash` | Fingerprint of the rewrite rules of the Q&A addresses |
 | `easyq_removal` | Progress of removing the data from a network (network option) |

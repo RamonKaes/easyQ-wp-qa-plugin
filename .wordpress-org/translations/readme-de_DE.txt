@@ -66,7 +66,7 @@ Der Quellcode liegt auf GitHub: [RamonKaes/easyQ-wp-qa-plugin](https://github.co
 
 == Externe Dienste ==
 
-easyQ selbst sendet keine Daten an externe Dienste. Es zeigt Profilbilder über die Avatar-Funktion von WordPress (`get_avatar()`) an, so wie WordPress es für Kommentare tut. Solange Avatare angezeigt werden (Einstellungen → Diskussion, standardmäßig an) und ein Benutzer kein Bild in easyQ hochgeladen hat, lädt WordPress das Bild von Gravatar, einem Dienst von Automattic: Der Browser des Besuchers fordert das Bild mit einem Hash der E-Mail-Adresse des Benutzers von `secure.gravatar.com` an, auf jeder Seite mit dem Avatar eines Benutzers. Es gelten die [Nutzungsbedingungen](https://gravatar.com/legal/terms) und die [Datenschutzerklärung](https://automattic.com/privacy/) von Gravatar. Schalte Avatare unter Einstellungen → Diskussion aus oder wähle einen anderen Standard-Avatar als den von Gravatar, um diese Anfragen zu vermeiden; der vorgeschlagene Datenschutztext von easyQ nennt Gravatar nur, solange Avatare angezeigt werden.
+easyQ selbst sendet keine Daten an externe Dienste. Es zeigt Profilbilder über die Avatar-Funktion von WordPress (`get_avatar()`) an, so wie WordPress es für Kommentare tut. Solange Avatare angezeigt werden (Einstellungen → Diskussion, standardmäßig an) und kein Plugin ein anderes Bild liefert, lädt WordPress das Bild von Gravatar, einem Dienst von Automattic: Der Browser des Besuchers fordert das Bild mit einem Hash der E-Mail-Adresse des Benutzers von `secure.gravatar.com` an, auf jeder Seite mit dem Avatar eines Benutzers. Es gelten die [Nutzungsbedingungen](https://gravatar.com/legal/terms) und die [Datenschutzerklärung](https://automattic.com/privacy/) von Gravatar. Schalte Avatare unter Einstellungen → Diskussion aus oder wähle einen anderen Standard-Avatar als den von Gravatar, um diese Anfragen zu vermeiden; der vorgeschlagene Datenschutztext von easyQ nennt Gravatar nur, solange Avatare angezeigt werden.
 
 == Installation ==
 
@@ -133,11 +133,11 @@ WordPress 6.7 oder neuer, PHP 8.2 oder neuer, sprechende Permalinks (Einstellung
 = 1.0.2 =
 * Blöcke folgen den Blöcken von Core; neuer Block Schlagwörter-Wolke.
 * Listen in einer Kategorie; verwandte Fragen mit Details.
-* Hooks für Seiten, Profilfelder und die Suche (`easyq_search_questions`).
+* Neue Hooks, z. B. das Suchereignis `easyq_search_questions`.
 * Korrekturen aus einem Review gegen Core und Question2Answer.
 * Alle Änderungen (englisch): changelog.txt
 
 == Upgrade-Hinweis ==
 
 = 1.0.2 =
-Die Blöcke folgen den Blöcken von Core genauer. Die Kategorienliste ist eine Liste (ul), kein nav.
+Die Blöcke folgen den Blöcken von Core. Die Kategorienliste ist eine Liste (ul), kein nav.

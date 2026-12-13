@@ -86,7 +86,7 @@ easyQ is built in phases, see the
 
 easyQ is not in the plugin directory yet. Try it on a test site, not on a live one:
 
-1. Download `easyq-<version>.zip` (e.g. `easyq-1.0.2.zip`) from the assets of the
+1. Download `easyq-<version>.zip` (e.g. `easyq-1.0.1.zip`) from the assets of the
    [latest release](https://github.com/RamonKaes/easyQ-wp-qa-plugin/releases/latest).
    Not the archives "Source code (zip)" or "Source code (tar.gz)" GitHub adds to every
    release: they unpack into a folder with the wrong name and lack the built scripts
@@ -237,6 +237,7 @@ GitHub Actions checks every push to `main` and every pull request
   8.5, and WordPress 6.7 on PHP 8.2;
 - end-to-end tests with Playwright and axe with the latest WordPress on PHP 8.4 and
   WordPress 6.7 on PHP 8.2; the artifacts of a failed run are attached to it;
+- known vulnerabilities of the dependencies (`composer audit`, `npm audit --omit=dev`);
 - [Plugin Check](https://github.com/WordPress/plugin-check-action) on the release archive,
   including experimental checks, with warnings failing the run.
 
@@ -247,7 +248,7 @@ release archive, runs Plugin Check on it with PHP 8.2 and 8.4 and attaches the a
 SHA-256 and the manifest of its files to a draft release.
 
 Markdown is linted on every run; commits that only change Markdown files skip the other
-jobs. Before pushing, run the
+jobs, except `Docs_Test`, which checks the documents against the code. Before pushing, run the
 commands above for the parts you changed, at least `composer lint`, `composer analyse`
 and the tests.
 
