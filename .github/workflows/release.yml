@@ -21,7 +21,7 @@ jobs:
     name: Release archive
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: easyq
       - name: Check the version and the readme
@@ -39,7 +39,7 @@ jobs:
             echo "::error::Contributors in readme.txt still holds the placeholder of the WordPress.org username."
             exit 1
           fi
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -59,7 +59,7 @@ jobs:
           sha256sum "easyq-$GITHUB_REF_NAME.zip" > "easyq-$GITHUB_REF_NAME.zip.sha256"
           ( cd dist && find easyq -type f -print0 | sort -z | xargs -0 sha256sum ) > "easyq-$GITHUB_REF_NAME.manifest.txt"
           cat "easyq-$GITHUB_REF_NAME.zip.sha256"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
           path: |
@@ -80,12 +80,12 @@ jobs:
       run:
         working-directory: .
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           name: release
       - run: unzip -q "easyq-$GITHUB_REF_NAME.zip" -d dist
       # Checks exactly what is published on WordPress.org; warnings fail the run as well.
-      - uses: WordPress/plugin-check-action@v1
+      - uses: WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e # v1.1.9
         env:
           WP_ENV_PHP_VERSION: ${{ matrix.php }}
         with:
@@ -103,10 +103,10 @@ jobs:
       run:
         working-directory: .
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: easyq
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           name: release
       # The notes come from changelog.txt, which holds the full list of each version;

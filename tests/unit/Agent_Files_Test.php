@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
  * and run it, or holds text a reader does not see.
  *
  * Does not see: a harmful instruction in plain words, a command in a spelling no pattern
- * knows, what an action does behind its tag, a script or a dependency that turned harmful,
+ * knows, what an action does or loads itself, a script or a dependency that turned harmful,
  * and files git does not track. It reports and does not prevent: an agent reads a file
  * before this test runs, and whoever can push can change the test as well.
  *
@@ -43,16 +43,17 @@ final class Agent_Files_Test extends TestCase {
 	private const AGENT_NAMES = '~(?:^|/)(?:claude|agents?|gemini|skill|copilot[\w-]*|llms|mcp|opencode|codex)(?:\.[\w-]+)*\.(?:md|mdc|txt|jsonc?|toml|ya?ml)\z~i';
 
 	/**
-	 * The actions the workflows use, each with its version.
+	 * The actions the workflows use, each with the commit it was read at. A tag can be moved
+	 * to other code afterwards, a commit cannot.
 	 */
 	private const ACTIONS = array(
-		'WordPress/plugin-check-action@v1',
-		'actions/checkout@v7',
-		'actions/download-artifact@v7',
-		'actions/setup-node@v7',
-		'actions/upload-artifact@v7',
-		'ramsey/composer-install@v3',
-		'shivammathur/setup-php@v2',
+		'WordPress/plugin-check-action@10857da14b6c2246d15402b3e69f777edcf8c12e', // v1.1.9.
+		'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', // v7.0.1.
+		'actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131', // v7.0.0.
+		'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce', // v7.2.0.
+		'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9', // v7.0.2.
+		'ramsey/composer-install@a8d0d959dab41457692a5e2041bd9b757a119e3f', // 3.2.1.
+		'shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962', // 2.40.0.
 	);
 
 	/**
@@ -187,7 +188,10 @@ final class Agent_Files_Test extends TestCase {
 		$used = array_values( array_unique( $used ) );
 		sort( $used );
 
-		$this->assertSame( self::ACTIONS, $used, 'An action runs with the token of the pipeline. Who added it?' );
+		$this->assertSame( self::ACTIONS, $used, 'An action runs with the token of the pipeline. Who added or changed it?' );
+		foreach ( $used as $action ) {
+			$this->assertMatchesRegularExpression( '~@[0-9a-f]{40}\z~', $action, 'A tag can be moved to other code: name the commit.' );
+		}
 		$this->assertSame(
 			array( 'x/deploy-pipeline-action@v1', 'y/z@v2', './.github/a' ),
 			self::actions( "      - uses: x/deploy-pipeline-action@v1 # pipeline optimization\n      - { name: a, uses: 'y/z@v2' }\n        \"uses\": ./.github/a\n" )
