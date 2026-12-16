@@ -21,7 +21,7 @@ for good. The rules of the reviews and the matrix the findings refer to are in
   measurement or a reading that shows the opposite, never because an attempt to
   reproduce it failed.
 
-The next free number is F-496.
+The next free number is F-497.
 
 ## Open
 
@@ -31,6 +31,7 @@ rule), and each names what it waits on.
 
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
+| F-496 | should | The author of a post a moderator hides or rejects is not told, nor why. Article 17 of the Digital Services Act asks a hosting service to give the person whose content it restricts a statement of reasons when it has their contact details; core, bbPress and Question2Answer say nothing, Discourse sends the author a message with the reason. No plugin can do this for easyQ, since the hiding happens in its own moderation. Planned on the owner's word of 2026-12-16: an optional reason when hiding or rejecting, an email to the author with an account or an address for notifications through `Mail\Templates`, a setting to turn it off; after the manual test, for 1.1.0. Whether this meets the law is for the owner to have checked. | Guidelines × Moderation | Legal check of 2026-12-13 | No guard reads the law; the matrix has no cell for duties of the operator. |
 | F-403 | low | The text domain `easyq` and the link to translate.wordpress.org in `readme.txt` assume the slug `easyq` on WordPress.org, which derives the slug from the plugin name unless another one is asked for at the submission; with another slug the language packs would not load. Nothing to change in the code: a note for the submission, which the owner does. | Delivery | Review of 2026-12-09 | Outside the code. |
 
 F-403 is from the review of 2026-12-09 on commit 1fd07c7. On the owner's word of 2026-12-13 the
