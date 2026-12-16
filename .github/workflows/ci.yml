@@ -142,6 +142,8 @@ jobs:
       - uses: ramsey/composer-install@v3
         with:
           working-directory: easyq
+      # A worm that writes into the files of coding agents changes Markdown alone (F-497).
+      - run: composer test:unit -- --filter Agent_Files_Test
       - uses: actions/setup-node@v7
         with:
           node-version: 22
