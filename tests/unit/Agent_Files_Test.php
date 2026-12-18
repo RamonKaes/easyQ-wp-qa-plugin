@@ -19,7 +19,8 @@ use PHPUnit\Framework\TestCase;
  *
  * Does not see: a harmful instruction in plain words, a command in a spelling no pattern
  * knows, what an action does or loads itself, a script or a dependency that turned harmful,
- * and files git does not track. It reports and does not prevent: an agent reads a file
+ * and files git does not track. Where git is not installed the three tests that read the
+ * repository are skipped. It reports and does not prevent: an agent reads a file
  * before this test runs, and whoever can push can change the test as well.
  *
  * @coversNothing
@@ -79,7 +80,11 @@ final class Agent_Files_Test extends TestCase {
 	 * @return string[]
 	 */
 	private static function tracked(): array {
-		exec( 'git -C ' . escapeshellarg( self::ROOT ) . ' -c core.quotePath=false ls-files', $files, $status ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_exec -- A test without WordPress asks git for the files of the repository.
+		exec( 'git -C ' . escapeshellarg( self::ROOT ) . ' -c core.quotePath=false ls-files 2> /dev/null', $files, $status ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_exec -- A test without WordPress asks git for the files of the repository.
+		if ( 127 === $status ) {
+			// The container of wp-env, where the coverage is measured, has no git; the unit job of the pipeline has.
+			self::markTestSkipped( 'git is not installed here.' );
+		}
 		self::assertSame( 0, $status );
 		self::assertGreaterThan( 300, count( $files ), 'Precondition: the list of the repository is read.' );
 
