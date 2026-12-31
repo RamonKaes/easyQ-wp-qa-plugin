@@ -675,6 +675,30 @@ final class Notifications_Test extends Test_Case {
 		$this->assertSame( array(), $this->addresses() );
 	}
 
+	public function test_the_one_click_header_names_the_address_that_stops_the_emails(): void {
+		$question = $this->question_with_emails( $this->member( 'asker' ) );
+		$this->answer_with_emails( $this->member( 'one' ), $question );
+		// PHPMailer writes a long header in encoded words.
+		$header = mb_decode_mimeheader( (string) preg_replace( '/\r?\n[ \t]+/', '', $this->sent()[0]['header'] ) );
+
+		// A mail program posts to the address of the header (RFC 8058) and shows no page: the
+		// page of the link in the text changes nothing when it is opened.
+		$this->assertStringContainsString( 'List-Unsubscribe: <' . Unsubscribe::one_click_url( $question->id ) . '>', $header );
+		$this->assertSame( 1, preg_match( '/List-Unsubscribe: <([^>]+)>/', $header, $found ) );
+		$query = array();
+		wp_parse_str( (string) wp_parse_url( $found[1], PHP_URL_QUERY ), $query );
+		$route = $query['rest_route'] ?? '/' . substr( $found[1], strlen( rest_url() ), (int) strpos( $found[1], '?' ) - strlen( rest_url() ) );
+		unset( $query['rest_route'] );
+		$request = new \WP_REST_Request( 'POST', $route );
+		$request->set_query_params( $query );
+		wp_set_current_user( 0 );
+
+		$this->assertSame( 200, rest_get_server()->dispatch( $request )->get_status() );
+		reset_phpmailer_instance();
+		$this->answer_with_emails( $this->member( 'two' ), $this->post( $question->id ) );
+		$this->assertSame( array(), $this->addresses() );
+	}
+
 	public function test_the_page_to_stop_emails_changes_nothing_when_opened(): void {
 		$question = $this->question_with_emails( $this->member( 'asker' ) );
 		Block_Context::router()->set_current( new Route( 'unsubscribe' ) );
@@ -704,5 +728,12 @@ final class Notifications_Test extends Test_Case {
 		$ask( 'A question with another address', 'other@example.com' );
 
 		$this->assertSame( array( 'guest@example.com', 'other@example.com' ), $this->addresses() );
+
+		global $wpdb;
+		$ends = $wpdb->get_col( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( '_transient_timeout_' . Unsubscribe::PAUSE_PREFIX ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reads the end of the pauses as they are stored.
+		$this->assertCount( 2, $ends );
+		foreach ( $ends as $end ) {
+			$this->assertEqualsWithDelta( time() + HOUR_IN_SECONDS, (int) $end, 10, 'Each address pauses for one hour.' );
+		}
 	}
 }
