@@ -2,7 +2,7 @@
  * The Q&A pages in the block themes and classic themes that ship with WordPress:
  * content, accessibility of the easyQ blocks and a screenshot per page for review.
  */
-const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { test, expect } = require( './plugin' );
 const { activatePlugin } = require( './plugin' );
 const AxeBuilder = require( '@axe-core/playwright' ).default;
 
@@ -259,8 +259,14 @@ test.describe( 'Themes', () => {
 		} ) => {
 			await requestUtils.activateTheme( theme );
 
-			const looks = ( selector ) =>
-				page
+			// The end of a transition is what is compared: OceanWP moves every property of a
+			// link over 0.3 seconds, and a border read on its way was 1px instead of 2px.
+			const looks = async ( selector ) => {
+				await page.addStyleTag( {
+					content:
+						'*, *::before, *::after { transition: none !important; }',
+				} );
+				return page
 					.locator( selector )
 					.first()
 					.evaluate( ( element ) => {
@@ -273,6 +279,7 @@ test.describe( 'Themes', () => {
 							style.borderTopColor,
 						];
 					} );
+			};
 
 			for ( const tag of [ 'a', 'button' ] ) {
 				await page.goto( `/?page_id=${ corePage.id }` );
