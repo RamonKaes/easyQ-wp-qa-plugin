@@ -627,6 +627,7 @@ final class Updates {
 		$wpdb    = DB::wpdb();
 		$shared  = Schema::table( 'sharedevents' );
 		$follow  = Schema::table( 'userfavorites' );
+		$stored  = $time;
 		$time    = $time ?? current_time( 'mysql', true );
 		$columns = array(
 			'entity_type'  => $code,
@@ -638,8 +639,10 @@ final class Updates {
 			'updated'      => $time,
 		);
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Custom tables without a WordPress API.
-		$wpdb->insert( $shared, $columns );
+		if ( null === $stored || ! $this->holds( $shared, $columns ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Custom tables without a WordPress API.
+			$wpdb->insert( $shared, $columns );
+		}
 
 		$by_question = Favorites::TYPES['question'] === $code && $this->trim(
 			$shared,
@@ -668,6 +671,9 @@ final class Updates {
 			)
 		);
 		foreach ( $followers as $follower ) {
+			if ( null !== $stored && $this->holds( Schema::table( 'userevents' ), array( 'user_id' => $follower ) + $columns ) ) {
+				continue;
+			}
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Custom tables without a WordPress API.
 			$wpdb->insert( Schema::table( 'userevents' ), array( 'user_id' => $follower ) + $columns );
 			$this->trim_user( $follower, $question_id );
@@ -687,22 +693,65 @@ final class Updates {
 	 * @param string|null $time        Time; now by default.
 	 */
 	private function personal( int $user_id, int $question_id, int $post_id, ?string $type, ?int $by, ?string $time = null ): void {
-		$wpdb = DB::wpdb();
+		$wpdb    = DB::wpdb();
+		$columns = array(
+			'user_id'      => $user_id,
+			'entity_type'  => self::PERSONAL,
+			'entity_id'    => 0,
+			'question_id'  => $question_id,
+			'last_post_id' => $post_id,
+			'update_type'  => $type,
+			'last_user_id' => $by,
+			'updated'      => $time ?? current_time( 'mysql', true ),
+		);
+		if ( null !== $time && $this->holds( Schema::table( 'userevents' ), $columns ) ) {
+			return;
+		}
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Custom tables without a WordPress API.
-		$wpdb->insert(
-			Schema::table( 'userevents' ),
-			array(
-				'user_id'      => $user_id,
-				'entity_type'  => self::PERSONAL,
-				'entity_id'    => 0,
-				'question_id'  => $question_id,
-				'last_post_id' => $post_id,
-				'update_type'  => $type,
-				'last_user_id' => $by,
-				'updated'      => $time ?? current_time( 'mysql', true ),
+		$wpdb->insert( Schema::table( 'userevents' ), $columns );
+		$this->trim_user( $user_id, $question_id );
+	}
+
+	/**
+	 * Whether a stream holds an event already, at the time given or later.
+	 *
+	 * A post stores its time before its event takes its own, as Question2Answer runs `NOW()` in
+	 * two queries, so the event of a post can be a second younger than the post. The refill
+	 * reads the time of the post: unlike `dorefillevents_refill`, it adds no event the stream
+	 * holds, or the copy would push a row out that no post keeps.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param string                     $table   Table of the stream.
+	 * @param array<string, scalar|null> $columns Columns of the event, with `updated`.
+	 */
+	private function holds( string $table, array $columns ): bool {
+		$wpdb = DB::wpdb();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT * FROM %i WHERE entity_type = %s AND entity_id = %d AND question_id = %d AND last_post_id = %d AND updated >= %s',
+				$table,
+				$columns['entity_type'],
+				$columns['entity_id'],
+				$columns['question_id'],
+				$columns['last_post_id'],
+				$columns['updated']
 			)
 		);
-		$this->trim_user( $user_id, $question_id );
+
+		foreach ( DB::rows( $rows ) as $row ) {
+			foreach ( array( 'user_id', 'update_type', 'last_user_id' ) as $column ) {
+				if ( array_key_exists( $column, $columns ) && (string) Row::nullable_string( $row, $column ) !== (string) $columns[ $column ] ) {
+					continue 2;
+				}
+			}
+
+			return true;
+		}
+
+		return false;
 	}
 
 	/**

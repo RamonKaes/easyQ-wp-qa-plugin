@@ -233,11 +233,15 @@ final class Updates_Test extends Test_Case {
 
 	public function test_the_tool_keeps_the_events_no_post_keeps(): void {
 		// A post stores its time (`DB::now()`) before its event takes its own (`current_time()`), as
-		// Question2Answer runs NOW() in two queries; across a second they differ by one, the refill
-		// adds the event at the post's time, and the trim of the stream drops the older row (F-483).
-		// The posts are written within one second, so the streams hold what the posts hold.
-		time_sleep_until( floor( microtime( true ) ) + 1 );
-		$second   = time();
+		// Question2Answer runs NOW() in two queries. Here a second passes between the question and
+		// its event: the refill reads the time of the post and adds no event the stream holds, or
+		// the copy would push out the older row (F-483).
+		$wait = static function ( string $event ): void {
+			if ( 'q_post' === $event ) {
+				time_sleep_until( floor( microtime( true ) ) + 1 );
+			}
+		};
+		add_action( 'easyq_event', $wait, 5 );
 		$helper   = $this->user();
 		$question = $this->ask( $this->user(), 'A question with an answer edited twice', 'Text.', array( 'kept' ) );
 		$answer   = $this->answer( $helper, $question );
@@ -246,7 +250,7 @@ final class Updates_Test extends Test_Case {
 		// The answer keeps the second edit only: the first is an event of the streams alone.
 		Services::post_service()->edit_answer( $first_editor, $this->post( $answer->id ), $this->post( $question->id ), 'Changed by a first editor.', '', null );
 		Services::post_service()->edit_answer( $this->user( 'editor' ), $this->post( $answer->id ), $this->post( $question->id ), 'Changed by a second editor.', '', null );
-		$this->assertSame( $second, time(), 'The posts and their events were written within one second.' );
+		remove_action( 'easyq_event', $wait, 5 );
 
 		global $wpdb;
 		$rows   = static function () use ( $wpdb ): array {
