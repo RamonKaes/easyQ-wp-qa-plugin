@@ -47,7 +47,7 @@ check B3 "a second account from the first address: the address has ten left" "$(
 check B4 "a third account from that address" "$(FROM=203.0.113.10 flood u6 140 140) $(field code)" "429 easyq_limit"
 check B5 "the third account from an address of its own" "$(FROM=203.0.113.12 flood u6 141 141)" 201
 RACE=$(for i in $(seq 150 163); do w=$(word "$i"); echo "FROM=203.0.113.13 req u7 POST /questions '{\"title\":\"The $w of $w asks about $w today\",\"content\":\"$w $w $w.\"}'"; done | at_once)
-check B6 "fourteen questions of one account at the same moment: no more than ten go through" "$(count 201 "$RACE")" "[0-9]|10"
+check B6 "fourteen questions of one account at the same moment: no more than ten go through" "$(count 201 "$RACE")" "[1-9]|10"
 forward 1 hour
 check B7 "an hour later the account asks again" "$(FROM=203.0.113.10 flood u4 170 170)" 201
 check B8 "the tools count what is stored" "$(recounted)" same

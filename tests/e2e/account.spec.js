@@ -106,7 +106,13 @@ test.describe( 'Q&A users, profiles and account', () => {
 			route( 'user', 'admin', 'activity' ),
 			route( 'account' ),
 		] ) {
-			await page.goto( url );
+			// The page itself, not the 404 page of the theme, which has a `main` too.
+			const response = await page.goto( url );
+			expect( response?.status(), url ).toBe( 200 );
+			await expect(
+				page.locator( '[class*="wp-block-easyq-"]:visible' ).first(),
+				url
+			).toBeVisible();
 			const results = await new AxeBuilder( { page } )
 				.include( 'main' )
 				.analyze();

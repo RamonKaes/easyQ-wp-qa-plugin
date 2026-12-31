@@ -127,6 +127,13 @@ test.describe( 'Categories screen', () => {
 				'admin.php',
 				`page=easyq-categories${ query }`
 			);
+			// The screen itself: a table or a form, not a notice alone.
+			await expect(
+				page
+					.locator( '#wpbody-content .wrap' )
+					.locator( 'table, form' )
+					.first()
+			).toBeVisible();
 			const results = await new AxeBuilder( { page } )
 				.include( '#wpbody-content .wrap' )
 				.analyze();

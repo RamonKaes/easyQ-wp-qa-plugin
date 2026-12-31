@@ -80,7 +80,7 @@ measure() {
 		if [[ "$who" != guest && "$url" == *wp-json* ]]; then
 			nonce=(-H "X-WP-Nonce: $(curl -s -b "$L/$who.cookies" "$B/wp-admin/admin-ajax.php?action=rest-nonce")")
 		fi
-		printf '%s\t%s\t%s\n' "$n" "$(curl -s -o /dev/null -w '%{http_code}' -b "$L/$who.cookies" -H "X-EasyQ-Measure: $n" "${nonce[@]}" "$url")" "$name" >> "$L/answers.tsv"
+		printf '%s\t%s\t%s\t%s\n' "$n" "$(curl -s -o /dev/null -w '%{http_code}' -b "$L/$who.cookies" -H "X-EasyQ-Measure: $n" "${nonce[@]}" "$url")" "$name" "$who" >> "$L/answers.tsv"
 	done < "$L/urls.tsv"
 	npx wp-env run cli --config="$CONFIG" cat wp-content/easyq-measure.jsonl 2>/dev/null > "$L/measured.jsonl"
 

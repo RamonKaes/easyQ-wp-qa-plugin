@@ -293,11 +293,15 @@ test.describe( 'Block editor', () => {
 		await admin.createNewPost();
 		await editor.openDocumentSettingsSidebar();
 		const sidebar = page.getByRole( 'region', { name: 'Editor settings' } );
-		// A toggle of core is a checkbox up to WordPress 7.1 and a switch from 7.2 on (F-376).
+		// The toggles are checkboxes. One is not on every WordPress: "Default format" comes from the
+		// date format picker of core, a checkbox up to WordPress 7.1 and a switch from 7.2 on
+		// (F-376; measured on 7.2: the other five are checkboxes there too).
 		const toggle = ( name ) =>
-			sidebar
-				.getByRole( 'checkbox', { name } )
-				.or( sidebar.getByRole( 'switch', { name } ) );
+			'Default format' === name
+				? sidebar
+						.getByRole( 'checkbox', { name } )
+						.or( sidebar.getByRole( 'switch', { name } ) )
+				: sidebar.getByRole( 'checkbox', { name } );
 		const selected = ( name ) =>
 			page.evaluate(
 				( attribute ) =>

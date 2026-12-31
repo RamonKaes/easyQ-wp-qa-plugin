@@ -3,10 +3,12 @@
 
 report.py ANSWERS.tsv MEASURED.jsonl MAX_ROWS MAX_QUERIES [KEPT.tsv [full]]
 
-ANSWERS has a line for every request sent (number, HTTP status, name), MEASURED a line of JSON for every request
+ANSWERS has a line for every request sent (number, HTTP status, name, who asked), MEASURED a line of JSON for every request
 the probe saw. A finding is: a request the probe did not see, an answer of 500 or more, a route without a sample
-(status 000), more rows read than MAX_ROWS, more queries than MAX_QUERIES. A refusal (401, 403, 404) is no finding:
-what a guest may not read is measured too, since a refusal should be cheap.
+(status 000), more rows read than MAX_ROWS, more queries than MAX_QUERIES, and a member or an administrator who is
+sent to the sign-in (301, 302, 401): the session was lost, and the page was not measured. Another refusal (400, 403,
+404) is no finding: what somebody may not read is measured too, since a refusal should be cheap. So a request whose
+sample is not there (404) still counts as measured; the list has no expected status for each request.
 
 KEPT names the requests that may read more rows than MAX_ROWS, on the owner's word: a line for each with the name
 of the request, its own limit of rows, and the reason. Such a request is a finding again when it reads more than
@@ -60,7 +62,9 @@ def main() -> int:
         for line in handle:
             if not line.strip():
                 continue
-            number, status, name = line.rstrip('\n').split('\t', 2)
+            parts = line.rstrip('\n').split('\t')
+            number, status, name = parts[:3]
+            who = parts[3] if len(parts) > 3 else 'guest'
             seen = measured.get(number)
             if status == '000':
                 findings.append(f'{name}: no sample for this route, it was not measured')
@@ -71,6 +75,8 @@ def main() -> int:
             rows.append((name, status, seen))
             if int(status) >= 500:
                 findings.append(f'{name}: HTTP {status}')
+            elif who != 'guest' and status in ('301', '302', '401'):
+                findings.append(f'{name}: HTTP {status} for a request of {who}: the session was lost, so the page was not measured')
             limit = kept.get(name, max_rows)
             if name in kept:
                 used.add(name)

@@ -77,15 +77,17 @@ final class Measure_Report_Test extends TestCase {
 
 	public function test_a_measurement_within_the_limits_is_green(): void {
 		list( $exit, $output ) = $this->report(
-			array( "1\t200\tpage questions", "2\t403\trest /posts (guest)" ),
+			array( "1\t200\tpage questions\tguest", "2\t403\trest /posts (guest)\tguest", "3\t403\trest /posts (member)\tmember", "4\t302\tpage account\tguest" ),
 			array(
 				1 => array( 'rows' => 20000 ),
 				2 => array( 'queries' => 150 ),
+				3 => array(),
+				4 => array(),
 			)
 		);
 
 		$this->assertSame( 0, $exit, $output );
-		$this->assertStringContainsString( '2 requests measured, 0 of them kept over the limit, findings: 0', $output );
+		$this->assertStringContainsString( '4 requests measured, 0 of them kept over the limit, findings: 0', $output );
 	}
 
 	/**
@@ -119,6 +121,36 @@ final class Measure_Report_Test extends TestCase {
 		$this->assertSame( 1, $exit, $output );
 		$this->assertStringContainsString( "FINDING $finding", $output );
 		$this->assertStringContainsString( 'findings: 1', $output );
+	}
+
+	/**
+	 * A refusal is cheap and stays under every limit, so it would pass as measured: a member or an
+	 * administrator who is sent to the sign-in has lost the session.
+	 *
+	 * @testWith ["302", "admin"]
+	 *           ["301", "admin"]
+	 *           ["401", "member"]
+	 *
+	 * @param string $status HTTP status of the request.
+	 * @param string $who    Who asked.
+	 */
+	public function test_a_signed_in_request_that_is_sent_to_the_sign_in_is_a_finding( string $status, string $who ): void {
+		list( $exit, $output ) = $this->report(
+			array( "1\t200\tpage home\tguest", "2\t$status\tpage updates\t$who" ),
+			array(
+				1 => array(),
+				2 => array(),
+			)
+		);
+
+		$this->assertSame( 1, $exit, $output );
+		$this->assertStringContainsString( "FINDING page updates: HTTP $status for a request of $who", $output );
+	}
+
+	public function test_the_run_tells_the_report_who_asked(): void {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A script of the repository, without WordPress.
+		$script = (string) file_get_contents( __DIR__ . '/../measure/measure.sh' );
+		$this->assertStringContainsString( '"$name" "$who" >> "$L/answers.tsv"', $script );
 	}
 
 	public function test_a_measurement_without_a_request_is_red(): void {
