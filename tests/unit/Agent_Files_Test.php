@@ -36,7 +36,7 @@ final class Agent_Files_Test extends TestCase {
 	 * The only tracked paths with a part that starts with a dot. A tool keeps there what it
 	 * reads unasked, so the rule is the dot and not the names of the tools of today.
 	 */
-	private const DOT_PATHS = '~^(?:\.editorconfig|\.gitattributes|\.gitignore|\.wp-env\.json|\.wp-env\.test\.json|\.github/workflows/(?:ci|release)\.yml|\.wordpress-org/(?:[\w-]+\.(?:png|svg)|translations/[\w-]+\.(?:po|txt)))\z~';
+	private const DOT_PATHS = '~^(?:\.editorconfig|\.gitattributes|\.gitignore|\.wp-env\.json|\.wp-env\.test\.json|\.github/workflows/(?:ci|release)\.yml|\.github/ISSUE_TEMPLATE/(?:bug-report|config)\.yml|\.wordpress-org/(?:[\w-]+\.(?:png|svg)|translations/[\w-]+\.(?:po|txt)))\z~';
 
 	/**
 	 * Names without a dot that agents read.
