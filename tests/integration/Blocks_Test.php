@@ -442,6 +442,32 @@ final class Blocks_Test extends Test_Case {
 		$this->assertStringNotContainsString( '>Hide</a>', $own );
 	}
 
+	public function test_a_post_without_an_account_asks_everyone_but_the_visitor_who_wrote_it(): void {
+		$name = \EasyQ\Util\Cookies::name( \EasyQ\Users\Visitor_Cookie::NAME );
+		wp_set_current_user( 0 );
+		$cookie   = \EasyQ\Users\Visitor_Cookie::ensure( new Actor() );
+		$kept     = sanitize_text_field( wp_unslash( $_COOKIE[ $name ] ?? '' ) );
+		$question = $this->ask( new Actor( null, $cookie ) );
+		$this->assertNull( $question->user_id );
+
+		// The visitor who wrote it, known by the cookie, is the author.
+		$this->assertFalse( Forms::asks_for_reason( $question ) );
+
+		// Another visitor is not, and neither is a moderator, whose button asks.
+		unset( $_COOKIE[ $name ] );
+		$this->assertTrue( Forms::asks_for_reason( $question ) );
+		wp_set_current_user( (int) $this->user( 'editor' )->user_id );
+		$this->assertTrue( Forms::asks_for_reason( $question ) );
+		$html = $this->render( '<!-- wp:easyq/question --><!-- wp:easyq/post-actions /--><!-- /wp:easyq/question -->', new Route( 'question', $question ) );
+		$this->assertMatchesRegularExpression( '/easyq_hide=' . $question->id . '#easyq-hide-' . $question->id . '">Hide<\/a>/', $html );
+
+		// A moderator who wrote it as a visitor before, with the cookie still there, has an account
+		// the post does not belong to; the cookie decides for a post without an account.
+		$_COOKIE[ $name ] = $kept;
+		$this->assertFalse( Forms::asks_for_reason( $question ) );
+		unset( $_COOKIE[ $name ] );
+	}
+
 	public function test_rejecting_a_waiting_post_asks_for_the_reason_too(): void {
 		$question = $this->ask( $this->user(), 'Question to reject', 'The question text.', queued: true );
 		$this->assertTrue( $question->is_queued() );
