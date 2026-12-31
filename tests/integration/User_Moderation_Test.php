@@ -88,6 +88,13 @@ final class User_Moderation_Test extends REST_Test_Case {
 		$this->assertSame( 403, $this->request( 'PATCH', '/users/' . $moderator, array( 'blocked' => false ) )->get_status(), 'Themselves.' );
 		$this->assertSame( 403, $this->request( 'PATCH', '/users/' . $other, array( 'blocked' => false ) )->get_status(), 'Their own level.' );
 		$this->assertSame( 200, $this->request( 'PATCH', '/users/' . $expert, array( 'blocked' => true ) )->get_status(), 'A lower level.' );
+		// The level a user has in one category protects them: they count with their highest level.
+		$category_admin = $this->take_part( (int) $this->user()->user_id );
+		\EasyQ\Services::user_levels()->set_category_level( \EasyQ\Actor::system(), $category_admin, $category, Levels::ADMIN );
+		$this->assertSame( 403, $this->request( 'PATCH', '/users/' . $category_admin, array( 'blocked' => true ) )->get_status(), 'A higher level in one category.' );
+		// Blocking has a rule of its own for moderators of any category; the rule of who moderates whom is asked here.
+		$this->assertFalse( User_Status::may_moderate( new \EasyQ\Actor( $moderator ), $category_admin ) );
+		$this->assertTrue( User_Status::may_moderate( new \EasyQ\Actor( $moderator ), $expert ) );
 		$this->assertSame( 404, $this->request( 'PATCH', '/users/999999', array( 'blocked' => true ) )->get_status() );
 	}
 
