@@ -61,6 +61,40 @@ final class Installer_Test extends Test_Case {
 		}
 	}
 
+	public function test_the_upgrade_to_1_1_leaves_a_site_without_edited_templates_and_a_value_that_is_no_template(): void {
+		// A site that never edited a template stores no option, and gets none.
+		delete_option( \EasyQ\Mail\Templates::OPTION );
+		update_option( Installer::DB_VERSION_OPTION, 4 );
+		Installer::install_site();
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The row itself: get_option() answers with the default of the setting.
+		$this->assertSame( '0', $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE option_name = %s', $wpdb->options, \EasyQ\Mail\Templates::OPTION ) ) );
+
+		// A value written past the setting, which stores a subject and a text for each template:
+		// the upgrade does not stumble over it, and the template next to it is decoded.
+		$stored = array(
+			'q_answered' => 'a &lt; b',
+			'a_selected' => array(
+				'subject' => 'a &lt; b',
+				'body'    => 'Text',
+			),
+		);
+		update_option( \EasyQ\Mail\Templates::OPTION, array( 'a_selected' => $stored['a_selected'] ), false );
+		// Past the setting, which would drop the value: the row itself.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- See above.
+		$wpdb->update( $wpdb->options, array( 'option_value' => serialize( $stored ) ), array( 'option_name' => \EasyQ\Mail\Templates::OPTION ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- As core stores an option.
+		wp_cache_delete( \EasyQ\Mail\Templates::OPTION, 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
+		update_option( Installer::DB_VERSION_OPTION, 4 );
+		Installer::install_site();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The row itself, as above.
+		$after = maybe_unserialize( (string) $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, \EasyQ\Mail\Templates::OPTION ) ) );
+		$this->assertIsArray( $after );
+		// The upgrade passes the odd value by; saving through the setting then drops it.
+		$this->assertArrayNotHasKey( 'q_answered', $after );
+		$this->assertSame( 'a < b', $after['a_selected']['subject'] ?? null );
+	}
+
 	public function test_the_upgrade_to_1_1_stores_the_edited_templates_as_typed(): void {
 		// As easyQ 1.0 stored "Q&amp;A < x & y, it's" and "Fish &amp; chips" through
 		// sanitize_text_field(): esc_html() from the lone `<` on, the text before it as typed.

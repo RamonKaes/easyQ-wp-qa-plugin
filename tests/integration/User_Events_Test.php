@@ -375,4 +375,13 @@ final class User_Events_Test extends Test_Case {
 		$this->assertSame( 0, $this->post( $question->id )->downvotes );
 		$this->assertSame( 0, Services::votes()->vote_of( $question->id, (int) $heir->user_id ) );
 	}
+
+	public function test_an_heir_who_received_no_posts_costs_no_query(): void {
+		global $wpdb;
+		$events = new \EasyQ\Users\User_Events( Services::posts(), Services::points() );
+		$heir   = (int) $this->user()->user_id;
+		$before = $wpdb->num_queries;
+		$events->remove_own_votes( $heir, array() );
+		$this->assertSame( $before, $wpdb->num_queries, 'Nothing to remove, nothing asked.' );
+	}
 }

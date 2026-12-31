@@ -403,7 +403,7 @@ final class Installer {
 		$decoded = $templates;
 		foreach ( $templates as $name => $template ) {
 			if ( ! is_array( $template ) ) {
-				// Not covered: the setting stores a subject and a text per template; this skips a value written past it.
+				// The setting stores a subject and a text per template; this skips a value written past it.
 				continue;
 			}
 

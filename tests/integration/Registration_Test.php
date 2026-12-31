@@ -144,9 +144,14 @@ final class Registration_Test extends Test_Case {
 			$this->assertArrayHasKey( 'easyq_registration', $this->signup_meta( $login ) );
 		}
 		$_POST = array();
+		// A sign-up of the same address whose meta names the key only inside a value of another
+		// plugin: the search finds it too, and it is left as it is.
+		$mention = array( 'note' => 'Asked about easyq_registration.' );
+		wpmu_signup_user( 'mention', 'erased@example.org', $mention );
 
 		$erased = \EasyQ\Privacy\Profile_Data::erase( 'Erased@Example.org' );
 		$this->assertTrue( $erased['items_removed'] );
+		$this->assertSame( $mention, $this->signup_meta( 'mention' ) );
 		$this->assertSame( array( 'lang' => 'en' ), $this->signup_meta( 'erased' ), 'Core keeps its own meta.' );
 		$this->assertArrayHasKey( 'easyq_registration', $this->signup_meta( 'kept' ) );
 	}
