@@ -21,7 +21,7 @@ for good. The rules of the reviews and the matrix the findings refer to are in
   measurement or a reading that shows the opposite, never because an attempt to
   reproduce it failed.
 
-The next free number is F-525.
+The next free number is F-541.
 
 ## Open
 
@@ -32,6 +32,7 @@ rule), and each names what it waits on.
 | No. | Class | Finding | Cell | Trigger, since | Why no guard saw it |
 | --- | --- | --- | --- | --- | --- |
 | F-496 | should | The author of a post a moderator hides or rejects is not told, nor why. Article 17 of the Digital Services Act asks a hosting service to give the person whose content it restricts a statement of reasons when it has their contact details; core, bbPress and Question2Answer say nothing, Discourse sends the author a message with the reason. No plugin can do this for easyQ, since the hiding happens in its own moderation. Planned on the owner's word of 2026-12-16: an optional reason when hiding or rejecting, an email to the author with an account or an address for notifications through `Mail\Templates`, a setting to turn it off; after the manual test, for 1.1.0. Whether this meets the law is for the owner to have checked. | Guidelines × Moderation | Legal check of 2026-12-13 | No guard reads the law; the matrix has no cell for duties of the operator. |
+| F-523 | should | The header `List-Unsubscribe` of an email about a post leaves a site that sends with PHP `mail()`, the default of WordPress, in encoded words (`=?us-ascii?Q?<https://…?=`, folded). Measured on WordPress 7.2 with PHPMailer 7.2.0: with the mailer `mail` a value of a custom header longer than 47 characters is encoded, with `smtp` and `sendmail` only one longer than 982; the address with post and token is always longer than 47. RFC 2047 allows encoded words in unstructured text only and RFC 8058 expects the address between `<` and `>`, so a mail service may not show its unsubscribe button for these emails; the link in the text works. Which services decode the header is not measured. The plugin cannot write the header past PHPMailer, and how WordPress sends is the site's choice (an SMTP plugin sends it plain). Waits on the owner: say so in the readme, add a hint, or keep. | Mail × Guidelines | 2026-12-31, while writing the guard of F-498; since the header exists | No test read the header as a mail program reads it; the guard of F-498 decodes it before it compares. |
 | F-403 | low | The text domain `easyq` and the link to translate.wordpress.org in `readme.txt` assume the slug `easyq` on WordPress.org, which derives the slug from the plugin name unless another one is asked for at the submission; with another slug the language packs would not load. Nothing to change in the code: a note for the submission, which the owner does. | Delivery | Review of 2026-12-09 | Outside the code. |
 
 F-403 is from the review of 2026-12-09 on commit 1fd07c7. On the owner's word of 2026-12-13 the
@@ -44,9 +45,8 @@ finding of its class.
 
 | Class | Suspicion | Worst plausible outcome | Reproducing needs |
 | --- | --- | --- | --- |
-| should | F-523: the header `List-Unsubscribe` of an email about a post leaves PHPMailer in encoded words (`=?us-ascii?Q?<http://…?=`), since the address with post and token is longer than a header line; seen on 2026-12-31 in `Notifications_Test::test_the_one_click_header_names_the_address_that_stops_the_emails`, which decodes the header before it compares. RFC 2047 allows encoded words in unstructured text only, and RFC 8058 expects the address between `<` and `>`. | A mail program that does not decode the header shows no unsubscribe button for these emails; the link in the text still works. | Sending one of these emails to the large mail services and looking for their unsubscribe button, or reading how PHPMailer could be told to leave the header as it is. |
 
-The race of `Counts::get()` (read 2026-12-09) was reproduced and fixed on 2026-12-10. The race of `Post_Service::select_answer()` became F-312 and
+None. The suspicion F-523 was reproduced on 2026-12-31 and is a finding now. The race of `Counts::get()` (read 2026-12-09) was reproduced and fixed on 2026-12-10. The race of `Post_Service::select_answer()` became F-312 and
 was fixed on 2026-12-02.
 
 The other suspicions of 2026-11-21 were measured by the cross-check of 2026-11-22: the
