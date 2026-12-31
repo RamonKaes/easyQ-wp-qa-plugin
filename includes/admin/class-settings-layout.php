@@ -140,6 +140,7 @@ final class Settings_Layout {
 						self::row( __( 'Flags', 'easyq' ), array( 'flagging_notify_first', 'flagging_notify_every' ) ),
 					)
 				),
+				self::section( __( 'Emails to authors', 'easyq' ), array( self::row( __( 'Moderation', 'easyq' ), array( 'notify_author_hidden' ) ) ) ),
 			),
 			'users'       => array(
 				self::section(

@@ -29,7 +29,8 @@ defined( 'ABSPATH' ) || exit;
  * Follows `wp_comments_personal_data_exporter()` and `wp_comments_personal_data_eraser()`:
  * posts are found by the account of the email address and, for posts without an
  * account, by the address entered for notifications; 500 at a time. Erasing keeps
- * the posts without the name of the author, shortens the IP addresses as core does
+ * the posts without the name of the author and without the reason a moderator gave them
+ * for hiding the post, shortens the IP addresses as core does
  * and removes the votes and flags as `qa_delete_user()` does. With the setting
  * `erase_posts`, posts nobody else replied to are deleted instead.
  *
@@ -115,6 +116,13 @@ final class Post_Data {
 					$fields[] = array(
 						'name'  => __( 'Extra information', 'easyq' ),
 						'value' => esc_html( $extra ),
+					);
+				}
+				$reason = Post_Service::hide_reason( $post );
+				if ( '' !== $reason ) {
+					$fields[] = array(
+						'name'  => __( 'Reason a moderator gave for hiding the post', 'easyq' ),
+						'value' => nl2br( esc_html( $reason ) ),
 					);
 				}
 				if ( null !== $post->notify && '@' !== $post->notify ) {
@@ -418,6 +426,8 @@ final class Post_Data {
 				'notify'      => null,
 				'created_ip'  => self::shorten( $post->created_ip ),
 			);
+			// The reason was written to the author; with the author gone it is about nobody.
+			delete_metadata( 'easyq_post', $post->id, Post_Service::REASON_META );
 		}
 		if ( self::changed_last( $post, $user_id, $email ) ) {
 			$columns['last_user_id'] = null;

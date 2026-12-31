@@ -12,6 +12,7 @@ use EasyQ\Actor;
 use EasyQ\Posts\Post;
 use EasyQ\Posts\Post_Service;
 use EasyQ\Services;
+use EasyQ\Util\Text;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -25,7 +26,8 @@ defined( 'ABSPATH' ) || exit;
  * of the post, and `DELETE` with `force`.
  *
  * Besides the text, a `PATCH` changes what moderators and authors change in
- * Question2Answer by buttons: `status` (hide, show again, approve, reject), and, for
+ * Question2Answer by buttons: `status` (hide, show again, approve, reject) with the `reason`
+ * the author is told, and, for
  * questions, `selected_answer`, `closed` and the category; `author` takes over a post
  * written without an account. Each field asks for the rule of its button, as core asks
  * for the rights of single fields (`rest_cannot_assign_sticky` in
@@ -42,7 +44,7 @@ abstract class Post_Item_Controller extends Controller {
 	 *
 	 * @var string[]
 	 */
-	private const CHANGES = array( 'status', 'selected_answer', 'closed', 'duplicate_of', 'note', 'author' );
+	private const CHANGES = array( 'status', 'reason', 'selected_answer', 'closed', 'duplicate_of', 'note', 'author' );
 
 	/**
 	 * Base type of the posts of the controller, such as Post::QUESTION.
@@ -141,6 +143,12 @@ abstract class Post_Item_Controller extends Controller {
 				'type'        => 'string',
 				'enum'        => array( Post::STATUS_NORMAL, Post::STATUS_HIDDEN ),
 			),
+			'reason' => array(
+				'description'       => __( 'Reason for hiding or rejecting the post, which its author is told; only together with the status hidden.', 'easyq' ),
+				'type'              => 'string',
+				'maxLength'         => Post_Service::MAX_REASON_LENGTH,
+				'validate_callback' => array( self::class, 'validate_reason' ),
+			),
 			'author' => array(
 				'description' => __( 'The current user, to take over a post they wrote without an account in the same browser.', 'easyq' ),
 				'type'        => 'integer',
@@ -170,6 +178,25 @@ abstract class Post_Item_Controller extends Controller {
 		}
 
 		return $args;
+	}
+
+	/**
+	 * Refuses a reason that is no valid text, or that comes without the status it explains: a
+	 * reason goes with hiding or rejecting a post, as `note` goes with closing a question.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param mixed           $value   Value.
+	 * @param WP_REST_Request $request Request.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 * @return true|WP_Error
+	 */
+	public static function validate_reason( mixed $value, WP_REST_Request $request ): bool|WP_Error {
+		if ( Post::STATUS_HIDDEN !== self::string_param( $request, 'status' ) ) {
+			return new WP_Error( 'rest_invalid_param', __( 'A reason goes with hiding or rejecting a post: send it together with the status hidden.', 'easyq' ) );
+		}
+
+		return Post_Input::validate_text( $value );
 	}
 
 	/**
@@ -428,7 +455,8 @@ abstract class Post_Item_Controller extends Controller {
 
 		if ( in_array( 'status', $sent, true ) ) {
 			$status = Post::STATUS_HIDDEN === self::string_param( $request, 'status' ) ? Post::STATUS_HIDDEN : $this->shown_status( $actor, $post );
-			if ( ! $this->set_status( $actor, $post, $question, $status ) ) {
+			$reason = Post::STATUS_HIDDEN === $status ? Text::plain_lines( (string) self::string_param( $request, 'reason' ) ) : '';
+			if ( ! $this->set_status( $actor, $post, $question, $status, $reason ) ) {
 				return Post_Service::conflict();
 			}
 		}
@@ -466,15 +494,16 @@ abstract class Post_Item_Controller extends Controller {
 	 * @param Post   $post     Post.
 	 * @param Post   $question Question of the post.
 	 * @param string $status   New status.
+	 * @param string $reason   Reason for hiding or rejecting the post; empty for none.
 	 * @return bool False if someone else changed the post first.
 	 */
-	private function set_status( Actor $actor, Post $post, Post $question, string $status ): bool {
+	private function set_status( Actor $actor, Post $post, Post $question, string $status, string $reason ): bool {
 		$service = Services::post_service();
 
 		return match ( $post->base_type() ) {
-			Post::QUESTION => $service->set_question_status( $actor, $post, $status ),
-			Post::ANSWER   => $service->set_answer_status( $actor, $post, $question, $status ),
-			default        => $service->set_comment_status( $actor, $post, $question, $this->parent_of( $post, $question ), $status ),
+			Post::QUESTION => $service->set_question_status( $actor, $post, $status, $reason ),
+			Post::ANSWER   => $service->set_answer_status( $actor, $post, $question, $status, $reason ),
+			default        => $service->set_comment_status( $actor, $post, $question, $this->parent_of( $post, $question ), $status, $reason ),
 		};
 	}
 

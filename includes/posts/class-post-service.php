@@ -49,6 +49,24 @@ final class Post_Service {
 	public const EXTRA_META = 'easyq_extra';
 
 	/**
+	 * Post meta key of the reason a hidden or rejected post was hidden for.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @var string
+	 */
+	public const REASON_META = 'easyq_hide_reason';
+
+	/**
+	 * Longest reason for hiding or rejecting a post, in characters.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @var int
+	 */
+	public const MAX_REASON_LENGTH = 1000;
+
+	/**
 	 * Sets up the service.
 	 *
 	 * @since 1.0.0
@@ -100,6 +118,39 @@ final class Post_Service {
 		$value = get_metadata( 'easyq_post', $question->id, self::EXTRA_META, true );
 
 		return is_string( $value ) ? $value : '';
+	}
+
+	/**
+	 * Returns the reason a hidden or rejected post was hidden for, as the one who hid it gave it.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param Post $post Post.
+	 * @return string Reason; empty if none was given or the post is not hidden.
+	 */
+	public static function hide_reason( Post $post ): string {
+		if ( ! $post->is_hidden() ) {
+			return '';
+		}
+
+		$value = get_metadata( 'easyq_post', $post->id, self::REASON_META, true );
+
+		return is_string( $value ) ? $value : '';
+	}
+
+	/**
+	 * Loads the reasons of the hidden posts of a list at once, as `WP_Query` primes the post meta
+	 * of a list (`update_postmeta_cache()`).
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param Post[] $posts Posts.
+	 */
+	public static function prime_hide_reasons( array $posts ): void {
+		$hidden = array_values( array_map( static fn ( Post $post ): int => $post->id, array_filter( $posts, static fn ( Post $post ): bool => $post->is_hidden() ) ) );
+		if ( array() !== $hidden ) {
+			update_meta_cache( 'easyq_post', $hidden );
+		}
 	}
 
 	/**
@@ -560,9 +611,10 @@ final class Post_Service {
 	 * @param Actor  $actor    Who changes the status.
 	 * @param Post   $question Question before the change.
 	 * @param string $status   One of the Post::STATUS_* constants.
+	 * @param string $reason   Reason for hiding or rejecting the post, for its author; kept with the post while it is hidden.
 	 * @return bool False if the question no longer had the type it was read with, or is gone: someone else changed it first.
 	 */
-	public function set_question_status( Actor $actor, Post $question, string $status ): bool {
+	public function set_question_status( Actor $actor, Post $question, string $status, string $reason = '' ): bool {
 		$was_hidden   = $question->is_hidden();
 		$was_queued   = $question->is_queued();
 		$was_requeued = $was_queued && null !== $question->updated;
@@ -572,6 +624,8 @@ final class Post_Service {
 		if ( ! $this->posts->change_type( $question->id, $question->type, Post::type_for( Post::QUESTION, $status ), $record ? $actor : null, Post::UPDATE_VISIBLE ) ) {
 			return false;
 		}
+
+		$this->keep_reason( $question->id, $status, $reason );
 
 		$this->search->unindex( $question->id );
 		$this->unindex_question_tree( $question );
@@ -601,7 +655,7 @@ final class Post_Service {
 		$params = $this->post_params( $updated );
 
 		if ( null !== $event ) {
-			Events::dispatch( $event, $params + array( 'old' => $question ), $actor );
+			Events::dispatch( $event, $params + array( 'old' => $question ) + $this->reason_params( $event, $reason ), $actor );
 		}
 
 		if ( $was_queued && Post::STATUS_NORMAL === $status && ! $was_requeued ) {
@@ -620,9 +674,10 @@ final class Post_Service {
 	 * @param Post   $answer   Answer before the change.
 	 * @param Post   $question Question of the answer.
 	 * @param string $status   One of the Post::STATUS_* constants.
+	 * @param string $reason   Reason for hiding or rejecting the post, for its author; kept with the post while it is hidden.
 	 * @return bool False if the post no longer had the type it was read with, or is gone: someone else changed it first.
 	 */
-	public function set_answer_status( Actor $actor, Post $answer, Post $question, string $status ): bool {
+	public function set_answer_status( Actor $actor, Post $answer, Post $question, string $status, string $reason = '' ): bool {
 		$was_hidden   = $answer->is_hidden();
 		$was_queued   = $answer->is_queued();
 		$was_requeued = $was_queued && null !== $answer->updated;
@@ -632,6 +687,8 @@ final class Post_Service {
 		if ( ! $this->posts->change_type( $answer->id, $answer->type, Post::type_for( Post::ANSWER, $status ), $record ? $actor : null, Post::UPDATE_VISIBLE ) ) {
 			return false;
 		}
+
+		$this->keep_reason( $answer->id, $status, $reason );
 
 		$comments = $this->comments_of( $question, $answer->id );
 		$this->search->unindex( $answer->id );
@@ -670,7 +727,7 @@ final class Post_Service {
 		$params = $this->post_params( $updated );
 
 		if ( null !== $event ) {
-			Events::dispatch( $event, $params + array( 'old' => $answer ), $actor );
+			Events::dispatch( $event, $params + array( 'old' => $answer ) + $this->reason_params( $event, $reason ), $actor );
 		}
 
 		if ( $was_queued && Post::STATUS_NORMAL === $status && ! $was_requeued ) {
@@ -690,9 +747,10 @@ final class Post_Service {
 	 * @param Post   $question Question the comment belongs to.
 	 * @param Post   $parent_post   Question or answer the comment is on.
 	 * @param string $status   One of the Post::STATUS_* constants.
+	 * @param string $reason   Reason for hiding or rejecting the post, for its author; kept with the post while it is hidden.
 	 * @return bool False if the post no longer had the type it was read with, or is gone: someone else changed it first.
 	 */
-	public function set_comment_status( Actor $actor, Post $comment, Post $question, Post $parent_post, string $status ): bool {
+	public function set_comment_status( Actor $actor, Post $comment, Post $question, Post $parent_post, string $status, string $reason = '' ): bool {
 		$was_hidden   = $comment->is_hidden();
 		$was_queued   = $comment->is_queued();
 		$was_requeued = $was_queued && null !== $comment->updated;
@@ -702,6 +760,8 @@ final class Post_Service {
 		if ( ! $this->posts->change_type( $comment->id, $comment->type, Post::type_for( Post::COMMENT, $status ), $record ? $actor : null, Post::UPDATE_VISIBLE ) ) {
 			return false;
 		}
+
+		$this->keep_reason( $comment->id, $status, $reason );
 
 		$this->search->unindex( $comment->id );
 
@@ -727,7 +787,7 @@ final class Post_Service {
 		);
 
 		if ( null !== $event ) {
-			Events::dispatch( $event, $params + array( 'old' => $comment ), $actor );
+			Events::dispatch( $event, $params + array( 'old' => $comment ) + $this->reason_params( $event, $reason ), $actor );
 		}
 
 		if ( $was_queued && Post::STATUS_NORMAL === $status && ! $was_requeued ) {
@@ -1372,6 +1432,37 @@ final class Post_Service {
 				default     => array( null, false ),
 			},
 		};
+	}
+
+	/**
+	 * Keeps the reason a post was hidden or rejected for with the post, and removes it when the
+	 * post is shown again or waits for approval again.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param int    $post_id Post ID.
+	 * @param string $status  New status.
+	 * @param string $reason  Reason; empty for none.
+	 */
+	private function keep_reason( int $post_id, string $status, string $reason ): void {
+		if ( Post::STATUS_HIDDEN === $status && '' !== $reason ) {
+			update_metadata( 'easyq_post', $post_id, self::REASON_META, wp_slash( $reason ) );
+		} else {
+			delete_metadata( 'easyq_post', $post_id, self::REASON_META );
+		}
+	}
+
+	/**
+	 * Returns the reason as a parameter of the events that hide or reject a post.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param string $event  Event name.
+	 * @param string $reason Reason; empty for none.
+	 * @return array<string, string>
+	 */
+	private function reason_params( string $event, string $reason ): array {
+		return str_ends_with( $event, '_hide' ) || str_ends_with( $event, '_reject' ) ? array( 'reason' => $reason ) : array();
 	}
 
 	/**

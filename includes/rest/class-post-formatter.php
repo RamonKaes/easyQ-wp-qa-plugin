@@ -88,6 +88,8 @@ final class Post_Formatter {
 			'id'           => $post->id,
 			'type'         => self::type_name( $post ),
 			'status'       => $post->status(),
+			// Who sees a hidden post, its author and those who may hide it, sees why it is hidden.
+			'reason'       => Post_Service::hide_reason( $post ),
 			'parent'       => $post->parent_id,
 			'question'     => $question_id,
 			// As the `link` of core's posts (`WP_REST_Posts_Controller::prepare_item_for_response()`).

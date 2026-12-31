@@ -13,6 +13,7 @@ use EasyQ\Blocks\Enhanced_Pagination;
 use EasyQ\Blocks\Lists;
 use EasyQ\Blocks\Render;
 use EasyQ\Posts\Post;
+use EasyQ\Posts\Post_Service;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
 use EasyQ\Util\Number;
@@ -217,6 +218,7 @@ final class Lists_Render {
 			$shown += array( $child->id => $child ) + $posts->children( $child->id );
 		}
 		Render::prime_authors( $shown );
+		Post_Service::prime_hide_reasons( $shown );
 
 		Services::votes()->prime_page( array_keys( $shown ), Block_Context::viewer() );
 

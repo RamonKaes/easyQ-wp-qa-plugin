@@ -41,6 +41,8 @@ your theme decides how it looks.
 - Private messages, a wall on each profile, favorite questions, users, tags and
   categories, and a page of updates
 - Email notifications with templates editable in the admin
+- A reason when a moderator hides or rejects a post, shown to its author on the post
+  and sent to them by email (can be turned off)
 
 ### Made for WordPress
 

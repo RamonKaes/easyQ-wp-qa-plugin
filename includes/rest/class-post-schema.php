@@ -43,6 +43,10 @@ final class Post_Schema {
 				'type'        => 'string',
 				'enum'        => array( 'normal', 'hidden', 'queued' ),
 			),
+			'reason'       => array(
+				'description' => __( 'Reason given for hiding or rejecting the post, empty if there is none; a change sets it together with the status hidden.', 'easyq' ),
+				'type'        => 'string',
+			),
 			'parent'       => array(
 				'description' => __( 'Parent post.', 'easyq' ),
 				'type'        => array( 'integer', 'null' ),

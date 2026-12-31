@@ -37,7 +37,7 @@ final class Posts_List_Table extends WP_List_Table {
 	 *
 	 * @var array<string, string> Post rule by action.
 	 */
-	private const RULES = array(
+	public const RULES = array(
 		'approve'     => 'moderatable',
 		'reject'      => 'moderatable',
 		'clear-flags' => 'flags_clearable',

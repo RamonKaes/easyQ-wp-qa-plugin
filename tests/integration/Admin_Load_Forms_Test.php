@@ -279,7 +279,9 @@ final class Admin_Load_Forms_Test extends Test_Case {
 		$question = $this->ask( $this->user(), 'A question hidden from the list' );
 		set_current_screen( 'easyq_page_' . Posts_Screen::PAGE );
 
-		$redirect = $this->send(
+		// The bulk action first leads to the page that asks for the reason (F-496): no redirect,
+		// not even the one that cleans the address of the list, as the page needs its nonce.
+		$asked = $this->send(
 			array( new Posts_Screen(), 'load' ),
 			array(),
 			array(
@@ -290,6 +292,19 @@ final class Admin_Load_Forms_Test extends Test_Case {
 				'_wpnonce'         => wp_create_nonce( 'bulk-easyq-posts' ),
 				'_wp_http_referer' => '/wp-admin/admin.php?page=easyq-posts',
 			)
+		);
+		$this->assertNull( $asked );
+		$this->assertTrue( $this->post( $question->id )->is_visible() );
+
+		$redirect = $this->send(
+			array( new Posts_Screen(), 'load' ),
+			array(
+				'action'       => 'hide',
+				'post'         => array( (string) $question->id ),
+				'easyq_reason' => '',
+				'_wpnonce'     => wp_create_nonce( 'bulk-easyq-posts' ),
+			),
+			array( 'page' => Posts_Screen::PAGE )
 		);
 
 		$this->assertSame(

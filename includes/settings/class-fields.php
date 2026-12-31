@@ -871,6 +871,10 @@ final class Fields {
 			'moderate_notify_admin' => self::bool( __( 'Email the site owner about posts that wait for approval', 'easyq' ) ),
 			'flagging_notify_first' => self::int( __( 'Email the site owner about a post from this many flags', 'easyq' ), 1 ) + array( 'short' => __( 'From this many flags', 'easyq' ) ),
 			'flagging_notify_every' => self::int( __( 'Then with every so many further flags', 'easyq' ), 1 ) + array( 'short' => __( 'Then every so many', 'easyq' ) ),
+			'notify_author_hidden'  => self::bool(
+				__( 'Email authors when a moderator hides or rejects their post', 'easyq' ),
+				__( 'The email gives the reason the moderator entered. It goes to the account of the author, or to the address a visitor left and confirmed for notifications.', 'easyq' )
+			),
 		);
 	}
 

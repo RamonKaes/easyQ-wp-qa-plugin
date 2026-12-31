@@ -590,7 +590,14 @@ final class Post_Fields {
 		$notes = array();
 
 		if ( $post->is_hidden() ) {
-			$notes[] = esc_html__( 'Hidden', 'easyq' );
+			// Only the author and those who may hide the post see it, and with it the reason.
+			$reason = Post_Service::hide_reason( $post );
+			if ( '' === $reason ) {
+				$notes[] = esc_html__( 'Hidden', 'easyq' );
+			} else {
+				/* translators: %s: reason a moderator gave for hiding the post. */
+				$notes[] = esc_html( sprintf( __( 'Hidden: %s', 'easyq' ), $reason ) );
+			}
 		} elseif ( $post->is_queued() ) {
 			$notes[] = esc_html__( 'Waiting for approval', 'easyq' );
 		}

@@ -58,11 +58,13 @@ final class Templates {
 		'a_selected'      => array( '###AUTHOR###', '###ANSWER###', '###QUESTION_TITLE###', '###URL###' ),
 		'c_commented'     => array( '###AUTHOR###', '###COMMENT###', '###CONTEXT###', '###URL###' ),
 		'flagged'         => array( '###AUTHOR###', '###FLAGS###', '###POST###', '###URL###', '###ADMIN_URL###' ),
+		'hidden'          => array( '###POST###', '###REASON###', '###URL###' ),
 		'moderate'        => array( '###AUTHOR###', '###POST###', '###URL###', '###ADMIN_URL###' ),
 		'private_message' => array( '###AUTHOR###', '###MESSAGE###', '###URL###' ),
 		'q_answered'      => array( '###AUTHOR###', '###ANSWER###', '###QUESTION_TITLE###', '###URL###' ),
 		'q_commented'     => array( '###AUTHOR###', '###COMMENT###', '###CONTEXT###', '###URL###' ),
 		'q_posted'        => array( '###AUTHOR###', '###QUESTION_TITLE###', '###QUESTION###', '###URL###' ),
+		'rejected'        => array( '###POST###', '###REASON###', '###URL###' ),
 		'remoderate'      => array( '###AUTHOR###', '###POST###', '###URL###', '###ADMIN_URL###' ),
 		'u_approved'      => array( '###URL###' ),
 		'wall_post'       => array( '###AUTHOR###', '###MESSAGE###', '###URL###' ),
@@ -282,6 +284,14 @@ final class Templates {
 				'label'    => __( 'Related question to an answer', 'easyq' ),
 				'audience' => $author,
 			),
+			'hidden'          => array(
+				'label'    => __( 'Post hidden by a moderator', 'easyq' ),
+				'audience' => $author,
+			),
+			'rejected'        => array(
+				'label'    => __( 'Post rejected by a moderator', 'easyq' ),
+				'audience' => $author,
+			),
 			'q_posted'        => array(
 				'label'    => __( 'New question', 'easyq' ),
 				'audience' => $owner,
@@ -346,6 +356,7 @@ final class Templates {
 			'###CONTEXT###'        => __( 'Title of the question or text of the answer the comment is on', 'easyq' ),
 			'###POST###'           => __( 'Title and text of the post', 'easyq' ),
 			'###FLAGS###'          => __( 'Number of flags', 'easyq' ),
+			'###REASON###'         => __( 'Reason the moderator gave for hiding or rejecting the post', 'easyq' ),
 			'###URL###'            => __( 'Address of the post or the profile', 'easyq' ),
 			'###ADMIN_URL###'      => __( 'Address of the screen to review it', 'easyq' ),
 			'###MESSAGE###'        => __( 'Text of the message or wall post', 'easyq' ),
@@ -369,6 +380,7 @@ final class Templates {
 			'###CONTEXT###'        => __( 'Start with the theme.json file and a templates folder.', 'easyq' ),
 			'###POST###'           => __( 'How do I build a block theme?', 'easyq' ),
 			'###MESSAGE###'        => __( 'Hello! Could you help me with my block theme?', 'easyq' ),
+			'###REASON###'         => __( 'The post advertises a product.', 'easyq' ),
 			/* translators: %s: number of flags. */
 			'###FLAGS###'          => sprintf( _n( '%s flag', '%s flags', 2, 'easyq' ), number_format_i18n( 2 ) ),
 			'###URL###'            => Routes::url( 'home' ),
@@ -483,6 +495,10 @@ final class Templates {
 				'subject' => __( '###SITENAME### has a flagged post', 'easyq' ),
 				'body'    => __( "A post by ###AUTHOR### has received ###FLAGS###:\n\n###POST###\n\nClick below to see the post:\n\n###URL###\n\nClick below to review all flagged posts:\n\n###ADMIN_URL###\n\nThank you,\n\n###SITENAME###", 'easyq' ),
 			),
+			'hidden'          => array(
+				'subject' => __( 'Your ###SITENAME### post has been hidden', 'easyq' ),
+				'body'    => __( "A moderator has hidden your post on ###SITENAME###, so that others no longer see it:\n\n###POST###\n\nThe reason:\n\n###REASON###\n\nYou can still see your post here:\n\n###URL###\n\nIf you think this is a mistake, please contact the site owner.\n\nThank you,\n\n###SITENAME###", 'easyq' ),
+			),
 			'moderate'        => array(
 				'subject' => __( '###SITENAME### moderation', 'easyq' ),
 				'body'    => __( "A post by ###AUTHOR### requires your approval:\n\n###POST###\n\nClick below to approve or reject the post:\n\n###URL###\n\nClick below to review all queued posts:\n\n###ADMIN_URL###\n\nThank you,\n\n###SITENAME###", 'easyq' ),
@@ -502,6 +518,10 @@ final class Templates {
 			'q_posted'        => array(
 				'subject' => __( '###SITENAME### has a new question', 'easyq' ),
 				'body'    => __( "A new question has been asked by ###AUTHOR###:\n\n###QUESTION_TITLE###\n\n###QUESTION###\n\nClick below to see the question:\n\n###URL###\n\nThank you,\n\n###SITENAME###", 'easyq' ),
+			),
+			'rejected'        => array(
+				'subject' => __( 'Your ###SITENAME### post was not approved', 'easyq' ),
+				'body'    => __( "A moderator has reviewed your post on ###SITENAME### and did not approve it, so others do not see it:\n\n###POST###\n\nThe reason:\n\n###REASON###\n\nYou can still see your post here:\n\n###URL###\n\nIf you think this is a mistake, please contact the site owner.\n\nThank you,\n\n###SITENAME###", 'easyq' ),
 			),
 			'remoderate'      => array(
 				'subject' => __( '###SITENAME### moderation', 'easyq' ),

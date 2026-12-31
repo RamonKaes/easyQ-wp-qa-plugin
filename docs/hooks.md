@@ -49,8 +49,8 @@ in and out (`wp_login`, `wp_logout`), setting and resetting a password
 | `easyq_edit_question` | `q_edit` | A question was edited | `post_id`, `title`, `content`, `format`, `text`, `tags`, `extra`, `name`, `old`, `silent`, `title_changed`, `content_changed`, `tags_changed` |
 | `easyq_requeue_question` | `q_requeue` | A question went back to moderation | `post_id`, `old`, … |
 | `easyq_approve_question` | `q_approve` | A queued question was approved | `post_id`, `old`, … |
-| `easyq_reject_question` | `q_reject` | A queued question was rejected (hidden) | `post_id`, `old`, … |
-| `easyq_hide_question` | `q_hide` | A question was hidden | `post_id`, `old`, … |
+| `easyq_reject_question` | `q_reject` | A queued question was rejected (hidden) | `post_id`, `old`, `reason` (text given for the author, empty without one; since 1.1.0), … |
+| `easyq_hide_question` | `q_hide` | A question was hidden | `post_id`, `old`, `reason` (as `q_reject`), … |
 | `easyq_reshow_question` | `q_reshow` | A hidden question was shown again | `post_id`, `old`, … |
 | `easyq_close_question` | `q_close` | A question was closed | `post_id`, `old`, `reason` (`duplicate`, `other`, `answer-selected`), `original_id`, `note` |
 | `easyq_reopen_question` | `q_reopen` | A closed question was reopened | `post_id`, `old` |
@@ -68,7 +68,7 @@ in and out (`wp_login`, `wp_logout`), setting and resetting a password
 | `easyq_post_answer` | `a_post` | An answer was published, also after approval (then with `delayed`) | `post_id`, `parent_id`, `content`, `format`, `text`, `category_id`, `name`, `notify`, `delayed` |
 | `easyq_queue_answer` | `a_queue` | A new answer waits for moderation | as `a_post` |
 | `easyq_edit_answer` | `a_edit` | An answer was edited | `post_id`, `parent_id`, `content`, `format`, `text`, `name`, `old`, `silent`, `content_changed` |
-| `easyq_requeue_answer`, `easyq_approve_answer`, `easyq_reject_answer`, `easyq_hide_answer`, `easyq_reshow_answer` | `a_requeue`, `a_approve`, `a_reject`, `a_hide`, `a_reshow` | Moderation and visibility changes | `post_id`, `old`, … |
+| `easyq_requeue_answer`, `easyq_approve_answer`, `easyq_reject_answer`, `easyq_hide_answer`, `easyq_reshow_answer` | `a_requeue`, `a_approve`, `a_reject`, `a_hide`, `a_reshow` | Moderation and visibility changes | `post_id`, `old`, `reason` for `a_reject` and `a_hide` (as `q_reject`), … |
 | `easyq_select_answer`, `easyq_unselect_answer` | `a_select`, `a_unselect` | An answer was selected as best answer, or the selection was removed | `parent_id` (question), `post_id` (answer) |
 | `easyq_convert_answer_to_comment` | `a_to_c` | An answer was converted into a comment | `post_id`, `parent_id`, `parent_type`, `question_id`, `old`, `silent`, `content_changed` |
 | `easyq_claim_answer` | `a_claim` | An anonymous answer was assigned to a user | `post_id`, `parent_id`, `old` |
@@ -83,7 +83,7 @@ in and out (`wp_login`, `wp_logout`), setting and resetting a password
 | `easyq_post_comment` | `c_post` | A comment was published, also after approval (then with `delayed`) | `post_id`, `parent_id`, `parent_type`, `question_id`, `thread` (IDs of the earlier visible comments on the same parent), `content`, `format`, `text`, `category_id`, `name`, `notify`, `delayed` |
 | `easyq_queue_comment` | `c_queue` | A new comment waits for moderation | as `c_post` |
 | `easyq_edit_comment` | `c_edit` | A comment was edited | `post_id`, `parent_id`, `parent_type`, `question_id`, `content`, `old`, `silent`, `content_changed` |
-| `easyq_requeue_comment`, `easyq_approve_comment`, `easyq_reject_comment`, `easyq_hide_comment`, `easyq_reshow_comment` | `c_requeue`, `c_approve`, `c_reject`, `c_hide`, `c_reshow` | Moderation and visibility changes | `post_id`, `old`, … |
+| `easyq_requeue_comment`, `easyq_approve_comment`, `easyq_reject_comment`, `easyq_hide_comment`, `easyq_reshow_comment` | `c_requeue`, `c_approve`, `c_reject`, `c_hide`, `c_reshow` | Moderation and visibility changes | `post_id`, `old`, `reason` for `c_reject` and `c_hide` (as `q_reject`), … |
 | `easyq_claim_comment` | `c_claim` | An anonymous comment was assigned to a user | `post_id`, `parent_id`, `old` |
 | `easyq_before_delete_comment`, `easyq_deleted_comment` | `c_delete_before`, `c_delete` | A comment is deleted | `post_id`, `parent_id`, `parent_type`, `question_id`, `old` |
 | `easyq_upvote_comment`, `easyq_downvote_comment`, `easyq_unvote_comment` | `c_vote_up`, `c_vote_down`, `c_vote_nil` | Votes on comments | as for questions |

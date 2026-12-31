@@ -182,6 +182,7 @@ final class Options {
 				'moderate_notify_admin' => true,
 				'flagging_notify_first' => 1,
 				'flagging_notify_every' => 2,
+				'notify_author_hidden'  => true,
 			),
 			'users'       => array(
 				'show_custom_register'   => false,

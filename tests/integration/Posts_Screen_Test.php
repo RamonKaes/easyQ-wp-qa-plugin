@@ -206,7 +206,9 @@ final class Posts_Screen_Test extends Test_Case {
 				'post'             => array( (string) $visible->id, (string) $hidden->id ),
 				'_wpnonce'         => wp_create_nonce( 'bulk-easyq-posts' ),
 				'_wp_http_referer' => '/wp-admin/admin.php?page=easyq-posts',
-			)
+			),
+			// The form of the page that asks for the reason, sent without one.
+			array( 'easyq_reason' => '' )
 		);
 
 		$redirect = (string) ( new Posts_Screen() )->handle();
@@ -217,6 +219,107 @@ final class Posts_Screen_Test extends Test_Case {
 		// Filters and searches without an action do nothing.
 		$this->request( array( 'action' => '-1' ) );
 		$this->assertNull( ( new Posts_Screen() )->handle() );
+	}
+
+	/**
+	 * Hiding and rejecting ask for the reason first, as `wp-admin/comment.php` shows a comment
+	 * before it is marked as spam; the reason reaches the post and its author (F-496).
+	 */
+	public function test_hiding_and_rejecting_ask_for_the_reason_before_anything_changes(): void {
+		$author  = self::factory()->user->create( array( 'display_name' => 'Pat & Co' ) );
+		$visible = $this->ask( new Actor( $author, null, '192.0.2.1' ), 'A question <b>to hide', 'Its text.' );
+		$queued  = $this->ask( $this->user(), 'A question to reject', 'x', array(), null, true );
+		$hidden  = $this->ask( $this->user(), 'An already hidden question' );
+		Services::post_service()->set_question_status( Actor::current(), $hidden, Post::STATUS_HIDDEN );
+
+		// The row action leads to the page; nothing is hidden yet.
+		$this->request(
+			array(
+				'action'   => 'hide',
+				'post'     => (string) $visible->id,
+				'_wpnonce' => wp_create_nonce( 'easyq-post-hide_' . $visible->id ),
+			)
+		);
+		set_current_screen( 'easyq_page_' . Posts_Screen::PAGE );
+		$screen = new Posts_Screen();
+		$this->assertNull( $screen->handle() );
+		ob_start();
+		$screen->render();
+		$html = (string) ob_get_clean();
+
+		$this->assertTrue( $this->post( $visible->id )->is_visible() );
+		$this->assertStringContainsString( '<h1>Hide Post</h1>', $html );
+		$this->assertStringContainsString( 'You are about to hide the following post.', $html );
+		$this->assertStringContainsString( '<strong>Pat &amp; Co:</strong> A question &lt;b&gt;to hide Its text.', $html );
+		$this->assertStringContainsString( '<label for="easyq-reason">Reason</label>', $html );
+		$this->assertMatchesRegularExpression( '/<textarea name="easyq_reason" id="easyq-reason"[^>]* maxlength="1000"/', $html );
+		$this->assertStringContainsString( 'The author is told the reason by email and sees it on the post.', $html );
+		$this->assertStringContainsString( '<input type="hidden" name="action" value="hide" />', $html );
+		$this->assertStringContainsString( '<input type="hidden" name="post[]" value="' . $visible->id . '" />', $html );
+		$this->assertStringContainsString( 'value="Hide Post"', $html );
+		$this->assertStringContainsString( 'class="button-cancel">Cancel</a>', $html );
+		$this->assertStringNotContainsString( 'wp-list-table', $html, 'The page stands in place of the list.' );
+
+		// Without a nonce the page is not shown either.
+		$this->request(
+			array(
+				'action' => 'hide',
+				'post'   => (string) $visible->id,
+			)
+		);
+		try {
+			( new Posts_Screen() )->handle();
+			$this->fail( 'The page was shown without a valid nonce.' );
+		} catch ( \WPDieException $exception ) {
+			$this->assertTrue( $this->post( $visible->id )->is_visible() );
+		}
+
+		// Its form hides the post with the reason, as typed.
+		$this->request(
+			array(),
+			array(
+				'action'       => 'hide',
+				'post'         => array( (string) $visible->id ),
+				'easyq_reason' => wp_slash( "  It's an <ad>.\r\nSee the rules.  " ),
+				'_wpnonce'     => wp_create_nonce( 'bulk-easyq-posts' ),
+			)
+		);
+		$this->assertStringContainsString( 'easyq_did=hide&easyq_done=1&easyq_failed=0', (string) ( new Posts_Screen() )->handle() );
+		$this->assertTrue( $this->post( $visible->id )->is_hidden() );
+		$this->assertSame( "It's an <ad>.\nSee the rules.", \EasyQ\Posts\Post_Service::hide_reason( $this->post( $visible->id ) ) );
+
+		// A bulk action names its posts, says so when the setting keeps the emails back, and
+		// leaves out what it cannot change, which is still counted afterwards.
+		Options::update( 'emails', array( 'notify_author_hidden' => false ) );
+		$this->request(
+			array(
+				'action'           => 'reject',
+				'post'             => array( (string) $queued->id, (string) $hidden->id ),
+				'_wpnonce'         => wp_create_nonce( 'bulk-easyq-posts' ),
+				'_wp_http_referer' => '/wp-admin/admin.php?page=easyq-posts',
+			)
+		);
+		$screen = new Posts_Screen();
+		$this->assertNull( $screen->handle() );
+		ob_start();
+		$screen->render();
+		$html = (string) ob_get_clean();
+		$this->assertStringContainsString( '<h1>Reject Post</h1>', $html );
+		$this->assertStringContainsString( 'A question to reject', $html );
+		$this->assertStringNotContainsString( 'An already hidden question', $html );
+		$this->assertStringContainsString( 'Optional. The author sees the reason on the post.', $html );
+		$this->assertStringContainsString( '<input type="hidden" name="post[]" value="' . $hidden->id . '" />', $html );
+		$this->assertTrue( $this->post( $queued->id )->is_queued() );
+
+		// With nothing it could change, there is nothing to ask: the result says what failed.
+		$this->request(
+			array(
+				'action'   => 'hide',
+				'post'     => (string) $hidden->id,
+				'_wpnonce' => wp_create_nonce( 'easyq-post-hide_' . $hidden->id ),
+			)
+		);
+		$this->assertStringContainsString( 'easyq_did=hide&easyq_done=0&easyq_failed=1', (string) ( new Posts_Screen() )->handle() );
 	}
 
 	public function test_lists_posts_with_views_filters_and_actions(): void {
@@ -276,7 +379,8 @@ final class Posts_Screen_Test extends Test_Case {
 				'post'             => array( (string) $visible->id ),
 				'_wpnonce'         => wp_create_nonce( 'bulk-easyq-posts' ),
 				'_wp_http_referer' => '/wp-admin/admin.php?page=easyq-posts',
-			)
+			),
+			array( 'easyq_reason' => '' )
 		);
 
 		$this->assertStringContainsString( 'easyq_did=hide&easyq_done=1', (string) ( new Posts_Screen() )->handle() );

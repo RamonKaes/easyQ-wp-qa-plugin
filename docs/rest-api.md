@@ -114,6 +114,7 @@ Questions, answers and comments share one representation:
 | `id` | Post ID |
 | `type` | `question`, `answer`, `comment` or `note` |
 | `status` | `normal`, `hidden` or `queued` |
+| `reason` | Reason given for hiding or rejecting the post, empty without one; a hidden post is visible to its author and to those who may hide it, so they are who reads it (since 1.1.0) |
 | `parent`, `question` | Parent post and the question the post belongs to |
 | `link` | Address of the post on its question page, as the `link` of core's posts (since 1.0.2) |
 | `date_gmt`, `modified_gmt` | Creation and last change in UTC (RFC 3339) |
@@ -174,11 +175,19 @@ core, refuses a status the post has already:
 | Change | Rule | Button of Question2Answer |
 | --- | --- | --- |
 | `status: hidden` | The right to hide the post, or, while it waits, to approve it | Hide, Reject |
+| `reason` together with `status: hidden` | As `status: hidden`. Plain text of at most 1000 characters, kept with the post until it is shown again; without `status: hidden` the request is refused (`rest_invalid_param`) | none: Question2Answer gives no reason |
 | `status: normal` of a post awaiting approval | The right to approve it | Approve |
 | `status: normal` of a hidden post | The right to show it again; it waits for approval if the posts of the user are moderated, unless the user may show it at once | Show again |
 | `author` with the ID of the current user | A post written without an account with the same visitor cookie, which the user could write now | Claim as mine |
 
 `queued` is set by the server only.
+
+When a moderator hides or rejects a post, its author is told by email with the reason
+(templates `hidden` and `rejected`), unless the setting `notify_author_hidden` of the
+section `emails` is off: at the address of the account, whether or not the account asked
+for emails about answers, or, for a post written without an account, at the address left
+and confirmed for notifications. No email is sent when the author hides their own post,
+nor by the routes that hide all posts of a user or an IP address.
 
 ### Votes and flags
 

@@ -8,6 +8,7 @@
 
 namespace EasyQ\REST;
 
+use EasyQ\Mail\Notifications;
 use EasyQ\Posts\Post;
 use EasyQ\Services;
 
@@ -43,7 +44,7 @@ final class Post_Actions {
 	 * @param string               $action  Name of the button.
 	 * @param array<string, mixed> $values  Values of the form of the button: `answer` (select),
 	 *                                      `duplicate_of` and `note` (close), `parent` (convert),
-	 *                                      `category` (move).
+	 *                                      `category` (move), `reason` (hide, reject).
 	 * @return array{0: string, 1: string, 2: array<string, mixed>}|null Null for no post or no such button.
 	 */
 	public static function request( int $post_id, string $action, array $values = array() ): ?array {
@@ -76,7 +77,7 @@ final class Post_Actions {
 			'unselect'          => array( 'PATCH', $item, array( 'selected_answer' => null ) ),
 			'flag', 'unflag'    => array( 'PATCH', '/posts/' . $post->id . '/flag', array( 'flag' => 'flag' === $action ) ),
 			'clear-flags'       => array( 'DELETE', '/posts/' . $post->id . '/flags', array() ),
-			'hide', 'reject'    => array( 'PATCH', $item, array( 'status' => Post::STATUS_HIDDEN ) ),
+			'hide', 'reject'    => array( 'PATCH', $item, array( 'status' => Post::STATUS_HIDDEN ) + ( is_string( $values['reason'] ?? null ) && '' !== $values['reason'] ? array( 'reason' => $values['reason'] ) : array() ) ),
 			'reshow', 'approve' => array( 'PATCH', $item, array( 'status' => Post::STATUS_NORMAL ) ),
 			'delete'            => array( 'DELETE', $item, array( 'force' => true ) ),
 			'close'             => array( 'PATCH', $item, $close ),
@@ -125,6 +126,8 @@ final class Post_Actions {
 	 */
 	public static function hide_all( array $post_ids ): int {
 		$hidden = 0;
+		// A measure against a spammer or a troll, not a decision about one post: no email per post.
+		Notifications::tell_authors_of_hidden_posts( false );
 		foreach ( $post_ids as $post_id ) {
 			$post = Services::posts()->find( $post_id );
 			// Hiding a question earlier in the loop does not hide its answers, so each post is checked when it comes.
@@ -138,6 +141,7 @@ final class Post_Actions {
 				++$hidden;
 			}
 		}
+		Notifications::tell_authors_of_hidden_posts( true );
 
 		return $hidden;
 	}

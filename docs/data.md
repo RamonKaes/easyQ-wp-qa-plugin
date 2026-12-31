@@ -36,7 +36,7 @@ recomputes both columns on the others. The upgrade to schema 6 fills them for ev
 | Table | Content |
 | --- | --- |
 | `easyq_posts` | Questions, answers and comments with their state, counts, votes and hotness; notes with the reason a question was closed |
-| `easyq_postmeta` | Metadata of posts (metadata API, type `easyq_post`) |
+| `easyq_postmeta` | Metadata of posts (metadata API, type `easyq_post`): the extra field of a question (`easyq_extra`), the confirmation of an address for notifications (`easyq_notify_confirmed`, `easyq_notify_asked`) and, since 1.1.0, the reason a hidden or rejected post was hidden for (`easyq_hide_reason`), which is exported with the personal data of the author and removed when they are erased |
 | `easyq_categories` | Categories, up to four levels, with their counts |
 | `easyq_categorymeta` | Metadata of categories (type `easyq_category`) |
 | `easyq_posttags` | The tags of each question |

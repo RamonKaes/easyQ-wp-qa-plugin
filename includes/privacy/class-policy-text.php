@@ -100,6 +100,9 @@ final class Policy_Text {
 		}
 
 		$strings[] = '<p>' . __( 'We send you emails about answers and comments on your posts only if you ask for them; each of these emails contains a link to turn them off.', 'easyq' ) . '</p>';
+		$strings[] = '<p>' . ( Options::get_bool( 'emails', 'notify_author_hidden' )
+			? __( 'If a moderator hides or rejects one of your posts, the reason they give is stored with the post, where you and the moderators can read it, and we tell you by email: at the address of your account, or, if you posted without one, at the address you left and confirmed for notifications.', 'easyq' )
+			: __( 'If a moderator hides or rejects one of your posts, the reason they give is stored with the post, where you and the moderators can read it.', 'easyq' ) ) . '</p>';
 
 		$strings[] = '<h3 class="wp-block-heading">' . __( 'Cookies on the question and answer pages', 'easyq' ) . '</h3>';
 		// Forms visitors can send (Visitor_Key): posting without an account.

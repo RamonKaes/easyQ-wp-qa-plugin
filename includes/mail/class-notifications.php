@@ -41,6 +41,16 @@ final class Notifications {
 	public const OFF_META = 'easyq_notifications_off';
 
 	/**
+	 * Whether authors are told that their post was hidden or rejected; off while a button hides
+	 * all posts of a user or an address.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @var bool
+	 */
+	private static bool $tell_authors = true;
+
+	/**
 	 * Sets up the notifications.
 	 *
 	 * @since 1.0.0
@@ -71,6 +81,8 @@ final class Notifications {
 			add_action( "easyq_queue_{$type}", array( $this, 'post_queued' ), 10, 2 );
 			add_action( "easyq_requeue_{$type}", array( $this, 'post_requeued' ), 10, 2 );
 			add_action( "easyq_flag_{$type}", array( $this, 'post_flagged' ) );
+			add_action( "easyq_hide_{$type}", array( $this, 'post_hidden' ), 10, 2 );
+			add_action( "easyq_reject_{$type}", array( $this, 'post_rejected' ), 10, 2 );
 		}
 
 		add_action( 'init', array( Templates::class, 'register_setting' ) );
@@ -332,6 +344,43 @@ final class Notifications {
 	}
 
 	/**
+	 * Tells the author of a post that a moderator hid it, and why.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param array<string, mixed> $params Event parameters.
+	 * @param Actor                $actor  Who hid the post.
+	 */
+	public function post_hidden( array $params, Actor $actor ): void {
+		$this->decision_email( 'hidden', $params, $actor );
+	}
+
+	/**
+	 * Tells the author of a post that waited for approval that a moderator rejected it, and why.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param array<string, mixed> $params Event parameters.
+	 * @param Actor                $actor  Who rejected the post.
+	 */
+	public function post_rejected( array $params, Actor $actor ): void {
+		$this->decision_email( 'rejected', $params, $actor );
+	}
+
+	/**
+	 * Turns the emails to authors of hidden posts off and on again, around a button that hides
+	 * all posts of a user or an address: that is a measure against a spammer, not a decision
+	 * about one post.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param bool $tell Whether authors are told.
+	 */
+	public static function tell_authors_of_hidden_posts( bool $tell ): void {
+		self::$tell_authors = $tell;
+	}
+
+	/**
 	 * Tells a user that they were approved.
 	 *
 	 * @since 1.0.0
@@ -378,6 +427,66 @@ final class Notifications {
 				'###ADMIN_URL###' => self::posts_screen_url( 'pending' ),
 			)
 		);
+	}
+
+	/**
+	 * Sends the author of a post the decision of a moderator about it, with the reason.
+	 *
+	 * Not sent for a post the author hid themselves, nor for one the system hid, as when the
+	 * author has their data erased.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param string               $name   Template name.
+	 * @param array<string, mixed> $params Event parameters.
+	 * @param Actor                $actor  Who decided.
+	 */
+	private function decision_email( string $name, array $params, Actor $actor ): void {
+		$post = $this->post( $params['post_id'] ?? null );
+		if ( null === $post || ! self::$tell_authors || ! Options::get_bool( 'emails', 'notify_author_hidden' ) ) {
+			return;
+		}
+
+		$by_system = null === $actor->user_id && null === $actor->cookie_id;
+		$recipient = $by_system || $this->caused_by_author( $post, $actor ) ? null : $this->author_for_decision( $post );
+		if ( null === $recipient ) {
+			return;
+		}
+
+		$reason = is_string( $params['reason'] ?? null ) ? $params['reason'] : '';
+		$this->mailer->send(
+			$name,
+			array( $recipient ),
+			// Not censored: the author reads their own words, and the reason is the moderator's.
+			fn (): array => array(
+				'###POST###'   => $this->post_text( $post ),
+				'###REASON###' => '' === $reason ? __( 'No reason was given.', 'easyq' ) : $reason,
+				'###URL###'    => URLs::post( $post ),
+			)
+		);
+	}
+
+	/**
+	 * Returns the author of a post as the recipient of a decision about it: the account,
+	 * whether or not it asked for emails about answers and comments, as the email is no
+	 * notification the author subscribes to; without an account, the address left for
+	 * notifications once it is confirmed, as no other email goes to an address nobody confirmed.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param Post $post Post.
+	 * @return Recipient|null
+	 */
+	private function author_for_decision( Post $post ): ?Recipient {
+		if ( null === $post->user_id ) {
+			return null !== $post->notify && is_email( $post->notify ) && Unsubscribe::is_confirmed( $post ) ? new Recipient( $post->notify, null, null, $post ) : null;
+		}
+
+		$user = get_userdata( $post->user_id );
+
+		// Without the ID of the account: with it the email would carry the header and the footer that
+		// point to the account page as the place to stop these emails, and it cannot stop this one.
+		return false === $user ? null : new Recipient( $user->user_email, null, $user->display_name );
 	}
 
 	/**

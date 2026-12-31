@@ -203,6 +203,7 @@ final class Help {
 					__( 'Moderate the questions, answers and comments of the Q&A area: approve or reject what waits, look at flagged posts, hide, show again or delete. The views filter by status, the search finds words in titles and texts.', 'easyq' ),
 					__( 'The list holds the visible posts and, in the categories where your permissions allow it, the posts awaiting approval and the hidden posts. Who may approve, hide or delete posts is set on the Permissions tab of the settings.', 'easyq' ),
 					__( 'Rejecting or hiding a post does not delete it: the post is hidden and can be shown again. Only hidden posts can be deleted permanently.', 'easyq' ),
+					__( 'Before a post is hidden or rejected, a page asks for the reason. It is optional; the author sees it on the post and, unless the setting on the Email tab is off, is told by email.', 'easyq' ),
 				),
 			),
 			'screen-content'    => array(

@@ -11,12 +11,16 @@ namespace EasyQ\Admin;
 use EasyQ\Actor;
 use EasyQ\Capabilities;
 use EasyQ\Posts\Moderation_Query;
+use EasyQ\Posts\Post;
+use EasyQ\Posts\Post_Service;
 use EasyQ\REST\Controller;
 use EasyQ\REST\Post_Actions;
 use EasyQ\REST\IPs_Controller;
 use EasyQ\Services;
 use EasyQ\Limits\IP_Blocks;
+use EasyQ\Settings\Options;
 use EasyQ\Util\Number;
+use EasyQ\Util\Text;
 use WP_Admin_Bar;
 use WP_REST_Request;
 
@@ -29,6 +33,9 @@ defined( 'ABSPATH' ) || exit;
  * Replaces the Question2Answer pages `admin/moderate`, `admin/flagged`,
  * `admin/hidden` and `ip/{ip}`. Every action goes through the REST API, so the
  * same checks apply as on the site.
+ *
+ * Hiding and rejecting first show a page with the posts and a field for the reason the
+ * author is told, as `wp-admin/comment.php` shows a comment before it is marked as spam.
  *
  * @since 1.0.0
  */
@@ -79,6 +86,25 @@ final class Posts_Screen {
 	 * @var string[]
 	 */
 	private const IP_ACTIONS = array( 'block', 'unblock', 'hide-all' );
+
+	/**
+	 * Actions that ask for a reason before they are carried out.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @var string[]
+	 */
+	private const WITH_REASON = array( 'hide', 'reject' );
+
+	/**
+	 * The action that waits for its reason, the posts it can change, and the IDs it was asked
+	 * for, so that the result counts the others as before; null while the list is shown.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @var array{0: string, 1: list<Post>, 2: int[]}|null
+	 */
+	private ?array $confirm = null;
 
 	/**
 	 * Hooks the screen into WordPress.
@@ -235,7 +261,7 @@ final class Posts_Screen {
 
 		// A filter or search sends the nonce field of the list along; as `wp-admin/edit.php`, the
 		// address of the list then goes on without it.
-		$redirect = $this->without_form_fields();
+		$redirect = null === $this->confirm ? $this->without_form_fields() : null;
 		if ( null !== $redirect ) {
 			// Not covered: redirect and exit; the address is tested through without_form_fields() (Admin_Capabilities_Test).
 			wp_safe_redirect( $redirect );
@@ -331,10 +357,26 @@ final class Posts_Screen {
 			check_admin_referer( 'bulk-easyq-posts' );
 		}
 
+		$values = array();
+		if ( in_array( $action, self::WITH_REASON, true ) ) {
+			if ( ! isset( $_POST['easyq_reason'] ) || ! is_string( $_POST['easyq_reason'] ) ) {
+				$posts = $this->posts_to_confirm( $action, $ids );
+				if ( array() !== $posts ) {
+					// As `wp-admin/comment.php` before it marks a comment as spam: the posts and the form come first.
+					$this->confirm = array( $action, $posts, $ids );
+
+					return null;
+				}
+			} else {
+				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Plain text stored as typed and escaped on output; Text::plain_lines() cleans it, see there why not sanitize_textarea_field().
+				$values['reason'] = Text::plain_lines( wp_unslash( $_POST['easyq_reason'] ) );
+			}
+		}
+
 		$done   = 0;
 		$failed = 0;
 		foreach ( $ids as $id ) {
-			$response = Post_Actions::run( $id, $action );
+			$response = Post_Actions::run( $id, $action, $values );
 			if ( null === $response || $response->is_error() ) {
 				++$failed;
 			} else {
@@ -359,7 +401,13 @@ final class Posts_Screen {
 	 */
 	public function render(): void {
 		$filters = self::filters();
-		$table   = $this->table ?? new Posts_List_Table( $filters );
+		if ( null !== $this->confirm ) {
+			$this->render_confirm( $this->confirm[0], $this->confirm[1], $this->confirm[2], self::url( self::filter_args( $filters ) ) );
+
+			return;
+		}
+
+		$table = $this->table ?? new Posts_List_Table( $filters );
 		$table->prepare_items();
 
 		echo '<div class="wrap">';
@@ -387,6 +435,94 @@ final class Posts_Screen {
 		$table->search_box( __( 'Search Posts', 'easyq' ), 'easyq-post' );
 		$table->display();
 		echo '</form></div>';
+	}
+
+	/**
+	 * Returns the posts of a request to hide or reject that the current user may hide or reject.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param string $action `hide` or `reject`.
+	 * @param int[]  $ids    Post IDs.
+	 * @return list<Post>
+	 */
+	private function posts_to_confirm( string $action, array $ids ): array {
+		$actor = Actor::current();
+		$posts = array();
+		foreach ( Services::posts()->find_many( $ids ) as $post ) {
+			if ( null !== Post_Actions::request( $post->id, $action ) && ! empty( Services::permissions()->post_rules( $post, $actor )[ Posts_List_Table::RULES[ $action ] ] ) ) {
+				$posts[] = $post;
+			}
+		}
+
+		return $posts;
+	}
+
+	/**
+	 * Renders the page that asks for the reason before posts are hidden or rejected, after
+	 * the page of `wp-admin/comment.php` that shows a comment before it is marked as spam:
+	 * what is about to happen, the posts, the button and a link to cancel.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param string $action `hide` or `reject`.
+	 * @param Post[] $posts  Posts the action can change.
+	 * @param int[]  $ids    IDs the action was asked for.
+	 * @param string $back   Address of the list.
+	 */
+	private function render_confirm( string $action, array $posts, array $ids, string $back ): void {
+		$count  = count( $posts );
+		$reject = 'reject' === $action;
+
+		echo '<div class="wrap">';
+		printf( '<h1>%s</h1>', esc_html( $reject ? _n( 'Reject Post', 'Reject Posts', $count, 'easyq' ) : _n( 'Hide Post', 'Hide Posts', $count, 'easyq' ) ) );
+		printf(
+			'<p>%s</p>',
+			esc_html(
+				$reject
+					? _n( 'You are about to reject the following post. It stays hidden and can be shown again.', 'You are about to reject the following posts. They stay hidden and can be shown again.', $count, 'easyq' )
+					: _n( 'You are about to hide the following post. It can be shown again.', 'You are about to hide the following posts. They can be shown again.', $count, 'easyq' )
+			)
+		);
+
+		echo '<ul class="ul-disc">';
+		foreach ( $posts as $post ) {
+			$user = null === $post->user_id ? false : get_userdata( $post->user_id );
+			// Core stores the display name with entities; escaped once below.
+			$name = false !== $user ? wp_specialchars_decode( $user->display_name, ENT_QUOTES ) : ( null === $post->author_name || '' === $post->author_name ? __( 'anonymous', 'easyq' ) : $post->author_name );
+			printf(
+				'<li><strong>%1$s</strong> %2$s</li>',
+				/* translators: %s: name of the author of a post. */
+				esc_html( sprintf( __( '%s:', 'easyq' ), $name ) ),
+				esc_html( Text::shorten_line( trim( (string) $post->title . ' ' . $post->text() ), 200 ) )
+			);
+		}
+		echo '</ul>';
+
+		printf( '<form method="post" action="%s">', esc_url( $back ) );
+		wp_nonce_field( 'bulk-easyq-posts' );
+		printf( '<input type="hidden" name="action" value="%s" />', esc_attr( $action ) );
+		foreach ( $ids as $id ) {
+			printf( '<input type="hidden" name="post[]" value="%d" />', (int) $id );
+		}
+
+		echo '<table class="form-table" role="presentation"><tr>';
+		printf( '<th scope="row"><label for="easyq-reason">%s</label></th>', esc_html__( 'Reason', 'easyq' ) );
+		printf(
+			'<td><textarea name="easyq_reason" id="easyq-reason" class="large-text" rows="4" maxlength="%1$d" aria-describedby="easyq-reason-description"></textarea><p class="description" id="easyq-reason-description">%2$s</p></td>',
+			(int) Post_Service::MAX_REASON_LENGTH,
+			esc_html(
+				Options::get_bool( 'emails', 'notify_author_hidden' )
+					? __( 'Optional. The author is told the reason by email and sees it on the post.', 'easyq' )
+					: __( 'Optional. The author sees the reason on the post.', 'easyq' )
+			)
+		);
+		echo '</tr></table>';
+
+		echo '<p class="submit">';
+		submit_button( $reject ? _n( 'Reject Post', 'Reject Posts', $count, 'easyq' ) : _n( 'Hide Post', 'Hide Posts', $count, 'easyq' ), 'primary', 'submit', false );
+		printf( ' <a href="%1$s" class="button-cancel">%2$s</a>', esc_url( $back ), esc_html__( 'Cancel', 'easyq' ) );
+		echo '</p></form></div>';
 	}
 
 	/**

@@ -12,6 +12,7 @@ use EasyQ\Actor;
 use EasyQ\Capabilities;
 use EasyQ\Messages\Message;
 use EasyQ\Posts\Post;
+use EasyQ\Posts\Post_Service;
 use EasyQ\Services;
 use EasyQ\Users\Visitor_Cookie;
 use WP_Error;
@@ -354,6 +355,8 @@ abstract class Controller extends WP_REST_Controller {
 		if ( array() !== $questions && Post_Input::uses_extra_field() ) {
 			update_meta_cache( 'easyq_post', array_map( static fn ( Post $question ): int => $question->id, $questions ) );
 		}
+
+		Post_Service::prime_hide_reasons( array_filter( $items, static fn ( $item ): bool => $item instanceof Post ) );
 
 		// Load the authors and the viewer's votes of posts, and both sides of messages, at once, so
 		// that a longer list costs no more queries, as core primes the caches of its collections.
