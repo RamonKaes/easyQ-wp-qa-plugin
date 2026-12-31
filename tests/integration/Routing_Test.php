@@ -108,7 +108,8 @@ final class Routing_Test extends Test_Case {
 		// The status alone is not the whole answer: themes, plugins and core ask `is_404()`, and
 		// the visitor gets the 404 template of the theme, not the template of a Q&A page.
 		$question = $this->ask( $this->user() );
-		$this->go_to( str_replace( (string) $question->id, '999999', URLs::question( $question ) ) );
+		// Built from the route: replacing the ID in the address would also hit the same digits in the port.
+		$this->go_to( Routes::url( 'question', '999999' ) );
 		$this->assertSame( 'not_found', Block_Context::router()->current()?->name );
 
 		$template = ( new Templates( Block_Context::router() ) )->template_include( 'index.php' );
