@@ -143,6 +143,16 @@ final class Updates_Test extends Test_Case {
 
 		$this->assertSame( 5, $this->count_rows( 'sharedevents', "entity_type = 'Q' AND entity_id = " . $question->id ) );
 		$this->assertSame( 5, $this->count_rows( 'userevents', 'user_id = ' . (int) $fan->user_id ) );
+
+		// And fifty events in all, as `max_store_user_updates` of Question2Answer: here one per question of a followed user.
+		$star     = $this->user();
+		$follower = $this->user();
+		$this->ask( $star, 'A first question, so that the user can be followed' );
+		$this->assertTrue( Services::favorites()->set( $follower, 'user', (int) $star->user_id, true ) );
+		for ( $i = 0; $i < 52; $i++ ) {
+			$this->ask( $star, "Question number $i of a followed user" );
+		}
+		$this->assertSame( 50, $this->count_rows( 'userevents', 'user_id = ' . (int) $follower->user_id ) );
 	}
 
 	public function test_hidden_posts_and_deleted_posts_leave_the_list(): void {
@@ -401,6 +411,13 @@ final class Updates_Test extends Test_Case {
 		// The personal item wins over the change two minutes later, and stands where its time puts it.
 		$this->assertSame( array( $second->id, $first->id ), array_map( static fn ( Activity_Item $item ): int => $item->question_id, $items ) );
 		$this->assertTrue( $items[1]->personal );
+
+		// Five minutes is the span: a change six minutes later is the news of the question, at its own time.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Moves the change of this test.
+		$wpdb->query( $wpdb->prepare( "UPDATE %i SET updated = %s WHERE last_post_id = %d AND update_type = 'E'", $table, '2026-01-01 10:06:00', $answer->id ) );
+		$items = $this->items( $asker );
+		$this->assertSame( array( $first->id, $second->id ), array_map( static fn ( Activity_Item $item ): int => $item->question_id, $items ) );
+		$this->assertFalse( $items[0]->personal );
 	}
 
 	public function test_the_refill_records_edits_and_leaves_out_close_notes(): void {

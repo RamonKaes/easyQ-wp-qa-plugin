@@ -208,6 +208,8 @@ final class Page_State_Test extends Test_Case {
 		$view( $browser, '192.0.2.1' );
 		$view( $browser, '192.0.2.1' );
 		$this->assertSame( 1, $this->post( $question->id )->views, 'The same address twice in a row counts once.' );
+		// The hash of the address is kept for the hour the privacy policy names.
+		$this->assertEqualsWithDelta( time() + HOUR_IN_SECONDS, (int) get_option( '_transient_timeout_easyq_view_' . $question->id ), 10 );
 
 		$view( 'Googlebot/2.1 (+http://www.google.com/bot.html)', '192.0.2.2' );
 		$view( $browser, '192.0.2.3', array( 'HTTP_SEC_PURPOSE' => 'prefetch' ) );

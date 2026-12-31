@@ -40,6 +40,11 @@ final class Lifecycle_Test extends Test_Case {
 			Installer::maybe_upgrade();
 			$this->assertSame( 0, Installer::installed_version() );
 
+			// The wait is an hour: a request shortly before its end still leaves the upgrade alone.
+			update_option( Installer::FAILED_OPTION, time() - HOUR_IN_SECONDS + MINUTE_IN_SECONDS, false );
+			Installer::maybe_upgrade();
+			$this->assertSame( 0, Installer::installed_version(), 'Within the hour nothing is tried.' );
+
 			update_option( Installer::FAILED_OPTION, time() - HOUR_IN_SECONDS - 1, false );
 			Installer::maybe_upgrade();
 			$this->assertSame( Installer::DB_VERSION, Installer::installed_version(), 'A request after the wait creates it.' );
