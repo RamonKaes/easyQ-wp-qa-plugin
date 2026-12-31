@@ -5,6 +5,7 @@
 * easyQ takes over no job that WordPress controls itself or for which a site uses a WordPress plugin. Removed: the limits and blocked IP addresses on the login and registration of WordPress (a security plugin does this; the IP block for Q&A posts stays), the rewritten emails of WordPress about new users, the newsletter, the own sender address of the emails, the feedback form and the avatar upload. Profile pictures come from WordPress (Gravatar or an avatar plugin).
 * The update removes the settings, options and user data of these features once per site. Profile pictures uploaded with easyQ 1.0 stay in the Media Library.
 * Profile fields are stored as typed and escaped where they are shown; a value longer than its field is refused, not cut.
+* A backslash stays in the extra field of a question, in a profile field and in the stored text of accepted terms.
 * The titles in the feeds are without tags, as WordPress writes them.
 * Blocks offer the options of their WordPress counterparts: Breadcrumbs separator, home and current item; Post Author byline, bio, link target; Post Date and Excerpt link and "more" text; Page Title prefix and search term; the HTML element of containers and lists; page changes without reload in the lists of questions and users, as the Query Loop block.
 * The lists of categories, user fields, emails and posts in the admin sort by the columns their WordPress lists sort by.

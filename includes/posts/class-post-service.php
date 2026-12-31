@@ -208,7 +208,7 @@ final class Post_Service {
 		}
 
 		if ( null !== $extra ) {
-			update_metadata( 'easyq_post', $id, self::EXTRA_META, $extra );
+			update_metadata( 'easyq_post', $id, self::EXTRA_META, wp_slash( $extra ) );
 		}
 
 		$this->posts->update_hotness( $id );
@@ -422,7 +422,7 @@ final class Post_Service {
 		}
 
 		if ( null !== $extra ) {
-			update_metadata( 'easyq_post', $question->id, self::EXTRA_META, $extra );
+			update_metadata( 'easyq_post', $question->id, self::EXTRA_META, wp_slash( $extra ) );
 		}
 
 		// Back to moderation only from the status the question was read with, as any change of status.

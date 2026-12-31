@@ -72,6 +72,18 @@ final class Extra_Field_Test extends REST_Test_Case {
 		$this->assertSame( 'Ubuntu 24.04', Post_Service::extra( $question ) );
 	}
 
+	public function test_a_backslash_in_the_value_stays(): void {
+		Options::update( 'posting', array( 'extra_field_active' => true ) );
+		$this->login();
+
+		// WordPress unslashes what it stores as meta; the value must arrive slashed.
+		$question = $this->question_via_rest( array( 'extra' => 'C:\\temp\\new "5.0"' ) );
+		$this->assertSame( 'C:\\temp\\new "5.0"', Post_Service::extra( $question ) );
+
+		$this->assertSame( 200, $this->request( 'PUT', '/questions/' . $question->id, array( 'extra' => '\\\\server\\share' ) )->get_status() );
+		$this->assertSame( '\\\\server\\share', Post_Service::extra( $question ) );
+	}
+
 	public function test_the_forms_offer_the_field_with_the_prompt_of_the_setting(): void {
 		Options::update(
 			'posting',

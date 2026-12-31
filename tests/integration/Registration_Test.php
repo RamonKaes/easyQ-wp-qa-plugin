@@ -312,6 +312,25 @@ final class Registration_Test extends Test_Case {
 		$this->assertIsArray( Site_Meta::get( $user_id, Registration::TERMS_META ) );
 	}
 
+	public function test_the_stored_consent_keeps_a_backslash_of_the_terms(): void {
+		Options::update(
+			'users',
+			array(
+				'show_register_terms' => true,
+				'register_terms'      => 'I accept the rules in C:\\rules\\new "2026".',
+			)
+		);
+		$_POST['easyq_terms']    = '1';
+		$_POST['easyq_register'] = wp_create_nonce( 'easyq_register' );
+		$user_id                 = register_new_user( 'alice', 'alice@example.org' );
+		$this->assertIsInt( $user_id );
+
+		// The proof holds the text as the user saw it; WordPress unslashes what it stores as meta.
+		$terms = Registration::accepted_terms( $user_id );
+		$this->assertNotNull( $terms );
+		$this->assertSame( 'I accept the rules in C:\\rules\\new "2026".', $terms['text'] );
+	}
+
 	public function test_stores_no_consent_when_the_terms_are_off(): void {
 		$_POST['easyq_terms']    = '1';
 		$_POST['easyq_register'] = wp_create_nonce( 'easyq_register' );

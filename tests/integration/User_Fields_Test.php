@@ -116,6 +116,19 @@ final class User_Fields_Test extends Test_Case {
 		$this->assertSame( 'https://example.com/me', $this->fields->value( $user, $link ) );
 	}
 
+	public function test_a_backslash_in_a_value_stays(): void {
+		$user  = self::factory()->user->create();
+		$about = $this->field( (int) $this->fields->create( 'about', '', User_Field::FLAG_MULTI_LINE, null ) );
+		$plain = $this->field( (int) $this->fields->create( 'city', '', 0, null ) );
+
+		// WordPress unslashes what it stores as meta; the value must arrive slashed.
+		$this->fields->set_value( $user, $about, 'Paths like C:\\temp\\new and "quotes"' );
+		$this->fields->set_value( $user, $plain, '\\\\server\\share' );
+
+		$this->assertSame( 'Paths like C:\\temp\\new and "quotes"', $this->fields->value( $user, $about ) );
+		$this->assertSame( '\\\\server\\share', $this->fields->value( $user, $plain ) );
+	}
+
 	public function test_deleting_a_field_removes_its_values(): void {
 		$user  = self::factory()->user->create();
 		$field = $this->field( (int) $this->fields->create( 'temporary', '', 0, null ) );

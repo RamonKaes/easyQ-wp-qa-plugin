@@ -49,7 +49,8 @@ final class Site_Meta {
 	}
 
 	/**
-	 * Sets a value.
+	 * Sets a value, as it is: WordPress unslashes what it stores as meta (`update_metadata()`),
+	 * so the value goes there slashed.
 	 *
 	 * @since 1.0.0
 	 *
@@ -58,7 +59,7 @@ final class Site_Meta {
 	 * @param mixed  $value   Value.
 	 */
 	public static function update( int $user_id, string $key, mixed $value ): void {
-		update_user_meta( $user_id, self::key( $key ), $value );
+		update_user_meta( $user_id, self::key( $key ), wp_slash( $value ) );
 	}
 
 	/**

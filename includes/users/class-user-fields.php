@@ -261,7 +261,7 @@ final class User_Fields {
 		if ( '' === $value ) {
 			delete_user_meta( $user_id, $field->meta_key() );
 		} else {
-			update_user_meta( $user_id, $field->meta_key(), $value );
+			update_user_meta( $user_id, $field->meta_key(), wp_slash( $value ) );
 		}
 
 		return true;
