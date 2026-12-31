@@ -127,11 +127,12 @@ final class Lifecycle_Test extends Test_Case {
 		$this->assertFalse( $inserted, 'Two installs at the same time cannot add the default field twice.' );
 	}
 
+	/**
+	 * Runs on a network only.
+	 *
+	 * @group ms-required
+	 */
 	public function test_network_activation_installs_the_current_site_and_the_others_on_their_request(): void {
-		if ( ! is_multisite() ) {
-			$this->assertTrue( true );
-			return;
-		}
 		global $wpdb;
 		$sites = array();
 		for ( $i = 0; $i < 3; $i++ ) {
@@ -155,11 +156,12 @@ final class Lifecycle_Test extends Test_Case {
 		$this->assertLessThan( 150, $queries, 'The activation does not grow with the sites.' );
 	}
 
+	/**
+	 * Runs on a network only.
+	 *
+	 * @group ms-required
+	 */
 	public function test_the_user_meta_of_deleted_sites_is_removed(): void {
-		if ( ! is_multisite() ) {
-			$this->assertTrue( true );
-			return;
-		}
 		global $wpdb;
 		$user = self::factory()->user->create();
 		$site = self::factory()->blog->create();
@@ -181,11 +183,12 @@ final class Lifecycle_Test extends Test_Case {
 		$this->assertNotContains( 9999, \EasyQ\Database\Installer::installed_sites() );
 	}
 
+	/**
+	 * Runs on a network only.
+	 *
+	 * @group ms-required
+	 */
 	public function test_a_site_without_easyq_does_not_keep_the_meta_of_the_network(): void {
-		if ( ! is_multisite() ) {
-			$this->assertTrue( true );
-			return;
-		}
 		$user = self::factory()->user->create();
 		update_user_meta( $user, Uninstaller::USER_META_PREFIX . 'unconfirmed', 1 );
 		Options::update( 'general', array( 'delete_data_on_uninstall' => true ) );

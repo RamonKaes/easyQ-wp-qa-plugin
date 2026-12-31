@@ -301,9 +301,7 @@ final class Moderation_REST_Test extends REST_Test_Case {
 		foreach ( $this->data( $response ) as $item ) {
 			$this->assertIsArray( $item );
 			$hints = $item['_links']['self'][0]['targetHints']['allow'] ?? null;
-			if ( null === $hints ) {
-				$this->markTestSkipped( 'This WordPress sends no hints with the links of a list.' );
-			}
+			$this->assertIsArray( $hints, 'Every WordPress the plugin supports sends the hints with the links of a list.' );
 			$allowed[ $item['id'] ] = in_array( 'DELETE', $hints, true );
 
 			$single = $this->request( 'DELETE', '/questions/' . $item['id'] );

@@ -641,12 +641,16 @@ final class Comment_Claim_Test extends Test_Case {
 	public function test_every_newer_name_of_core_is_newer_than_the_minimum_and_still_stands_in_a_comment(): void {
 		$header = (string) file_get_contents( self::root() . 'easyq.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		$this->assertSame( 1, preg_match( '/^ \\* Requires at least:\\s*(\\S+)$/m', $header, $match ) );
+		$this->assertSame( 1, preg_match( '/^Tested up to:\s*(\d+\.\d+)$/m', self::read( 'readme.txt' ), $tested ) );
 		$names = array();
 		foreach ( self::files( 'php' ) as $path ) {
 			$names = array_merge( $names, self::names( self::php_comments( self::read( $path ) ) ) );
 		}
 		foreach ( self::NEWER_CORE as $name => $version ) {
 			$this->assertTrue( version_compare( $version, $match[1], '>' ), "$name came with $version." );
+			// Not newer than the WordPress the plugin is tested with: a version that never comes would
+			// keep the name out of the check on every WordPress.
+			$this->assertTrue( version_compare( $version, $tested[1] . '.999', '<=' ), "$name: no WordPress $version yet." );
 			$this->assertContains( $name, $names );
 		}
 	}
