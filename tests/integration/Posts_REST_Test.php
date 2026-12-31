@@ -30,6 +30,68 @@ final class Posts_REST_Test extends REST_Test_Case {
 		$this->assertSame( 400, $this->request( 'POST', '/posts/' . $question->id . '/vote', array( 'vote' => 2 ) )->get_status() );
 	}
 
+	public function test_a_post_tells_each_reader_every_right_they_have_and_no_other(): void {
+		// A client builds its buttons from `can`. The server refuses what a reader may not do
+		// whatever `can` says, so only this table sees a right that is told wrongly.
+		$author   = $this->user();
+		$question = $this->ask( $author, 'A question to read the rights of' );
+		$answer   = $this->answer( $this->user(), $question );
+		$hidden   = $this->ask( $author, 'A hidden question' );
+		wp_set_current_user( $this->administrator() );
+		$this->assertSame( 200, $this->request( 'PATCH', '/questions/' . $hidden->id, array( 'status' => 'hidden' ) )->get_status() );
+		$readers  = array(
+			'visitor' => 0,
+			'author'  => (int) $author->user_id,
+			'user'    => (int) $this->user()->user_id,
+			'editor'  => (int) $this->user( 'editor' )->user_id,
+			'admin'   => $this->administrator(),
+		);
+		$expected = array(
+			'question' => array(
+				'visitor' => 'answer',
+				'author'  => 'answer edit retag select close hide',
+				'user'    => 'answer vote vote_down flag',
+				'editor'  => 'answer edit retag select vote vote_down flag close hide',
+				'admin'   => 'answer edit retag select vote vote_down flag close hide',
+			),
+			'answer'   => array(
+				'visitor' => 'follow',
+				'author'  => 'comment vote vote_down flag follow',
+				'user'    => 'comment vote vote_down flag follow',
+				'editor'  => 'comment edit vote vote_down flag hide follow',
+				'admin'   => 'comment edit vote vote_down flag hide follow',
+			),
+			'hidden'   => array(
+				'visitor' => 404,
+				'author'  => '',
+				'user'    => 404,
+				'editor'  => 'reshow delete',
+				'admin'   => 'reshow delete',
+			),
+		);
+		$ids      = array(
+			'question' => $question->id,
+			'answer'   => $answer->id,
+			'hidden'   => $hidden->id,
+		);
+
+		$told = array();
+		foreach ( $ids as $post => $id ) {
+			foreach ( $readers as $reader => $user ) {
+				wp_set_current_user( $user );
+				$response = $this->request( 'GET', '/posts/' . $id );
+				if ( 200 !== $response->get_status() ) {
+					$told[ $post ][ $reader ] = $response->get_status();
+					continue;
+				}
+				$can = $this->data( $response )['can'];
+				$this->assertSame( array( 'answer', 'comment', 'edit', 'retag', 'select', 'vote', 'vote_down', 'flag', 'unflag', 'clear_flags', 'close', 'reopen', 'moderate', 'hide', 'reshow', 'delete', 'claim', 'follow' ), array_keys( $can ) );
+				$told[ $post ][ $reader ] = implode( ' ', array_keys( array_filter( $can ) ) );
+			}
+		}
+		$this->assertSame( $expected, $told );
+	}
+
 	public function test_a_post_tells_its_reader_what_they_may_do_and_shows_its_source_only_to_edit(): void {
 		// F-492: `can.vote` for a member, not for a visitor; the raw content only in `context=edit`, as core's posts.
 		$question = $this->ask( $this->user() );
