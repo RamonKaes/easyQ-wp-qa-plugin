@@ -363,6 +363,73 @@ final class Settings_Test extends Test_Case {
 		}
 	}
 
+	public function test_the_rights_and_limits_a_new_site_starts_with_are_the_ones_shipped(): void {
+		// The values a site runs with until its owner changes one: who may do what, and how
+		// often in an hour. The tests set what they need themselves, so only this table sees a
+		// default that moved. A change here is a change of what every new site allows.
+		$permits  = array(
+			'permit_view_q_page'             => Permits::ALL,
+			'permit_post_q'                  => Permits::USERS,
+			'permit_post_a'                  => Permits::USERS,
+			'permit_post_c'                  => Permits::USERS,
+			'permit_vote_q'                  => Permits::USERS,
+			'permit_vote_a'                  => Permits::USERS,
+			'permit_vote_c'                  => Permits::USERS,
+			'permit_vote_down'               => Permits::USERS,
+			'permit_retag_cat'               => Permits::EDITORS,
+			'permit_edit_q'                  => Permits::EDITORS,
+			'permit_edit_a'                  => Permits::EXPERTS,
+			'permit_edit_c'                  => Permits::EDITORS,
+			'permit_edit_silent'             => Permits::MODERATORS,
+			'permit_close_q'                 => Permits::EDITORS,
+			'permit_select_a'                => Permits::EXPERTS,
+			'permit_anon_view_ips'           => Permits::EDITORS,
+			'permit_view_voters_flaggers'    => Permits::ADMINS,
+			'permit_flag'                    => Permits::CONFIRMED,
+			'permit_moderate'                => Permits::EXPERTS,
+			'permit_hide_show'               => Permits::EDITORS,
+			'permit_delete_hidden'           => Permits::MODERATORS,
+			'permit_view_new_users_page'     => Permits::EDITORS,
+			'permit_view_special_users_page' => Permits::MODERATORS,
+			'permit_post_wall'               => Permits::CONFIRMED,
+		);
+		$defaults = Options::defaults();
+		$this->assertSame( $permits + array_fill_keys( array_map( static fn ( string $key ): string => $key . '_points', array_keys( array_slice( $permits, 1 ) ) ), 0 ), $defaults['permissions'] );
+
+		$this->assertSame(
+			array(
+				'confirm_user_emails'    => true,
+				'confirm_user_required'  => false,
+				'moderate_users'         => false,
+				'flagging_of_posts'      => true,
+				'flagging_hide_after'    => 5,
+				'moderate_anon_post'     => false,
+				'moderate_unapproved'    => false,
+				'moderate_unconfirmed'   => false,
+				'moderate_by_points'     => false,
+				'moderate_points_limit'  => 150,
+				'moderate_edited_again'  => false,
+				'moderate_update_time'   => true,
+				'block_ips_write'        => '',
+				'max_rate_ip_qs'         => 20,
+				'max_rate_user_qs'       => 10,
+				'max_rate_ip_as'         => 50,
+				'max_rate_user_as'       => 25,
+				'max_rate_ip_cs'         => 40,
+				'max_rate_user_cs'       => 20,
+				'max_rate_ip_votes'      => 600,
+				'max_rate_user_votes'    => 300,
+				'max_rate_ip_flags'      => 10,
+				'max_rate_user_flags'    => 5,
+				'max_rate_ip_messages'   => 10,
+				'max_rate_user_messages' => 5,
+				'ip_retention_days'      => 30,
+				'ip_anonymize'           => false,
+			),
+			$defaults['spam']
+		);
+	}
+
 	public function test_new_question2answer_settings_have_their_defaults_and_fields(): void {
 		$expected = array(
 			'lists'   => array(
