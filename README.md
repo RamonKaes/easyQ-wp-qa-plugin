@@ -1,6 +1,4 @@
-# easyQ Questions and Answers
-
-![The easyQ icon, a white Q on blue](https://raw.githubusercontent.com/RamonKaes/easyQ-wp-qa-plugin/main/.wordpress-org/icon-128x128.png)
+# easyQ – Q&A plugin for WordPress
 
 [![CI](https://github.com/RamonKaes/easyQ-wp-qa-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/RamonKaes/easyQ-wp-qa-plugin/actions/workflows/ci.yml)
 [![Questions? Ask on easyQ](https://easyq.info/badge.svg)](https://easyq.info/projects/ramonkaes-easyq-wp-qa-plugin)
