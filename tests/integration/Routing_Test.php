@@ -104,6 +104,27 @@ final class Routing_Test extends Test_Case {
 		$this->assertSame( 'easyq-user', $router->resolve( 'user', 'ada', null )->template_slug() );
 	}
 
+	public function test_an_address_of_the_q_and_a_that_is_not_found_is_a_404_of_wordpress(): void {
+		// The status alone is not the whole answer: themes, plugins and core ask `is_404()`, and
+		// the visitor gets the 404 template of the theme, not the template of a Q&A page.
+		$question = $this->ask( $this->user() );
+		$this->go_to( str_replace( (string) $question->id, '999999', URLs::question( $question ) ) );
+		$this->assertSame( 'not_found', Block_Context::router()->current()?->name );
+
+		$template = ( new Templates( Block_Context::router() ) )->template_include( 'index.php' );
+
+		$this->assertTrue( is_404() );
+		$this->assertSame( get_404_template(), $template );
+		$this->assertNotSame( 'index.php', $template );
+
+		// And a route without a template of its own, on a request core has found something for.
+		$this->go_to( URLs::question( $question ) );
+		$this->assertFalse( is_404() );
+		Block_Context::router()->set_current( new \EasyQ\Frontend\Route( 'a-route-without-a-template' ) );
+		$this->assertSame( get_404_template(), ( new Templates( Block_Context::router() ) )->template_include( 'index.php' ) );
+		$this->assertTrue( is_404() );
+	}
+
 	public function test_requests_are_routed_without_404(): void {
 		$question = $this->ask( $this->user() );
 
