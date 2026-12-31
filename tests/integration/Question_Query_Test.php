@@ -27,6 +27,19 @@ final class Question_Query_Test extends Test_Case {
 		return array_map( static fn ( $post ): int => $post->id, Services::question_query()->find( $args )['posts'] );
 	}
 
+	public function test_a_list_takes_a_hundred_questions_a_page_at_most(): void {
+		$author = $this->user();
+		for ( $i = 0; $i < 101; $i++ ) {
+			$this->ask( $author, "Question number $i of a long list" );
+		}
+
+		// The limit of the query, not of the REST argument: a block asks for its number directly.
+		$this->assertCount( 100, $this->ids( array( 'per_page' => 500 ) ) );
+		\EasyQ\Blocks\Block_Context::router()->set_current( new \EasyQ\Frontend\Route( 'questions' ) );
+		$html = do_blocks( '<!-- wp:easyq/question-query {"query":{"perPage":500}} --><!-- wp:easyq/question-template --><!-- wp:easyq/post-title /--><!-- /wp:easyq/question-template --><!-- /wp:easyq/question-query -->' );
+		$this->assertSame( 100, substr_count( $html, 'of a long list' ) );
+	}
+
 	public function test_unanswered_lists_follow_their_conditions_and_leave_out_closed_questions(): void {
 		$author    = $this->user();
 		$no_answer = $this->ask( $author, 'Question without any answer' );

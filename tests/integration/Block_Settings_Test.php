@@ -56,6 +56,16 @@ final class Block_Settings_Test extends Test_Case {
 		);
 	}
 
+	public function test_a_date_is_told_as_a_span_for_the_days_of_the_setting_and_in_full_after_them(): void {
+		Options::update( 'viewing', array( 'show_full_date_days' => 7 ) );
+		$ago = static fn ( int $seconds ): string => gmdate( 'Y-m-d H:i:s', time() - $seconds );
+
+		$this->assertStringContainsString( ' ago', \EasyQ\Blocks\Render::date( $ago( 6 * DAY_IN_SECONDS ) ) );
+		$this->assertStringNotContainsString( ' ago', \EasyQ\Blocks\Render::date( $ago( 8 * DAY_IN_SECONDS ) ) );
+		// The setting ships with a number of days: with none, every date would be full at once.
+		$this->assertGreaterThan( 0, Options::defaults()['viewing']['show_full_date_days'] );
+	}
+
 	public function test_the_answer_list_can_override_order_and_page_size(): void {
 		Options::update( 'viewing', array( 'sort_answers_by' => 'created' ) );
 		$question = $this->ask( $this->user() );
