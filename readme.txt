@@ -111,7 +111,7 @@ easyQ stores only what the Q&A features need and gives you the tools described u
 
 = What do I need to run easyQ? =
 
-WordPress 6.7 or later, PHP 8.2 or later, pretty permalinks (Settings → Permalinks, anything but "Plain") and preferably a block theme. Site Health tells you when the permalinks or the database tables of easyQ need attention.
+WordPress 6.7 or later, PHP 8.2 or later and pretty permalinks (Settings → Permalinks, anything but "Plain"). For the unsubscribe button of mail programs, send email over SMTP. Site Health tells you when the permalinks or the database tables of easyQ need attention.
 
 == Screenshots ==
 
@@ -134,4 +134,4 @@ WordPress 6.7 or later, PHP 8.2 or later, pretty permalinks (Settings → Permal
 == Upgrade Notice ==
 
 = 1.0.3 =
-Removes the newsletter, feedback form, avatar upload, own sender, login limits and new-user emails: WordPress and its plugins do these jobs. Their data is deleted on update; uploaded pictures stay in the Media Library.
+Removes features that WordPress and its plugins provide (see Changelog). Their data is deleted on update; uploaded pictures stay in the Media Library.
