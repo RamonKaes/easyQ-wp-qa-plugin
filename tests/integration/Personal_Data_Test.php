@@ -27,11 +27,16 @@ use EasyQ\Util\IP;
  */
 final class Personal_Data_Test extends Test_Case {
 
-	public function test_registers_posts_votes_and_profiles_with_the_tools_of_wordpress(): void {
+	public function test_registers_every_group_with_the_tools_of_wordpress(): void {
 		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
 		$erasers   = apply_filters( 'wp_privacy_personal_data_erasers', array() );
+		$groups    = array( 'easyq-posts', 'easyq-votes', 'easyq-profile', 'easyq-favorites', 'easyq-updates', 'easyq-notices', 'easyq-messages' );
+		$own       = static fn ( array $all ): array => array_values( array_filter( array_keys( $all ), static fn ( $key ): bool => str_starts_with( (string) $key, 'easyq-' ) ) );
 
-		foreach ( array( 'easyq-posts', 'easyq-votes', 'easyq-profile' ) as $key ) {
+		// The tools of core call only what is registered: a group left out here stays after a request to erase.
+		$this->assertSame( $groups, $own( $exporters ) );
+		$this->assertSame( $groups, $own( $erasers ) );
+		foreach ( $groups as $key ) {
 			$this->assertIsCallable( $exporters[ $key ]['callback'] ?? null, $key );
 			$this->assertIsCallable( $erasers[ $key ]['callback'] ?? null, $key );
 			$this->assertNotSame( '', $exporters[ $key ]['exporter_friendly_name'] );
@@ -102,7 +107,8 @@ final class Personal_Data_Test extends Test_Case {
 		$question = $this->ask( $person, 'A question of the person' );
 		$answer   = $this->answer( $other, $question );
 		Services::posts()->update( $answer->id, array( 'content' => 'Changed by the person.' ), new Actor( $person->user_id, null, '192.0.2.11' ), Post::UPDATE_CONTENT );
-		$visitor = Services::post_service()->create_question( new Actor( null, null, '203.0.113.30' ), 'A question without an account', 'Text.', '', array( 'visitor' ), null, $email, 'Pat' );
+		$visitor = Services::post_service()->create_question( new Actor( null, 4242, '203.0.113.30' ), 'A question without an account', 'Text.', '', array( 'visitor' ), null, $email, 'Pat' );
+		$this->assertSame( 4242, Services::posts()->find( $visitor )?->cookie_id, 'The post of the visitor has a cookie to lose.' );
 		$this->assertGreaterThan( Options::get_int( 'points', 'points_base' ), Services::points()->get( (int) $person->user_id ) );
 		foreach ( array( $question->id, $answer->id, $visitor ) as $id ) {
 			Services::posts()->find( $id );
