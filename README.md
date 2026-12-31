@@ -134,6 +134,7 @@ as an issue; see also [Translating](#translating).
 - WordPress 6.7 or later
 - PHP 8.2 or later
 - A MySQL or MariaDB version supported by WordPress
+- For the unsubscribe button of mail programs: a site that sends its emails over SMTP. With the `mail()` function of PHP, the default of WordPress, the header `List-Unsubscribe` leaves in an encoded form that some mail programs do not read; the unsubscribe link in the text always works.
 
 ## How easyQ is built
 
