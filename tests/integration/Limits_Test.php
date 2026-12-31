@@ -50,6 +50,10 @@ final class Limits_Test extends Test_Case {
 	public function test_counts_restart_every_hour(): void {
 		global $wpdb;
 
+		// The period is the hour: "10 questions an hour" with a longer period would be 10 a day.
+		$before = intdiv( time(), HOUR_IN_SECONDS );
+		$this->assertContains( Limits::period(), array( $before, intdiv( time(), HOUR_IN_SECONDS ) ) );
+
 		$actor  = $this->user();
 		$limits = Services::limits();
 		$limits->increment( Limits::VOTES, $actor );
