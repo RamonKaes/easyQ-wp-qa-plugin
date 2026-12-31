@@ -1,0 +1,67 @@
+name: Bug report
+description: Something in easyQ does not work as it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      description: The steps, one after the other, so that someone else can repeat them.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: >-
+        With the error message, if there is one. Remove passwords, keys and
+        personal data from logs before you paste them.
+    validations:
+      required: true
+  - type: input
+    id: easyq
+    attributes:
+      label: easyQ version
+      description: Plugins screen, or the commit if you run the repository.
+    validations:
+      required: true
+  - type: input
+    id: wordpress
+    attributes:
+      label: WordPress version
+    validations:
+      required: true
+  - type: input
+    id: php
+    attributes:
+      label: PHP version
+      description: Tools → Site Health → Info → Server.
+    validations:
+      required: true
+  - type: input
+    id: theme
+    attributes:
+      label: Theme
+      description: Its name, and whether it is a block theme or a classic theme.
+    validations:
+      required: true
+  - type: dropdown
+    id: multisite
+    attributes:
+      label: Multisite
+      options:
+        - 'No'
+        - 'Yes'
+    validations:
+      required: true
+  - type: textarea
+    id: plugins
+    attributes:
+      label: Other active plugins
+      description: Does it also happen with easyQ as the only active plugin?

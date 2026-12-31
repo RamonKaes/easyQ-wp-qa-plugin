@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions about easyQ
+    url: https://easyq.info/projects/ramonkaes-easyq-wp-qa-plugin
+    about: How to set something up or how something works. Ask here, not in an issue.
+  - name: Security issues
+    url: https://github.com/RamonKaes/easyQ-wp-qa-plugin/security/advisories/new
+    about: Do not open a public issue. Report them privately, see SECURITY.md.
