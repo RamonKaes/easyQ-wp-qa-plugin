@@ -271,12 +271,19 @@ final class Uninstaller_Test extends Test_Case {
 		switch_to_blog( $site_id );
 		Installer::install_site();
 		update_option( Options::option_name( 'general' ), array( 'delete_data_on_uninstall' => true ) );
+		Site_Meta::update( $user_id, 'easyq_level', 50 );
 		restore_current_blog();
+		Site_Meta::update( $user_id, 'easyq_level', 40 );
 
 		Uninstaller::run();
 
 		// User meta is shared by the sites of a network (F-231).
 		$this->assertSame( '10', get_user_meta( $user_id, 'easyq_points', true ) );
+		// What belongs to one site goes with the site that gives its data up, and stays with the one that keeps it.
+		$this->assertNotSame( '', Site_Meta::get( $user_id, 'easyq_level' ) );
+		switch_to_blog( $site_id );
+		$this->assertSame( '', Site_Meta::get( $user_id, 'easyq_level' ) );
+		restore_current_blog();
 	}
 
 	public function test_the_readme_names_the_setting_that_removes_the_data(): void {
