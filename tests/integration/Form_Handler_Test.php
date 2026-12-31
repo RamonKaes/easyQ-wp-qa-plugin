@@ -872,6 +872,45 @@ final class Form_Handler_Test extends REST_Test_Case {
 		$this->assertStringNotContainsString( 'easyq_close', $url );
 	}
 
+	public function test_hiding_with_the_form_keeps_the_reason_for_the_author(): void {
+		$question = $this->ask( $this->user() );
+		$this->login( 'editor' );
+
+		$url = $this->submit(
+			'action',
+			array(
+				'easyq_post'   => (string) $question->id,
+				'easyq_action' => 'hide',
+				// As WordPress hands over what a browser sent: slashed.
+				'reason'       => wp_slash( 'Advertising, see the rules in C:\\rules.' ),
+			),
+			true,
+			add_query_arg( 'easyq_hide', $question->id, URLs::question( $question ) )
+		);
+
+		$this->assertTrue( $this->post( $question->id )->is_hidden() );
+		$this->assertSame( 'Advertising, see the rules in C:\\rules.', get_metadata( 'easyq_post', $question->id, \EasyQ\Posts\Post_Service::REASON_META, true ) );
+		// Then the page without the form.
+		$this->assertStringNotContainsString( 'easyq_hide', $url );
+
+		// A reason longer than its field: back to the form with what was typed.
+		$second = $this->ask( $this->user() );
+		$long   = str_repeat( 'a', \EasyQ\Posts\Post_Service::MAX_REASON_LENGTH + 1 );
+		$url    = $this->submit(
+			'action',
+			array(
+				'easyq_post'   => (string) $second->id,
+				'easyq_action' => 'hide',
+				'reason'       => $long,
+			),
+			true,
+			add_query_arg( 'easyq_hide', $second->id, URLs::question( $second ) )
+		);
+		$this->assertSame( '', $url );
+		$this->assertFalse( $this->post( $second->id )->is_hidden() );
+		$this->assertSame( $long, Flash::kept( 'action', 'reason', $second->id ) );
+	}
+
 	public function test_deleting_a_question_goes_to_the_start_page(): void {
 		$question = $this->ask( $this->user() );
 		$this->login( 'editor' );

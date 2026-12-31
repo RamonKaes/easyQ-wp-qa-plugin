@@ -53,7 +53,7 @@ final class Form_Handler {
 		'comment'        => array( 'content', 'notify', 'email', 'easyq_author', 'remember' ),
 		'edit'           => array( 'title', 'content', 'tags', 'category', 'extra', 'silent', 'easyq_author', 'notify', 'email' ),
 		'vote'           => array( 'vote' ),
-		'action'         => array( 'answer', 'duplicate_of', 'note', 'parent', 'category' ),
+		'action'         => array( 'answer', 'duplicate_of', 'note', 'parent', 'category', 'reason' ),
 		'account'        => array( 'notifications', 'messages', 'wall' ),
 		'unsubscribe'    => array( 'post', 'token', 'notify' ),
 		'favorite'       => array( 'type', 'id', 'favorite' ),

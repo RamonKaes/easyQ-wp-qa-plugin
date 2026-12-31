@@ -80,6 +80,15 @@ final class Forms {
 	public const CLOSE_VAR = 'easyq_close';
 
 	/**
+	 * Query variable that opens the form to hide or reject a post of someone else, with its reason.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @var string
+	 */
+	public const HIDE_VAR = 'easyq_hide';
+
+	/**
 	 * Query variable that opens the edit form of a post.
 	 *
 	 * @since 1.0.0
@@ -846,6 +855,66 @@ final class Forms {
 	}
 
 	/**
+	 * Returns the form to hide or reject a post of someone else, shown below the post once its
+	 * button was used: the moderator may give the reason the author is told (F-496).
+	 *
+	 * Like the close form it is a state of the page (`?easyq_hide={id}`) and needs no JavaScript;
+	 * the texts are those of the page of the posts screen that asks the same.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param Post $post Post.
+	 * @return string
+	 */
+	public static function hide_form( Post $post ): string {
+		$id     = 'easyq-hide-' . $post->id;
+		$reject = $post->is_queued();
+		$title  = $reject ? _n( 'Reject Post', 'Reject Posts', 1, 'easyq' ) : _n( 'Hide Post', 'Hide Posts', 1, 'easyq' );
+		$hint   = Options::get_bool( 'emails', 'notify_author_hidden' )
+			? __( 'Optional. The author is told the reason by email and sees it on the post.', 'easyq' )
+			: __( 'Optional. The author sees the reason on the post.', 'easyq' );
+		$fields = self::field( 'action', 'reason', __( 'Reason', 'easyq' ), 'textarea', Flash::value( 'action', 'reason', $post->id ), array( 'maxlength' => (string) Post_Service::MAX_REASON_LENGTH ), $hint, $id, $post->id );
+		$cancel = sprintf( '<a href="%s">%s</a>', esc_url( remove_query_arg( self::HIDE_VAR ) . '#easyq-post-' . $post->id ), esc_html__( 'Cancel', 'easyq' ) );
+
+		return sprintf(
+			'<section id="%1$s" aria-labelledby="%1$s-title"><h2 id="%1$s-title">%2$s</h2>%3$s</section>',
+			esc_attr( $id ),
+			esc_html( $title ),
+			self::form( 'action', $post->id, $fields, $title, array( 'easyq_action' => $reject ? 'reject' : 'hide' ), $cancel )
+		);
+	}
+
+	/**
+	 * Whether the current request asks for the form to hide or reject a post.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param Post $post Post.
+	 * @return bool
+	 */
+	public static function hiding( Post $post ): bool {
+		return self::requested( self::HIDE_VAR ) === $post->id;
+	}
+
+	/**
+	 * Whether hiding or rejecting a post asks for a reason first: when the viewer is not its
+	 * author. Nobody is told about what they hid themselves.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param Post $post Post.
+	 * @return bool
+	 */
+	public static function asks_for_reason( Post $post ): bool {
+		$viewer = Block_Context::viewer();
+		if ( null !== $post->user_id ) {
+			return $post->user_id !== $viewer->user_id;
+		}
+
+		return null === $post->cookie_id || $post->cookie_id !== $viewer->cookie_id;
+	}
+
+	/**
 	 * Whether the current request asks for the close form of a question.
 	 *
 	 * @since 1.0.0
@@ -879,7 +948,7 @@ final class Forms {
 	 * @return bool
 	 */
 	public static function opens_a_form(): bool {
-		return null !== self::requested( self::CLOSE_VAR ) || null !== self::requested( self::EDIT_VAR ) || null !== self::requested( self::ANSWER_VAR ) || null !== self::requested( self::COMMENT_VAR );
+		return null !== self::requested( self::CLOSE_VAR ) || null !== self::requested( self::HIDE_VAR ) || null !== self::requested( self::EDIT_VAR ) || null !== self::requested( self::ANSWER_VAR ) || null !== self::requested( self::COMMENT_VAR );
 	}
 
 	/**

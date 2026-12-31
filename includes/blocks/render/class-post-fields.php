@@ -89,8 +89,26 @@ final class Post_Fields {
 			$tag,
 			get_block_wrapper_attributes(),
 			Services::content_renderer()->html( (string) $post->content, $post->format, $post->base_type() ),
-			Forms::closing( $post ) && Render::rules( $post )['closeable'] ? Forms::close_form( $post ) : ''
+			( Forms::closing( $post ) && Render::rules( $post )['closeable'] ? Forms::close_form( $post ) : '' ) . self::hide_form( $post )
 		);
+	}
+
+	/**
+	 * Returns the form to hide or reject the post with a reason, while the request asks for it
+	 * and the viewer may do so to the post of someone else.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param Post $post Post.
+	 * @return string
+	 */
+	private static function hide_form( Post $post ): string {
+		if ( ! Forms::hiding( $post ) || ! Forms::asks_for_reason( $post ) ) {
+			return '';
+		}
+		$rules = Render::rules( $post );
+
+		return $rules[ $post->is_queued() ? 'moderatable' : 'hideable' ] ? Forms::hide_form( $post ) : '';
 	}
 
 	/**
@@ -703,9 +721,15 @@ final class Post_Fields {
 		);
 
 		foreach ( $simple as $action => [ $rule, $label ] ) {
-			if ( $rules[ $rule ] ?? false ) {
-				$buttons[] = Render::action_button( 'action', $post->id, $label, array( 'easyq_action' => $action ) );
+			if ( ! ( $rules[ $rule ] ?? false ) ) {
+				continue;
 			}
+			// Hiding or rejecting the post of someone else first asks for the reason (F-496).
+			if ( in_array( $action, array( 'hide', 'reject' ), true ) && Forms::asks_for_reason( $post ) ) {
+				$buttons[] = Render::link_button( add_query_arg( Forms::HIDE_VAR, $post->id, strtok( URLs::post( $post ), '#' ) ) . '#easyq-hide-' . $post->id, $label, nofollow: true );
+				continue;
+			}
+			$buttons[] = Render::action_button( 'action', $post->id, $label, array( 'easyq_action' => $action ) );
 		}
 
 		if ( $rules['reply_button'] && null !== $post->parent_id ) {

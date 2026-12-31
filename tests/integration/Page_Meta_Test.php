@@ -35,7 +35,7 @@ final class Page_Meta_Test extends Test_Case {
 		$this->assertArrayNotHasKey( 'noindex', $meta->robots( array() ) );
 
 		// Like `?replytocom=`: noindex, but links are followed on a public site.
-		foreach ( array( 'easyq_close', 'easyq_edit' ) as $var ) {
+		foreach ( array( 'easyq_close', 'easyq_hide', 'easyq_edit' ) as $var ) {
 			$this->go_to( add_query_arg( $var, $question->id, URLs::question( $question ) ) );
 			Block_Context::router()->set_current( new Route( 'question', $question ) );
 			$this->assertSame( wp_robots_no_robots( array() ), $meta->robots( array() ), $var );

@@ -46,7 +46,7 @@ final class Blocks_Test extends Test_Case {
 
 	public function tear_down(): void {
 		Block_Context::router()->set_current( null );
-		unset( $_GET['sort'], $_GET[ Flash::QUERY_VAR ], $_GET['easyq_edit'], $_GET['easyq_close'] );
+		unset( $_GET['sort'], $_GET[ Flash::QUERY_VAR ], $_GET['easyq_edit'], $_GET['easyq_close'], $_GET['easyq_hide'] );
 		parent::tear_down();
 	}
 
@@ -339,7 +339,7 @@ final class Blocks_Test extends Test_Case {
 
 		// The votes and actions of the question and its answer.
 		$this->assertSame( 2, substr_count( $html, 'aria-label="Vote up"' ) );
-		$this->assertSame( 2, substr_count( $html, 'value="hide"' ) );
+		$this->assertSame( 2, substr_count( $html, '">Hide</a>' ) );
 		$this->assertSame( 0, $this->loose_buttons( $html ) );
 		// The check finds a button outside a buttons block.
 		$this->assertSame( 1, $this->loose_buttons( '<div class="wp-block-group"><form class="wp-block-button is-style-outline"><button class="wp-block-button__link">▲</button></form></div>' ) );
@@ -349,12 +349,14 @@ final class Blocks_Test extends Test_Case {
 		$question = $this->ask( $this->user() );
 		$markup   = '<!-- wp:easyq/question --><!-- wp:easyq/post-actions /--><!-- /wp:easyq/question -->';
 
-		$this->assertStringNotContainsString( 'value="hide"', $this->render( $markup, new Route( 'question', $question ) ) );
+		$this->assertStringNotContainsString( '>Hide<', $this->render( $markup, new Route( 'question', $question ) ) );
 
 		wp_set_current_user( (int) $this->user( 'editor' )->user_id );
 		$html = $this->render( $markup, new Route( 'question', $question ) );
 
-		$this->assertStringContainsString( 'value="hide"', $html );
+		// Hiding the post of someone else opens the page in the state `hide`, which asks for the reason (F-496).
+		$this->assertStringNotContainsString( 'value="hide"', $html );
+		$this->assertMatchesRegularExpression( '/rel="nofollow" href="[^"]*easyq_hide=' . $question->id . '#easyq-hide-' . $question->id . '">Hide<\/a>/', $html );
 		$this->assertStringContainsString( 'easyq_edit=' . $question->id, $html );
 		// Closing opens the question page in the state `close`, as in Question2Answer.
 		$this->assertStringContainsString( 'easyq_close=' . $question->id . '#easyq-close-' . $question->id . '">Close</a>', $html );
@@ -395,6 +397,66 @@ final class Blocks_Test extends Test_Case {
 		wp_set_current_user( (int) $this->user( 'editor' )->user_id );
 		$_GET['easyq_close'] = (string) ( $question->id + 1 );
 		$this->assertStringNotContainsString( 'name="note"', $this->render( $markup, new Route( 'question', $question ) ) );
+	}
+
+	public function test_hiding_the_post_of_someone_else_asks_for_the_reason_below_the_post(): void {
+		$author   = $this->user();
+		$question = $this->ask( $author, 'Question to hide', 'The question text.' );
+		$markup   = '<!-- wp:easyq/question --><!-- wp:easyq/post-content /--><!-- wp:easyq/post-actions /--><!-- /wp:easyq/question -->';
+		wp_set_current_user( (int) $this->user( 'editor' )->user_id );
+
+		$this->assertStringNotContainsString( 'name="reason"', $this->render( $markup, new Route( 'question', $question ) ) );
+
+		$this->go_to( add_query_arg( 'easyq_hide', $question->id, URLs::question( $question ) ) );
+		$this->assertTrue( Forms::hiding( $question ) );
+		$this->assertTrue( Forms::opens_a_form() );
+		$html   = $this->render( $markup, new Route( 'question', $question ) );
+		$cancel = $this->cancel_link( $html );
+
+		$this->assertLessThan( (int) strpos( $html, 'id="easyq-hide-' . $question->id . '"' ), (int) strpos( $html, 'The question text.' ) );
+		$this->assertStringContainsString( '<h2 id="easyq-hide-' . $question->id . '-title">Hide Post</h2>', $html );
+		$this->assertStringContainsString( 'name="easyq_action" value="hide"', $html );
+		$this->assertSame( 1, preg_match( '/<textarea[^>]*name="reason"[^>]*>/', $html, $field ) );
+		$this->assertStringContainsString( 'maxlength="' . \EasyQ\Posts\Post_Service::MAX_REASON_LENGTH . '"', $field[0] );
+		$this->assertStringNotContainsString( 'required', $field[0] );
+		// The hint belongs to the field and follows the setting.
+		$this->assertSame( 1, preg_match( '/aria-describedby="([^"]+)"/', $field[0], $described ) );
+		$this->assertMatchesRegularExpression( '/id="' . preg_quote( $described[1], '/' ) . '"[^>]*>Optional\. The author is told the reason by email and sees it on the post\./', $html );
+		Options::update( 'emails', array( 'notify_author_hidden' => false ) );
+		$this->assertStringContainsString( 'Optional. The author sees the reason on the post.', $this->render( $markup, new Route( 'question', $question ) ) );
+		$this->assertStringContainsString( '>Hide Post</button>', $html );
+		$this->assertStringNotContainsString( 'easyq_hide=', $cancel );
+		$this->assertStringEndsWith( '#easyq-post-' . $question->id, $cancel );
+
+		// Not for another post, not for a user who may not hide it, and not for the author:
+		// nobody is told about what they hid themselves, so their button hides at once.
+		$_GET['easyq_hide'] = (string) ( $question->id + 1 );
+		$this->assertStringNotContainsString( 'name="reason"', $this->render( $markup, new Route( 'question', $question ) ) );
+		$_GET['easyq_hide'] = (string) $question->id;
+		wp_set_current_user( (int) $this->user()->user_id );
+		$this->assertStringNotContainsString( 'name="reason"', $this->render( $markup, new Route( 'question', $question ) ) );
+		wp_set_current_user( (int) $author->user_id );
+		$own = $this->render( $markup, new Route( 'question', $question ) );
+		$this->assertStringNotContainsString( 'name="reason"', $own );
+		$this->assertStringContainsString( 'value="hide"', $own );
+		$this->assertStringNotContainsString( '>Hide</a>', $own );
+	}
+
+	public function test_rejecting_a_waiting_post_asks_for_the_reason_too(): void {
+		$question = $this->ask( $this->user(), 'Question to reject', 'The question text.', queued: true );
+		$this->assertTrue( $question->is_queued() );
+		$markup = '<!-- wp:easyq/question --><!-- wp:easyq/post-content /--><!-- wp:easyq/post-actions /--><!-- /wp:easyq/question -->';
+		wp_set_current_user( (int) $this->user( 'editor' )->user_id );
+
+		$html = $this->render( $markup, new Route( 'question', $question ) );
+		$this->assertStringContainsString( 'value="approve"', $html );
+		$this->assertStringNotContainsString( 'value="reject"', $html );
+		$this->assertMatchesRegularExpression( '/easyq_hide=' . $question->id . '#easyq-hide-' . $question->id . '">Reject<\/a>/', $html );
+
+		$_GET['easyq_hide'] = (string) $question->id;
+		$html               = $this->render( $markup, new Route( 'question', $question ) );
+		$this->assertStringContainsString( '<h2 id="easyq-hide-' . $question->id . '-title">Reject Post</h2>', $html );
+		$this->assertStringContainsString( 'name="easyq_action" value="reject"', $html );
 	}
 
 	/**

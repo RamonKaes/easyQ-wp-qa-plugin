@@ -52,7 +52,7 @@ final class Request_Bounds_Test extends Test_Case {
 	 */
 	private const DYNAMIC = array(
 		'page_var' => array( Lists::MAIN_PAGE_VAR, 'easyq_page_1', 'easyq_page_2', 'easyq_page_3', 'easyq_answers' ),
-		'name'     => array( 'easyq_edit', 'easyq_close', 'easyq_answer', 'easyq_comment' ),
+		'name'     => array( 'easyq_edit', 'easyq_close', 'easyq_hide', 'easyq_answer', 'easyq_comment' ),
 		'param'    => array( 'sort' ),
 	);
 
