@@ -233,7 +233,8 @@ final class Inline_Docs_Test extends TestCase {
 				$written = (string) preg_replace( '/, line \d+$/', '', $name );
 				$problem = self::hook_problem( $written, $hook['doc'], $hook['arguments'], $core );
 				if ( isset( self::NOT_CHECKED[ $written ] ) || ( 'a name from a variable' === $problem && isset( self::NOT_CHECKED[ $path ] ) ) ) {
-					$used[ isset( self::NOT_CHECKED[ $written ] ) ? $written : $path ] = true;
+					$key          = isset( self::NOT_CHECKED[ $written ] ) ? $written : $path;
+					$used[ $key ] = ( $used[ $key ] ?? 0 ) + 1;
 					continue;
 				}
 				if ( '' !== $problem ) {
@@ -245,6 +246,8 @@ final class Inline_Docs_Test extends TestCase {
 		$this->assertGreaterThan( 20, $count );
 		$this->assertSame( array(), $open );
 		$this->assertSame( array(), array_diff( array_keys( self::NOT_CHECKED ), array_keys( $used ) ), 'An exception no hook needs.' );
+		// The exception for a file covers the two calls of Feeds::output() it names, and no third.
+		$this->assertSame( 2, $used['includes/feeds/class-feeds.php'] );
 	}
 
 	public function test_the_check_finds_what_is_missing(): void {

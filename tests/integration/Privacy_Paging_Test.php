@@ -76,6 +76,7 @@ final class Privacy_Paging_Test extends Test_Case {
 		\EasyQ\Settings\Options::update( 'general', array( 'erase_posts' => 'delete' ) );
 		$author   = $this->user();
 		$question = $this->ask( $this->user() );
+		$this->assertSame( 50, Post_Data::DELETES_PER_PAGE );
 		for ( $i = 0; $i <= Post_Data::DELETES_PER_PAGE; $i++ ) {
 			$this->comment( $author, $question, $question, "Comment number $i to delete." );
 		}

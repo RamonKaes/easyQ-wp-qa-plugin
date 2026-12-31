@@ -115,6 +115,7 @@ final class Search_Args_REST_Test extends REST_Test_Case {
 		$this->assertCount( 2, $spy->starts, 'The REST API and the search page.' );
 
 		$this->assertNotEmpty( $spy->starts );
+		$this->assertSame( 19999, \EasyQ\Blocks\Render\Query_Resolver::MAX_SEARCH_START );
 		$this->assertLessThanOrEqual( \EasyQ\Blocks\Render\Query_Resolver::MAX_SEARCH_START, max( $spy->starts ) );
 	}
 

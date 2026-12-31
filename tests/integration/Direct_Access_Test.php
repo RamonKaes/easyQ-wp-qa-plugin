@@ -27,8 +27,17 @@ final class Direct_Access_Test extends Test_Case {
 
 		$open = array();
 		foreach ( $files as $file ) {
-			$guard  = 'uninstall.php' === basename( $file ) ? 'WP_UNINSTALL_PLUGIN' : 'ABSPATH';
-			$source = (string) file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+			$guard = 'uninstall.php' === basename( $file ) ? 'WP_UNINSTALL_PLUGIN' : 'ABSPATH';
+			// Without comments: a check that is commented out is no check.
+			$source = '';
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A file of the plugin.
+			foreach ( token_get_all( (string) file_get_contents( $file ) ) as $token ) {
+				if ( ! is_array( $token ) ) {
+					$source .= $token;
+				} elseif ( T_COMMENT !== $token[0] && T_DOC_COMMENT !== $token[0] ) {
+					$source .= $token[1];
+				}
+			}
 			// The check comes before the first declaration or statement that does something.
 			$check = strpos( $source, "defined( '$guard' ) || exit;" );
 			$first = preg_match( '/^\s*(final |abstract )?(class|interface|trait|enum|function)\s|^\s*(require|include)(_once)?\b|^\s*add_(action|filter)\(/m', $source, $match, PREG_OFFSET_CAPTURE ) ? $match[0][1] : PHP_INT_MAX;

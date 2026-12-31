@@ -250,7 +250,7 @@ final class Updates_Test extends Test_Case {
 		} while ( ! $result['complete'] );
 
 		$this->assertSame( $expected, array( $this->items( $asker )[0]->question_id, $this->items( $fan )[0]->question_id ) );
-		$this->assertTrue( $this->items( $helper )[0]->personal || array() !== $this->items( $helper ) );
+		$this->assertContains( true, array_column( $this->items( $helper ), 'personal' ), 'The comment on the answer of the helper is news about their own post again.' );
 		$this->assertSame( 'your comment followed', Services::updates()->items( (int) $author_of_first )[0]->label() );
 	}
 

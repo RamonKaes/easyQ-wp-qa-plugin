@@ -227,11 +227,26 @@ final class User_HTML_Test extends REST_Test_Case {
 		// removes directives. Outside it, only the texts of the site owner are filtered as core
 		// does: the setting that stores them and the registration form, which is no page of easyQ;
 		// and translated sentences may keep their links, an allow list without attributes for directives.
-		$own   = array( 'class-content-renderer.php', 'class-fields.php', 'class-registration.php' );
+		// The exceptions by path, each with the number of calls it covers: one more is read again.
+		$root  = dirname( __DIR__, 2 ) . '/';
+		$own   = array(
+			'includes/posts/class-content-renderer.php' => null,
+			'includes/settings/class-fields.php'        => 1,
+			'includes/users/class-registration.php'     => 3,
+		);
 		$files = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( dirname( __DIR__, 2 ) . '/includes', \FilesystemIterator::SKIP_DOTS ) );
 		$read  = 0;
 		foreach ( $files as $file ) {
-			if ( 'php' !== $file->getExtension() || in_array( $file->getFilename(), $own, true ) ) {
+			if ( 'php' !== $file->getExtension() ) {
+				continue;
+			}
+			$path = substr( $file->getPathname(), strlen( $root ) );
+			if ( array_key_exists( $path, $own ) ) {
+				if ( null !== $own[ $path ] ) {
+					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A file of the plugin.
+					$this->assertSame( $own[ $path ], preg_match_all( '/\bwp_\w*kses\w*\s*\(/', (string) file_get_contents( $file->getPathname() ) ), $path );
+				}
+				unset( $own[ $path ] );
 				continue;
 			}
 			++$read;
@@ -244,6 +259,7 @@ final class User_HTML_Test extends REST_Test_Case {
 			$this->assertSame( 0, preg_match( '/\b(wp_kses|wp_kses_post|wp_kses_data|wp_filter_post_kses|wp_filter_kses|wp_kses_post_deep)\s*\(|([\'"])(wp_kses\w*|wp_filter_\w*kses)\2/', $source ), $file->getFilename() );
 		}
 		$this->assertGreaterThan( 100, $read );
+		$this->assertSame( array(), $own, 'An exception for a file that is not there.' );
 	}
 
 	public function test_filtering_stored_html_again_changes_nothing(): void {

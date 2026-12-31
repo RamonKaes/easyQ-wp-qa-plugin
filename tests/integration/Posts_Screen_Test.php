@@ -108,6 +108,7 @@ final class Posts_Screen_Test extends Test_Case {
 		$this->assertSame( 2, apply_filters( 'set_screen_option_' . Posts_Screen::PER_PAGE_OPTION, false, Posts_Screen::PER_PAGE_OPTION, '2' ) );
 		$this->assertFalse( apply_filters( 'set_screen_option_' . Posts_Screen::PER_PAGE_OPTION, false, Posts_Screen::PER_PAGE_OPTION, '0' ) );
 		$this->assertFalse( apply_filters( 'set_screen_option_' . Posts_Screen::PER_PAGE_OPTION, false, Posts_Screen::PER_PAGE_OPTION, '1000' ) );
+		$this->assertSame( 999, \EasyQ\Posts\Moderation_Query::MAX_PER_PAGE, 'The query takes what the screen option takes, and no more.' );
 
 		update_user_meta( get_current_user_id(), Posts_Screen::PER_PAGE_OPTION, 2 );
 		$this->request( array( 'page' => Posts_Screen::PAGE ) );

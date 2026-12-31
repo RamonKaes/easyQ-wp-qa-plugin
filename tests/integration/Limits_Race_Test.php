@@ -166,7 +166,15 @@ final class Limits_Race_Test extends REST_Test_Case {
 		// A lock another request keeps past the wait is not got (`GET_LOCK` gives 0, played by
 		// Cores filter `query`): the limit is still asked, and a spent hour refuses (F-459).
 		$actor = $this->user();
-		$taken = static fn ( string $query ): string => str_starts_with( $query, 'SELECT GET_LOCK(' ) ? 'SELECT 0' : $query;
+		$asked = 0;
+		$taken = static function ( string $query ) use ( &$asked ): string {
+			if ( ! str_starts_with( $query, 'SELECT GET_LOCK(' ) ) {
+				return $query;
+			}
+			++$asked;
+
+			return 'SELECT 0';
+		};
 		add_filter( 'query', $taken );
 		Options::update( 'spam', array( 'max_rate_user_flags' => 0 ) );
 		$refused = Services::limits()->within( Limits::FLAGS, $actor, static fn (): string => 'ran' );
@@ -174,6 +182,7 @@ final class Limits_Race_Test extends REST_Test_Case {
 		$room = Services::limits()->within( Limits::FLAGS, $actor, static fn (): string => 'ran' );
 		remove_filter( 'query', $taken );
 
+		$this->assertGreaterThan( 0, $asked, 'The requests asked for the lock and did not get it.' );
 		$this->assertInstanceOf( \WP_Error::class, $refused );
 		$this->assertTrue( Limits::refused( $refused ) );
 		$this->assertSame( 'ran', $room, 'With room in the hour the action runs, as without locks before.' );
