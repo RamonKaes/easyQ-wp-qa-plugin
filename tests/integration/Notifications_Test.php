@@ -491,6 +491,119 @@ final class Notifications_Test extends Test_Case {
 		$this->assertSame( array(), $this->addresses() );
 	}
 
+	public function test_the_emails_to_the_site_owner_say_who_what_and_where(): void {
+		$author  = $this->member( 'writer' );
+		$subject = fn ( int $mail ): string => strtr( $this->sent()[ $mail ]['subject'], array( get_option( 'blogname' ) => '###SITENAME###' ) );
+		$body    = fn ( int $mail ): string => $this->decoded( $this->sent()[ $mail ]['body'] );
+
+		// A post that waits for approval.
+		$queued = $this->post( Services::post_service()->create_question( $author, 'A queued question', 'Text of the queued question.', '', array(), null, null, null, null, true ) );
+		$this->assertSame( Templates::defaults()['moderate']['subject'], $subject( 0 ) );
+		$this->assertStringContainsString( 'A post by Writer requires your approval', $body( 0 ) );
+		$this->assertStringContainsString( 'Text of the queued question.', $body( 0 ) );
+		$this->assertStringContainsString( URLs::post( $queued ), $body( 0 ) );
+
+		// A shown post that an edit queues again has a template of its own.
+		$shown = $this->ask( $author );
+		reset_phpmailer_instance();
+		Services::post_service()->edit_question( $author, $this->post( $shown->id ), 'An edited question', 'Text of the edited question.', '', array(), null, null, remoderate: true );
+		$this->assertSame( Templates::defaults()['remoderate']['subject'], $subject( 0 ) );
+		$this->assertNotSame( Templates::defaults()['moderate']['body'], Templates::defaults()['remoderate']['body'] );
+		$this->assertStringContainsString( 'An edited post by Writer requires your reapproval', $body( 0 ) );
+		$this->assertStringContainsString( 'Text of the edited question.', $body( 0 ) );
+		$this->assertStringContainsString( 'page=easyq-posts&view=pending', $body( 0 ) );
+
+		// A flagged post: how many flags, and the list of the flagged posts.
+		Options::update(
+			'emails',
+			array(
+				'flagging_notify_first' => 2,
+				'flagging_notify_every' => 2,
+			)
+		);
+		Options::update( 'spam', array( 'flagging_hide_after' => 100 ) );
+		$flagged = $this->ask( $author );
+		Services::votes()->flag( $this->user(), $this->post( $flagged->id ), $flagged );
+		reset_phpmailer_instance();
+		Services::votes()->flag( $this->user(), $this->post( $flagged->id ), $flagged );
+		$this->assertSame( Templates::defaults()['flagged']['subject'], $subject( 0 ) );
+		$this->assertStringContainsString( 'A post by Writer has received 2 flags', $body( 0 ) );
+		$this->assertStringContainsString( 'page=easyq-posts&view=flagged', $body( 0 ) );
+		$this->assertStringNotContainsString( 'view=pending', $body( 0 ) );
+
+		// A new question: its text and its address.
+		Options::update( 'emails', array( 'notify_admin_q_post' => true ) );
+		reset_phpmailer_instance();
+		$question = $this->question_with_emails( $author );
+		$this->assertSame( array( 'owner@example.com' ), $this->addresses() );
+		$this->assertStringContainsString( 'I tried everything.', $body( 0 ) );
+		$this->assertStringContainsString( "Click below to see the question:\n\n" . URLs::post( $question ), str_replace( "\r\n", "\n", $body( 0 ) ) );
+	}
+
+	public function test_the_emails_about_the_wall_and_a_message_bring_the_text_and_the_place_to_answer(): void {
+		$owner  = $this->member( 'reader' );
+		$writer = $this->member( 'writer' );
+		$body   = fn (): string => $this->decoded( (string) end( tests_retrieve_phpmailer_instance()->mock_sent )['body'] );
+		$to     = get_userdata( (int) $owner->user_id );
+		$from   = get_userdata( (int) $writer->user_id );
+		$this->assertInstanceOf( \WP_User::class, $to );
+		$this->assertInstanceOf( \WP_User::class, $from );
+
+		reset_phpmailer_instance();
+		$this->assertIsInt( Services::messages()->post_on_wall( $writer, $to, 'A greeting on the wall.' ) );
+		$this->assertStringContainsString( 'A greeting on the wall.', $body() );
+		$this->assertStringContainsString( "You may respond to the post here:\n\n" . URLs::user( $to, 'wall' ), str_replace( "\r\n", "\n", $body() ) );
+
+		// Who takes messages is answered with a message, who takes none is found at their profile.
+		reset_phpmailer_instance();
+		Services::messages()->send( $writer, $to, 'Hello there.' );
+		$this->assertTrue( \EasyQ\Messages\Messages::accepts_messages( $from->ID ) );
+		$this->assertStringContainsString( Routes::url( 'message', $from->user_nicename ), $body() );
+
+		\EasyQ\Users\Site_Meta::update( $from->ID, \EasyQ\Messages\Messages::NO_MESSAGES_META, 1 );
+		$this->assertFalse( \EasyQ\Messages\Messages::accepts_messages( $from->ID ) );
+		reset_phpmailer_instance();
+		Services::messages()->send( $writer, $to, 'Hello again.' );
+		$this->assertStringContainsString( URLs::user( $from ), $body() );
+		$this->assertStringNotContainsString( Routes::url( 'message', $from->user_nicename ), $body() );
+	}
+
+	public function test_the_emails_to_authors_lead_to_the_post_and_quote_what_they_answer(): void {
+		$asker    = $this->member( 'asker' );
+		$helper   = $this->member( 'helper' );
+		$question = $this->question_with_emails( $asker );
+		$answer   = $this->answer_with_emails( $helper, $question );
+		$body     = fn ( int $mail ): string => $this->decoded( $this->sent()[ $mail ]['body'] );
+
+		// A comment quotes what it is on: the title of a question, the text of an answer.
+		reset_phpmailer_instance();
+		$this->comment_with_emails( $this->member( 'late' ), $question, $answer );
+		$this->assertStringContainsString( 'Open the settings screen.', $body( 0 ) );
+		$this->assertStringNotContainsString( 'How do I configure the widget?', $body( 0 ) );
+		reset_phpmailer_instance();
+		$this->comment_with_emails( $this->member( 'visitor' ), $question, $question );
+		$this->assertStringContainsString( 'How do I configure the widget?', $body( 0 ) );
+		$this->assertStringNotContainsString( 'I tried everything.', $body( 0 ) );
+
+		// The best answer leads to the answer.
+		reset_phpmailer_instance();
+		Services::post_service()->select_answer( $asker, $question, $answer->id );
+		$this->assertStringContainsString( URLs::post( $answer ), $body( 0 ) );
+
+		// A related question quotes the answer it follows.
+		reset_phpmailer_instance();
+		Services::post_service()->create_question( $this->member( 'curious' ), 'A related question', 'More.', '', array(), null, null, null, $answer );
+		$this->assertStringContainsString( 'Open the settings screen.', $body( 0 ) );
+
+		// An approved user is led to their profile.
+		$user = $this->member( 'newbie' );
+		reset_phpmailer_instance();
+		Services::user_levels()->set_level( new Actor(), (int) $user->user_id, Levels::APPROVED );
+		$approved = get_userdata( (int) $user->user_id );
+		$this->assertInstanceOf( \WP_User::class, $approved );
+		$this->assertStringContainsString( URLs::user( $approved ), $body( 0 ) );
+	}
+
 	public function test_flags_notify_at_the_first_and_then_every_few(): void {
 		Options::update(
 			'emails',
