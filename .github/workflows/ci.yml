@@ -143,15 +143,18 @@ jobs:
         with:
           working-directory: easyq
       # A worm that writes into the files of coding agents changes Markdown alone (F-497).
-      - run: composer test:unit -- --filter Agent_Files_Test
+      # The whole suites, not a list of the classes that read a document today: a change
+      # of Markdown alone must not wait for the next commit with code to turn red.
+      - run: composer test:unit
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: easyq/package-lock.json
       - run: npm ci --no-audit --no-fund
+      - run: npm run build
       - run: npx wp-env start --config=.wp-env.test.json
-      - run: npm run test:php -- --filter Docs_Test
+      - run: npm run test:php
 
   coverage:
     name: Test coverage of the added lines

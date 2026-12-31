@@ -93,9 +93,39 @@ jobs:
           include-experimental: true
           strict: true
 
+  # A release is built from a commit the CI has tested: its run on the commit of the tag
+  # succeeded, and the jobs for code ran in it (a commit of Markdown alone skips them).
+  tested:
+    name: CI of the commit
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Find the successful run of the CI with its tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" \
+            --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -z "$run" ]; then
+            echo "::error::The CI has no successful run on $GITHUB_SHA. Wait for it, then run this workflow again."
+            exit 1
+          fi
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" \
+            --jq '.jobs[] | select(.name | test("^(Unit tests|Integration|End-to-end tests)")) | .conclusion' \
+            | sort | uniq -c > tests.txt
+          cat tests.txt
+          if ! grep -q ' success$' tests.txt || grep -qv ' success$' tests.txt; then
+            echo "::error::Run $run did not test the code: its test jobs were skipped (the commit of the tag changed documents only) or did not all succeed. Tag a commit whose CI ran the tests."
+            exit 1
+          fi
+
   draft:
     name: Draft release
-    needs: plugin-check
+    needs: [plugin-check, tested]
     runs-on: ubuntu-latest
     permissions:
       contents: write
