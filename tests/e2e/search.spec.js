@@ -2,7 +2,7 @@
  * The search field with the options of core's Search block on a page: the button that opens
  * the field, the icon button and the width.
  */
-const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { test, expect } = require( './plugin' );
 const { activatePlugin } = require( './plugin' );
 const AxeBuilder = require( '@axe-core/playwright' ).default;
 

@@ -2,7 +2,7 @@
  * The easyQ blocks in the block editor: every block renders without errors,
  * and the lists preview real questions and users.
  */
-const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { test, expect } = require( './plugin' );
 const { activatePlugin, evalPhp } = require( './plugin' );
 
 test.describe( 'Block editor', () => {

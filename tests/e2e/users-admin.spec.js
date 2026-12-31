@@ -1,7 +1,7 @@
 /**
  * The easyQ points, user titles and user fields screens.
  */
-const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { test, expect } = require( './plugin' );
 const AxeBuilder = require( '@axe-core/playwright' ).default;
 const { activatePlugin } = require( './plugin' );
 

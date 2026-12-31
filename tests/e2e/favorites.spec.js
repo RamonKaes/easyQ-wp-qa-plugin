@@ -1,7 +1,7 @@
 /**
  * Adding favorites without reloading the page, and the favorites page.
  */
-const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { test, expect } = require( './plugin' );
 const { activatePlugin } = require( './plugin' );
 const AxeBuilder = require( '@axe-core/playwright' ).default;
 

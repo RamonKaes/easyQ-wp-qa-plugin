@@ -4,7 +4,43 @@
  * The plugin is addressed by its file, `easyq/easyq`: the test utilities derive a plugin's
  * slug from its HTML-encoded name instead, which changes with the name.
  */
+const {
+	test: base,
+	expect,
+} = require( '@wordpress/e2e-test-utils-playwright' );
 const { wpEnvRun } = require( './wp-env' );
+
+/**
+ * The test function of every spec: it fails a test whose page threw an error nobody caught.
+ *
+ * A script that throws after an action leaves the page as the test expects it (the number
+ * of votes is right, the error comes after), so no assertion about the page sees it.
+ */
+const test = base.extend( {
+	uncaughtErrors: [
+		async ( { browser, context }, use ) => {
+			const errors = [];
+			const listen = ( opened ) =>
+				opened.on( 'weberror', ( webError ) =>
+					errors.push( webError.error().message )
+				);
+			// The context of the test, and every one a test opens for another visitor.
+			listen( context );
+			const newContext = browser.newContext;
+			browser.newContext = async ( ...args ) => {
+				const opened = await newContext.apply( browser, args );
+				listen( opened );
+				return opened;
+			};
+			await use( errors );
+			browser.newContext = newContext;
+			expect( errors, 'Errors of the page that nobody caught' ).toEqual(
+				[]
+			);
+		},
+		{ auto: true },
+	],
+} );
 
 /**
  * Name of the plugin on the Plugins screen.
@@ -116,6 +152,8 @@ const deleteUsers = async ( requestUtils, usernames ) => {
 };
 
 module.exports = {
+	test,
+	expect,
 	PLUGIN_NAME,
 	evalPhp,
 	deleteQuestion,

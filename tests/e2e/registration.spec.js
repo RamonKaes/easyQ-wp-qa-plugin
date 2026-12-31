@@ -1,7 +1,7 @@
 /**
  * The Q&A parts of the WordPress registration form.
  */
-const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { test, expect } = require( './plugin' );
 const { activatePlugin } = require( './plugin' );
 const AxeBuilder = require( '@axe-core/playwright' ).default;
 

@@ -4,7 +4,7 @@
  * violations, in every locale the plugin ships, with the longer German texts, the Japanese
  * script and the three plural forms of Russian.
  */
-const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { test, expect } = require( './plugin' );
 const { activatePlugin } = require( './plugin' );
 const { wpEnvRun } = require( './wp-env' );
 const AxeBuilder = require( '@axe-core/playwright' ).default;

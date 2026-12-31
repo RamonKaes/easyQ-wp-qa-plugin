@@ -1,7 +1,7 @@
 /**
  * Feeds and sitemaps over HTTP, as feed readers and search engines see them.
  */
-const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { test, expect } = require( './plugin' );
 const { activatePlugin } = require( './plugin' );
 
 test.describe( 'Feeds and sitemaps', () => {

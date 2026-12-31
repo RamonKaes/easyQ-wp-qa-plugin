@@ -1,7 +1,7 @@
 /**
  * The easyQ dashboard, the dashboard widget and the tools screen.
  */
-const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { test, expect } = require( './plugin' );
 const AxeBuilder = require( '@axe-core/playwright' ).default;
 const { activatePlugin } = require( './plugin' );
 

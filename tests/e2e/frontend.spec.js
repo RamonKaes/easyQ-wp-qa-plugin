@@ -1,7 +1,7 @@
 /**
  * Q&A pages in the browser: asking, voting and accessibility.
  */
-const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { test, expect } = require( './plugin' );
 const { activatePlugin, evalPhp } = require( './plugin' );
 const AxeBuilder = require( '@axe-core/playwright' ).default;
 

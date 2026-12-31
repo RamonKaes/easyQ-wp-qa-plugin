@@ -1,7 +1,7 @@
 /**
  * REST API over HTTP, with cookie authentication and as a visitor.
  */
-const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { test, expect } = require( './plugin' );
 const { activatePlugin } = require( './plugin' );
 
 test.describe( 'REST API', () => {

@@ -2,7 +2,7 @@
  * HTML of visitors on the question page: directives of the Interactivity API in it never
  * act on the store of easyQ, and the actions of the store survive a failed request.
  */
-const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { test, expect } = require( './plugin' );
 const { activatePlugin, deleteQuestion, deleteUsers } = require( './plugin' );
 
 const questionUrl = ( id ) => `/?easyq_route=question&easyq_arg=${ id }`;

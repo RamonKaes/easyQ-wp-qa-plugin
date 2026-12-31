@@ -1,7 +1,7 @@
 /**
  * The WP-CLI command `wp easyq recalc`, run with the real WP-CLI of the test environment.
  */
-const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { test, expect } = require( './plugin' );
 const { activatePlugin } = require( './plugin' );
 const { wpEnvRun } = require( './wp-env' );
 

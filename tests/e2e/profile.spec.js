@@ -1,7 +1,7 @@
 /**
  * Q&A section of the profile screen and the users list.
  */
-const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { test, expect } = require( './plugin' );
 const { activatePlugin } = require( './plugin' );
 
 test.describe( 'User profile', () => {

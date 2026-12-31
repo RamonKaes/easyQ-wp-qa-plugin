@@ -1,7 +1,7 @@
 /**
  * Answering and loading comments without reloading the question page.
  */
-const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { test, expect } = require( './plugin' );
 const { activatePlugin, deleteQuestion, deleteUsers } = require( './plugin' );
 const { wpEnvRun } = require( './wp-env' );
 

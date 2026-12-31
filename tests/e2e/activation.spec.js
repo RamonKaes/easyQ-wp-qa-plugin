@@ -1,7 +1,7 @@
 /**
  * Activation smoke test.
  */
-const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { test, expect } = require( './plugin' );
 const { PLUGIN_NAME, activatePlugin, deactivatePlugin } = require( './plugin' );
 
 test.describe( 'Plugin activation', () => {

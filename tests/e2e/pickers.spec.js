@@ -2,7 +2,7 @@
  * The pickers of the block editor on a larger site: a question, a user and a category
  * beyond the first hundred can be chosen, as in core's pickers.
  */
-const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { test, expect } = require( './plugin' );
 const { activatePlugin } = require( './plugin' );
 
 const MORE_THAN_A_PAGE = 105;

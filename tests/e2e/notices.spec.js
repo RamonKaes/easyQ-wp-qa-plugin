@@ -1,7 +1,7 @@
 /**
  * Notices for first-time visitors and new users.
  */
-const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { test, expect } = require( './plugin' );
 const { activatePlugin } = require( './plugin' );
 
 test.describe( 'Notices', () => {

@@ -2,7 +2,7 @@
  * Right to left as core does it: the direction of the document and the mirrored arrows of
  * the pagination come from core, so easyQ follows a right-to-left language as core's blocks do.
  */
-const { test, expect } = require( '@wordpress/e2e-test-utils-playwright' );
+const { test, expect } = require( './plugin' );
 const { activatePlugin } = require( './plugin' );
 
 test.describe( 'Right to left', () => {
