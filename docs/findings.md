@@ -21,7 +21,7 @@ for good. The rules of the reviews and the matrix the findings refer to are in
   measurement or a reading that shows the opposite, never because an attempt to
   reproduce it failed.
 
-The next free number is F-498.
+The next free number is F-524.
 
 ## Open
 
@@ -44,8 +44,9 @@ finding of its class.
 
 | Class | Suspicion | Worst plausible outcome | Reproducing needs |
 | --- | --- | --- | --- |
+| should | F-523: the header `List-Unsubscribe` of an email about a post leaves PHPMailer in encoded words (`=?us-ascii?Q?<http://…?=`), since the address with post and token is longer than a header line; seen on 2026-12-31 in `Notifications_Test::test_the_one_click_header_names_the_address_that_stops_the_emails`, which decodes the header before it compares. RFC 2047 allows encoded words in unstructured text only, and RFC 8058 expects the address between `<` and `>`. | A mail program that does not decode the header shows no unsubscribe button for these emails; the link in the text still works. | Sending one of these emails to the large mail services and looking for their unsubscribe button, or reading how PHPMailer could be told to leave the header as it is. |
 
-None. The race of `Counts::get()` (read 2026-12-09) was reproduced and fixed on 2026-12-10. The race of `Post_Service::select_answer()` became F-312 and
+The race of `Counts::get()` (read 2026-12-09) was reproduced and fixed on 2026-12-10. The race of `Post_Service::select_answer()` became F-312 and
 was fixed on 2026-12-02.
 
 The other suspicions of 2026-11-21 were measured by the cross-check of 2026-11-22: the
