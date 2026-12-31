@@ -133,4 +133,43 @@ final class CI_Switches_Test extends TestCase {
 		$this->assertStringContainsString( 'failOnFlakyTests: !! process.env.CI', $playwright );
 		$this->assertDoesNotMatchRegularExpression( '/\b(retries|forbidOnly)\s*:/', $playwright, 'The settings of @wordpress/scripts stay: two tries and no `only` in the CI.' );
 	}
+
+	public function test_every_file_with_tests_is_one_the_suites_find(): void {
+		// The suites take `*Test.php` of one folder each and `*.spec.js` of another. A file with
+		// tests under another name or in a folder below would run nowhere, and nothing would say so.
+		$root  = dirname( __DIR__ );
+		$lost  = array();
+		$found = array(
+			'php' => 0,
+			'js'  => 0,
+		);
+		foreach ( new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+			$path = substr( $file->getPathname(), strlen( $root ) + 1 );
+			$type = $file->getExtension();
+			if ( ! isset( $found[ $type ] ) ) {
+				continue;
+			}
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A file of the repository, without WordPress.
+			$source = (string) file_get_contents( $file->getPathname() );
+			$tests  = 'php' === $type ? '/^\s*public function test_\w+\(/m' : '/^\s*test(\.\w+)?\(\s*[\'"`]/m';
+			if ( 1 !== preg_match( $tests, $source ) ) {
+				continue;
+			}
+			++$found[ $type ];
+			// Not a test: screenshots/screenshots.spec.js takes the pictures of readme.txt, run by hand.
+			$fits = 'php' === $type ? '~^(integration|unit)/\w+Test\.php$~' : '~^(e2e/[\w-]+|screenshots/screenshots)\.spec\.js$~';
+			if ( 1 !== preg_match( $fits, $path ) ) {
+				$lost[] = $path;
+			}
+		}
+
+		$this->assertSame( array(), $lost );
+		// Measured on 2026-12-31: 148 files of PHP with tests, 27 specs.
+		$this->assertGreaterThan( 140, $found['php'] );
+		$this->assertGreaterThan( 25, $found['js'] );
+		foreach ( array( 'phpunit.xml.dist', 'phpunit-multisite.xml.dist' ) as $config ) {
+			$this->assertStringContainsString( '<directory suffix="Test.php">tests/integration</directory>', self::read( $config ) );
+		}
+		$this->assertStringContainsString( '<directory suffix="Test.php">tests/unit</directory>', self::read( 'phpunit-unit.xml.dist' ) );
+	}
 }
