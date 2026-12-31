@@ -128,6 +128,19 @@ final class Updates_Test extends Test_Case {
 		foreach ( $fans as $fan ) {
 			$this->assertSame( $answer->id, $this->items( $fan )[0]->post_id );
 		}
+
+		// The same when all happened in one second and the copies in the own streams have the
+		// higher IDs: the two tables count apart, and the shared stream holds the later event (F-524).
+		global $wpdb;
+		foreach ( array( 'userevents', 'sharedevents' ) as $table ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Puts the events of this test into one second.
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET updated = %s', Schema::table( $table ), '2026-01-01 10:00:00' ) );
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Lifts the IDs of the own streams above those of the shared ones.
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET id = id + 1000000 ORDER BY id DESC', Schema::table( 'userevents' ) ) );
+		foreach ( $fans as $fan ) {
+			$this->assertSame( $answer->id, $this->items( $fan )[0]->post_id );
+		}
 	}
 
 	public function test_streams_keep_their_limits(): void {
@@ -502,6 +515,6 @@ final class Updates_Test extends Test_Case {
 		$this->assertCount( Updates::MAX_SHOWN, $items );
 		$this->assertSame( $newest, $items[0]->question_id, 'The newest question comes first.' );
 		$this->assertCount( 1, $log );
-		$this->assertMatchesRegularExpression( '/ORDER BY e\.updated DESC, e\.id DESC\s+LIMIT ' . ( 5 * Updates::MAX_SHOWN ) . '$/', $log[0], 'The database ends the list, not PHP.' );
+		$this->assertMatchesRegularExpression( '/ORDER BY e\.updated DESC, e\.shared DESC, e\.id DESC\s+LIMIT ' . ( 5 * Updates::MAX_SHOWN ) . '$/', $log[0], 'The database ends the list, not PHP.' );
 	}
 }

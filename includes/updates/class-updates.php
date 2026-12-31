@@ -306,23 +306,26 @@ final class Updates {
 		$posts  = Schema::table( 'posts' );
 
 		// One fixed statement: the first condition picks the own stream, the union the shared streams.
+		// Of two events of one second the shared one is the later: once a stream is shared, the own
+		// stream keeps only the copies from before. The IDs of the two tables count apart, so the ID
+		// of a row says nothing about which of two streams is the later one.
 		$rows = DB::rows(
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom tables without a WordPress API.
 			$wpdb->get_results(
 				$wpdb->prepare(
 					"SELECT e.entity_type, e.question_id, e.last_post_id, e.update_type, e.last_user_id, e.updated, LEFT(p.type, 1) AS base_type
 					FROM (
-						SELECT id, entity_type, question_id, last_post_id, update_type, last_user_id, updated FROM %i
+						SELECT id, 0 AS shared, entity_type, question_id, last_post_id, update_type, last_user_id, updated FROM %i
 							WHERE user_id = %d AND ( ( %d = 1 AND entity_type <> %s ) OR ( %d = 1 AND entity_type = %s ) )
 						UNION
-						SELECT s.id, s.entity_type, s.question_id, s.last_post_id, s.update_type, s.last_user_id, s.updated FROM %i AS s
+						SELECT s.id, 1 AS shared, s.entity_type, s.question_id, s.last_post_id, s.update_type, s.last_user_id, s.updated FROM %i AS s
 							JOIN %i AS f ON f.entity_type = s.entity_type AND f.entity_id = s.entity_id
 							WHERE %d = 1 AND f.user_id = %d AND f.no_user_events > 0
 					) AS e
 					JOIN %i AS p ON p.id = e.last_post_id AND ( p.type IN ('Q', 'A', 'C') OR e.entity_type = %s )
 					JOIN %i AS q ON q.id = e.question_id AND q.type IN ('Q', 'Q_HIDDEN')
 						AND ( q.selected_child_id = e.last_post_id OR NOT e.update_type <=> %s )
-					ORDER BY e.updated DESC, e.id DESC
+					ORDER BY e.updated DESC, e.shared DESC, e.id DESC
 					LIMIT %d",
 					$events,
 					$user_id,
