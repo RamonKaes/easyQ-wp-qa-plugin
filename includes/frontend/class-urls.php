@@ -8,6 +8,7 @@
 
 namespace EasyQ\Frontend;
 
+use EasyQ\Blocks\Render\Lists_Render;
 use EasyQ\Categories\Category;
 use EasyQ\Posts\Post;
 use EasyQ\Services;
@@ -41,9 +42,12 @@ final class URLs {
 	}
 
 	/**
-	 * Returns the address of any post: the question, with an anchor for answers and comments.
+	 * Returns the address of any post: the question, for answers and comments with an anchor
+	 * and with the post to show, so that the page of the answers and the comment list open
+	 * where the post is, as Question2Answer builds it (`qa_q_path()` with `show`).
 	 *
 	 * @since 1.0.0
+	 * @since 1.1.0 Names the answer or comment to show.
 	 *
 	 * @param Post $post Post.
 	 * @return string
@@ -54,7 +58,11 @@ final class URLs {
 			return Routes::url( 'home' );
 		}
 
-		return self::question( $question ) . ( $question->id === $post->id ? '' : '#easyq-post-' . $post->id );
+		if ( $question->id === $post->id ) {
+			return self::question( $question );
+		}
+
+		return add_query_arg( Lists_Render::SHOW_VAR, $post->id, self::question( $question ) ) . '#easyq-post-' . $post->id;
 	}
 
 	/**

@@ -586,7 +586,8 @@ final class Form_Handler {
 			return $back . ( null === $post ? '' : '#easyq-post-' . $post->id );
 		}
 
-		return URLs::question( $question ) . ( $post->id === $question->id ? '' : '#easyq-post-' . $post->id );
+		// The address of the post: a new answer may stand on a later page of the answers.
+		return URLs::post( $post );
 	}
 
 	/**

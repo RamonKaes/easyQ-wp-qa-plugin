@@ -38,6 +38,31 @@ final class Lists_Render {
 	public const SHOW_COMMENTS_VAR = 'easyq_comments';
 
 	/**
+	 * Query parameter with the answer or comment an address leads to: the page of the answers
+	 * and the comment list open where it is, as `show` of Question2Answer
+	 * (`qa-include/pages/question.php`).
+	 *
+	 * @since 1.1.0
+	 *
+	 * @var string
+	 */
+	public const SHOW_VAR = 'easyq_show';
+
+	/**
+	 * Returns the answer or comment the address leads to.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @return int|null
+	 */
+	public static function shown_post_id(): ?int {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading which post to show.
+		$id = Number::id( isset( $_GET[ self::SHOW_VAR ] ) && is_string( $_GET[ self::SHOW_VAR ] ) ? sanitize_text_field( wp_unslash( $_GET[ self::SHOW_VAR ] ) ) : null );
+
+		return $id > 0 ? $id : null;
+	}
+
+	/**
 	 * Renders the question list container.
 	 *
 	 * @since 1.0.0
@@ -302,7 +327,17 @@ final class Lists_Render {
 		$per_page = self::positive_int( $block->context['easyq/answersPerPage'] ?? null ) ?? max( 1, Options::get_int( 'viewing', 'page_size_q_as' ) );
 		$page_var = Lists::ANSWERS_PAGE_VAR;
 		$page     = Lists::requested_page( $page_var );
-		$ids      = array_map( static fn ( Post $answer ): int => $answer->id, array_slice( $answers, ( $page - 1 ) * $per_page, $per_page ) );
+		// An address that leads to an answer, or to a comment on one, opens the page it is on,
+		// unless it names a page itself (F-544).
+		$shown = self::shown_post_id();
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading which page to show.
+		if ( null !== $shown && ! isset( $_GET[ Lists::ANSWERS_PAGE_VAR ] ) ) {
+			$target = Services::posts()->find( $shown );
+			$target = null !== $target && Post::COMMENT === $target->base_type() ? $target->parent_id : $shown;
+			$index  = array_search( $target, array_map( static fn ( Post $answer ): int => $answer->id, $answers ), true );
+			$page   = false === $index ? $page : intdiv( (int) $index, $per_page ) + 1;
+		}
+		$ids = array_map( static fn ( Post $answer ): int => $answer->id, array_slice( $answers, ( $page - 1 ) * $per_page, $per_page ) );
 
 		Lists::store( Block_Context::list_id( $block ), $ids, count( $answers ), $page, $per_page, $page_var );
 
@@ -357,7 +392,9 @@ final class Lists_Render {
 		$keep    = self::positive_int( $block->context['easyq/commentsFewerCount'] ?? null ) ?? max( 1, Options::get_int( 'viewing', 'show_fewer_cs_count' ) );
 		$earlier = '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Reading which comments to show.
-		$show_all = Number::id( isset( $_GET[ self::SHOW_COMMENTS_VAR ] ) && is_string( $_GET[ self::SHOW_COMMENTS_VAR ] ) ? sanitize_text_field( wp_unslash( $_GET[ self::SHOW_COMMENTS_VAR ] ) ) : null ) === $parent->id;
+		$show_all = Number::id( isset( $_GET[ self::SHOW_COMMENTS_VAR ] ) && is_string( $_GET[ self::SHOW_COMMENTS_VAR ] ) ? sanitize_text_field( wp_unslash( $_GET[ self::SHOW_COMMENTS_VAR ] ) ) : null ) === $parent->id
+			// An address that leads to one of the comments shows them all (F-544).
+			|| in_array( self::shown_post_id(), $ids, true );
 
 		// Nothing is left out when the shortened list would keep all comments.
 		if ( count( $ids ) > $from && count( $ids ) > $keep && ! $show_all ) {

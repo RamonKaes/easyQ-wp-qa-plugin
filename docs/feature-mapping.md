@@ -245,7 +245,9 @@ arranged and styled in the Site Editor without plugin CSS.
   errors and messages appear without reloading. The focus moves to the first invalid
   field or the new post, and messages are announced with `@wordpress/a11y`. Long
   discussions show the latest `show_fewer_cs_count` of more than `show_fewer_cs_from`
-  comments, with a link to the earlier ones (`?easyq_comments={post}`).
+  comments, with a link to the earlier ones (`?easyq_comments={post}`). The address of an answer or
+  comment names it (`?easyq_show={post}`, as `show` of Q2A): the page of the answers it is on
+  opens, with the whole comment list it is in.
 
 ### Containers (context providers)
 

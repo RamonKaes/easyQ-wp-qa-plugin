@@ -10,6 +10,7 @@ namespace EasyQ\Frontend;
 
 use EasyQ\Blocks\Lists;
 use EasyQ\Blocks\Render\Forms;
+use EasyQ\Blocks\Render\Lists_Render;
 use EasyQ\Blocks\Render\Widgets;
 use EasyQ\Posts\Post;
 use EasyQ\Services;
@@ -143,8 +144,9 @@ final class Page_Meta {
 			$robots['noindex'] = true;
 		}
 
-		// Addresses that open a form in place, as core handles `replytocom`.
-		if ( Forms::opens_a_form() ) {
+		// Addresses that open a form in place or lead to an answer or comment of the page, as
+		// core handles `replytocom`.
+		if ( Forms::opens_a_form() || null !== Lists_Render::shown_post_id() ) {
 			$robots = wp_robots_no_robots( $robots ); // @phpstan-ignore argument.type (Other filters of wp_robots may hand on any keys; core's function only sets two of them.)
 		}
 

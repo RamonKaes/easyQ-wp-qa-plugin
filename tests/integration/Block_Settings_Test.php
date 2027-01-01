@@ -13,6 +13,7 @@ use EasyQ\Blocks\Render\Forms;
 use EasyQ\Blocks\Render\Query_Resolver;
 use EasyQ\Database\Schema;
 use EasyQ\Frontend\Route;
+use EasyQ\Frontend\URLs;
 use EasyQ\Posts\Post;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
@@ -103,6 +104,87 @@ final class Block_Settings_Test extends Test_Case {
 
 		$off = $this->answers( $this->post( $question->id ), array( 'selectedFirst' => 'no' ) );
 		$this->assertLessThan( strpos( $off, 'best answer' ), strpos( $off, 'first answer' ) );
+	}
+
+	/**
+	 * The address of an answer or comment opens the page of the answers it is on and shows the
+	 * whole comment list it is in (F-544), as `show` of Question2Answer
+	 * (`qa-include/pages/question.php`): before, the anchor of a post on a later page or among
+	 * the comments left out led nowhere.
+	 */
+	public function test_the_address_of_an_answer_or_comment_opens_the_page_and_the_comments_it_is_in(): void {
+		Options::update(
+			'viewing',
+			array(
+				'page_size_q_as'      => 2,
+				'show_fewer_cs_from'  => 2,
+				'show_fewer_cs_count' => 1,
+				'sort_answers_by'     => 'created',
+			)
+		);
+		$question = $this->ask( $this->user() );
+		$answers  = array();
+		foreach ( array( 'one', 'two', 'three', 'four', 'five' ) as $number ) {
+			$answers[ $number ] = $this->answer( $this->user(), $question, "Answer number $number here." );
+		}
+		$comments = array();
+		foreach ( array( 'first', 'second', 'third' ) as $number ) {
+			$comments[ $number ] = $this->comment( $this->user(), $question, $answers['five'], "The $number comment on answer five." );
+		}
+		Block_Context::router()->set_current( new Route( 'question', $question ) );
+		$page = static function ( array $query ): string {
+			$_GET = $query;
+			\EasyQ\Blocks\Lists::reset();
+
+			return do_blocks( '<!-- wp:easyq/question --><!-- wp:easyq/answer-list --><!-- wp:easyq/answer-template --><!-- wp:easyq/post-content /--><!-- wp:easyq/comment-list --><!-- wp:easyq/comment-template --><!-- wp:easyq/post-content /--><!-- /wp:easyq/comment-template --><!-- /wp:easyq/comment-list --><!-- /wp:easyq/answer-template --><!-- /wp:easyq/answer-list --><!-- /wp:easyq/question -->' );
+		};
+		$has  = static fn ( string $html, string $text ): bool => str_contains( $html, $text );
+
+		// The address names the post and keeps the anchor.
+		$url = URLs::post( $answers['five'] );
+		$this->assertSame( add_query_arg( 'easyq_show', $answers['five']->id, URLs::question( $question ) ) . '#easyq-post-' . $answers['five']->id, $url );
+		$this->assertSame( URLs::question( $question ), URLs::post( $question ) );
+		$this->assertStringContainsString( 'easyq_show=' . $comments['first']->id . '#easyq-post-' . $comments['first']->id, URLs::post( $comments['first'] ) );
+
+		// Without it: the first page, the comments shortened.
+		$html = $page( array() );
+		$this->assertTrue( $has( $html, 'Answer number one here.' ) );
+		$this->assertFalse( $has( $html, 'Answer number five here.' ) );
+
+		// An answer of the third page, its comments still shortened.
+		$html = $page( array( 'easyq_show' => (string) $answers['five']->id ) );
+		$this->assertTrue( $has( $html, 'id="easyq-post-' . $answers['five']->id . '"' ) );
+		$this->assertFalse( $has( $html, 'Answer number one here.' ) );
+		$this->assertTrue( $has( $html, 'The third comment on answer five.' ) );
+		$this->assertFalse( $has( $html, 'The first comment on answer five.' ) );
+		$this->assertTrue( $has( $page( array( 'easyq_show' => (string) $answers['three']->id ) ), 'Answer number four here.' ), 'The second page.' );
+		$this->assertTrue( $has( $page( array( 'easyq_show' => (string) $answers['two']->id ) ), 'Answer number one here.' ), 'The last answer of the first page.' );
+		$this->assertTrue( $has( $page( array( 'easyq_show' => (string) $answers['four']->id ) ), 'Answer number three here.' ), 'The last answer of the second page.' );
+
+		// A comment left out of the shortened list, on an answer of the third page.
+		$html = $page( array( 'easyq_show' => (string) $comments['first']->id ) );
+		$this->assertTrue( $has( $html, 'id="easyq-post-' . $comments['first']->id . '"' ) );
+		$this->assertTrue( $has( $html, 'The first comment on answer five.' ) );
+		$this->assertFalse( $has( $html, 'previous comment' ) );
+
+		// A page the address names itself wins; a post of another question changes nothing.
+		$html = $page(
+			array(
+				'easyq_show'    => (string) $answers['five']->id,
+				'easyq_answers' => '1',
+			)
+		);
+		$this->assertTrue( $has( $html, 'Answer number one here.' ) );
+		$other = $this->answer( $this->user(), $this->ask( $this->user(), 'Another question with an answer' ) );
+		$this->assertTrue( $has( $page( array( 'easyq_show' => (string) $other->id ) ), 'Answer number one here.' ) );
+		$this->assertTrue( $has( $page( array( 'easyq_show' => '99999999999999999999' ) ), 'Answer number one here.' ) );
+
+		// Such an address is not indexed, as core's `replytocom`.
+		$_GET   = array( 'easyq_show' => (string) $answers['five']->id );
+		$robots = ( new \EasyQ\Frontend\Page_Meta( Block_Context::router() ) )->robots( array() );
+		$this->assertTrue( $robots['noindex'] ?? false );
+		$_GET = array();
+		$this->assertArrayNotHasKey( 'noindex', ( new \EasyQ\Frontend\Page_Meta( Block_Context::router() ) )->robots( array() ) );
 	}
 
 	public function test_the_comment_list_can_override_when_comments_collapse(): void {

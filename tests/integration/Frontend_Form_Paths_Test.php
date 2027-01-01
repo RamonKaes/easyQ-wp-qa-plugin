@@ -218,7 +218,8 @@ final class Frontend_Form_Paths_Test extends REST_Test_Case {
 		$answers = array_values( Services::posts()->children( $question->id ) );
 		$this->assertCount( 1, $answers );
 		$this->assertSame( 'An answer sent without loading the page again.', $answers[0]->content );
-		$this->assertSame( add_query_arg( Flash::QUERY_VAR, 'answer', URLs::question( $question ) ) . '#easyq-post-' . $answers[0]->id, $data['url'] );
+		// The address of the answer (F-544): it names the answer, which may stand on a later page.
+		$this->assertSame( add_query_arg( Flash::QUERY_VAR, 'answer', add_query_arg( 'easyq_show', $answers[0]->id, URLs::question( $question ) ) ) . '#easyq-post-' . $answers[0]->id, $data['url'] );
 	}
 
 	public function test_a_form_sent_in_the_background_never_gets_an_address_of_another_site(): void {
