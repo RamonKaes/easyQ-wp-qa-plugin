@@ -61,7 +61,20 @@ final class Dashboard_Screen {
 	 * @since 1.0.0
 	 */
 	public function add_menu(): void {
-		$hook = add_menu_page( __( 'Q&A Dashboard', 'easyq' ), 'easyQ', Capabilities::MODERATE, self::PAGE, array( $this, 'render' ), 'dashicons-format-chat', 26 );
+		// Users who wait for approval show beside the menu, as core shows the comments that wait
+		// (`wp-admin/menu.php`); the posts that wait show beside Posts.
+		$count = Users_Screen::awaiting_count();
+		$label = 'easyQ';
+		if ( $count > 0 ) {
+			$label .= sprintf(
+				' <span class="awaiting-mod count-%1$d"><span class="pending-count" aria-hidden="true">%2$s</span><span class="screen-reader-text">%3$s</span></span>',
+				$count,
+				esc_html( number_format_i18n( $count ) ),
+				/* translators: %s: number of users. */
+				esc_html( sprintf( _n( '%s user awaiting approval', '%s users awaiting approval', $count, 'easyq' ), number_format_i18n( $count ) ) )
+			);
+		}
+		$hook = add_menu_page( __( 'Q&A Dashboard', 'easyq' ), $label, Capabilities::MODERATE, self::PAGE, array( $this, 'render' ), 'dashicons-format-chat', 26 );
 		add_submenu_page( self::PAGE, __( 'Q&A Dashboard', 'easyq' ), __( 'Dashboard', 'easyq' ), Capabilities::MODERATE, self::PAGE, array( $this, 'render' ) );
 		add_action( 'load-' . $hook, array( $this, 'load' ) );
 	}
@@ -214,13 +227,23 @@ final class Dashboard_Screen {
 		$actor   = Actor::current();
 		$pending = Services::moderation_query()->count( $actor, 'pending' );
 		$flagged = Services::moderation_query()->count( $actor, 'flagged' );
+		$users   = Users_Screen::awaiting_count();
 		if ( 0 === $pending && 0 === $flagged ) {
 			printf( '<p>%s</p>', esc_html__( 'No posts are waiting for moderators.', 'easyq' ) );
-
+		}
+		if ( 0 === $pending && 0 === $flagged && 0 === $users ) {
 			return;
 		}
 
 		echo '<ul>';
+		if ( $users > 0 ) {
+			printf(
+				'<li><a href="%1$s">%2$s</a></li>',
+				esc_url( Users_Screen::awaiting_url() ),
+				/* translators: %s: number of users. */
+				esc_html( sprintf( _n( '%s user awaiting approval', '%s users awaiting approval', $users, 'easyq' ), number_format_i18n( $users ) ) )
+			);
+		}
 		if ( $pending > 0 ) {
 			printf(
 				'<li><a href="%1$s">%2$s</a></li>',

@@ -39,6 +39,8 @@ final class Help_Test extends Test_Case {
 		// "Screen Content" and "Available Actions"), forms how to add (wp-admin/edit-tags.php
 		// "Adding Categories"), every overview says what the screen does and how to use it.
 		$expected = array(
+			// What to do after activating the plugin, as core's "Getting Started" of the themes screen (wp-admin/themes.php).
+			'dashboard'       => array( 'overview', 'getting-started' ),
 			'posts'           => array( 'overview', 'screen-content', 'available-actions' ),
 			'ip'              => array( 'overview', 'screen-content', 'available-actions', 'ip-address' ),
 			'categories'      => array( 'overview', 'screen-content', 'available-actions', 'adding' ),
@@ -125,6 +127,21 @@ final class Help_Test extends Test_Case {
 		}
 		$this->assertArrayHasKey( '/blob/main/docs/cli.md', Help::links( 'tools' ) );
 		$this->assertArrayHasKey( '/blob/main/docs/data.md', Help::links( 'network-removal' ) );
+	}
+
+	public function test_the_dashboard_says_how_to_start(): void {
+		// What the tab names exists: the pattern, the screen, the tab of the settings, the row actions.
+		$text = implode( ' ', Help::tabs( 'dashboard' )['getting-started'][1] );
+		$this->assertSame( 'Getting Started', Help::tabs( 'dashboard' )['getting-started'][0] );
+		$this->assertTrue( \WP_Block_Patterns_Registry::get_instance()->is_registered( 'easyq/navigation' ) );
+		$this->assertSame( 'Q&A navigation', \WP_Block_Patterns_Registry::get_instance()->get_registered( 'easyq/navigation' )['title'] );
+		$this->assertStringContainsString( '“Q&A navigation”', $text );
+		$this->assertArrayHasKey( 'permissions', Fields::tabs() );
+		$this->assertStringContainsString( 'tab ' . Fields::tabs()['permissions'], $text );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		foreach ( (array) ( new \EasyQ\Admin\Users_Screen() )->bulk_actions( array() ) as $label ) {
+			$this->assertStringContainsString( $label, $text );
+		}
 	}
 
 	public function test_the_names_the_help_quotes_are_those_of_the_screens(): void {

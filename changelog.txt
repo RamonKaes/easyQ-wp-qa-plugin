@@ -1,6 +1,8 @@
 == Changelog ==
 
 = 1.0.3 =
+* First steps: the row of the plugin links to the settings, the dashboard has a help tab "Getting Started", and the new pattern "Q&A navigation" brings the links to the Q&A pages into the navigation of the site.
+* Users who wait for approval show beside the menu item easyQ and on the dashboard, and the users list has the row actions Approve for Q&A, Block in Q&A and Unblock in Q&A.
 * A link to an answer or comment opens the page of the answers it is on and the whole comment list it is in (`?easyq_show={post}`, as in Question2Answer), also from the emails; before, it led to the first page.
 * The date of a post names its last change, as in Question2Answer: retagged, recategorized, moved, closed, reopened, hidden, reshown; a change by the author within five minutes is not told.
 * On a network a new user waits for approval once the sign-up is activated. The field a captcha plugin adds to the edit form reaches its check. A question closed by its selected answer offers no Reopen.

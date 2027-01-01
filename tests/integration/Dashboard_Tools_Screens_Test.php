@@ -192,6 +192,35 @@ final class Dashboard_Tools_Screens_Test extends Test_Case {
 		$this->assertSame( Capabilities::MODERATE, array_column( $submenu[ Dashboard_Screen::PAGE ] ?? array(), 1, 2 )[ Dashboard_Screen::PAGE ] ?? null );
 	}
 
+	public function test_users_who_wait_for_approval_show_beside_the_menu_and_on_the_dashboard(): void {
+		global $menu;
+		wp_set_current_user( $this->administrator() );
+		$label = static function () use ( &$menu ): string {
+			$menu = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- The menu of the test.
+			( new Dashboard_Screen() )->add_menu();
+
+			return (string) ( array_column( $menu, 0, 2 )[ Dashboard_Screen::PAGE ] ?? '' );
+		};
+		$page  = fn (): string => $this->render( array( new Dashboard_Screen(), 'render' ) );
+
+		$this->assertSame( 'easyQ', $label() );
+		$this->assertStringNotContainsString( 'awaiting approval', $page() );
+		foreach ( self::factory()->user->create_many( 2 ) as $user ) {
+			\EasyQ\Users\Site_Meta::update( $user, \EasyQ\Users\User_Status::UNAPPROVED_META, 1 );
+		}
+
+		// As core marks the comments that wait (wp-admin/menu.php).
+		$this->assertSame( 'easyQ <span class="awaiting-mod count-2"><span class="pending-count" aria-hidden="true">2</span><span class="screen-reader-text">2 users awaiting approval</span></span>', $label() );
+		$html = $page();
+		$this->assertStringContainsString( '<li><a href="' . esc_url( \EasyQ\Admin\Users_Screen::awaiting_url() ) . '">2 users awaiting approval</a></li>', $html );
+		$this->assertStringContainsString( 'No posts are waiting for moderators.', $html );
+
+		// Who cannot open the users screen is not sent there.
+		wp_set_current_user( (int) $this->user( 'editor' )->user_id );
+		$this->assertSame( 'easyQ', $label() );
+		$this->assertStringNotContainsString( 'users awaiting approval', $page() );
+	}
+
 	public function test_widget_is_for_moderators_only(): void {
 		global $wp_meta_boxes;
 

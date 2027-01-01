@@ -22,10 +22,41 @@ final class Patterns_Test extends Test_Case {
 		$this->assertTrue( WP_Block_Pattern_Categories_Registry::get_instance()->is_registered( Patterns::CATEGORY ) );
 
 		$registry = WP_Block_Patterns_Registry::get_instance();
-		foreach ( array( 'home', 'question-page', 'profile', 'recent-questions', 'top-users' ) as $name ) {
+		foreach ( array( 'home', 'question-page', 'profile', 'navigation', 'recent-questions', 'top-users' ) as $name ) {
 			$this->assertTrue( $registry->is_registered( 'easyq/' . $name ), $name );
 			$this->assertContains( Patterns::CATEGORY, $registry->get_registered( 'easyq/' . $name )['categories'] ?? array(), $name );
 		}
+	}
+
+	/**
+	 * The pattern "Q&A navigation" is a navigation of core with the Q&A pages every visitor can
+	 * open, each the link variation the Navigation Link block offers, so its address follows the
+	 * settings and the current page is marked.
+	 */
+	public function test_the_navigation_links_the_pages_every_visitor_can_open(): void {
+		$pattern = WP_Block_Patterns_Registry::get_instance()->get_registered( 'easyq/navigation' );
+		$blocks  = parse_blocks( (string) ( $pattern['content'] ?? '' ) );
+		$this->assertCount( 1, $blocks );
+		$this->assertSame( 'core/navigation', $blocks[0]['blockName'] );
+		$this->assertTrue( $pattern['inserter'] ?? true );
+
+		$links = array_values( array_filter( $blocks[0]['innerBlocks'], static fn ( array $block ): bool => null !== $block['blockName'] ) );
+		$this->assertSame( Patterns::NAVIGATION_ROUTES, array_column( array_column( $links, 'attrs' ), 'type' ) );
+		$this->assertGreaterThanOrEqual( 5, count( $links ) );
+		$variations = array_column( array_column( WP_Block_Type_Registry::get_instance()->get_registered( 'core/navigation-link' )->get_variations(), 'attributes' ), null, 'type' );
+		foreach ( $links as $link ) {
+			$this->assertSame( 'core/navigation-link', $link['blockName'] );
+			// Exactly the attributes of the variation.
+			$this->assertEquals( $variations[ $link['attrs']['type'] ] ?? null, $link['attrs'], $link['attrs']['type'] );
+		}
+		// No page that needs an account, and none a visitor may be kept from by a setting of its own.
+		$this->assertSame( array(), array_intersect( Patterns::NAVIGATION_ROUTES, array( 'favorites', 'updates', 'messages', 'account' ) ) );
+
+		// Rendered, a link takes the address of today and marks the current page.
+		\EasyQ\Blocks\Block_Context::router()->set_current( new \EasyQ\Frontend\Route( 'tags' ) );
+		$html = do_blocks( (string) $pattern['content'] );
+		$this->assertStringContainsString( 'href="' . esc_url( \EasyQ\Frontend\Routes::url( 'ask' ) ) . '"', $html );
+		$this->assertSame( 1, substr_count( $html, 'aria-current="page"' ) );
 	}
 
 	public function test_offers_page_layouts_for_their_templates(): void {

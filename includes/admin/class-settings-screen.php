@@ -45,6 +45,27 @@ final class Settings_Screen {
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'add_menu' ), 14 );
 		add_action( 'admin_init', array( $this, 'add_fields' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( \EasyQ\PLUGIN_FILE ), array( $this, 'action_links' ) );
+	}
+
+	/**
+	 * Adds the link to the settings to the row of the plugin on the plugins screen, before the
+	 * links of core, for those who may open them.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param mixed $links Links of the row, as HTML.
+	 * @return mixed The links with the one to the settings first; any other value as it came.
+	 */
+	public function action_links( mixed $links ): mixed {
+		// Another filter may hand on any type; it is passed on unchanged, as core does.
+		if ( ! is_array( $links ) || ! current_user_can( Capabilities::MANAGE ) ) {
+			return $links;
+		}
+
+		return array(
+			'easyq-settings' => sprintf( '<a href="%s">%s</a>', esc_url( add_query_arg( 'page', self::PAGE, admin_url( 'admin.php' ) ) ), esc_html__( 'Settings', 'easyq' ) ),
+		) + $links;
 	}
 
 	/**

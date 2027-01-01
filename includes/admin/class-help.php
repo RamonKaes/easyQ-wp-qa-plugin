@@ -177,12 +177,21 @@ final class Help {
 	 */
 	private static function dashboard(): array {
 		return array(
-			'overview' => array(
+			'overview'        => array(
 				__( 'Overview', 'easyq' ),
 				array(
 					__( 'The dashboard counts the questions, answers and comments, and lists what waits for approval or was flagged, with links to the posts screen where you handle them.', 'easyq' ),
 					__( 'Each count of posts is split into posts by users and posts by visitors without an account. Administrators of easyQ also see the counts of users, the version and the size of the tables of easyQ with a link to Site Health, and buttons to the settings and the tools.', 'easyq' ),
 					__( 'Moderators find the same counts in the box “Questions and Answers” on the dashboard of WordPress, and the number of posts awaiting approval beside the menu item Posts and in the toolbar.', 'easyq' ),
+				),
+			),
+			'getting-started' => array(
+				__( 'Getting Started', 'easyq' ),
+				array(
+					__( 'The pages of the Q&A area exist as soon as easyQ is active. To lead visitors to them, edit the navigation of your theme in the Site Editor and add the links to the Q&A pages that the Navigation Link block offers, or insert the pattern “Q&A navigation”.', 'easyq' ),
+					__( 'The look comes from your block theme. The templates of the Q&A pages are listed with the templates of the Site Editor, where you change them as any other template.', 'easyq' ),
+					__( 'Create categories on the screen Categories if questions should be sorted, and choose on the tab Permissions of the settings who may ask, answer, comment and vote.', 'easyq' ),
+					__( 'If users or posts must be approved, the number of users who wait shows beside the menu item easyQ and the number of posts beside Posts. The users list has the row actions Approve for Q&A, Block in Q&A and Unblock in Q&A.', 'easyq' ),
 				),
 			),
 		);

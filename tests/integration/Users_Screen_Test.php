@@ -87,6 +87,68 @@ final class Users_Screen_Test extends Test_Case {
 		}
 	}
 
+	/**
+	 * A moderator approves, blocks and unblocks one user from the row of the user: each action is
+	 * the bulk action for that user, sent as core's row action "Remove", so the handler of the
+	 * bulk actions carries it out with the nonce of the list.
+	 */
+	public function test_the_row_of_a_user_offers_what_the_moderator_may_do_with_them(): void {
+		$waiting = self::factory()->user->create();
+		$plain   = self::factory()->user->create();
+		$blocked = self::factory()->user->create();
+		$staff   = self::factory()->user->create();
+		Site_Meta::update( $waiting, User_Status::UNAPPROVED_META, 1 );
+		User_Status::block( \EasyQ\Actor::system(), $blocked );
+		\EasyQ\Services::user_levels()->set_level( new \EasyQ\Actor( get_current_user_id() ), $staff, \EasyQ\Users\Levels::MODERATOR );
+		$offered = fn ( int $user_id ): array => array_values( array_filter( array_keys( (array) $this->screen->row_actions( array( 'edit' => 'Edit' ), get_userdata( $user_id ) ) ), static fn ( string $key ): bool => str_starts_with( $key, 'easyq_' ) ) );
+
+		$this->assertSame( array( 'easyq_approve', 'easyq_block' ), $offered( $waiting ) );
+		$this->assertSame( array( 'easyq_block' ), $offered( $plain ) );
+		$this->assertSame( array( 'easyq_unblock' ), $offered( $blocked ), 'A blocked user is not approved, as on the profile.' );
+		$this->assertSame( array(), $offered( $staff ), 'Moderators are not blocked.' );
+		$this->assertSame( array(), $offered( get_current_user_id() ), 'Never oneself.' );
+		$this->assertSame( array( 'edit' => 'Edit' ), array_slice( (array) $this->screen->row_actions( array( 'edit' => 'Edit' ), get_userdata( $waiting ) ), 0, 1 ), 'After the actions of core.' );
+		$this->assertSame( 'other', $this->screen->row_actions( 'other', get_userdata( $waiting ) ) );
+		$this->assertSame( array(), $this->screen->row_actions( array(), 'no user' ) );
+		$this->screen->register();
+		$this->assertSame( 10, has_filter( 'user_row_actions', array( $this->screen, 'row_actions' ) ) );
+
+		// The link is the request the handler of the bulk actions takes.
+		$link = (string) $this->screen->row_actions( array(), get_userdata( $waiting ) )['easyq_approve'];
+		$this->assertStringContainsString( '>Approve for Q&amp;A</a>', $link );
+		$this->assertSame( 1, preg_match( '/href="([^"]+)"/', $link, $match ) );
+		parse_str( (string) wp_parse_url( html_entity_decode( $match[1] ), PHP_URL_QUERY ), $query );
+		$this->assertSame( array( (string) $waiting ), $query['users'] );
+		$this->assertSame( 1, wp_verify_nonce( $query['_wpnonce'], 'bulk-users' ) );
+		$redirect = $this->send_bulk_form( $query['action'], array_map( 'intval', $query['users'] ), $query['_wpnonce'] );
+		$this->assertStringContainsString( 'easyq_done=easyq_approve', (string) $redirect );
+		$this->assertStringContainsString( 'easyq_count=1', (string) $redirect );
+		$this->assertFalse( User_Status::awaits_approval( $waiting ) );
+
+		// Someone who does not moderate gets the row of core.
+		wp_set_current_user( (int) $this->user( 'author' )->user_id );
+		$this->assertSame( array(), $offered( $plain ) );
+	}
+
+	public function test_the_number_of_users_who_wait_is_told_to_those_who_can_approve_them(): void {
+		$this->assertSame( 0, Users_Screen::awaiting_count() );
+		foreach ( self::factory()->user->create_many( 2 ) as $user ) {
+			Site_Meta::update( $user, User_Status::UNAPPROVED_META, 1 );
+		}
+		User_Status::block( \EasyQ\Actor::system(), self::factory()->user->create() );
+
+		$this->assertSame( 2, Users_Screen::awaiting_count() );
+		$this->assertStringEndsWith( 'users.php?easyq_status=unapproved', Users_Screen::awaiting_url() );
+		// The view the address opens is the one the list offers.
+		$this->assertStringContainsString( esc_url( Users_Screen::awaiting_url() ), (string) ( $this->screen->views( array() )['easyq_unapproved'] ?? '' ) );
+		// An editor moderates posts but cannot open the users screen of core.
+		wp_set_current_user( (int) $this->user( 'editor' )->user_id );
+		$this->assertFalse( current_user_can( 'list_users' ) );
+		$this->assertSame( 0, Users_Screen::awaiting_count() );
+		wp_set_current_user( (int) $this->user( 'subscriber' )->user_id );
+		$this->assertSame( 0, Users_Screen::awaiting_count() );
+	}
+
 	public function test_no_notice_for_an_action_that_is_not_ours(): void {
 		$_GET['easyq_done']  = 'delete';
 		$_GET['easyq_count'] = '2';

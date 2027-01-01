@@ -322,6 +322,7 @@ building blocks. Templates and patterns share their markup (`EasyQ\Blocks\Layout
 | `easyq/home` | Start page: title, ask box, sort links, question list; offered for the template `easyq-home` and in the inserter |
 | `easyq/question-page` | Question page; offered for the template `easyq-question` only, hidden from the inserter because it needs the route |
 | `easyq/profile` | User profile; offered for the template `easyq-user` only, hidden from the inserter |
+| `easyq/navigation` | A core Navigation block with links to the Q&A pages every visitor can open (start, questions, unanswered, tags, categories, users, ask) |
 | `easyq/recent-questions` | Heading and the five newest questions, one per line, for sidebars and front pages |
 | `easyq/top-users` | Heading and the five users with the most points, for sidebars |
 
@@ -361,7 +362,9 @@ Integration into core screens:
 - **Users → Profile:** "easyQ" section with level (global and per category), points,
   states (confirmed, approved, blocked), profile fields, avatar.
 - **Users → List:** columns for points and level, views "Awaiting approval" and
-  "Blocked", bulk actions.
+  "Blocked", bulk actions and the same as row actions; the number of users awaiting
+  approval beside the menu item easyQ and on the dashboard.
+- **Plugins:** a "Settings" link in the row of the plugin.
 - **Site Health (N):** tests of the database tables, the permalinks and the read-only
   mode, and an easyQ section on the Info tab (decision 80).
 - **WP-CLI (N):** `wp easyq recalc` runs the maintenance tools of section 5.13 on the

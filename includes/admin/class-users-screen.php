@@ -65,6 +65,7 @@ final class Users_Screen {
 		add_filter( 'views_users', array( $this, 'views' ) );
 		add_filter( 'users_list_table_query_args', array( $this, 'list_query_args' ) );
 		add_filter( 'bulk_actions-users', array( $this, 'bulk_actions' ) );
+		add_filter( 'user_row_actions', array( $this, 'row_actions' ), 10, 2 );
 		add_action( 'load-users.php', array( $this, 'handle_bulk_request' ) );
 		add_action( 'load-users.php', array( Help::class, 'add_to_users_list' ) );
 		add_action( 'load-users.php', array( $this, 'add_notice' ) );
@@ -148,7 +149,7 @@ final class Users_Screen {
 	}
 
 	/**
-	 * Loads the points of every user of the list at once, at its first row.
+	 * Loads the points and the levels in categories of every user of the list at once, at its first row.
 	 *
 	 * Core primes the meta of the users it lists (`cache_users()`), not the points of easyQ;
 	 * the list table is the global that `wp-admin/users.php` sets.
@@ -163,7 +164,10 @@ final class Users_Screen {
 		}
 
 		$this->primed = $wp_list_table;
-		Services::points()->prime( array_map( static fn ( mixed $user ): int => $user instanceof \WP_User ? $user->ID : 0, (array) $wp_list_table->items ) );
+		$user_ids     = array_map( static fn ( mixed $user ): int => $user instanceof \WP_User ? $user->ID : 0, (array) $wp_list_table->items );
+		Services::points()->prime( $user_ids );
+		// The row actions ask for the levels in categories of each user.
+		Services::user_levels()->prime_category_levels( $user_ids );
 	}
 
 	/**
@@ -191,7 +195,7 @@ final class Users_Screen {
 		);
 
 		foreach ( $items as $view => [ $label, $meta_key ] ) {
-			$count = $this->count_with_meta( $meta_key, 'blocked' === $view );
+			$count = self::count_with_meta( $meta_key, 'blocked' === $view );
 			if ( 0 === $count && $current !== $view ) {
 				continue;
 			}
@@ -277,6 +281,107 @@ final class Users_Screen {
 	}
 
 	/**
+	 * Adds the actions of a moderator to the row of a user: approve while the user waits, block
+	 * or unblock. Each is the bulk action for this one user, sent as core sends its row action
+	 * "Remove" (`wp-admin/includes/class-wp-users-list-table.php`: `users.php?action=remove`
+	 * with the nonce `bulk-users`), so one handler carries out both.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param mixed $actions Row actions as HTML links.
+	 * @param mixed $user    User of the row.
+	 * @return mixed The row actions with those of easyQ; any other value as it came.
+	 */
+	public function row_actions( mixed $actions, mixed $user ): mixed {
+		// Another filter may hand on any type; it is passed on unchanged, as core does.
+		if ( ! is_array( $actions ) || ! $user instanceof \WP_User || ! current_user_can( Capabilities::MODERATE ) || ! User_Status::may_moderate( Actor::current(), $user->ID ) ) {
+			return $actions;
+		}
+
+		$this->prime_points();
+		$labels = array(
+			'easyq_approve' => __( 'Approve for Q&A', 'easyq' ),
+			'easyq_block'   => __( 'Block in Q&A', 'easyq' ),
+			'easyq_unblock' => __( 'Unblock in Q&A', 'easyq' ),
+		);
+		foreach ( $labels as $action => $label ) {
+			// Approve only while the user waits, unblock only while blocked.
+			$applies = match ( $action ) {
+				'easyq_approve' => User_Status::awaits_approval( $user->ID ),
+				'easyq_unblock' => User_Status::is_blocked( $user->ID ),
+				default         => true,
+			};
+			if ( ! $applies || ! self::offered( $action, $user->ID ) ) {
+				continue;
+			}
+
+			$actions[ $action ] = sprintf(
+				'<a href="%s">%s</a>',
+				esc_url(
+					wp_nonce_url(
+						add_query_arg(
+							array(
+								'action'  => $action,
+								'users[]' => $user->ID,
+							),
+							'users.php'
+						),
+						'bulk-users'
+					)
+				),
+				esc_html( $label )
+			);
+		}
+
+		return $actions;
+	}
+
+	/**
+	 * Tells whether an action is offered for a user, as the profile offers it: approve not while
+	 * blocked, block and unblock below Moderator.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param string $action  One of `BULK_ACTIONS`.
+	 * @param int    $user_id User ID.
+	 * @return bool
+	 */
+	private static function offered( string $action, int $user_id ): bool {
+		return match ( $action ) {
+			'easyq_approve' => User_Status::may_be_approved( $user_id ),
+			'easyq_block'   => ! User_Status::is_blocked( $user_id ) && User_Status::may_be_blocked( $user_id ),
+			default         => User_Status::may_be_blocked( $user_id ),
+		};
+	}
+
+	/**
+	 * Returns the number of users who wait for approval, for those who can approve them on the
+	 * users screen; 0 for everyone else.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @return int
+	 */
+	public static function awaiting_count(): int {
+		if ( ! current_user_can( Capabilities::MODERATE ) || ! current_user_can( 'list_users' ) ) {
+			return 0;
+		}
+
+		return self::count_with_meta( Site_Meta::key( User_Status::UNAPPROVED_META ) );
+	}
+
+	/**
+	 * Returns the address of the view of the users who wait for approval.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @return string
+	 */
+	public static function awaiting_url(): string {
+		return add_query_arg( self::VIEW_ARG, 'unapproved', admin_url( 'users.php' ) );
+	}
+
+	/**
 	 * Carries out a bulk action of easyQ on the users list, on the request the form sends.
 	 *
 	 * Core runs `handle_bulk_actions-users` only after it redirected the form to an address
@@ -330,13 +435,8 @@ final class Users_Screen {
 	public function perform( string $action, array $user_ids, Actor $actor ): int {
 		$count = 0;
 		foreach ( $user_ids as $user_id ) {
-			// What the profile offers: approve not while blocked, block and unblock below Moderator.
-			$offered = match ( $action ) {
-				'easyq_approve' => User_Status::may_be_approved( $user_id ),
-				'easyq_block'   => ! User_Status::is_blocked( $user_id ) && User_Status::may_be_blocked( $user_id ),
-				default         => User_Status::may_be_blocked( $user_id ),
-			};
-			if ( ! $offered || ! User_Status::may_moderate( $actor, $user_id ) ) {
+			// What the profile offers.
+			if ( ! self::offered( $action, $user_id ) || ! User_Status::may_moderate( $actor, $user_id ) ) {
 				continue;
 			}
 
@@ -419,7 +519,7 @@ final class Users_Screen {
 	 * @param bool   $network  Whether users of the network who are not members of the site count.
 	 * @return int
 	 */
-	private function count_with_meta( string $meta_key, bool $network = false ): int {
+	private static function count_with_meta( string $meta_key, bool $network = false ): int {
 		$args = array(
 			'meta_key'     => $meta_key, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Indexed by WordPress.
 			'meta_compare' => 'EXISTS',

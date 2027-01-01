@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: easyQ Questions and Answers\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/easyq\n"
-"POT-Creation-Date: 2027-01-01T10:18:17+00:00\n"
+"POT-Creation-Date: 2027-01-01T14:51:58+00:00\n"
 "PO-Revision-Date: 2026-12-05 00:00+0000\n"
 "Last-Translator: easyQ\n"
 "Language-Team: French (France)\n"
@@ -88,7 +88,7 @@ msgstr "Tableau trié par slug."
 #: includes/admin/class-categories-list-table.php:145
 #: includes/admin/class-categories-list-table.php:162
 #: includes/admin/class-categories-screen.php:565
-#: includes/admin/class-dashboard-screen.php:112
+#: includes/admin/class-dashboard-screen.php:125
 #: includes/admin/class-points-screen.php:144
 #: includes/admin/class-posts-list-table.php:305
 #: includes/admin/class-settings-layout.php:279
@@ -451,22 +451,31 @@ msgstr "En premier"
 msgid "After “%s”"
 msgstr "Après « %s »"
 
-#: includes/admin/class-dashboard-screen.php:64
-#: includes/admin/class-dashboard-screen.php:65
+#. translators: %s: number of users.
+#: includes/admin/class-dashboard-screen.php:74
+#: includes/admin/class-dashboard-screen.php:244
+#, php-format
+msgid "%s user awaiting approval"
+msgid_plural "%s users awaiting approval"
+msgstr[0] "%s membre en attente d’approbation"
+msgstr[1] "%s membres en attente d’approbation"
+
+#: includes/admin/class-dashboard-screen.php:77
+#: includes/admin/class-dashboard-screen.php:78
 msgid "Q&A Dashboard"
 msgstr "Tableau de bord Q&R"
 
-#: includes/admin/class-dashboard-screen.php:65
+#: includes/admin/class-dashboard-screen.php:78
 #: includes/admin/class-q2a-guide.php:935
 msgid "Dashboard"
 msgstr "Tableau de bord"
 
-#: includes/admin/class-dashboard-screen.php:86
+#: includes/admin/class-dashboard-screen.php:99
 #: includes/admin/class-help.php:72
 msgid "Questions and Answers"
 msgstr "Questions et réponses"
 
-#: includes/admin/class-dashboard-screen.php:108
+#: includes/admin/class-dashboard-screen.php:121
 #: includes/admin/class-posts-screen.php:146
 #: includes/admin/class-q2a-guide.php:936
 #: includes/admin/class-settings-layout.php:139
@@ -474,19 +483,19 @@ msgstr "Questions et réponses"
 msgid "Posts"
 msgstr "Publications"
 
-#: includes/admin/class-dashboard-screen.php:113
+#: includes/admin/class-dashboard-screen.php:126
 msgid "Unanswered questions"
 msgstr "Questions sans réponse"
 
-#: includes/admin/class-dashboard-screen.php:114
+#: includes/admin/class-dashboard-screen.php:127
 msgid "Questions by users"
 msgstr "Questions de membres"
 
-#: includes/admin/class-dashboard-screen.php:115
+#: includes/admin/class-dashboard-screen.php:128
 msgid "Questions by visitors without account"
 msgstr "Questions de visiteurs sans compte"
 
-#: includes/admin/class-dashboard-screen.php:116
+#: includes/admin/class-dashboard-screen.php:129
 #: includes/admin/class-points-screen.php:151
 #: includes/admin/class-posts-list-table.php:306
 #: includes/admin/class-settings-layout.php:178
@@ -499,15 +508,15 @@ msgstr "Questions de visiteurs sans compte"
 msgid "Answers"
 msgstr "Réponses"
 
-#: includes/admin/class-dashboard-screen.php:117
+#: includes/admin/class-dashboard-screen.php:130
 msgid "Answers by users"
 msgstr "Réponses de membres"
 
-#: includes/admin/class-dashboard-screen.php:118
+#: includes/admin/class-dashboard-screen.php:131
 msgid "Answers by visitors without account"
 msgstr "Réponses de visiteurs sans compte"
 
-#: includes/admin/class-dashboard-screen.php:119
+#: includes/admin/class-dashboard-screen.php:132
 #: includes/admin/class-points-screen.php:158
 #: includes/admin/class-posts-list-table.php:307
 #: includes/admin/class-settings-layout.php:179
@@ -519,15 +528,15 @@ msgstr "Réponses de visiteurs sans compte"
 msgid "Comments"
 msgstr "Commentaires"
 
-#: includes/admin/class-dashboard-screen.php:120
+#: includes/admin/class-dashboard-screen.php:133
 msgid "Comments by users"
 msgstr "Commentaires de membres"
 
-#: includes/admin/class-dashboard-screen.php:121
+#: includes/admin/class-dashboard-screen.php:134
 msgid "Comments by visitors without account"
 msgstr "Commentaires de visiteurs sans compte"
 
-#: includes/admin/class-dashboard-screen.php:130
+#: includes/admin/class-dashboard-screen.php:143
 #: includes/admin/class-settings-layout.php:132
 #: includes/admin/class-settings-layout.php:261
 #: includes/blocks/class-layouts.php:313
@@ -538,85 +547,86 @@ msgstr "Commentaires de visiteurs sans compte"
 msgid "Users"
 msgstr "Membres"
 
-#: includes/admin/class-dashboard-screen.php:135
+#: includes/admin/class-dashboard-screen.php:148
 #: includes/users/class-permits.php:142
 msgid "Registered users"
 msgstr "Membres inscrits"
 
-#: includes/admin/class-dashboard-screen.php:140
+#: includes/admin/class-dashboard-screen.php:153
 #: includes/health/class-site-health.php:281
 msgid "Users with points"
 msgstr "Membres ayant des points"
 
-#: includes/admin/class-dashboard-screen.php:141
+#: includes/admin/class-dashboard-screen.php:154
 msgid "Users who posted"
 msgstr "Membres ayant publié"
 
-#: includes/admin/class-dashboard-screen.php:142
+#: includes/admin/class-dashboard-screen.php:155
 msgid "Users who voted"
 msgstr "Membres ayant voté"
 
-#: includes/admin/class-dashboard-screen.php:146
+#: includes/admin/class-dashboard-screen.php:159
 msgid "System"
 msgstr "Système"
 
-#: includes/admin/class-dashboard-screen.php:148
+#: includes/admin/class-dashboard-screen.php:161
 msgid "easyQ version"
 msgstr "Version d’easyQ"
 
-#: includes/admin/class-dashboard-screen.php:149
+#: includes/admin/class-dashboard-screen.php:162
 #: includes/health/class-site-health.php:258
 msgid "Database version"
 msgstr "Version de la base de données"
 
-#: includes/admin/class-dashboard-screen.php:150
+#: includes/admin/class-dashboard-screen.php:163
 #: includes/health/class-site-health.php:264
 msgid "Size of the Q&A tables"
 msgstr "Taille des tables Q&R"
 
-#: includes/admin/class-dashboard-screen.php:154
+#: includes/admin/class-dashboard-screen.php:167
 msgid "The PHP and database versions are in Site Health."
 msgstr "Les versions de PHP et de la base de données se trouvent dans Santé du site."
 
-#: includes/admin/class-dashboard-screen.php:156
+#: includes/admin/class-dashboard-screen.php:169
 msgid "Open Site Health"
 msgstr "Ouvrir Santé du site"
 
-#: includes/admin/class-dashboard-screen.php:162
-#: includes/admin/class-settings-screen.php:56
+#: includes/admin/class-dashboard-screen.php:175
+#: includes/admin/class-settings-screen.php:67
+#: includes/admin/class-settings-screen.php:77
 #: includes/privacy/class-profile-data.php:109 src/editor/inspector.js:1035
 msgid "Settings"
 msgstr "Réglages"
 
-#: includes/admin/class-dashboard-screen.php:164
+#: includes/admin/class-dashboard-screen.php:177
 #: includes/admin/class-q2a-guide.php:943
 #: includes/admin/class-tools-screen.php:117
 msgid "Tools"
 msgstr "Outils"
 
-#: includes/admin/class-dashboard-screen.php:168
+#: includes/admin/class-dashboard-screen.php:181
 #: includes/admin/class-q2a-guide.php:1094
 msgid "Coming from Question2Answer"
 msgstr "En provenance de Question2Answer"
 
-#: includes/admin/class-dashboard-screen.php:171
+#: includes/admin/class-dashboard-screen.php:184
 msgid "The Q&A pages are part of your theme: a block theme shows them with its header, footer and styles, and Appearance → Editor changes their templates like any other."
 msgstr "Les pages Q&R font partie de votre thème : un thème de blocs les affiche avec son en-tête, son pied de page et ses styles, et Apparence → Éditeur modifie leurs modèles comme n’importe quel autre."
 
-#: includes/admin/class-dashboard-screen.php:173
+#: includes/admin/class-dashboard-screen.php:186
 msgid "View the Q&A pages"
 msgstr "Voir les pages Q&R"
 
-#: includes/admin/class-dashboard-screen.php:175
+#: includes/admin/class-dashboard-screen.php:188
 msgid "The options of the Question2Answer admin are under easyQ → Settings and on the screens beside it; some moved into WordPress itself. The help tab “Coming from Question2Answer” at the top of each screen lists where each option went."
 msgstr "Les options de l’administration de Question2Answer se trouvent dans easyQ → Réglages et sur les écrans voisins ; certaines ont rejoint WordPress lui-même. L’onglet d’aide « En provenance de Question2Answer », en haut de chaque écran, indique où se trouve désormais chaque option."
 
-#: includes/admin/class-dashboard-screen.php:176
+#: includes/admin/class-dashboard-screen.php:189
 msgid "Importing the questions, answers and users of a Question2Answer site is planned as a separate add-on plugin."
 msgstr "L’importation des questions, réponses et membres d’un site Question2Answer est prévue sous la forme d’une extension complémentaire distincte."
 
 #. translators: %s: number of questions.
-#: includes/admin/class-dashboard-screen.php:192
+#: includes/admin/class-dashboard-screen.php:205
 #: includes/blocks/render/class-widgets.php:331
 #: includes/blocks/render/class-widgets.php:704
 #, php-format
@@ -626,8 +636,8 @@ msgstr[0] "%s question"
 msgstr[1] "%s questions"
 
 #. translators: %s: number of answers.
-#: includes/admin/class-dashboard-screen.php:194
-#: includes/blocks/render/class-lists-render.php:254
+#: includes/admin/class-dashboard-screen.php:207
+#: includes/blocks/render/class-lists-render.php:279
 #: includes/blocks/render/class-post-fields.php:287
 #: includes/blocks/render/class-widgets.php:706 src/editor/edit.js:253
 #, php-format
@@ -637,7 +647,7 @@ msgstr[0] "%s réponse"
 msgstr[1] "%s réponses"
 
 #. translators: %s: number of comments.
-#: includes/admin/class-dashboard-screen.php:196
+#: includes/admin/class-dashboard-screen.php:209
 #: includes/blocks/render/class-widgets.php:708
 #, php-format
 msgid "%s comment"
@@ -645,12 +655,12 @@ msgid_plural "%s comments"
 msgstr[0] "%s commentaire"
 msgstr[1] "%s commentaires"
 
-#: includes/admin/class-dashboard-screen.php:218
+#: includes/admin/class-dashboard-screen.php:232
 msgid "No posts are waiting for moderators."
 msgstr "Aucune publication n’attend les modérateurs."
 
 #. translators: %s: number of posts.
-#: includes/admin/class-dashboard-screen.php:229
+#: includes/admin/class-dashboard-screen.php:252
 #: includes/admin/class-posts-screen.php:153
 #, php-format
 msgid "%s post awaiting approval"
@@ -659,7 +669,7 @@ msgstr[0] "%s publication en attente d’approbation"
 msgstr[1] "%s publications en attente d’approbation"
 
 #. translators: %s: number of posts.
-#: includes/admin/class-dashboard-screen.php:237
+#: includes/admin/class-dashboard-screen.php:260
 #, php-format
 msgid "%s flagged post"
 msgid_plural "%s flagged posts"
@@ -802,12 +812,12 @@ msgstr "Ce qu’easyQ a repris de Question2Answer"
 msgid "Questions and problems"
 msgstr "Questions et problèmes"
 
-#: includes/admin/class-help.php:181 includes/admin/class-help.php:201
-#: includes/admin/class-help.php:258 includes/admin/class-help.php:302
-#: includes/admin/class-help.php:323 includes/admin/class-help.php:343
-#: includes/admin/class-help.php:386 includes/admin/class-help.php:420
-#: includes/admin/class-help.php:441 includes/admin/class-help.php:462
-#: includes/admin/class-help.php:501
+#: includes/admin/class-help.php:181 includes/admin/class-help.php:210
+#: includes/admin/class-help.php:267 includes/admin/class-help.php:311
+#: includes/admin/class-help.php:332 includes/admin/class-help.php:352
+#: includes/admin/class-help.php:395 includes/admin/class-help.php:429
+#: includes/admin/class-help.php:450 includes/admin/class-help.php:471
+#: includes/admin/class-help.php:510
 msgid "Overview"
 msgstr "Vue d’ensemble"
 
@@ -823,411 +833,431 @@ msgstr "Chaque nombre de publications est réparti entre les publications des me
 msgid "Moderators find the same counts in the box “Questions and Answers” on the dashboard of WordPress, and the number of posts awaiting approval beside the menu item Posts and in the toolbar."
 msgstr "Les modérateurs trouvent les mêmes nombres dans le bloc « Questions et réponses » du tableau de bord de WordPress, et le nombre de publications en attente d’approbation à côté de l’élément de menu Publications et dans la barre d’outils."
 
-#: includes/admin/class-help.php:203
+#: includes/admin/class-help.php:189
+msgid "Getting Started"
+msgstr "Premiers pas"
+
+#: includes/admin/class-help.php:191
+msgid "The pages of the Q&A area exist as soon as easyQ is active. To lead visitors to them, edit the navigation of your theme in the Site Editor and add the links to the Q&A pages that the Navigation Link block offers, or insert the pattern “Q&A navigation”."
+msgstr "Les pages de l’espace Q&R existent dès qu’easyQ est actif. Pour y conduire les visiteurs, modifiez la navigation de votre thème dans l’éditeur de site et ajoutez les liens vers les pages Q&R que propose le bloc Lien de navigation, ou insérez la composition « Navigation Q&R »."
+
+#: includes/admin/class-help.php:192
+msgid "The look comes from your block theme. The templates of the Q&A pages are listed with the templates of the Site Editor, where you change them as any other template."
+msgstr "L’apparence vient de votre thème basé sur des blocs. Les modèles des pages Q&R figurent parmi les modèles de l’éditeur de site, où vous les modifiez comme tout autre modèle."
+
+#: includes/admin/class-help.php:193
+msgid "Create categories on the screen Categories if questions should be sorted, and choose on the tab Permissions of the settings who may ask, answer, comment and vote."
+msgstr "Créez des catégories sur l’écran Catégories si les questions doivent être classées, et choisissez dans l’onglet Autorisations des réglages qui peut poser une question, répondre, commenter et voter."
+
+#: includes/admin/class-help.php:194
+msgid "If users or posts must be approved, the number of users who wait shows beside the menu item easyQ and the number of posts beside Posts. The users list has the row actions Approve for Q&A, Block in Q&A and Unblock in Q&A."
+msgstr "Si les membres ou les publications doivent être approuvés, le nombre de membres en attente s’affiche à côté de l’élément de menu easyQ et le nombre de publications à côté de Publications. La liste des membres propose les actions de ligne Approuver pour les Q&R, Bloquer dans les Q&R et Débloquer dans les Q&R."
+
+#: includes/admin/class-help.php:212
 msgid "Moderate the questions, answers and comments of the Q&A area: approve or reject what waits, look at flagged posts, hide, show again or delete. The views filter by status, the search finds words in titles and texts."
 msgstr "Modérez les questions, réponses et commentaires de l’espace Q&R : approuvez ou rejetez ce qui est en attente, examinez les publications signalées, masquez, réaffichez ou supprimez. Les vues filtrent par état, la recherche trouve des mots dans les titres et les textes."
 
-#: includes/admin/class-help.php:204
+#: includes/admin/class-help.php:213
 msgid "The list holds the visible posts and, in the categories where your permissions allow it, the posts awaiting approval and the hidden posts. Who may approve, hide or delete posts is set on the Permissions tab of the settings."
 msgstr "La liste contient les publications visibles et, dans les catégories où vos autorisations le permettent, les publications en attente d’approbation et les publications masquées. Qui peut approuver, masquer ou supprimer des publications se règle dans l’onglet Autorisations des réglages."
 
-#: includes/admin/class-help.php:205
+#: includes/admin/class-help.php:214
 msgid "Rejecting or hiding a post does not delete it: the post is hidden and can be shown again. Only hidden posts can be deleted permanently."
 msgstr "Rejeter ou masquer une publication ne la supprime pas : la publication est masquée et peut être réaffichée. Seules les publications masquées peuvent être supprimées définitivement."
 
-#: includes/admin/class-help.php:206
+#: includes/admin/class-help.php:215
 msgid "Before a post is hidden or rejected, a page asks for the reason. It is optional; the author sees it on the post and, unless the setting on the Email tab is off, is told by email."
 msgstr "Avant qu’une publication soit masquée ou rejetée, une page demande le motif. Il est facultatif ; l’auteur le voit sur la publication et, sauf si le réglage de l’onglet E-mail est désactivé, le reçoit par e-mail."
 
-#: includes/admin/class-help.php:210 includes/admin/class-help.php:266
-#: includes/admin/class-help.php:351 includes/admin/class-help.php:394
+#: includes/admin/class-help.php:219 includes/admin/class-help.php:275
+#: includes/admin/class-help.php:360 includes/admin/class-help.php:403
 msgid "Screen Content"
 msgstr "Contenu de l’écran"
 
-#: includes/admin/class-help.php:212
+#: includes/admin/class-help.php:221
 msgid "The views above the list show all posts, the posts awaiting approval, the flagged posts, sorted by their number of flags, the hidden posts and the closed questions."
 msgstr "Les vues au-dessus de la liste affichent toutes les publications, les publications en attente d’approbation, les publications signalées, triées par nombre de signalements, les publications masquées et les questions fermées."
 
-#: includes/admin/class-help.php:213
+#: includes/admin/class-help.php:222
 msgid "You can filter the list by the type of post, by category, with its subcategories, and by month. The link “All posts by this user” below an author lists the posts of that user. Screen Options sets how many posts a page lists."
 msgstr "Vous pouvez filtrer la liste par type de publication, par catégorie, avec ses sous-catégories, et par mois. Le lien « Toutes les publications de ce membre » sous un auteur liste les publications de ce membre. Les options de l’écran règlent le nombre de publications listées par page."
 
-#: includes/admin/class-help.php:214
+#: includes/admin/class-help.php:223
 msgid "The column Post shows the type and the state of each post, such as Pending, Hidden, Closed or its number of flags, and the beginning of its text; if you may see who flagged a post, they are named. For posts by visitors, users who may view IP addresses see the address, which lists all posts from it."
 msgstr "La colonne Publication indique le type et l’état de chaque publication, par exemple En attente, Masquée, Fermée ou son nombre de signalements, ainsi que le début de son texte ; si vous pouvez voir qui a signalé une publication, ces personnes sont nommées. Pour les publications des visiteurs, les membres autorisés à voir les adresses IP voient l’adresse, qui liste toutes les publications qui en proviennent."
 
-#: includes/admin/class-help.php:218 includes/admin/class-help.php:273
-#: includes/admin/class-help.php:357
+#: includes/admin/class-help.php:227 includes/admin/class-help.php:282
+#: includes/admin/class-help.php:366
 msgid "Available Actions"
 msgstr "Actions disponibles"
 
-#: includes/admin/class-help.php:220
+#: includes/admin/class-help.php:229
 msgid "Hovering over a row shows the actions you may take on that post: View; Approve and Reject while it awaits approval; Clear flags; Hide or Show again; Reopen for a closed question; and Delete permanently for a hidden post without answers or comments."
 msgstr "Passer la souris au-dessus d’une ligne affiche les actions que vous pouvez effectuer sur cette publication : Voir ; Approuver et Rejeter tant qu’elle est en attente d’approbation ; Retirer les signalements ; Masquer ou Réafficher ; Rouvrir pour une question fermée ; et Supprimer définitivement pour une publication masquée sans réponses ni commentaires."
 
-#: includes/admin/class-help.php:221
+#: includes/admin/class-help.php:230
 msgid "Approving makes a post visible. While “Date approved posts at the time of approval” is on (Settings → Spam), the post gets the time of its approval. A hidden question that other questions are closed as duplicates of cannot be deleted."
 msgstr "Approuver une publication la rend visible. Tant que « Dater les publications approuvées au moment de l’approbation » est activé (Réglages → Indésirable), la publication reçoit la date de son approbation. Une question masquée dont d’autres questions sont fermées comme doublons ne peut pas être supprimée."
 
-#: includes/admin/class-help.php:222
+#: includes/admin/class-help.php:231
 msgid "The bulk actions depend on the view: Approve and Reject for posts awaiting approval, Clear flags and Hide for flagged posts, Show again and Delete permanently for hidden posts, Reopen and Hide for closed questions."
 msgstr "Les actions groupées dépendent de la vue : Approuver et Rejeter pour les publications en attente d’approbation, Retirer les signalements et Masquer pour les publications signalées, Réafficher et Supprimer définitivement pour les publications masquées, Rouvrir et Masquer pour les questions fermées."
 
-#: includes/admin/class-help.php:238
+#: includes/admin/class-help.php:247
 msgid "IP Address"
 msgstr "Adresse IP"
 
-#: includes/admin/class-help.php:240
+#: includes/admin/class-help.php:249
 msgid "Opened from an IP address, the screen lists the posts from that address and says whether it is blocked, and by which rules."
 msgstr "Ouvert depuis une adresse IP, l’écran liste les publications provenant de cette adresse et indique si elle est bloquée, et par quelles règles."
 
-#: includes/admin/class-help.php:241
+#: includes/admin/class-help.php:250
 msgid "Moderators and administrators who may view IP addresses can block the address: it is added to the blocked IP addresses on the Spam tab of the settings, and visitors from it can read but not post or vote. Unblocking removes every rule that matches the address, also a range or wildcard that covers other addresses."
 msgstr "Les modérateurs et les administrateurs autorisés à voir les adresses IP peuvent bloquer l’adresse : elle est ajoutée aux adresses IP bloquées dans l’onglet Indésirable des réglages, et les visiteurs qui l’utilisent peuvent lire mais pas publier ni voter. Le déblocage retire toutes les règles qui correspondent à l’adresse, y compris une plage ou un caractère générique qui couvre d’autres adresses."
 
-#: includes/admin/class-help.php:242
+#: includes/admin/class-help.php:251
 msgid "While the address is blocked, “Hide all posts from this IP address” hides its visible posts and those awaiting approval at once."
 msgstr "Tant que l’adresse est bloquée, « Masquer toutes les publications de cette adresse IP » masque d’un coup ses publications visibles et celles en attente d’approbation."
 
-#: includes/admin/class-help.php:260
+#: includes/admin/class-help.php:269
 msgid "Categories sort the questions. Each has a slug for its address and may have subcategories; deleting a category moves its questions to the category you choose."
 msgstr "Les catégories classent les questions. Chacune a un slug pour son adresse et peut avoir des sous-catégories ; la suppression d’une catégorie déplace ses questions vers la catégorie de votre choix."
 
-#: includes/admin/class-help.php:261
+#: includes/admin/class-help.php:270
 msgid "Categories can be nested up to four levels deep. The Posting tab of the settings decides whether a question needs a category, and whether it may be asked in a category that has subcategories. If questions lack a category that the settings require, a notice links to a page that moves them."
 msgstr "Les catégories peuvent être imbriquées sur quatre niveaux au maximum. L’onglet Publication des réglages décide si une question doit avoir une catégorie, et si elle peut être posée dans une catégorie qui a des sous-catégories. Si des questions n’ont pas la catégorie exigée par les réglages, un avis renvoie vers une page qui les déplace."
 
-#: includes/admin/class-help.php:262
+#: includes/admin/class-help.php:271
 msgid "The screen is in the menu while questions are organized by categories (Settings → General)."
 msgstr "L’écran apparaît dans le menu tant que les questions sont organisées par catégories (Réglages → Général)."
 
-#: includes/admin/class-help.php:268
+#: includes/admin/class-help.php:277
 msgid "The list shows the categories as a tree, each subcategory below its parent with a dash. The number of questions links to the category on the site."
 msgstr "La liste affiche les catégories sous forme d’arborescence, chaque sous-catégorie sous sa catégorie parente avec un tiret. Le nombre de questions renvoie vers la catégorie sur le site."
 
-#: includes/admin/class-help.php:269
+#: includes/admin/class-help.php:278
 msgid "The search finds categories by name or slug and lists them without the tree."
 msgstr "La recherche trouve les catégories par nom ou par slug et les liste sans l’arborescence."
 
-#: includes/admin/class-help.php:275
+#: includes/admin/class-help.php:284
 msgid "Hovering over a row shows Edit, Add subcategory, while the category is not on the fourth level, and View."
 msgstr "Passer la souris au-dessus d’une ligne affiche Modifier, Ajouter une sous-catégorie, tant que la catégorie n’est pas au quatrième niveau, et Voir."
 
-#: includes/admin/class-help.php:276
+#: includes/admin/class-help.php:285
 msgid "On its edit page, a category also gets its position among its siblings; a category moved to another parent goes to the end of its new siblings."
 msgstr "Sur sa page de modification, une catégorie reçoit aussi sa position parmi les catégories de même niveau ; une catégorie déplacée vers un autre parent passe à la fin de ses nouvelles voisines."
 
-#: includes/admin/class-help.php:277
+#: includes/admin/class-help.php:286
 msgid "A category can be deleted once it has no subcategories. Its questions move to the category you choose, by default its parent, or to no category. The bulk action Delete asks once where the questions of all chosen categories go; categories with subcategories have no checkbox."
 msgstr "Une catégorie peut être supprimée dès qu’elle n’a plus de sous-catégories. Ses questions sont déplacées vers la catégorie de votre choix, par défaut sa catégorie parente, ou vers aucune catégorie. L’action groupée Supprimer demande une seule fois où vont les questions de toutes les catégories choisies ; les catégories qui ont des sous-catégories n’ont pas de case à cocher."
 
-#: includes/admin/class-help.php:281
+#: includes/admin/class-help.php:290
 msgid "Adding Categories"
 msgstr "Ajout de catégories"
 
-#: includes/admin/class-help.php:283
+#: includes/admin/class-help.php:292
 msgid "Name is how the category appears on the site, up to 80 characters."
 msgstr "Le nom est la façon dont la catégorie apparaît sur le site, jusqu’à 80 caractères."
 
-#: includes/admin/class-help.php:284
+#: includes/admin/class-help.php:293
 msgid "Slug is the part of the address of the category. It is made from the name if you leave it empty."
 msgstr "Le slug est la partie de l’adresse propre à la catégorie. Il est créé à partir du nom si vous le laissez vide."
 
-#: includes/admin/class-help.php:285
+#: includes/admin/class-help.php:294
 msgid "Parent Category puts the category below another one."
 msgstr "Catégorie parente place la catégorie sous une autre."
 
-#: includes/admin/class-help.php:286
+#: includes/admin/class-help.php:295
 msgid "Description is optional and is shown in the list of categories."
 msgstr "La description est facultative et s’affiche dans la liste des catégories."
 
-#: includes/admin/class-help.php:304
+#: includes/admin/class-help.php:313
 msgid "Users earn points for posting, for votes on their posts and for selected answers. Saving changed values recalculates the points of all users."
 msgstr "Les membres gagnent des points en publiant, grâce aux votes sur leurs publications et aux réponses choisies. L’enregistrement de valeurs modifiées recalcule les points de tous les membres."
 
-#: includes/admin/class-help.php:305
+#: includes/admin/class-help.php:314
 msgid "The points of a user are the values on this screen, each times how often the user did it, multiplied by “Multiply all points by”, plus “Add for all users” and the bonus points set in their profile. The limits from votes cap what the votes on one post can add or take away."
 msgstr "Les points d’un membre sont les valeurs de cet écran, chacune multipliée par le nombre de fois où le membre a effectué l’action, le tout multiplié par « Multiplier tous les points par », plus « Ajouter pour tous les membres » et les points bonus définis dans son profil. Les limites liées aux votes plafonnent ce que les votes sur une publication peuvent ajouter ou retirer."
 
-#: includes/admin/class-help.php:306
+#: includes/admin/class-help.php:315
 msgid "Show Default Values fills in the values easyQ starts with; they apply once you save them."
 msgstr "Afficher les valeurs par défaut remplit les valeurs de départ d’easyQ ; elles s’appliquent une fois enregistrées."
 
-#: includes/admin/class-help.php:307
+#: includes/admin/class-help.php:316
 msgid "Points can open permissions to users who have enough of them (Settings → Permissions), spare their posts from moderation (Settings → Spam) and earn them user titles."
 msgstr "Les points peuvent ouvrir des autorisations aux membres qui en ont assez (Réglages → Autorisations), dispenser leurs publications de modération (Réglages → Indésirable) et leur valoir des titres."
 
-#: includes/admin/class-help.php:325
+#: includes/admin/class-help.php:334
 msgid "A user title is shown with the name of a user who reached its number of points, up to the next title."
 msgstr "Un titre est affiché avec le nom d’un membre qui a atteint son nombre de points, jusqu’au titre suivant."
 
-#: includes/admin/class-help.php:326
+#: includes/admin/class-help.php:335
 msgid "Enter the points needed and the title; three empty rows take new titles. To remove a title, clear it. Of two titles with the same points, the first is kept."
 msgstr "Saisissez les points nécessaires et le titre ; trois lignes vides accueillent de nouveaux titres. Pour retirer un titre, videz-le. De deux titres ayant le même nombre de points, le premier est conservé."
 
-#: includes/admin/class-help.php:327
+#: includes/admin/class-help.php:336
 msgid "Titles are shown with the authors of posts while “Show the titles of authors” is on (Settings → Viewing), and wherever a block shows them, such as on profiles."
 msgstr "Les titres s’affichent avec les auteurs des publications tant que « Afficher les titres des auteurs » est activé (Réglages → Consultation), et partout où un bloc les affiche, par exemple sur les profils."
 
-#: includes/admin/class-help.php:345
+#: includes/admin/class-help.php:354
 msgid "Fields that users fill in on their profile, and optionally when they register. Who sees a field is set for each field."
 msgstr "Champs que les membres remplissent dans leur profil, et éventuellement lors de leur inscription. Qui voit un champ se règle pour chaque champ."
 
-#: includes/admin/class-help.php:346
+#: includes/admin/class-help.php:355
 msgid "Users fill in the fields in the section “Questions and answers” of their profile. A field is shown on the public profile when it is filled in and the visitor is among those it is visible to."
 msgstr "Les membres remplissent les champs dans la section « Questions et réponses » de leur profil. Un champ s’affiche sur le profil public lorsqu’il est rempli et que le visiteur fait partie de ceux qui peuvent le voir."
 
-#: includes/admin/class-help.php:347
+#: includes/admin/class-help.php:356
 msgid "Name, email address, website and biography come from the profile of WordPress and need no field here."
 msgstr "Le nom, l’adresse e-mail, le site web et la biographie proviennent du profil de WordPress et ne nécessitent aucun champ ici."
 
-#: includes/admin/class-help.php:353
+#: includes/admin/class-help.php:362
 msgid "The list shows each field with its label, name and type, who may see it and whether it is on the registration form. The search finds fields by label or name."
 msgstr "La liste affiche chaque champ avec son libellé, son nom et son type, qui peut le voir et s’il figure dans le formulaire d’inscription. La recherche trouve les champs par libellé ou par nom."
 
-#: includes/admin/class-help.php:359
+#: includes/admin/class-help.php:368
 msgid "Hovering over a row shows Edit. On the edit page you can change everything but the name, and set the position of the field."
 msgstr "Passer la souris au-dessus d’une ligne affiche Modifier. Sur la page de modification, vous pouvez tout changer sauf le nom, et définir la position du champ."
 
-#: includes/admin/class-help.php:360
+#: includes/admin/class-help.php:369
 msgid "Deleting a field, on its edit page or with the bulk action Delete, also deletes what users entered in it, once you confirm it."
 msgstr "Supprimer un champ, sur sa page de modification ou avec l’action groupée Supprimer, supprime aussi ce que les membres y ont saisi, une fois que vous l’avez confirmé."
 
-#: includes/admin/class-help.php:364
+#: includes/admin/class-help.php:373
 msgid "Adding User Fields"
 msgstr "Ajout de champs"
 
-#: includes/admin/class-help.php:366
+#: includes/admin/class-help.php:375
 msgid "Label is what users see."
 msgstr "Le libellé est ce que voient les membres."
 
-#: includes/admin/class-help.php:367
+#: includes/admin/class-help.php:376
 msgid "Name identifies the field. It takes lowercase letters, digits, hyphens and underscores, is made from the label if you leave it empty, and cannot be changed later."
 msgstr "Le nom identifie le champ. Il accepte les lettres minuscules, les chiffres, les traits d’union et les tirets bas, est créé à partir du libellé si vous le laissez vide, et ne peut plus être modifié ensuite."
 
-#: includes/admin/class-help.php:368
+#: includes/admin/class-help.php:377
 msgid "Type is one line of text, several lines of text or a web address."
 msgstr "Le type est une ligne de texte, plusieurs lignes de texte ou une adresse web."
 
-#: includes/admin/class-help.php:369
+#: includes/admin/class-help.php:378
 msgid "Visible to sets who sees the field on the public profile, from anybody to administrators; approved users are a choice while new users need approval (Settings → Spam)."
 msgstr "Visible par définit qui voit le champ sur le profil public, de tout le monde jusqu’aux administrateurs ; les membres approuvés sont un choix possible tant que les nouveaux membres doivent être approuvés (Réglages → Indésirable)."
 
-#: includes/admin/class-help.php:370
+#: includes/admin/class-help.php:379
 msgid "Show on the registration form asks for the field when someone registers."
 msgstr "Afficher dans le formulaire d’inscription demande le champ lors de l’inscription."
 
-#: includes/admin/class-help.php:388
+#: includes/admin/class-help.php:397
 msgid "The texts of the emails easyQ sends. Placeholders such as ###QUESTION_TITLE### take the details of each email; a test sends the text to you."
 msgstr "Les textes des e-mails envoyés par easyQ. Les balises de substitution comme ###QUESTION_TITLE### reçoivent les détails de chaque e-mail  ; un test vous envoie le texte."
 
-#: includes/admin/class-help.php:389
+#: includes/admin/class-help.php:398
 msgid "Emails about a post also carry links to stop such emails, which cannot be edited. Edited texts are used in every language, unless a translation plugin supplies others."
 msgstr "Les e-mails concernant une publication contiennent aussi des liens pour ne plus recevoir ces e-mails, qui ne peuvent pas être modifiés. Les textes modifiés sont utilisés dans toutes les langues, sauf si une extension de traduction en fournit d’autres."
 
-#: includes/admin/class-help.php:390
+#: includes/admin/class-help.php:399
 msgid "Which emails about posts and users go to the site owner is set on the Email tab of the settings."
 msgstr "Les e-mails concernant les publications et les membres qui sont envoyés au propriétaire du site se règlent dans l’onglet E-mail des réglages."
 
-#: includes/admin/class-help.php:396
+#: includes/admin/class-help.php:405
 msgid "The list shows each email, who it goes to (the author of a post, the site owner or a user), its subject and whether its text was edited. Hovering over a row shows Edit."
 msgstr "La liste affiche chaque e-mail, son destinataire (l’auteur d’une publication, le propriétaire du site ou un membre), son objet et si son texte a été modifié. Passer la souris au-dessus d’une ligne affiche Modifier."
 
-#: includes/admin/class-help.php:400
+#: includes/admin/class-help.php:409
 msgid "Editing a Template"
 msgstr "Modification d’un modèle"
 
-#: includes/admin/class-help.php:402
+#: includes/admin/class-help.php:411
 msgid "Subject and text may not be empty. The list below them names the placeholders this email knows; an unknown placeholder is saved with a warning and stays as typed in the email."
 msgstr "L’objet et le texte ne peuvent pas être vides. La liste en dessous indique les balises de substitution que cet e-mail connaît ; une balise inconnue est enregistrée avec un avertissement et reste telle quelle dans l’e-mail."
 
-#: includes/admin/class-help.php:403
+#: includes/admin/class-help.php:412
 msgid "The preview shows the saved text with sample values. Send a Test Email sends it to your own address."
 msgstr "La prévisualisation affiche le texte enregistré avec des valeurs d’exemple. Envoyer un e-mail de test l’envoie à votre propre adresse."
 
-#: includes/admin/class-help.php:404
+#: includes/admin/class-help.php:413
 msgid "Reset to the Default Text appears once the text was edited and brings back the text easyQ starts with. A text saved the same as that one counts as not edited."
 msgstr "Rétablir le texte par défaut apparaît une fois le texte modifié et rétablit le texte de départ d’easyQ. Un texte enregistré identique à celui-ci compte comme non modifié."
 
-#: includes/admin/class-help.php:422
+#: includes/admin/class-help.php:431
 msgid "Recalculate counts, points and the search index after an import or a change of settings. Each tool runs in batches until it is done."
 msgstr "Recalculez les compteurs, les points et l’index de recherche après une importation ou un changement de réglages. Chaque outil s’exécute par lots jusqu’à ce qu’il ait terminé."
 
-#: includes/admin/class-help.php:423
+#: includes/admin/class-help.php:432
 msgid "Only one tool runs at a time. While it runs, a bar shows its progress and the browser asks before you leave the page; a run that stopped is taken over after five minutes without a batch."
 msgstr "Un seul outil s’exécute à la fois. Pendant son exécution, une barre affiche sa progression et le navigateur demande confirmation avant que vous quittiez la page ; une exécution interrompue est reprise après cinq minutes sans lot."
 
-#: includes/admin/class-help.php:424
+#: includes/admin/class-help.php:433
 msgid "Without JavaScript, each click runs one batch; click Continue until the tool is done."
 msgstr "Sans JavaScript, chaque clic exécute un lot ; cliquez sur Continuer jusqu’à ce que l’outil ait terminé."
 
-#: includes/admin/class-help.php:425
+#: includes/admin/class-help.php:434
 msgid "Delete hidden posts cannot be undone and asks you to confirm it first. The same tools run on the command line with WP-CLI."
 msgstr "Supprimer les publications masquées est irréversible et vous demande d’abord une confirmation. Les mêmes outils s’exécutent en ligne de commande avec WP-CLI."
 
-#: includes/admin/class-help.php:443
+#: includes/admin/class-help.php:452
 msgid "The level of a user in the Q&A area, their levels in categories and their bonus points. A level in a category also applies to its subcategories. You can give levels up to your own, not to yourself, as you change roles on the users list."
 msgstr "Le niveau d’un membre dans l’espace Q&R, ses niveaux dans les catégories et ses points bonus. Un niveau dans une catégorie s’applique aussi à ses sous-catégories. Vous pouvez attribuer des niveaux jusqu’au vôtre, mais pas à vous-même, comme pour les rôles dans la liste des comptes."
 
-#: includes/admin/class-help.php:444
+#: includes/admin/class-help.php:453
 msgid "The level of a user is the highest of the level of their role (Settings → General), the level set here and, for approved users, Approved user. Super administrators of a network always have the highest level."
 msgstr "Le niveau d’un membre est le plus élevé entre le niveau de son rôle (Réglages → Général), le niveau défini ici et, pour les membres approuvés, Membre approuvé. Les super-admins d’un réseau ont toujours le niveau le plus élevé."
 
-#: includes/admin/class-help.php:445
+#: includes/admin/class-help.php:454
 msgid "What each level may do is set on the Permissions tab of the settings; from Expert on, posts need no approval. Blocked users can get at most the level Editor."
 msgstr "Ce que chaque niveau peut faire se règle dans l’onglet Autorisations des réglages ; à partir d’Expert/experte, les publications ne nécessitent pas d’approbation. Les membres bloqués peuvent obtenir au plus le niveau Éditeur/éditrice."
 
-#: includes/admin/class-help.php:446
+#: includes/admin/class-help.php:455
 msgid "Bonus points are added to the points the user earned."
 msgstr "Les points bonus s’ajoutent aux points gagnés par le membre."
 
-#: includes/admin/class-help.php:464
+#: includes/admin/class-help.php:473
 msgid "Before you delete easyQ from a network, this screen removes its data, five sites at a time, as the network is upgraded. Only the sites whose administrators chose to delete the data on uninstall lose it; the other sites keep it. Once the removal starts, the Q&A area is off on every site of the network until you delete the plugin. If the removal stops, open this screen again to go on."
 msgstr "Avant de supprimer easyQ d’un réseau, cet écran supprime ses données, cinq sites à la fois, au fil de la mise à niveau du réseau. Seuls les sites dont les administrateurs ont choisi de supprimer les données à la désinstallation les perdent ; les autres sites les conservent. Une fois la suppression lancée, l’espace Q&R est désactivé sur tous les sites du réseau jusqu’à ce que vous supprimiez l’extension. Si la suppression s’interrompt, ouvrez à nouveau cet écran pour la poursuivre."
 
-#: includes/admin/class-help.php:465
+#: includes/admin/class-help.php:474
 msgid "Stop turns the Q&A area on again. Once all sites are done, deactivate easyQ and delete it."
 msgstr "Arrêter la suppression réactive l’espace Q&R. Une fois tous les sites traités, désactivez puis supprimez easyQ."
 
-#: includes/admin/class-help.php:480
+#: includes/admin/class-help.php:489
 msgid "easyQ adds the columns Q&A level and Points to the list. The level says whether a user awaits approval or is blocked."
 msgstr "easyQ ajoute à la liste les colonnes Niveau Q&R et Points. Le niveau indique si un membre est en attente d’approbation ou bloqué."
 
-#: includes/admin/class-help.php:481
+#: includes/admin/class-help.php:490
 msgid "Moderators find the views Awaiting approval and Blocked while there are such users, and the bulk actions Approve for Q&A, Block in Q&A and Unblock in Q&A. Moderators and users above them cannot be blocked."
 msgstr "Les modérateurs trouvent les vues En attente d’approbation et Bloqués lorsqu’il existe de tels membres, ainsi que les actions groupées Approuver pour les Q&R, Bloquer dans les Q&R et Débloquer dans les Q&R. Les modérateurs et les membres de niveau supérieur ne peuvent pas être bloqués."
 
-#: includes/admin/class-help.php:482
+#: includes/admin/class-help.php:491
 msgid "The row action Q&A Level sets the level of a user, their levels in categories and their bonus points. The section “Questions and answers” of a profile also lets moderators confirm the email address of a user, approve or block them."
 msgstr "L’action de ligne Niveau Q&R définit le niveau d’un membre, ses niveaux dans les catégories et ses points bonus. La section « Questions et réponses » d’un profil permet aussi aux modérateurs de confirmer l’adresse e-mail d’un membre, de l’approuver ou de le bloquer."
 
-#: includes/admin/class-help.php:503
+#: includes/admin/class-help.php:512
 msgid "The settings of the Q&A area, grouped in tabs. Permissions say who may ask, answer, vote and moderate; the other tabs set how the pages look and how easyQ treats spam and data."
 msgstr "Les réglages de l’espace Q&R, regroupés en onglets. Les autorisations indiquent qui peut poser une question, répondre, voter et modérer ; les autres onglets définissent l’apparence des pages et la manière dont easyQ traite les indésirables et les données."
 
-#: includes/admin/class-help.php:504
+#: includes/admin/class-help.php:513
 msgid "The levels of the roles and what happens to the data of users and of the plugin can be changed only by administrators of the site. A number outside its range is set to the nearest allowed value, with a notice; a setting someone else saved after you opened the page is overwritten, with a warning."
 msgstr "Les niveaux des rôles et le sort des données des membres et de l’extension ne peuvent être modifiés que par les administrateurs du site. Un nombre hors de sa plage est remplacé par la valeur autorisée la plus proche, avec un avis ; un réglage enregistré par quelqu’un d’autre après l’ouverture de la page est écrasé, avec un avertissement."
 
-#: includes/admin/class-help.php:505
+#: includes/admin/class-help.php:514
 msgid "You must click the Save Changes button at the bottom of the screen for new settings to take effect."
 msgstr "Vous devez cliquer sur « Enregistrer les modifications » en bas de l’écran pour que les nouveaux réglages prennent effet."
 
-#: includes/admin/class-help.php:512
+#: includes/admin/class-help.php:521
 msgid "Address of the Q&A area is the part of the address below which all Q&A pages are. Organize questions by decides whether questions have tags, categories, both or neither."
 msgstr "Adresse de l’espace Q&R est la partie de l’adresse sous laquelle se trouvent toutes les pages Q&R. Organiser les questions par décide si les questions ont des étiquettes, des catégories, les deux ou aucune."
 
-#: includes/admin/class-help.php:513
+#: includes/admin/class-help.php:522
 msgid "In read-only mode everybody can read, but only users who manage easyQ can post, vote or change anything."
 msgstr "En mode lecture seule, tout le monde peut lire, mais seuls les membres qui gèrent easyQ peuvent publier, voter ou modifier quoi que ce soit."
 
-#: includes/admin/class-help.php:514
+#: includes/admin/class-help.php:523
 msgid "Q&A level of each role gives the users of a role a level; a higher level set for a user wins."
 msgstr "Niveau Q&R de chaque rôle donne un niveau aux membres d’un rôle ; un niveau plus élevé défini pour un membre l’emporte."
 
-#: includes/admin/class-help.php:515
+#: includes/admin/class-help.php:524
 msgid "Data: when you erase the personal data of a user under Tools → Erase Personal Data, their posts are kept without their name, or deleted where nobody else replied. Deleting all Q&A data when the plugin is deleted removes the tables, settings and user data of easyQ."
 msgstr "Données : lorsque vous effacez les données personnelles d’un membre via Outils → Effacer les données, ses publications sont conservées sans son nom, ou supprimées là où personne d’autre n’a répondu. Supprimer toutes les données Q&R lors de la suppression de l’extension retire les tables, les réglages et les données des membres d’easyQ."
 
-#: includes/admin/class-help.php:518
+#: includes/admin/class-help.php:527
 msgid "Each permission says who may do something: anybody, registered users, users with a confirmed email address, approved users, or users from a level on, up to administrators. Each permission offers only the choices that fit it."
 msgstr "Chaque autorisation indique qui peut faire quelque chose : tout le monde, les membres inscrits, les membres ayant une adresse e-mail confirmée, les membres approuvés ou les membres à partir d’un niveau, jusqu’aux administrateurs. Chaque autorisation ne propose que les choix qui lui conviennent."
 
-#: includes/admin/class-help.php:519
+#: includes/admin/class-help.php:528
 msgid "The choices with enough points need a number of points, which you enter beside them: users who have them count as registered, confirmed or approved users; users with fewer points need the level Expert."
 msgstr "Les choix avec assez de points nécessitent un nombre de points, que vous saisissez à côté : les membres qui les ont comptent comme membres inscrits, confirmés ou approuvés ; les membres ayant moins de points ont besoin du niveau Expert/experte."
 
-#: includes/admin/class-help.php:520
+#: includes/admin/class-help.php:529
 msgid "Levels count in the category of a post: a user who is an expert in a category is one for its questions. Blocked users and blocked IP addresses are refused, and so are users without a confirmed email address while one is required (Settings → Spam)."
 msgstr "Les niveaux comptent dans la catégorie d’une publication : un membre expert dans une catégorie l’est pour les questions de celle-ci. Les membres bloqués et les adresses IP bloquées sont refusés, de même que les membres sans adresse e-mail confirmée tant qu’une adresse confirmée est exigée (Réglages → Indésirable)."
 
-#: includes/admin/class-help.php:521
+#: includes/admin/class-help.php:530
 msgid "The permissions under Moderation decide who works on the Posts screen: who approves waiting posts, hides and shows posts, deletes hidden posts, and sees IP addresses and who voted or flagged."
 msgstr "Les autorisations sous Modération décident qui travaille sur l’écran Publications : qui approuve les publications en attente, masque et réaffiche les publications, supprime les publications masquées, et voit les adresses IP ainsi que qui a voté ou signalé."
 
-#: includes/admin/class-help.php:524
+#: includes/admin/class-help.php:533
 msgid "Address of the site owner gets the emails to the site owner; if it is empty, they go to the administration email address."
 msgstr "Adresse du propriétaire du site reçoit les e-mails destinés au propriétaire du site  ; si elle est vide, ils vont à l’adresse e-mail d’administration."
 
-#: includes/admin/class-help.php:525
+#: includes/admin/class-help.php:534
 msgid "Emails to the site owner tell about new questions, posts awaiting approval and flagged posts, from a number of flags and then again with every so many further flags. The texts of all emails are on the Email Templates screen."
 msgstr "Les e-mails au propriétaire du site signalent les nouvelles questions, les publications en attente d’approbation et les publications signalées, à partir d’un certain nombre de signalements puis de nouveau par tranche de signalements supplémentaires. Les textes de tous les e-mails se trouvent sur l’écran Modèles d’e-mail."
 
-#: includes/admin/class-help.php:528
+#: includes/admin/class-help.php:537
 msgid "Registration adds a text above the registration form of WordPress, a checkbox for the terms, whose consent is stored with its time and text, and usernames that cannot be registered."
 msgstr "Inscription ajoute un texte au-dessus du formulaire d’inscription de WordPress, une case à cocher pour les conditions, dont le consentement est stocké avec sa date et son texte, et des identifiants qui ne peuvent pas être enregistrés."
 
-#: includes/admin/class-help.php:529
+#: includes/admin/class-help.php:538
 msgid "Walls and private messages: with the inbox, private messages are kept and users find them on their messages page; without it, they are only sent by email."
 msgstr "Murs et messages privés : avec la boîte de réception, les messages privés sont conservés et les membres les retrouvent sur leur page de messages ; sans elle, ils sont seulement envoyés par e-mail."
 
-#: includes/admin/class-help.php:530
+#: includes/admin/class-help.php:539
 msgid "Notices show their text to visitors on their first visit until they close it, and to new users."
 msgstr "Les avis affichent leur texte aux visiteurs lors de leur première visite jusqu’à ce qu’ils le ferment, et aux nouveaux membres."
 
-#: includes/admin/class-help.php:533
+#: includes/admin/class-help.php:542
 msgid "Questions, answers and comments: whether questions can be closed, whether users may answer their own questions or answer more than once, whether a related question can be asked from an answer, and on which posts comments are possible."
 msgstr "Questions, réponses et commentaires : si les questions peuvent être fermées, si les membres peuvent répondre à leurs propres questions ou répondre plus d’une fois, si une question liée peut être posée à partir d’une réponse, et sur quelles publications les commentaires sont possibles."
 
-#: includes/admin/class-help.php:534
+#: includes/admin/class-help.php:543
 msgid "Authors: visitors may give a name with their posts, and the box for emails about replies can be ticked from the start. Categories: whether a question needs a category, and whether it may be asked in a category that has subcategories."
 msgstr "Auteurs/autrices : les visiteurs peuvent indiquer un nom avec leurs publications, et la case des e-mails sur les réponses peut être cochée d’emblée. Catégories : si une question doit avoir une catégorie, et si elle peut être posée dans une catégorie qui a des sous-catégories."
 
-#: includes/admin/class-help.php:535
+#: includes/admin/class-help.php:544
 msgid "Length and tags set the shortest and longest texts and the number of tags. While asking, similar questions and suggested tags help; their matching, from Widest to Narrowest, says how closely they must match."
 msgstr "Longueur et étiquettes définissent les textes les plus courts et les plus longs et le nombre d’étiquettes. Lors de la saisie d’une question, des questions similaires et des étiquettes suggérées aident ; leur correspondance, de Très large à Très strict, indique à quel point elles doivent correspondre."
 
-#: includes/admin/class-help.php:536
+#: includes/admin/class-help.php:545
 msgid "Texts above the forms are shown above the forms to ask, answer and comment. The extra field adds a field to the form to ask, and may show its answer on the question page."
 msgstr "Textes au-dessus des formulaires s’affichent au-dessus des formulaires de question, de réponse et de commentaire. Le champ supplémentaire ajoute un champ au formulaire de question, et peut afficher sa réponse sur la page de la question."
 
-#: includes/admin/class-help.php:539
+#: includes/admin/class-help.php:548
 msgid "Addresses: how many characters of its title the address of a question takes. Views are counted without storing IP addresses; updating the hotness on views lets hot questions follow their views at once."
 msgstr "Adresses : combien de caractères de son titre l’adresse d’une question reprend. Les vues sont comptées sans stocker d’adresses IP ; mettre à jour la popularité lors des vues permet aux questions populaires de suivre immédiatement leurs vues."
 
-#: includes/admin/class-help.php:540
+#: includes/admin/class-help.php:549
 msgid "Voting: separate up and down votes show both numbers instead of their difference."
 msgstr "Votes : des votes positifs et négatifs séparés affichent les deux nombres au lieu de leur différence."
 
-#: includes/admin/class-help.php:541
+#: includes/admin/class-help.php:550
 msgid "Answers and comments: the order of answers, when the answer form is shown, and from how many comments on only the last ones are shown, with a link to the earlier ones."
 msgstr "Réponses et commentaires : l’ordre des réponses, le moment où le formulaire de réponse s’affiche, et à partir de combien de commentaires seuls les derniers sont affichés, avec un lien vers les précédents."
 
-#: includes/admin/class-help.php:542
+#: includes/admin/class-help.php:551
 msgid "Search engines: the profiles of users can join the sitemaps of WordPress. Some blocks have options of their own that override these settings."
 msgstr "Moteurs de recherche : les profils des membres peuvent rejoindre les plans de site de WordPress. Certains blocs ont leurs propres options, qui l’emportent sur ces réglages."
 
-#: includes/admin/class-help.php:545
+#: includes/admin/class-help.php:554
 msgid "Items per page sets the length of each list. Search with appears only when another search provider is installed."
 msgstr "Éléments par page définit la longueur de chaque liste. Rechercher avec n’apparaît que lorsqu’un autre fournisseur de recherche est installé."
 
-#: includes/admin/class-help.php:546
+#: includes/admin/class-help.php:555
 msgid "Hot questions: the weights say how much the age of a question, the age of its last answer, its answers, votes and views count. Changed weights apply to a question the next time it is answered, voted on or viewed, and to all questions after Tools → Recount posts."
 msgstr "Questions populaires : les pondérations indiquent le poids de l’âge d’une question, de l’âge de sa dernière réponse, de ses réponses, de ses votes et de ses vues. Les pondérations modifiées s’appliquent à une question la prochaine fois qu’elle reçoit une réponse, un vote ou une vue, et à toutes les questions après Outils → Recompter les publications."
 
 #. translators: %s: largest number of items of a feed.
-#: includes/admin/class-help.php:551
+#: includes/admin/class-help.php:560
 #, php-format
 msgid "Each switch turns one feed on or off; the pages of the Q&A area link to their feeds. Feed items sets how many items a feed has, at most %s, and whether they carry the full text."
 msgstr "Chaque interrupteur active ou désactive un flux  ; les pages de l’espace Q&R renvoient vers leurs flux. Éléments du flux définit le nombre d’éléments d’un flux, %s au maximum, et s’ils contiennent le texte complet."
 
-#: includes/admin/class-help.php:556
+#: includes/admin/class-help.php:565
 msgid "Users: new users can be asked to confirm their email address, and can be required to before they take part; permissions can then admit only confirmed users. New users can also need approval by a moderator, under Users → All Users."
 msgstr "Membres : les nouveaux membres peuvent être invités à confirmer leur adresse e-mail, et y être obligés avant de participer ; les autorisations peuvent alors n’admettre que les membres confirmés. Les nouveaux membres peuvent aussi devoir être approuvés par un modérateur, sous Comptes → Tous les comptes."
 
-#: includes/admin/class-help.php:557
+#: includes/admin/class-help.php:566
 msgid "Moderation: posts await approval when they come from visitors, from users awaiting approval, from users without a confirmed email address or from users with few points, as set here. Posts by experts and by users who may approve posts never wait. An edited post can wait again, and an approved post can get the time of its approval."
 msgstr "Modération : les publications sont mises en attente d’approbation lorsqu’elles proviennent de visiteurs, de membres en attente d’approbation, de membres sans adresse e-mail confirmée ou de membres ayant peu de points, selon les réglages ici. Les publications des experts et des membres autorisés à approuver les publications ne sont jamais en attente. Une publication modifiée peut être de nouveau en attente, et une publication approuvée peut recevoir la date de son approbation."
 
-#: includes/admin/class-help.php:558
+#: includes/admin/class-help.php:567
 msgid "Flags: a post is hidden on its own once it has the number of flags set here."
 msgstr "Signalements : une publication est masquée automatiquement dès qu’elle atteint le nombre de signalements défini ici."
 
-#: includes/admin/class-help.php:559
+#: includes/admin/class-help.php:568
 msgid "IP addresses: blocked addresses can read but not post or vote. Enter an address such as 192.0.2.1, a wildcard such as 192.0.2.*, or a range such as 192.0.2.1-192.0.2.50, separated by commas. Stored addresses can be shortened, and are deleted after the number of days set here."
 msgstr "Adresses IP : les adresses bloquées peuvent lire mais pas publier ni voter. Saisissez une adresse comme 192.0.2.1, un caractère générique comme 192.0.2.* ou une plage comme 192.0.2.1-192.0.2.50, séparés par des virgules. Les adresses stockées peuvent être raccourcies, et sont supprimées après le nombre de jours défini ici."
 
-#: includes/admin/class-help.php:560
+#: includes/admin/class-help.php:569
 msgid "Rate limits: how often each IP address and each user may do something, per hour; the stricter of the two counts, and 0 blocks it. Posts on walls count as messages."
 msgstr "Limites de fréquence : combien de fois chaque adresse IP et chaque membre peuvent faire quelque chose, par heure ; la plus stricte des deux limites s’applique, et 0 bloque l’action. Les messages sur les murs comptent comme des messages."
 
@@ -1304,7 +1334,7 @@ msgstr "Réglages enregistrés. Les points de tous les membres ont été recalcu
 #: includes/admin/class-points-screen.php:103
 #: includes/admin/class-profile-screen.php:162
 #: includes/admin/class-q2a-guide.php:939
-#: includes/admin/class-users-screen.php:107
+#: includes/admin/class-users-screen.php:108
 #: includes/blocks/render/class-users-render.php:334
 #: includes/privacy/class-profile-data.php:66
 #: includes/settings/class-fields.php:118 src/editor/edit.js:472
@@ -1371,7 +1401,7 @@ msgid "Users earn a title once they have the points needed. To remove a title, c
 msgstr "Les membres obtiennent un titre dès qu’ils ont les points nécessaires. Pour retirer un titre, videz-le."
 
 #: includes/admin/class-points-screen.php:281
-#: includes/admin/class-settings-screen.php:452
+#: includes/admin/class-settings-screen.php:473
 msgid "Points needed"
 msgstr "Points nécessaires"
 
@@ -1888,7 +1918,7 @@ msgid "Hide all posts from this IP address"
 msgstr "Masquer toutes les publications de cette adresse IP"
 
 #: includes/admin/class-profile-screen.php:89
-#: includes/blocks/class-patterns.php:52
+#: includes/blocks/class-patterns.php:65
 #: includes/privacy/class-policy-text.php:61
 msgid "Questions and answers"
 msgstr "Questions et réponses"
@@ -4037,11 +4067,11 @@ msgstr "Messages"
 msgid "How often each IP address or user may do something, per hour; 0 blocks it."
 msgstr "Combien de fois chaque adresse IP ou chaque membre peut faire quelque chose, par heure ; 0 le bloque."
 
-#: includes/admin/class-settings-screen.php:56
+#: includes/admin/class-settings-screen.php:77
 msgid "Q&A Settings"
 msgstr "Réglages Q&R"
 
-#: includes/admin/class-settings-screen.php:194
+#: includes/admin/class-settings-screen.php:215
 msgid "Settings sections"
 msgstr "Sections des réglages"
 
@@ -4272,47 +4302,50 @@ msgstr "← Aller aux comptes"
 msgid "Update User"
 msgstr "Mettre à jour le compte"
 
-#: includes/admin/class-users-screen.php:106
+#: includes/admin/class-users-screen.php:107
 #: includes/privacy/class-profile-data.php:73
 msgid "Q&A level"
 msgstr "Niveau Q&R"
 
-#: includes/admin/class-users-screen.php:141
+#: includes/admin/class-users-screen.php:142
 msgid "awaiting approval"
 msgstr "en attente d’approbation"
 
-#: includes/admin/class-users-screen.php:144
+#: includes/admin/class-users-screen.php:145
 msgid "blocked"
 msgstr "bloqué"
 
-#: includes/admin/class-users-screen.php:189
+#: includes/admin/class-users-screen.php:193
 msgctxt "users view"
 msgid "Awaiting approval"
 msgstr "En attente d’approbation"
 
-#: includes/admin/class-users-screen.php:190
+#: includes/admin/class-users-screen.php:194
 msgctxt "users view"
 msgid "Blocked"
 msgstr "Bloqués"
 
-#: includes/admin/class-users-screen.php:271
+#: includes/admin/class-users-screen.php:275
+#: includes/admin/class-users-screen.php:303
 msgid "Approve for Q&A"
 msgstr "Approuver pour les Q&R"
 
-#: includes/admin/class-users-screen.php:272
+#: includes/admin/class-users-screen.php:276
+#: includes/admin/class-users-screen.php:304
 msgid "Block in Q&A"
 msgstr "Bloquer dans les Q&R"
 
-#: includes/admin/class-users-screen.php:273
+#: includes/admin/class-users-screen.php:277
+#: includes/admin/class-users-screen.php:305
 msgid "Unblock in Q&A"
 msgstr "Débloquer dans les Q&R"
 
-#: includes/admin/class-users-screen.php:303
+#: includes/admin/class-users-screen.php:408
 msgid "Sorry, you are not allowed to moderate users."
 msgstr "Désolé, vous n’avez pas l’autorisation de modérer les membres."
 
 #. translators: %s: number of users.
-#: includes/admin/class-users-screen.php:381
+#: includes/admin/class-users-screen.php:481
 #, php-format
 msgid "%s user approved."
 msgid_plural "%s users approved."
@@ -4320,7 +4353,7 @@ msgstr[0] "%s membre approuvé."
 msgstr[1] "%s membres approuvés."
 
 #. translators: %s: number of users.
-#: includes/admin/class-users-screen.php:383
+#: includes/admin/class-users-screen.php:483
 #, php-format
 msgid "%s user blocked."
 msgid_plural "%s users blocked."
@@ -4328,7 +4361,7 @@ msgstr[0] "%s membre bloqué."
 msgstr[1] "%s membres bloqués."
 
 #. translators: %s: number of users.
-#: includes/admin/class-users-screen.php:385
+#: includes/admin/class-users-screen.php:485
 #, php-format
 msgid "%s user unblocked."
 msgid_plural "%s users unblocked."
@@ -4359,55 +4392,73 @@ msgstr "Aucune nouveauté récente"
 msgid "For more updates, add items to your favorites."
 msgstr "Pour plus de nouveautés, ajoutez des éléments à vos favoris."
 
-#: includes/blocks/class-patterns.php:53
+#: includes/blocks/class-patterns.php:66
 msgid "Layouts for the Q&A pages and lists of questions and users."
 msgstr "Mises en page pour les pages Q&R et les listes de questions et de membres."
 
-#: includes/blocks/class-patterns.php:73
+#: includes/blocks/class-patterns.php:86
 msgid "Q&A start page"
 msgstr "Page d’accueil Q&R"
 
-#: includes/blocks/class-patterns.php:74
+#: includes/blocks/class-patterns.php:87
 msgid "Page title, a box to ask a question and the recent questions and answers."
 msgstr "Titre de la page, un champ pour poser une question et les questions et réponses récentes."
 
-#: includes/blocks/class-patterns.php:79
+#: includes/blocks/class-patterns.php:92
 msgid "Q&A question page"
 msgstr "Page de question Q&R"
 
-#: includes/blocks/class-patterns.php:80
+#: includes/blocks/class-patterns.php:93
 msgid "A question with votes, answers, comments and the answer form."
 msgstr "Une question avec les votes, les réponses, les commentaires et le formulaire de réponse."
 
-#: includes/blocks/class-patterns.php:86
+#: includes/blocks/class-patterns.php:99
 msgid "Q&A user profile"
 msgstr "Profil de membre Q&R"
 
-#: includes/blocks/class-patterns.php:87
+#: includes/blocks/class-patterns.php:100
 msgid "Avatar, name, points, profile sections, profile fields and statistics of a user."
 msgstr "Avatar, nom, points, sections du profil, champs du profil et statistiques d’un membre."
 
-#: includes/blocks/class-patterns.php:93
-msgid "Recent questions (compact)"
-msgstr "Questions récentes (compact)"
+#: includes/blocks/class-patterns.php:106
+msgid "Q&A navigation"
+msgstr "Navigation Q&R"
 
-#: includes/blocks/class-patterns.php:94
-msgid "A heading and the five newest questions, one per line, for sidebars and front pages."
-msgstr "Un titre et les cinq questions les plus récentes, une par ligne, pour les barres latérales et les pages d’accueil."
+#: includes/blocks/class-patterns.php:107
+msgid "A navigation with links to the pages of the Q&A area."
+msgstr "Une navigation avec des liens vers les pages de l’espace Q&R."
 
-#: includes/blocks/class-patterns.php:96
+#: includes/blocks/class-patterns.php:108
+#: includes/blocks/class-patterns.php:115
 msgid "questions"
 msgstr "questions"
 
-#: includes/blocks/class-patterns.php:96
+#: includes/blocks/class-patterns.php:108
+msgid "menu"
+msgstr "menu"
+
+#: includes/blocks/class-patterns.php:108
+msgid "links"
+msgstr "liens"
+
+#: includes/blocks/class-patterns.php:112
+msgid "Recent questions (compact)"
+msgstr "Questions récentes (compact)"
+
+#: includes/blocks/class-patterns.php:113
+msgid "A heading and the five newest questions, one per line, for sidebars and front pages."
+msgstr "Un titre et les cinq questions les plus récentes, une par ligne, pour les barres latérales et les pages d’accueil."
+
+#: includes/blocks/class-patterns.php:115
 msgid "latest"
 msgstr "dernières"
 
-#: includes/blocks/class-patterns.php:96 includes/blocks/class-patterns.php:109
+#: includes/blocks/class-patterns.php:115
+#: includes/blocks/class-patterns.php:128
 msgid "sidebar"
 msgstr "barre latérale"
 
-#: includes/blocks/class-patterns.php:97
+#: includes/blocks/class-patterns.php:116
 #: includes/blocks/render/class-widgets.php:121
 #: includes/blocks/render/class-widgets.php:1017
 #: includes/blocks/render/class-widgets.php:1034
@@ -4415,23 +4466,23 @@ msgstr "barre latérale"
 msgid "Recent questions"
 msgstr "Questions récentes"
 
-#: includes/blocks/class-patterns.php:106
+#: includes/blocks/class-patterns.php:125
 msgid "Top users (compact)"
 msgstr "Meilleurs membres (compact)"
 
-#: includes/blocks/class-patterns.php:107
+#: includes/blocks/class-patterns.php:126
 msgid "A heading and the five users with the most points, for sidebars."
 msgstr "Un titre et les cinq membres ayant le plus de points, pour les barres latérales."
 
-#: includes/blocks/class-patterns.php:109
+#: includes/blocks/class-patterns.php:128
 msgid "users"
 msgstr "membres"
 
-#: includes/blocks/class-patterns.php:109
+#: includes/blocks/class-patterns.php:128
 msgid "points"
 msgstr "points"
 
-#: includes/blocks/class-patterns.php:110
+#: includes/blocks/class-patterns.php:129
 #: includes/blocks/render/class-widgets.php:136
 #: includes/blocks/render/class-widgets.php:1051
 msgid "Top users"
@@ -4747,24 +4798,24 @@ msgstr "Désolé, vous n’avez pas l’autorisation de faire cela."
 msgid "Expand the field"
 msgstr "Déplier le champ"
 
-#: includes/blocks/render/class-lists-render.php:134
+#: includes/blocks/render/class-lists-render.php:159
 msgid "Previous Page"
 msgstr "Page précédente"
 
-#: includes/blocks/render/class-lists-render.php:135
+#: includes/blocks/render/class-lists-render.php:160
 msgid "Next Page"
 msgstr "Page suivante"
 
-#: includes/blocks/render/class-lists-render.php:156
+#: includes/blocks/render/class-lists-render.php:181
 msgid "Pagination"
 msgstr "Pagination"
 
-#: includes/blocks/render/class-lists-render.php:182
+#: includes/blocks/render/class-lists-render.php:207
 msgid "No questions found."
 msgstr "Aucune question trouvée."
 
 #. translators: %s: number of comments.
-#: includes/blocks/render/class-lists-render.php:371
+#: includes/blocks/render/class-lists-render.php:408
 #, php-format
 msgid "Show %s previous comment"
 msgid_plural "Show %s previous comments"

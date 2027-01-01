@@ -8,6 +8,9 @@
 
 namespace EasyQ\Blocks;
 
+use EasyQ\Frontend\Navigation;
+use EasyQ\Frontend\Routes;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -30,6 +33,16 @@ final class Patterns {
 	 * @var string
 	 */
 	public const CATEGORY = 'easyq';
+
+	/**
+	 * Q&A pages of the pattern "Q&A navigation": those every visitor can open, in the order of
+	 * the Question2Answer navigation.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @var string[]
+	 */
+	public const NAVIGATION_ROUTES = array( 'home', 'questions', 'unanswered', 'tags', 'categories', 'users', 'ask' );
 
 	/**
 	 * Hooks the patterns into WordPress.
@@ -89,6 +102,12 @@ final class Patterns {
 				'inserter'      => false,
 				'content'       => Layouts::user_page( '<!-- wp:easyq/user-fields /-->' . "\n" . '<!-- wp:easyq/user-stats {"fontSize":"small"} /-->' ),
 			),
+			'navigation'       => array(
+				'title'       => __( 'Q&A navigation', 'easyq' ),
+				'description' => __( 'A navigation with links to the pages of the Q&A area.', 'easyq' ),
+				'keywords'    => array( __( 'questions', 'easyq' ), __( 'menu', 'easyq' ), __( 'links', 'easyq' ) ),
+				'content'     => $this->navigation(),
+			),
 			'recent-questions' => array(
 				'title'       => __( 'Recent questions (compact)', 'easyq' ),
 				'description' => __( 'A heading and the five newest questions, one per line, for sidebars and front pages.', 'easyq' ),
@@ -116,6 +135,35 @@ final class Patterns {
 				),
 			),
 		);
+	}
+
+	/**
+	 * Returns a core navigation with the Q&A pages every visitor can open, each the variation of
+	 * the Navigation Link block that `Navigation::variations()` offers, so the address and the
+	 * mark of the current page come from the render, as for a link added by hand.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @return string
+	 */
+	private function navigation(): string {
+		$links  = '';
+		$labels = Navigation::routes();
+		foreach ( self::NAVIGATION_ROUTES as $route ) {
+			$links .= sprintf(
+				'<!-- wp:navigation-link %s /-->' . "\n",
+				serialize_block_attributes(
+					array(
+						'label' => $labels[ $route ],
+						'type'  => $route,
+						'kind'  => Navigation::KIND,
+						'url'   => Routes::url( $route ),
+					)
+				)
+			);
+		}
+
+		return '<!-- wp:navigation -->' . "\n" . $links . '<!-- /wp:navigation -->';
 	}
 
 	/**

@@ -90,6 +90,22 @@ final class Settings_Test extends Test_Case {
 		return (string) ob_get_clean();
 	}
 
+	public function test_the_row_of_the_plugin_links_to_the_settings_for_those_who_manage_easyq(): void {
+		( new Settings_Screen() )->register();
+		$hook = 'plugin_action_links_' . plugin_basename( \EasyQ\PLUGIN_FILE );
+		$core = array( 'deactivate' => '<a href="#">Deactivate</a>' );
+		$this->assertSame( 'plugin_action_links_easyq/easyq.php', $hook );
+
+		wp_set_current_user( $this->administrator() );
+		$links = (array) apply_filters( $hook, $core ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- The filter of core.
+		$this->assertSame( array( 'easyq-settings', 'deactivate' ), array_keys( $links ), 'Before the links of core.' );
+		$this->assertSame( '<a href="' . esc_url( admin_url( 'admin.php?page=' . Settings_Screen::PAGE ) ) . '">Settings</a>', $links['easyq-settings'] );
+		$this->assertSame( 'other', apply_filters( $hook, 'other' ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- The filter of core.
+
+		wp_set_current_user( (int) $this->user( 'editor' )->user_id );
+		$this->assertSame( $core, apply_filters( $hook, $core ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- The filter of core.
+	}
+
 	public function test_a_section_that_is_no_array_keeps_the_stored_values(): void {
 		$sections = array_keys( Options::defaults() );
 		$this->assertGreaterThan( 5, count( $sections ) );
