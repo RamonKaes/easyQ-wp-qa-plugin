@@ -4,7 +4,7 @@
  * @since 1.0.0
  */
 import apiFetch from '@wordpress/api-fetch';
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import {
 	AlignmentControl,
 	BlockContextProvider,
@@ -27,8 +27,8 @@ import {
 import { __experimentalSanitizeBlockAttributes as sanitizeBlockAttributes } from '@wordpress/blocks';
 import { useDebounce, useDisabled } from '@wordpress/compose';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { dateI18n, getSettings as getDateSettings } from '@wordpress/date';
-import { RawHTML, useEffect, useState } from '@wordpress/element';
+import { useCallback, useEffect, useState } from '@wordpress/element';
+import { decodeEntities } from '@wordpress/html-entities';
 import ServerSideRender from '@wordpress/server-side-render';
 
 import Inspector, { UserPicker, useUnsupportedBlocks } from './inspector';
@@ -43,71 +43,6 @@ import {
 	USER_LIST,
 	USER_PAGE,
 } from './templates';
-
-/**
- * Shows a short text in place of a block that only has content on Q&A pages.
- *
- * A block that renders a heading shows its text as that heading, so the level and the
- * heading styles of the theme are seen in the canvas, as the core Query Title block does:
- * the block itself is the heading (`element` is true), or the heading stands in it.
- *
- * @since 1.0.0
- *
- * @param {Object}  props         Properties.
- * @param {string}  props.label   Text.
- * @param {number}  props.level   Heading level, if the block renders a heading.
- * @param {boolean} props.element Whether the block itself is the heading.
- * @param {string}  props.tagName Element of the block.
- * @return {Element} Placeholder.
- */
-function Placeholder( { label, level, element = false, tagName = 'div' } ) {
-	const blockProps = useBlockProps();
-	const Heading = level >= 1 && level <= 6 ? `h${ level }` : null;
-	const Tag = tagName;
-	if ( Heading && element ) {
-		return <Heading { ...blockProps }>{ label }</Heading>;
-	}
-
-	return (
-		<Tag { ...blockProps }>
-			{ Heading ? <Heading>{ label }</Heading> : <p>{ label }</p> }
-		</Tag>
-	);
-}
-
-/**
- * Formats the time of a post for a preview in the date format of the site, as the
- * preview of the date block; the REST API gives the time in UTC without offset.
- *
- * @since 1.0.2
- *
- * @param {string} dateGmt Time in UTC.
- * @return {string} Date.
- */
-function activityDate( dateGmt ) {
-	return dateI18n( getDateSettings().formats.date, `${ dateGmt }Z` );
-}
-
-/**
- * A link of a preview that goes nowhere in the editor, as the core Author Name block
- * previews its link.
- *
- * @since 1.0.2
- *
- * @param {Object} props          Properties.
- * @param {string} props.children Text.
- * @return {Element} Link.
- */
-function PseudoLink( { children } ) {
-	return (
-		<a
-			href="#easyq-pseudo-link"
-			onClick={ ( event ) => event.preventDefault() }
-		>
-			{ children }
-		</a>
-	);
-}
 
 /**
  * Heading level dropdown in the block toolbar, as in the core heading blocks.
@@ -129,380 +64,6 @@ function HeadingLevel( { attributes, setAttributes } ) {
 			/>
 		</BlockControls>
 	);
-}
-
-/**
- * Preview of one field of the post from block context.
- *
- * @since 1.0.0
- *
- * @param {Object} props            Properties.
- * @param {string} props.name       Block name.
- * @param {Object} props.attributes Attributes.
- * @param {Object} props.context    Block context.
- * @param {string} props.title      Block title, shown without post.
- * @return {Element} Preview.
- */
-function FieldPreview( { name, attributes, context, title } ) {
-	// `textAlign` of the Post Author block is an attribute, as in core.
-	const blockProps = useBlockProps( {
-		className: attributes.textAlign
-			? `has-text-align-${ attributes.textAlign }`
-			: undefined,
-	} );
-	const postId = context[ 'easyq/postId' ];
-	const post = useEasyQ( postId ? `posts/${ postId }` : null );
-	// The bio comes with the profile of the author, as core's Post Author reads it.
-	const author = useEasyQ(
-		name === 'easyq/post-author' && attributes.showBio && post?.author?.id
-			? `users/${ post.author.id }`
-			: null
-	);
-
-	if ( ! post ) {
-		return (
-			<div { ...blockProps }>
-				<p>{ title }</p>
-			</div>
-		);
-	}
-
-	switch ( name ) {
-		case 'easyq/post-title': {
-			const Tag = `h${ attributes.level || 2 }`;
-			return post.title ? (
-				<Tag { ...blockProps }>
-					<RawHTML>{ post.title.rendered }</RawHTML>
-				</Tag>
-			) : null;
-		}
-		case 'easyq/post-content': {
-			const Tag = attributes.tagName || 'div';
-			return (
-				<Tag { ...blockProps }>
-					<RawHTML>{ post.content.rendered }</RawHTML>
-				</Tag>
-			);
-		}
-		case 'easyq/post-excerpt':
-			if ( ! attributes.moreText ) {
-				return <p { ...blockProps }>{ post.excerpt }</p>;
-			}
-			// As the server renders `moreText`: on its own line or after the excerpt.
-			return attributes.showMoreOnNewLine === false ? (
-				<div { ...blockProps }>
-					<p className="wp-block-post-excerpt__excerpt">
-						{ post.excerpt }{ ' ' }
-						<PseudoLink>{ attributes.moreText }</PseudoLink>
-					</p>
-				</div>
-			) : (
-				<div { ...blockProps }>
-					<p className="wp-block-post-excerpt__excerpt">
-						{ post.excerpt }
-					</p>
-					<p className="wp-block-post-excerpt__more-text">
-						<PseudoLink>{ attributes.moreText }</PseudoLink>
-					</p>
-				</div>
-			);
-		case 'easyq/post-votes':
-			// The count alone, as the server renders it without buttons.
-			if ( attributes.showButtons === false ) {
-				return (
-					<div { ...blockProps }>
-						{ attributes.display === 'separated'
-							? sprintf(
-									/* translators: 1: number of upvotes, 2: number of downvotes. */
-									__( '%1$s up, %2$s down', 'easyq' ),
-									post.votes.up,
-									post.votes.down
-								)
-							: sprintf(
-									/* translators: %s: number of votes. */
-									_n(
-										'%s vote',
-										'%s votes',
-										Math.abs( post.votes.net ),
-										'easyq'
-									),
-									post.votes.net
-								) }
-					</div>
-				);
-			}
-			return attributes.display === 'separated' ? (
-				<div { ...blockProps }>
-					<span aria-hidden="true">▲</span>
-					<span>{ post.votes.up }</span>
-					<span aria-hidden="true">▼</span>
-					<span>{ post.votes.down }</span>
-				</div>
-			) : (
-				<div { ...blockProps }>
-					<span aria-hidden="true">▲</span>
-					<span>{ post.votes.net }</span>
-					<span aria-hidden="true">▼</span>
-				</div>
-			);
-		case 'easyq/post-answer-count':
-			return (
-				<div { ...blockProps }>
-					{ sprintf(
-						/* translators: %s: number of answers. */
-						_n(
-							'%s answer',
-							'%s answers',
-							post.answer_count ?? 0,
-							'easyq'
-						),
-						post.answer_count ?? 0
-					) }
-				</div>
-			);
-		case 'easyq/post-extra':
-			// Empty while the field is off or the question has no value: the block title shows
-			// where the value would appear.
-			return (
-				<div { ...blockProps }>
-					{ post.extra?.rendered || <p>{ title }</p> }
-				</div>
-			);
-		case 'easyq/post-view-count':
-			return (
-				<div { ...blockProps }>
-					{ sprintf(
-						/* translators: %s: number of views. */
-						_n( '%s view', '%s views', post.views ?? 0, 'easyq' ),
-						post.views ?? 0
-					) }
-				</div>
-			);
-		case 'easyq/post-date':
-			// The REST API gives the time in UTC without offset.
-			const time = (
-				<time dateTime={ post.date_gmt }>
-					{ dateI18n(
-						attributes.format || getDateSettings().formats.date,
-						`${ post.date_gmt }Z`
-					) }
-				</time>
-			);
-			return (
-				<div { ...blockProps }>
-					{ attributes.isLink ? (
-						<PseudoLink>{ time }</PseudoLink>
-					) : (
-						time
-					) }
-				</div>
-			);
-		case 'easyq/post-author':
-			return (
-				<div { ...blockProps }>
-					{ attributes.showAvatar && post.author.avatar && (
-						<img
-							src={ post.author.avatar }
-							alt=""
-							width={ attributes.avatarSize }
-							height={ attributes.avatarSize }
-						/>
-					) }
-					{ attributes.byline && (
-						<p className="wp-block-post-author__byline">
-							{ attributes.byline }
-						</p>
-					) }
-					{ attributes.isLink === false || ! post.author.id ? (
-						<span>{ post.author.name }</span>
-					) : (
-						// As the core Author Name block, a link that goes nowhere in the editor.
-						<a
-							href="#post-author-pseudo-link"
-							onClick={ ( event ) => event.preventDefault() }
-						>
-							{ post.author.name }
-						</a>
-					) }
-					{ attributes.showBio && author?.description && (
-						<p className="wp-block-post-author__bio">
-							{ author.description }
-						</p>
-					) }
-				</div>
-			);
-		case 'easyq/post-tags':
-			return post.tags?.length ? (
-				<div { ...blockProps }>
-					{ attributes.prefix }
-					{ post.tags.join( attributes.separator ?? ', ' ) }
-					{ attributes.suffix }
-				</div>
-			) : null;
-		case 'easyq/post-category':
-			return post.category ? (
-				<div { ...blockProps }>
-					{ attributes.prefix }
-					{ post.category.title }
-					{ attributes.suffix }
-				</div>
-			) : null;
-		case 'easyq/post-activity':
-			return (
-				<div { ...blockProps }>
-					{ attributes.showAuthor
-						? sprintf(
-								/* translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it. */
-								__( 'asked %1$s by %2$s', 'easyq' ),
-								activityDate( post.date_gmt ),
-								post.author.name
-							)
-						: sprintf(
-								/* translators: %s: when it happened, e.g. "5 minutes ago". */
-								__( 'asked %s', 'easyq' ),
-								activityDate( post.date_gmt )
-							) }
-				</div>
-			);
-		default:
-			return (
-				<div { ...blockProps }>
-					<p>{ title }</p>
-				</div>
-			);
-	}
-}
-
-/**
- * Preview of one part of the user from block context.
- *
- * @since 1.0.0
- *
- * @param {Object} props            Properties.
- * @param {string} props.name       Block name.
- * @param {Object} props.attributes Attributes.
- * @param {Object} props.context    Block context.
- * @param {string} props.title      Block title, shown without user.
- * @return {Element} Preview.
- */
-function UserFieldPreview( { name, attributes, context, title } ) {
-	const blockProps = useBlockProps();
-	const userId = context[ 'easyq/userId' ];
-	const user = useEasyQ( userId ? `users/${ userId }` : null );
-
-	if ( ! user ) {
-		return (
-			<div { ...blockProps }>
-				<p>{ title }</p>
-			</div>
-		);
-	}
-
-	const term = ( label, value ) => [
-		<dt key={ `${ label }-term` }>{ label }</dt>,
-		<dd key={ `${ label }-value` }>{ value }</dd>,
-	];
-
-	switch ( name ) {
-		case 'easyq/user-name':
-			return <div { ...blockProps }>{ user.name }</div>;
-		case 'easyq/user-avatar':
-			return (
-				<div { ...blockProps }>
-					{ /* No picture while the site shows no avatars: the page shows none either. */ }
-					{ user.avatar && (
-						<img
-							src={ user.avatar }
-							alt=""
-							width={ attributes.avatarSize }
-							height={ attributes.avatarSize }
-						/>
-					) }
-				</div>
-			);
-		case 'easyq/user-points':
-			return (
-				<div { ...blockProps }>
-					{ sprintf(
-						/* translators: %s: number of points. */
-						_n( '%s point', '%s points', user.points, 'easyq' ),
-						user.points
-					) }
-					{ attributes.showRank &&
-						user.rank &&
-						' ' +
-							sprintf(
-								/* translators: %s: rank of the user by points. */
-								__( '(ranked #%s)', 'easyq' ),
-								user.rank
-							) }
-				</div>
-			);
-		case 'easyq/user-title':
-			return user.title ? (
-				<div { ...blockProps }>{ user.title }</div>
-			) : null;
-		case 'easyq/user-fields': {
-			const fields = ( user.fields ?? [] ).filter(
-				( field ) =>
-					! Array.isArray( attributes.rows ) ||
-					attributes.rows.includes( field.name )
-			);
-			return fields.length ? (
-				<dl { ...blockProps }>
-					{ fields.flatMap( ( field ) =>
-						term( field.label, field.value )
-					) }
-				</dl>
-			) : (
-				<div { ...blockProps }>
-					<p>{ title }</p>
-				</div>
-			);
-		}
-		case 'easyq/user-stats': {
-			const shown = ( row ) =>
-				! Array.isArray( attributes.rows ) ||
-				attributes.rows.includes( row );
-			return (
-				<dl { ...blockProps }>
-					{ shown( 'level' ) &&
-						term( __( 'Level', 'easyq' ), user.level ) }
-					{ shown( 'points' ) &&
-						term( __( 'Points', 'easyq' ), user.points ) }
-					{ shown( 'questions' ) &&
-						term(
-							__( 'Questions', 'easyq' ),
-							user.counts.questions
-						) }
-					{ shown( 'answers' ) &&
-						term( __( 'Answers', 'easyq' ), user.counts.answers ) }
-					{ shown( 'comments' ) &&
-						term(
-							__( 'Comments', 'easyq' ),
-							user.counts.comments
-						) }
-				</dl>
-			);
-		}
-		case 'easyq/user-navigation':
-			return (
-				<nav { ...blockProps }>
-					<PseudoLink>{ __( 'Profile', 'easyq' ) }</PseudoLink>{ ' ' }
-					<PseudoLink>{ __( 'Questions', 'easyq' ) }</PseudoLink>{ ' ' }
-					<PseudoLink>{ __( 'Answers', 'easyq' ) }</PseudoLink>{ ' ' }
-					<PseudoLink>
-						{ __( 'Recent activity', 'easyq' ) }
-					</PseudoLink>
-				</nav>
-			);
-		default:
-			return (
-				<div { ...blockProps }>
-					<p>{ title }</p>
-				</div>
-			);
-	}
 }
 
 /**
@@ -1044,47 +605,6 @@ export default function editFor( metadata ) {
 						/>
 					</>
 				);
-			// These blocks need the visitor, a question or a signed link, so the server renders nothing in the editor.
-			case 'easyq/favorite-button':
-			case 'easyq/messages':
-			case 'easyq/user-wall':
-			case 'easyq/unsubscribe':
-				return (
-					<>
-						{ inspector }
-						<Placeholder
-							label={ metadata.title }
-							tagName={ attributes.tagName }
-						/>
-					</>
-				);
-			case 'easyq/account':
-			case 'easyq/tag-cloud':
-				return (
-					<>
-						{ inspector }
-						<ServerElement
-							name={ name }
-							attributes={ attributes }
-							title={ metadata.title }
-							tagName="p"
-						/>
-					</>
-				);
-			case 'easyq/search':
-			case 'easyq/ask-box':
-			case 'easyq/categories':
-			case 'easyq/related-questions':
-				return (
-					<>
-						{ inspector }
-						<ServerElement
-							name={ name }
-							attributes={ attributes }
-							title={ metadata.title }
-						/>
-					</>
-				);
 			case 'easyq/tags':
 			case 'easyq/activity-count':
 			case 'easyq/sort-navigation':
@@ -1098,46 +618,20 @@ export default function editFor( metadata ) {
 						/>
 					</>
 				);
+			// Every other block shows what the server renders for it: for the post and the user
+			// of its block context, which the server gets with the request.
 			default:
-				if ( name.startsWith( 'easyq/user-' ) ) {
-					return (
-						<>
-							{ inspector }
-							<UserFieldPreview
-								name={ name }
-								attributes={ attributes }
-								context={ context }
-								title={ metadata.title }
-							/>
-						</>
-					);
-				}
-
-				if ( name.startsWith( 'easyq/post-' ) ) {
-					return (
-						<>
-							{ inspector }
-							<FieldPreview
-								name={ name }
-								attributes={ attributes }
-								context={ context }
-								title={ metadata.title }
-							/>
-						</>
-					);
-				}
-
 				return (
 					<>
 						{ inspector }
-						<Placeholder
-							label={ metadata.title }
-							level={
-								attributes.showTitle === false
-									? undefined
-									: attributes.level
+						<ServerElement
+							name={ name }
+							attributes={ attributes }
+							context={ context }
+							title={ metadata.title }
+							tagName={
+								P_BLOCKS.includes( name ) ? 'p' : undefined
 							}
-							element={ name === 'easyq/page-title' }
 						/>
 					</>
 				);
@@ -1195,49 +689,136 @@ function ServerRendered( { name, attributes } ) {
 }
 
 /**
+ * Blocks whose element in the editor is a paragraph, as the server renders them.
+ *
+ * @since 1.1.0
+ */
+const P_BLOCKS = [ 'easyq/account', 'easyq/tag-cloud' ];
+
+/**
+ * Keys of the block context the server needs to render a block as on the page; the server
+ * knows them as `Editor_Preview::KEYS`.
+ *
+ * @since 1.1.0
+ */
+const PREVIEW_CONTEXT = [ 'easyq/postId', 'easyq/userId' ];
+
+/**
+ * Returns the custom properties of a style attribute, as the separator of the breadcrumbs;
+ * the other declarations are those of the design tools, which the editor sets itself.
+ *
+ * @since 1.1.0
+ *
+ * @param {string} style Value of the attribute, as the server printed it.
+ * @return {Object<string, string>} Custom properties.
+ */
+function customProperties( style ) {
+	const properties = {};
+	for ( const [ , property, value ] of decodeEntities( style ).matchAll(
+		/(--[\w-]+)\s*:\s*("(?:[^"\\]|\\.)*"|[^;]+)/g
+	) ) {
+		properties[ property ] = value.trim();
+	}
+
+	return properties;
+}
+
+// Previews on their way or loaded, so that a block shown twice, or mounted again, asks once.
+const previews = new Map();
+
+/**
+ * Asks the block renderer of core for the HTML of a block, once per editor session for the
+ * same block, attributes and context, as the previews of the lists load their data.
+ *
+ * @since 1.1.0
+ *
+ * @param {string} name Block name.
+ * @param {string} sent Body of the request, as JSON.
+ * @return {Promise<string>} HTML.
+ */
+function preview( name, sent ) {
+	const key = name + sent;
+	if ( ! previews.has( key ) ) {
+		previews.set(
+			key,
+			apiFetch( {
+				path: `/wp/v2/block-renderer/${ name }?context=edit`,
+				method: 'POST',
+				data: JSON.parse( sent ),
+			} ).then(
+				( response ) => response?.rendered ?? '',
+				( error ) => {
+					previews.delete( key );
+					throw error;
+				}
+			)
+		);
+	}
+
+	return previews.get( key );
+}
+
+/**
  * Preview in which the element the server renders is the block itself, as in the Tag Cloud
  * block of core (`packages/block-library/src/tag-cloud/edit.js`, its `HtmlRenderer`): the
  * classes of the server, of a block style and of the design tools stand on one element, the
  * one the style sheet of core and the rules of a theme are written for. A block that sets its
  * design tools on inner elements, as core's Search block, shows them where the server puts them.
  *
+ * A block that shows a post or a user takes them from block context. The block renderer of
+ * core renders a block alone, so the request names them and the server hands them to the
+ * block (`Editor_Preview`). The preview is disabled: its links and forms do not leave the editor.
+ *
  * @since 1.0.2
  *
  * @param {Object} props            Properties.
  * @param {string} props.name       Block name.
  * @param {Object} props.attributes Block attributes.
+ * @param {Object} props.context    Block context.
  * @param {string} props.title      Block title, shown while the server renders nothing.
  * @param {string} props.tagName    Element of the block in the editor; without it the element of
  *                                  the server, a form as `div`.
  * @return {Element} Preview.
  */
-function ServerElement( { name, attributes, title, tagName } ) {
+function ServerElement( { name, attributes, context = {}, title, tagName } ) {
 	const [ result, setResult ] = useState( {} );
 	const blockProps = useBlockProps( { ref: useDisabled() } );
-	// Changes that follow each other at once, as from a slider, ask the server once.
-	const render = useDebounce( ( sent, isCurrent ) => {
-		apiFetch( {
-			path: `/wp/v2/block-renderer/${ name }?context=edit`,
-			method: 'POST',
-			data: { attributes: sent },
-		} ).then(
-			( response ) =>
-				isCurrent() && setResult( { html: response?.rendered ?? '' } ),
-			( error ) => isCurrent() && setResult( { error: error.message } )
-		);
-	}, 500 );
-	const sent = JSON.stringify(
-		sanitizeBlockAttributes( name, attributes ?? {} )
+	const load = useCallback(
+		( sent, isCurrent ) => {
+			preview( name, sent ).then(
+				( html ) => isCurrent() && setResult( { html } ),
+				( error ) =>
+					isCurrent() && setResult( { error: error.message } )
+			);
+		},
+		[ name ]
 	);
+	// Changes that follow each other at once, as from a slider, ask the server once.
+	const loadLater = useDebounce( load, 500 );
+	const previewContext = {};
+	for ( const key of PREVIEW_CONTEXT ) {
+		if ( context[ key ] ) {
+			previewContext[ key ] = context[ key ];
+		}
+	}
+	const sent = JSON.stringify( {
+		attributes: sanitizeBlockAttributes( name, attributes ?? {} ),
+		easyq_context: previewContext,
+	} );
+	const [ loaded, setLoaded ] = useState( false );
 
 	useEffect( () => {
 		let current = true;
-		render( JSON.parse( sent ), () => current );
+		// The first preview is asked for at once.
+		( loaded ? loadLater : load )( sent, () => current );
+		setLoaded( true );
 
 		return () => {
 			current = false;
 		};
-	}, [ render, sent ] );
+		// `loaded` only tells the first request from the later ones.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [ load, loadLater, sent ] );
 
 	// The element of the server: its classes go to the block, its content into it.
 	const [ , root = 'div', rootAttributes = '', inner = '' ] =
@@ -1265,10 +846,12 @@ function ServerElement( { name, attributes, title, tagName } ) {
 		);
 	}
 
+	// Nothing to show for this post, this user or outside of a Q&A page: the title of the
+	// block says where its content would appear.
 	if ( ! inner ) {
 		return (
 			<div { ...blockProps }>
-				<Placeholder label={ title } />
+				<p>{ title }</p>
 			</div>
 		);
 	}
@@ -1284,6 +867,12 @@ function ServerElement( { name, attributes, title, tagName } ) {
 		<Tag
 			{ ...blockProps }
 			className={ [ ...classes ].join( ' ' ) }
+			style={ {
+				...customProperties(
+					rootAttributes.match( /\sstyle="([^"]*)"/ )?.[ 1 ] ?? ''
+				),
+				...blockProps.style,
+			} }
 			dangerouslySetInnerHTML={ { __html: inner } }
 		/>
 	);

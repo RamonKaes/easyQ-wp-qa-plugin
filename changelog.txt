@@ -2,6 +2,7 @@
 
 = 1.0.3 =
 * For add-ons: the filters `easyq_post_content` (the HTML of a post where it is shown), `easyq_pre_question_approved`, `easyq_pre_answer_approved` and `easyq_pre_comment_approved` (hold a post for a moderator, as core's `pre_comment_approved`) and `easyq_email_templates` (email templates of a plugin on the screen Email Templates), and the action `easyq_updated_user_points`.
+* The editor shows the blocks as the page shows them: the buttons to vote and to act on a post, the forms, the breadcrumbs, the pagination, the wall and the navigation of a profile are rendered by the server for the question or the user of the editor, where the editor showed the name of the block or a preview of its own before.
 * First steps: the row of the plugin links to the settings, the dashboard has a help tab "Getting Started", and the new pattern "Q&A navigation" brings the links to the Q&A pages into the navigation of the site.
 * Users who wait for approval show beside the menu item easyQ and on the dashboard, and the users list has the row actions Approve for Q&A, Block in Q&A and Unblock in Q&A.
 * A link to an answer or comment opens the page of the answers it is on and the whole comment list it is in (`?easyq_show={post}`, as in Question2Answer), also from the emails; before, it led to the first page.

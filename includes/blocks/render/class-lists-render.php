@@ -10,6 +10,7 @@ namespace EasyQ\Blocks\Render;
 
 use EasyQ\Blocks\Block_Context;
 use EasyQ\Blocks\Enhanced_Pagination;
+use EasyQ\Blocks\Editor_Preview;
 use EasyQ\Blocks\Lists;
 use EasyQ\Blocks\Render;
 use EasyQ\Posts\Post;
@@ -130,6 +131,17 @@ final class Lists_Render {
 	 */
 	public static function query_pagination( array $attributes, string $content, WP_Block $block ): string {
 		$result = Lists::get( Block_Context::list_id( $block ) );
+		// The editor renders the block without its list: three pages show what it looks like,
+		// as the Query Pagination block of core previews its links.
+		if ( null === $result && Editor_Preview::active() ) {
+			$result = array(
+				'ids'      => array(),
+				'total'    => 3,
+				'per_page' => 1,
+				'page'     => 2,
+				'page_var' => Lists::MAIN_PAGE_VAR,
+			);
+		}
 		if ( null === $result || $result['total'] <= $result['per_page'] ) {
 			return '';
 		}
@@ -200,7 +212,8 @@ final class Lists_Render {
 	 */
 	public static function query_no_results( array $attributes, string $content, WP_Block $block ): string {
 		$result = Lists::get( Block_Context::list_id( $block ) );
-		if ( null === $result || array() !== $result['ids'] ) {
+		// The editor shows the message next to the list, as core shows its No Results block there.
+		if ( ! Editor_Preview::active() && ( null === $result || array() !== $result['ids'] ) ) {
 			return '';
 		}
 

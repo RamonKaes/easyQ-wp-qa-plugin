@@ -6,6 +6,14 @@ page load, the interactivity module (`src/view`). Their styles come from the the
 declares the block supports of its core counterpart instead of a stylesheet. `Docs_Test` holds
 that this list names every registered block and every attribute of each.
 
+In the editor a block shows what the server renders for it. The editor asks the block
+renderer of core (`/wp/v2/block-renderer/{name}`) and names the question and the user of its
+block context in the request (`easyq_context`, with the keys `easyq/postId` and
+`easyq/userId`); `EasyQ\Blocks\Editor_Preview` hands them to the block. A list shows its
+first item, a question block the latest question, a user block the current user. A block with
+nothing to show for them shows its title; the pagination, the message of an empty list and the
+form to stop emails show an example, as they have no content outside of a page.
+
 Block templates of the Q&A pages and the patterns arrange these blocks; see
 [theming.md](theming.md). Block bindings are in [hooks.md](hooks.md#block-bindings).
 

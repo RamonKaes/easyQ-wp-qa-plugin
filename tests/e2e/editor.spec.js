@@ -129,14 +129,17 @@ test.describe( 'Block editor', () => {
 		}
 	} );
 
-	test( 'asks the REST API once for an item that several previews show', async ( {
+	test( 'asks the server once for a preview that several blocks show', async ( {
 		admin,
 		editor,
 		page,
 	} ) => {
-		// The blocks of a list item each load the same question and author (F-373: a list
-		// asked for one question 17 times at once, and its title waited behind the others).
+		// The blocks of a list item once each loaded the same question and author (F-373: a list
+		// asked for one question 17 times at once, and its title waited behind the others). They
+		// now show what the server renders, and the same block of the same question is asked
+		// for once, however many lists show it.
 		const paths = [];
+		const previews = [];
 		page.on( 'request', ( request ) => {
 			const url = new URL( request.url() );
 			const route =
@@ -146,6 +149,9 @@ test.describe( 'Block editor', () => {
 				url.searchParams.delete( 'rest_route' );
 				url.searchParams.delete( '_locale' );
 				paths.push( `${ route }?${ url.searchParams }` );
+			}
+			if ( route.startsWith( '/wp/v2/block-renderer/easyq/' ) ) {
+				previews.push( `${ route } ${ request.postData() }` );
 			}
 		} );
 		await admin.createNewPost();
@@ -167,10 +173,13 @@ test.describe( 'Block editor', () => {
 				.getByText( 'admin' )
 				.first()
 		).toBeVisible();
+		// The request names the question of the block context.
 		await expect
 			.poll( () =>
-				paths.filter( ( path ) =>
-					/^\/easyq\/v1\/posts\/\d+\?$/.test( path )
+				previews.filter( ( preview ) =>
+					/post-activity .*"easyq_context":\{"easyq\/postId":\d+\}/.test(
+						preview
+					)
 				)
 			)
 			.toHaveLength( 1 );
@@ -191,8 +200,8 @@ test.describe( 'Block editor', () => {
 				.getByText( 'admin' )
 		).toHaveCount( 3 );
 
-		const repeated = paths.filter(
-			( path, index ) => paths.indexOf( path ) !== index
+		const repeated = [ ...paths, ...previews ].filter(
+			( path, index, all ) => all.indexOf( path ) !== index
 		);
 		expect( repeated ).toEqual( [] );
 	} );
@@ -901,7 +910,7 @@ test.describe( 'Block editor', () => {
 		await expect( preview ).not.toHaveAttribute( 'style', /padding/ );
 	} );
 
-	test( 'previews the date in the chosen format', async ( {
+	test( 'previews the date as the page shows it', async ( {
 		admin,
 		editor,
 		page,
@@ -911,15 +920,23 @@ test.describe( 'Block editor', () => {
 			window.wp.data.dispatch( 'core/block-editor' ).insertBlocks(
 				window.wp.blocks.createBlock( 'easyq/question', {}, [
 					window.wp.blocks.createBlock( 'easyq/post-date', {
+						display: 'absolute',
+						format: '\\Y\\e\\a\\r Y',
+					} ),
+					window.wp.blocks.createBlock( 'easyq/post-date', {
 						format: '\\Y\\e\\a\\r Y',
 					} ),
 				] )
 			)
 		);
 
-		await expect(
-			editor.canvas.locator( '[data-type="easyq/post-date"] time' )
-		).toHaveText( /^Year \d{4}$/ );
+		const times = editor.canvas.locator(
+			'[data-type="easyq/post-date"] time'
+		);
+		await expect( times.first() ).toHaveText( /^Year \d{4}$/ );
+		// A recent date is told as a span of time on the page, whatever the format: the
+		// preview built in the editor showed the format here, the server shows the page.
+		await expect( times.nth( 1 ) ).toHaveText( / ago$/ );
 	} );
 	test( 'previews a heading as the heading and links that go nowhere', async ( {
 		admin,
@@ -952,15 +969,23 @@ test.describe( 'Block editor', () => {
 		await expect( related.first().locator( 'h2' ) ).toBeVisible();
 		await expect( related.nth( 1 ).locator( 'h1,h2,h3' ) ).toHaveCount( 0 );
 
-		// As core's Author Name block: a link of a preview does not leave the editor.
-		const links = editor.canvas.locator(
-			'[data-type="easyq/user-navigation"] a'
+		// A link of a preview does not leave the editor: the preview is disabled, as the
+		// server-rendered blocks of core are (`useDisabled()` makes it inert).
+		const navigation = editor.canvas.locator(
+			'[data-type="easyq/user-navigation"]'
 		);
-		await expect( links.first() ).toBeVisible();
-		for ( const href of await links.evaluateAll( ( all ) =>
-			all.map( ( link ) => link.getAttribute( 'href' ) )
-		) ) {
-			expect( href ).toMatch( /^#/ );
+		await expect( navigation.locator( 'a' ).first() ).toBeVisible();
+		for ( const inert of await navigation
+			.locator( 'a' )
+			.evaluateAll( ( all ) => all.map( ( link ) => link.inert ) ) ) {
+			expect( inert ).toBe( true );
 		}
+		const address = page.url();
+		await navigation
+			.locator( 'a' )
+			.first()
+			.click( { force: true, timeout: 2000 } )
+			.catch( () => {} );
+		expect( page.url() ).toBe( address );
 	} );
 } );

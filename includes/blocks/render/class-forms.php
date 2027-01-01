@@ -9,6 +9,7 @@
 namespace EasyQ\Blocks\Render;
 
 use EasyQ\Blocks\Block_Context;
+use EasyQ\Blocks\Editor_Preview;
 use EasyQ\Blocks\Render;
 use EasyQ\Frontend\Flash;
 use EasyQ\Frontend\Form_Handler;
@@ -335,6 +336,11 @@ final class Forms {
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The token in the address is checked below.
 		$confirm = isset( $_GET['notify'] ) && 'confirm' === $_GET['notify'];
+		// The editor has no link of an email: it shows the form such a link opens.
+		if ( Editor_Preview::active() ) {
+			return self::form( 'unsubscribe', 0, sprintf( '<p>%s</p>', esc_html__( 'Do you want to stop the emails about this post?', 'easyq' ) ), __( 'Stop the emails', 'easyq' ), array() );
+		}
+
 		if ( ! ( $confirm ? Unsubscribe::verify_confirm( Services::posts()->find( $id ), $token ) : Unsubscribe::verify( (int) $id, $token ) ) ) {
 			return sprintf( '<p %s>%s</p>', get_block_wrapper_attributes(), esc_html__( 'This link is not valid.', 'easyq' ) );
 		}
