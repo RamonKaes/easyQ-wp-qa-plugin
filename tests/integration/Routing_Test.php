@@ -653,4 +653,26 @@ final class Routing_Test extends Test_Case {
 		unset( $_COOKIE[ \EasyQ\Util\Cookies::name( \EasyQ\Users\Visitor_Cookie::NAME ) ] );
 		$router->set_current( null );
 	}
+
+	/**
+	 * A page that shows a visitor a form bound to the key of their browser is never cached
+	 * (F-549): the next visitor would get a form their key does not fit.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_a_page_with_a_form_bound_to_the_key_of_a_visitor_is_never_cached(): void {
+		$question = $this->ask( $this->user() );
+
+		wp_set_current_user( (int) $this->user()->user_id );
+		\EasyQ\Frontend\Form_Handler::hidden_fields( 'answer', $question->id );
+		$this->assertFalse( defined( 'DONOTCACHEPAGE' ), 'The nonce of a user is bound to their session, which page caches know.' );
+
+		wp_set_current_user( 0 );
+		\EasyQ\Frontend\Form_Handler::hidden_fields( 'unsubscribe' );
+		$this->assertFalse( defined( 'DONOTCACHEPAGE' ), 'A form that needs no key.' );
+
+		\EasyQ\Frontend\Form_Handler::hidden_fields( 'answer', $question->id );
+		$this->assertTrue( defined( 'DONOTCACHEPAGE' ) );
+	}
 }

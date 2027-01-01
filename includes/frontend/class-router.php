@@ -262,8 +262,9 @@ final class Router {
 	 * Keeps a page out of browser, proxy and page caches.
 	 *
 	 * @since 1.0.0
+	 * @since 1.1.0 Public: a page with a form bound to the key of a visitor calls it too.
 	 */
-	private static function no_cache(): void {
+	public static function no_cache(): void {
 		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 			// The constant page cache plugins read, as WooCommerce sets it for the cart.
 			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- The constant of the page caches, not one of easyQ.

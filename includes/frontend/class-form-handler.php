@@ -147,6 +147,11 @@ final class Form_Handler {
 		// is set before the first form they can send.
 		if ( ! in_array( $form, self::UNBOUND, true ) ) {
 			Visitor_Key::ensure();
+			// The nonce below holds for this browser alone: a page cache that stored the page
+			// would hand the form to the next visitor, whose key it does not fit (F-549).
+			if ( ! is_user_logged_in() ) {
+				Router::no_cache();
+			}
 		}
 
 		// Not wp_nonce_field(): its field has an ID, which repeats when a page has several forms.
