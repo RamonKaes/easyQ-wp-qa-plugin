@@ -78,6 +78,48 @@ final class User_Status {
 	public function register(): void {
 		add_action( 'register_new_user', array( $this, 'mark_new_registration' ) );
 		add_action( 'after_password_reset', array( $this, 'confirm_after_password_reset' ) );
+		// The sign-up of a network, where core creates the account on its activation and never
+		// fires `register_new_user` (`wpmu_activate_signup()` in `wp-includes/ms-functions.php`).
+		add_action( 'wpmu_activate_user', array( $this, 'mark_activated_signup' ) );
+		add_action( 'wpmu_activate_blog', array( $this, 'mark_activated_site_signup' ), 10, 2 );
+	}
+
+	/**
+	 * Marks a user whose sign-up on a network was activated as waiting for approval, on the main
+	 * site of the network: `wp-signup.php` runs there only. The activation by email has confirmed
+	 * the address.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param mixed $user_id ID of the new user.
+	 */
+	public function mark_activated_signup( mixed $user_id ): void {
+		if ( ! is_numeric( $user_id ) ) {
+			return;
+		}
+
+		$site     = get_main_site_id();
+		$switched = get_current_blog_id() !== $site && switch_to_blog( $site );
+		if ( Options::get_bool( 'spam', 'moderate_users' ) ) {
+			Site_Meta::update( (int) $user_id, self::UNAPPROVED_META, 1 );
+		}
+		if ( $switched ) {
+			restore_current_blog();
+		}
+	}
+
+	/**
+	 * Marks a user who signed up with a site of their own, as `mark_activated_signup()` marks a
+	 * user alone: core then fires `wpmu_activate_blog` instead of `wpmu_activate_user`.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param mixed $blog_id ID of the new site, unused: the user waits on the main site.
+	 * @param mixed $user_id ID of the new user.
+	 */
+	public function mark_activated_site_signup( mixed $blog_id, mixed $user_id ): void {
+		unset( $blog_id );
+		$this->mark_activated_signup( $user_id );
 	}
 
 	/**
