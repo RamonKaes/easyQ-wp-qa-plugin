@@ -184,11 +184,13 @@ final class Post_Fields {
 		// The count alone, as Question2Answer shows it in lists with `voting_on_q_page_only` and as
 		// Stack Exchange lists show it: in words, as the Answer Count block shows its number.
 		if ( false === ( $attributes['showButtons'] ?? true ) ) {
-			$text = $separated
+			if ( $separated ) {
 				/* translators: 1: number of upvotes, 2: number of downvotes. */
-				? sprintf( __( '%1$s up, %2$s down', 'easyq' ), number_format_i18n( $post->upvotes ), number_format_i18n( $post->downvotes ) )
+				$text = sprintf( __( '%1$s up, %2$s down', 'easyq' ), number_format_i18n( $post->upvotes ), number_format_i18n( $post->downvotes ) );
+			} else {
 				/* translators: %s: number of votes. */
-				: sprintf( _n( '%s vote', '%s votes', abs( $post->net_votes ), 'easyq' ), number_format_i18n( $post->net_votes ) );
+				$text = sprintf( _n( '%s vote', '%s votes', abs( $post->net_votes ), 'easyq' ), number_format_i18n( $post->net_votes ) );
+			}
 
 			return sprintf( '<div %s>%s</div>', get_block_wrapper_attributes(), esc_html( $text ) );
 		}
