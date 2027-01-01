@@ -836,7 +836,7 @@ msgstr "Ablehnen oder Ausblenden löscht einen Beitrag nicht: Der Beitrag wird a
 
 #: includes/admin/class-help.php:206
 msgid "Before a post is hidden or rejected, a page asks for the reason. It is optional; the author sees it on the post and, unless the setting on the Email tab is off, is told by email."
-msgstr "Bevor ein Beitrag ausgeblendet oder abgelehnt wird, fragt eine Seite nach dem Grund. Er ist freiwillig; der Autor sieht ihn am Beitrag und erfährt ihn per E-Mail, sofern die Einstellung im Tab „E-Mail“ nicht ausgeschaltet ist."
+msgstr "Bevor ein Beitrag ausgeblendet oder abgelehnt wird, fragt eine Seite nach dem Grund. Er ist optional; der Autor sieht ihn am Beitrag und erfährt ihn per E-Mail, sofern die Einstellung im Tab „E-Mail“ nicht ausgeschaltet ist."
 
 #: includes/admin/class-help.php:210 includes/admin/class-help.php:266
 #: includes/admin/class-help.php:351 includes/admin/class-help.php:394
@@ -1735,14 +1735,14 @@ msgstr[1] "Beiträge ausblenden"
 #: includes/admin/class-posts-screen.php:483
 msgid "You are about to reject the following post. It stays hidden and can be shown again."
 msgid_plural "You are about to reject the following posts. They stay hidden and can be shown again."
-msgstr[0] "Sie sind dabei, den folgenden Beitrag abzulehnen. Er bleibt ausgeblendet und kann wieder angezeigt werden."
-msgstr[1] "Sie sind dabei, die folgenden Beiträge abzulehnen. Diese bleiben ausgeblendet und können wieder angezeigt werden."
+msgstr[0] "Sie sind dabei, den folgenden Beitrag abzulehnen. Er bleibt ausgeblendet und kann wieder eingeblendet werden."
+msgstr[1] "Sie sind dabei, die folgenden Beiträge abzulehnen. Diese bleiben ausgeblendet und können wieder eingeblendet werden."
 
 #: includes/admin/class-posts-screen.php:484
 msgid "You are about to hide the following post. It can be shown again."
 msgid_plural "You are about to hide the following posts. They can be shown again."
-msgstr[0] "Sie sind dabei, den folgenden Beitrag auszublenden. Er kann wieder angezeigt werden."
-msgstr[1] "Sie sind dabei, die folgenden Beiträge auszublenden. Diese können wieder angezeigt werden."
+msgstr[0] "Sie sind dabei, den folgenden Beitrag auszublenden. Er kann wieder eingeblendet werden."
+msgstr[1] "Sie sind dabei, die folgenden Beiträge auszublenden. Diese können wieder eingeblendet werden."
 
 #: includes/admin/class-posts-screen.php:492
 #: includes/mail/class-notifications.php:619
@@ -1763,11 +1763,11 @@ msgstr "Grund"
 
 #: includes/admin/class-posts-screen.php:516
 msgid "Optional. The author is told the reason by email and sees it on the post."
-msgstr "Freiwillig. Der Autor erfährt den Grund per E-Mail und sieht ihn am Beitrag."
+msgstr "Optional. Der Autor erfährt den Grund per E-Mail und sieht ihn am Beitrag."
 
 #: includes/admin/class-posts-screen.php:517
 msgid "Optional. The author sees the reason on the post."
-msgstr "Freiwillig. Der Autor sieht den Grund am Beitrag."
+msgstr "Optional. Der Autor sieht den Grund am Beitrag."
 
 #. translators: %s: number of posts.
 #: includes/admin/class-posts-screen.php:542
@@ -9471,7 +9471,7 @@ msgstr "Autoren per E-Mail benachrichtigen, wenn ein Moderator ihren Beitrag aus
 
 #: includes/settings/class-fields.php:876
 msgid "The email gives the reason the moderator entered. It goes to the account of the author, or to the address a visitor left and confirmed for notifications."
-msgstr "Die E-Mail nennt den Grund, den der Moderator eingegeben hat. Die E-Mail geht an das Konto des Autors oder an die Adresse, die ein Besucher für Benachrichtigungen hinterlassen und bestätigt hat."
+msgstr "Die E-Mail nennt den Grund, den der Moderator eingegeben hat. Sie geht an das Konto des Autors oder an die Adresse, die ein Besucher für Benachrichtigungen hinterlassen und bestätigt hat."
 
 #: includes/settings/class-fields.php:892
 msgid "Allow questions to be closed"

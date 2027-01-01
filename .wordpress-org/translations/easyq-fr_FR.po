@@ -1735,14 +1735,14 @@ msgstr[1] "Masquer les publications"
 #: includes/admin/class-posts-screen.php:483
 msgid "You are about to reject the following post. It stays hidden and can be shown again."
 msgid_plural "You are about to reject the following posts. They stay hidden and can be shown again."
-msgstr[0] "Vous êtes sur le point de rejeter la publication suivante. Elle reste masquée et peut être affichée à nouveau."
-msgstr[1] "Vous êtes sur le point de rejeter les publications suivantes. Elles restent masquées et peuvent être affichées à nouveau."
+msgstr[0] "Vous êtes sur le point de rejeter la publication suivante. Elle reste masquée et peut être réaffichée."
+msgstr[1] "Vous êtes sur le point de rejeter les publications suivantes. Elles restent masquées et peuvent être réaffichées."
 
 #: includes/admin/class-posts-screen.php:484
 msgid "You are about to hide the following post. It can be shown again."
 msgid_plural "You are about to hide the following posts. They can be shown again."
-msgstr[0] "Vous êtes sur le point de masquer la publication suivante. Elle peut être affichée à nouveau."
-msgstr[1] "Vous êtes sur le point de masquer les publications suivantes. Elles peuvent être affichées à nouveau."
+msgstr[0] "Vous êtes sur le point de masquer la publication suivante. Elle peut être réaffichée."
+msgstr[1] "Vous êtes sur le point de masquer les publications suivantes. Elles peuvent être réaffichées."
 
 #: includes/admin/class-posts-screen.php:492
 #: includes/mail/class-notifications.php:619

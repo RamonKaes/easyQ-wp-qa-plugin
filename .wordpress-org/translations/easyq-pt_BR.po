@@ -1735,14 +1735,14 @@ msgstr[1] "Ocultar posts"
 #: includes/admin/class-posts-screen.php:483
 msgid "You are about to reject the following post. It stays hidden and can be shown again."
 msgid_plural "You are about to reject the following posts. They stay hidden and can be shown again."
-msgstr[0] "Você está prestes a rejeitar o post a seguir. Ele continua oculto e pode ser exibido novamente."
-msgstr[1] "Você está prestes a rejeitar os posts a seguir. Eles continuam ocultos e podem ser exibidos novamente."
+msgstr[0] "Você está prestes a rejeitar o post a seguir. Ele continua oculto e pode ser mostrado novamente."
+msgstr[1] "Você está prestes a rejeitar os posts a seguir. Eles continuam ocultos e podem ser mostrados novamente."
 
 #: includes/admin/class-posts-screen.php:484
 msgid "You are about to hide the following post. It can be shown again."
 msgid_plural "You are about to hide the following posts. They can be shown again."
-msgstr[0] "Você está prestes a ocultar o post a seguir. Ele pode ser exibido novamente."
-msgstr[1] "Você está prestes a ocultar os posts a seguir. Eles podem ser exibidos novamente."
+msgstr[0] "Você está prestes a ocultar o post a seguir. Ele pode ser mostrado novamente."
+msgstr[1] "Você está prestes a ocultar os posts a seguir. Eles podem ser mostrados novamente."
 
 #: includes/admin/class-posts-screen.php:492
 #: includes/mail/class-notifications.php:619
