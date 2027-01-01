@@ -181,6 +181,22 @@ final class Admin_Design_Test extends Test_Case {
 		return (array) ( new \ReflectionMethod( $table, 'get_sortable_columns' ) )->invoke( $table );
 	}
 
+	/**
+	 * No column stands before the primary one but the checkboxes (F-547): below 782 pixels core
+	 * hides the columns after the primary column and leaves one before it beside it, squeezed.
+	 */
+	public function test_the_primary_column_of_each_list_comes_first(): void {
+		foreach ( array_keys( self::SORTABLE_LISTS ) as $class ) {
+			$table   = self::list_table( $class );
+			$columns = array_values( array_diff( array_keys( $table->get_columns() ), array( 'cb' ) ) );
+			// The name the table itself gives: without its screen core falls back to the first column.
+			$primary = ( new \ReflectionMethod( $table, 'get_default_primary_column_name' ) )->invoke( $table );
+
+			$this->assertContains( $primary, $columns, $class );
+			$this->assertSame( $primary, $columns[0], $class );
+		}
+	}
+
 	public function test_each_list_offers_the_sortable_columns_of_its_core_list(): void {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 		wp_set_current_user( $this->administrator() );

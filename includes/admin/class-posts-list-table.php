@@ -205,8 +205,11 @@ final class Posts_List_Table extends WP_List_Table {
 	public function get_columns(): array {
 		return array(
 			'cb'       => '<input type="checkbox" />',
-			'author'   => __( 'Author', 'easyq' ),
+			// The post first: below 782 pixels core hides the columns after the primary one and
+			// squeezes one before it beside it (`wp-admin/css/list-tables.css`); the rule that
+			// hides the author of a comment there is bound to core's own form (F-547).
 			'content'  => __( 'Post', 'easyq' ),
+			'author'   => __( 'Author', 'easyq' ),
 			'response' => __( 'In response to', 'easyq' ),
 			'category' => __( 'Category', 'easyq' ),
 			'date'     => __( 'Date', 'easyq' ),
