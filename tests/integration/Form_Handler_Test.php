@@ -1311,6 +1311,34 @@ final class Form_Handler_Test extends REST_Test_Case {
 		}
 	}
 
+	/**
+	 * The field a plugin adds to the edit form reaches its check when the form is sent (F-543):
+	 * without it the edit is refused, with it the edit is saved, for each kind of post.
+	 */
+	public function test_the_field_a_plugin_adds_to_the_edit_form_reaches_its_check(): void {
+		$author   = $this->login();
+		$actor    = new \EasyQ\Actor( $author, null );
+		$question = $this->ask( $actor, 'A question its author edits in the form' );
+		$answer   = $this->answer( $actor, $this->ask( $this->user(), 'A question with an answer edited in the form' ) );
+		$comment  = $this->comment( $actor, $question, $question );
+		$this->add_captcha();
+
+		foreach ( array( $question, $answer, $comment ) as $post ) {
+			$fields  = array(
+				'easyq_post' => (string) $post->id,
+				'content'    => 'Edited in the form of post ' . $post->id . '.',
+			);
+			$fields += Post::QUESTION === $post->type ? array( 'title' => $post->title ) : array();
+
+			$this->assertSame( '', $this->submit( 'edit', $fields ), $post->type );
+			$this->assertSame( 'The sum is wrong.', Flash::current()['message'] ?? '', $post->type );
+			$this->assertStringNotContainsString( 'Edited in the form', $this->post( $post->id )->content, $post->type );
+
+			$this->assertNotSame( '', $this->submit( 'edit', $fields + array( 'easyq_test_captcha' => '4' ) ), $post->type );
+			$this->assertSame( $fields['content'], $this->post( $post->id )->content, $post->type );
+		}
+	}
+
 	public function test_a_plugin_refuses_a_question_answer_or_comment_of_the_forms_and_gets_its_field(): void {
 		$this->login();
 		$question = $this->ask( $this->user() );

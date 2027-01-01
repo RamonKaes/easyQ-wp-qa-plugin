@@ -84,13 +84,14 @@ final class Form_Handler {
 
 	/**
 	 * Forms to which plugins may add fields through an action (`easyq_{$type}_form`), such as a
-	 * captcha, which the filter `easyq_{$type}_errors` then checks.
+	 * captcha, which the filter `easyq_{$type}_errors` then checks: the forms of a new post and
+	 * the edit form, which prints the same fields (F-543).
 	 *
 	 * @since 1.0.0
 	 *
 	 * @var string[]
 	 */
-	private const EXTENSIBLE = array( 'ask', 'answer', 'comment' );
+	private const EXTENSIBLE = array( 'ask', 'answer', 'comment', 'edit' );
 
 	/**
 	 * Fields of the handler itself, which no plugin adds.
