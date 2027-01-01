@@ -444,6 +444,8 @@ final class Points {
 			return;
 		}
 
+		// Read only when a plugin listens, so that a vote costs what it did.
+		$before = has_action( 'easyq_updated_user_points' ) ? $this->get( $user_id ) : null;
 		$this->forget( $user_id );
 
 		$wpdb   = DB::wpdb();
@@ -469,6 +471,27 @@ final class Points {
 			$wpdb->update( $table, $values, array( 'user_id' => $user_id ) );
 		}
 		$this->store_totals( $user_id );
+
+		if ( null === $before ) {
+			return;
+		}
+		$points = $this->get( $user_id );
+		if ( $points !== $before ) {
+			/**
+			 * Fires after the points of a user changed through something that happened: a post,
+			 * a vote, a selected answer, bonus points. Named as core's `updated_user_meta`.
+			 *
+			 * It does not fire when the totals of all users are calculated again in one statement,
+			 * after a setting of the points changed.
+			 *
+			 * @since 1.1.0
+			 *
+			 * @param int $user_id User ID.
+			 * @param int $points  Points now.
+			 * @param int $before  Points before.
+			 */
+			do_action( 'easyq_updated_user_points', $user_id, $points, $before );
+		}
 	}
 
 	/**

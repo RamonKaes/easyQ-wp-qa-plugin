@@ -237,21 +237,18 @@ final class Answers_Controller extends Post_Item_Controller {
 			return REST_Errors::invalid( $errors );
 		}
 
-		$refused = self::insert_errors(
-			'answer',
-			array(
-				'question_id' => $question->id,
-				'content'     => $input['content'],
-				'format'      => $input['format'],
-			),
-			$request
+		$data    = array(
+			'question_id' => $question->id,
+			'content'     => $input['content'],
+			'format'      => $input['format'],
 		);
+		$refused = self::insert_errors( 'answer', $data, $request );
 		if ( null !== $refused ) {
 			return $refused;
 		}
 
 		$actor  = $this->actor();
-		$queued = null !== Services::permissions()->moderation_reason( $actor, $question );
+		$queued = ! self::approved( 'answer', null === Services::permissions()->moderation_reason( $actor, $question ), $data, $request );
 		$author = Post_Input::author( $actor, $request );
 
 		$id = Duplicates::create(
@@ -339,21 +336,18 @@ final class Answers_Controller extends Post_Item_Controller {
 		}
 
 		// The checks of other plugins also on edits (F-440).
-		$refused = self::insert_errors(
-			'answer',
-			array(
-				'id'          => $answer->id,
-				'question_id' => $question->id,
-				'content'     => $content,
-				'format'      => $format,
-			),
-			$request
+		$data    = array(
+			'id'          => $answer->id,
+			'question_id' => $question->id,
+			'content'     => $content,
+			'format'      => $format,
 		);
+		$refused = self::insert_errors( 'answer', $data, $request );
 		if ( null !== $refused ) {
 			return $refused;
 		}
 
-		$remoderate = Options::get_bool( 'spam', 'moderate_edited_again' ) && null !== Services::permissions()->moderation_reason( $actor, $answer );
+		$remoderate = ! self::approved( 'answer', ! ( Options::get_bool( 'spam', 'moderate_edited_again' ) && null !== Services::permissions()->moderation_reason( $actor, $answer ) ), $data, $request );
 		$notify     = $request->has_param( 'notify' ) ? Post_Input::author( $actor, $request )['notify'] : $answer->notify;
 
 		if ( ! Services::post_service()->edit_answer( $actor, $answer, $question, $content, $format, $notify, Post_Input::edited_name( $request, $answer, $actor ), $remoderate, self::bool_param( $request, 'silent' ) ) ) {

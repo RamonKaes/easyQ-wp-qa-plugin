@@ -55,7 +55,23 @@ final class Content_Renderer {
 			}
 		}
 
-		return $this->censor_html( $html );
+		/**
+		 * Filters the HTML of the content of a question, answer or comment wherever it is shown:
+		 * on the pages, in the REST API (`content.rendered`), the feeds and the structured data,
+		 * as core's `comment_text` does for a comment. The HTML is already escaped or filtered;
+		 * what a callback adds is printed as it returns it, and censored with the rest.
+		 *
+		 * @since 1.1.0
+		 *
+		 * @param string $html    HTML of the content.
+		 * @param string $content Stored content, as the author typed it.
+		 * @param string $format  Content format: '' for plain text or 'html'.
+		 * @param string $type    Base type of the post: `Q`, `A` or `C`.
+		 */
+		$filtered = apply_filters( 'easyq_post_content', $html, $content, $format, $type );
+
+		// A value of another type changes nothing.
+		return $this->censor_html( is_string( $filtered ) ? $filtered : $html );
 	}
 
 	/**

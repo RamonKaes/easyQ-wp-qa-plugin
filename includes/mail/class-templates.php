@@ -96,7 +96,7 @@ final class Templates {
 				'show_in_rest'      => array(
 					'schema' => array(
 						'type'       => 'object',
-						'properties' => array_fill_keys( array_keys( self::PLACEHOLDERS ), $template ),
+						'properties' => array_fill_keys( array_keys( self::defaults() ), $template ),
 					),
 				),
 			)
@@ -259,7 +259,7 @@ final class Templates {
 		$owner  = __( 'Site owner', 'easyq' );
 		$user   = __( 'The user', 'easyq' );
 
-		return array(
+		$own = array(
 			'q_answered'      => array(
 				'label'    => __( 'Question answered', 'easyq' ),
 				'audience' => $author,
@@ -321,6 +321,14 @@ final class Templates {
 				'audience' => $user,
 			),
 		);
+
+		return $own + array_map(
+			static fn ( array $template ): array => array(
+				'label'    => $template['label'],
+				'audience' => $template['audience'],
+			),
+			self::added()
+		);
 	}
 
 	/**
@@ -332,7 +340,7 @@ final class Templates {
 	 * @return string[]
 	 */
 	public static function placeholders( string $name ): array {
-		return array_merge( self::PLACEHOLDERS[ $name ] ?? array(), self::COMMON );
+		return array_merge( self::PLACEHOLDERS[ $name ] ?? array_keys( self::added()[ $name ]['placeholders'] ?? array() ), self::COMMON );
 	}
 
 	/**
@@ -343,7 +351,7 @@ final class Templates {
 	 * @return array<string, string>
 	 */
 	public static function placeholder_descriptions(): array {
-		return array(
+		$own = array(
 			'###SITENAME###'       => __( 'Name of the site', 'easyq' ),
 			'###SITEURL###'        => __( 'Address of the questions and answers', 'easyq' ),
 			'###USERNAME###'       => __( 'Name of the recipient', 'easyq' ),
@@ -361,6 +369,13 @@ final class Templates {
 			'###ADMIN_URL###'      => __( 'Address of the screen to review it', 'easyq' ),
 			'###MESSAGE###'        => __( 'Text of the message or wall post', 'easyq' ),
 		);
+
+		// Those of the templates of other plugins; a placeholder of easyQ keeps its meaning.
+		foreach ( self::added() as $template ) {
+			$own += $template['placeholders'];
+		}
+
+		return $own;
 	}
 
 	/**
@@ -371,7 +386,7 @@ final class Templates {
 	 * @return array<string, string>
 	 */
 	public static function samples(): array {
-		return array(
+		$own = array(
 			'###AUTHOR###'         => __( 'Alex Example', 'easyq' ),
 			'###QUESTION_TITLE###' => __( 'How do I build a block theme?', 'easyq' ),
 			'###QUESTION###'       => __( 'I want to create my own block theme. Where do I start?', 'easyq' ),
@@ -386,6 +401,13 @@ final class Templates {
 			'###URL###'            => Routes::url( 'home' ),
 			'###ADMIN_URL###'      => admin_url(),
 		);
+
+		// A placeholder of another plugin shows what it stands for.
+		foreach ( self::added() as $template ) {
+			$own += $template['placeholders'];
+		}
+
+		return $own;
 	}
 
 	/**
@@ -474,7 +496,7 @@ final class Templates {
 	 * @return array<string, array{subject: string, body: string}>
 	 */
 	public static function defaults(): array {
-		return array(
+		$own = array(
 			'a_commented'     => array(
 				'subject' => __( 'Your ###SITENAME### answer has a new comment', 'easyq' ),
 				'body'    => __( "Your answer on ###SITENAME### has a new comment by ###AUTHOR###:\n\n###COMMENT###\n\nYour answer was:\n\n###CONTEXT###\n\nYou may respond by adding your own comment:\n\n###URL###\n\nThank you,\n\n###SITENAME###", 'easyq' ),
@@ -536,5 +558,71 @@ final class Templates {
 				'body'    => __( "###AUTHOR### has posted on your user wall at ###SITENAME###:\n\n###MESSAGE###\n\nYou may respond to the post here:\n\n###URL###\n\nThank you,\n\n###SITENAME###", 'easyq' ),
 			),
 		);
+
+		return $own + array_map(
+			static fn ( array $template ): array => array(
+				'subject' => $template['subject'],
+				'body'    => $template['body'],
+			),
+			self::added()
+		);
+	}
+
+	/**
+	 * Returns the templates other plugins add, so that their emails are edited on the screen of
+	 * the templates, sent in the language of the recipient and stopped by the same filters as
+	 * those of easyQ. An incomplete entry is left out, and a template of easyQ keeps its own
+	 * texts whatever is added under its name.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @return array<string, array{subject: string, body: string, label: string, audience: string, placeholders: array<string, string>}>
+	 */
+	private static function added(): array {
+		/**
+		 * Filters the email templates of other plugins.
+		 *
+		 * Each entry is keyed by the name of the template (lowercase letters, digits and
+		 * underscores, 40 characters at most) and holds `subject` and `body` (the default
+		 * texts, translated by the plugin), `label` (the name on the screen of the templates),
+		 * `audience` (who gets it, optional) and `placeholders` (what each `###PLACEHOLDER###`
+		 * of its own stands for, keyed by the placeholder, optional). The plugin sends the
+		 * email with `send()` of `EasyQ\Mail\Mailer`.
+		 *
+		 * @since 1.1.0
+		 *
+		 * @param array<string, array<string, mixed>> $templates Templates keyed by name; empty unless a callback adds one.
+		 */
+		$added = apply_filters( 'easyq_email_templates', array() );
+		$valid = array();
+		foreach ( is_array( $added ) ? $added : array() as $name => $template ) {
+			if ( ! is_string( $name ) || 1 !== preg_match( '/^[a-z][a-z0-9_]{0,39}$/', $name ) || ! is_array( $template ) ) {
+				continue;
+			}
+
+			$subject = $template['subject'] ?? null;
+			$body    = $template['body'] ?? null;
+			$label   = $template['label'] ?? null;
+			if ( ! is_string( $subject ) || '' === trim( $subject ) || ! is_string( $body ) || '' === trim( $body ) || ! is_string( $label ) || '' === trim( $label ) ) {
+				continue;
+			}
+
+			$placeholders = array();
+			foreach ( is_array( $template['placeholders'] ?? null ) ? $template['placeholders'] : array() as $placeholder => $description ) {
+				if ( is_string( $placeholder ) && is_string( $description ) && 1 === preg_match( '/^###[A-Z][A-Z0-9_]*###$/', $placeholder ) ) {
+					$placeholders[ $placeholder ] = $description;
+				}
+			}
+
+			$valid[ $name ] = array(
+				'subject'      => $subject,
+				'body'         => $body,
+				'label'        => $label,
+				'audience'     => is_string( $template['audience'] ?? null ) ? $template['audience'] : '',
+				'placeholders' => $placeholders,
+			);
+		}
+
+		return $valid;
 	}
 }

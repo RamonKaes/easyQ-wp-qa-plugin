@@ -245,22 +245,19 @@ final class Questions_Controller extends Post_Item_Controller {
 			}
 		}
 
-		$refused = self::insert_errors(
-			'question',
-			array(
-				'title'       => $title,
-				'content'     => $input['content'],
-				'format'      => $input['format'],
-				'tags'        => $tags,
-				'category_id' => $category_id,
-			),
-			$request
+		$data    = array(
+			'title'       => $title,
+			'content'     => $input['content'],
+			'format'      => $input['format'],
+			'tags'        => $tags,
+			'category_id' => $category_id,
 		);
+		$refused = self::insert_errors( 'question', $data, $request );
 		if ( null !== $refused ) {
 			return $refused;
 		}
 
-		$queued = null !== Services::permissions()->moderation_reason( $actor, category_ids: Services::categories()->path_ids( $category_id ) );
+		$queued = ! self::approved( 'question', null === Services::permissions()->moderation_reason( $actor, category_ids: Services::categories()->path_ids( $category_id ) ), $data, $request );
 		$author = Post_Input::author( $actor, $request );
 		$extra  = Post_Input::extra( $request );
 
@@ -373,25 +370,22 @@ final class Questions_Controller extends Post_Item_Controller {
 
 		// The checks of other plugins also on edits, as Question2Answer filters an edited question
 		// and core's `wp_update_comment_data` may refuse an edited comment (F-440).
-		$refused = self::insert_errors(
-			'question',
-			array(
-				'id'          => $question->id,
-				'title'       => $title,
-				'content'     => $content,
-				'format'      => $format,
-				'tags'        => $tags,
-				'category_id' => $category_id,
-			),
-			$request
+		$data    = array(
+			'id'          => $question->id,
+			'title'       => $title,
+			'content'     => $content,
+			'format'      => $format,
+			'tags'        => $tags,
+			'category_id' => $category_id,
 		);
+		$refused = self::insert_errors( 'question', $data, $request );
 		if ( null !== $refused ) {
 			return $refused;
 		}
 
 		$silent = self::bool_param( $request, 'silent' );
 		// The level for the category the question ends up in, as Question2Answer takes it.
-		$remoderate = Options::get_bool( 'spam', 'moderate_edited_again' ) && null !== Services::permissions()->moderation_reason( $actor, category_ids: Services::categories()->path_ids( $category_id ) );
+		$remoderate = ! self::approved( 'question', ! ( Options::get_bool( 'spam', 'moderate_edited_again' ) && null !== Services::permissions()->moderation_reason( $actor, category_ids: Services::categories()->path_ids( $category_id ) ) ), $data, $request );
 		$notify     = $request->has_param( 'notify' ) ? Post_Input::author( $actor, $request )['notify'] : $question->notify;
 
 		if ( ! Services::post_service()->edit_question( $actor, $question, $title, $content, $format, $tags, $notify, Post_Input::edited_name( $request, $question, $actor ), $remoderate, $silent, Post_Input::extra( $request ) ) ) {

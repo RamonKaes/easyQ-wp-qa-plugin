@@ -845,6 +845,39 @@ abstract class Controller extends WP_REST_Controller {
 	}
 
 	/**
+	 * Asks the plugins whether a new or edited post is published at once or waits for a
+	 * moderator, as core asks them about a comment (`pre_comment_approved` in
+	 * `wp_allow_comment()`, wp-includes/comment.php): a plugin that checks for spam can hold a
+	 * post for review where `easyq_{$type}_errors` could only refuse it.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param string               $type     `question`, `answer` or `comment`.
+	 * @param bool                 $approved What the settings say: true when the post needs no moderation.
+	 * @param array<string, mixed> $data     Checked values of the post, as for `easyq_{$type}_errors`.
+	 * @param WP_REST_Request      $request  Request.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 * @return bool Whether the post is published at once.
+	 */
+	protected static function approved( string $type, bool $approved, array $data, WP_REST_Request $request ): bool {
+		/**
+		 * Filters whether a new or edited question, answer or comment is published at once.
+		 *
+		 * The dynamic portion of the hook name, `$type`, is `question`, `answer` or `comment`.
+		 *
+		 * @since 1.1.0
+		 *
+		 * @param bool                 $approved Whether the post is published at once; false makes it wait for a moderator.
+		 * @param array<string, mixed> $data     Checked values of the post; with `id` for an edited post.
+		 * @param WP_REST_Request      $request  Request, from the REST API or the form.
+		 */
+		$filtered = apply_filters( "easyq_pre_{$type}_approved", $approved, $data, $request );
+
+		// A value of another type changes nothing.
+		return is_bool( $filtered ) ? $filtered : $approved;
+	}
+
+	/**
 	 * Returns an integer request parameter.
 	 *
 	 * @since 1.0.0

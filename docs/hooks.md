@@ -138,6 +138,8 @@ in and out (`wp_login`, `wp_logout`), setting and resetting a password
 | `easyq_routes` | `array $routes` | Add Q&A pages below the base slug, as a `page` module adds one to Question2Answer. Each entry is keyed by its route name (lowercase letters, digits, underscores) and has `path` (one part of the address: lowercase letters, digits, hyphens), `title`, the block markup of its `content` and optionally a `description`. The page gets the block template `easyq-{name}`, which a site owner can edit, and the address `EasyQ\Frontend\Routes::url( $name )`; `easyq/page-title` shows its title. A name or path easyQ uses itself and an incomplete entry are left out. Add the filter before `init`, where the templates and the rewrite rules are registered |
 | `easyq_profile_fields` | `array $fields`, `WP_User\|null $user` (null while a visitor registers), `WP_REST_Request\|null $request` (null on the profile screen and the registration form) | The profile fields a user saves (`POST /users/me`, the account page, the profile screen of WordPress, the registration), keyed by the name of the field, before they are checked and saved; only the fields sent are kept, and only as text. With `easyq_profile_errors` the counterpart of `filter_profile()` of a `filter` module of Question2Answer |
 | `easyq_profile_errors` | `WP_Error $errors` (empty), `array $fields`, `WP_User\|null $user`, `WP_REST_Request\|null $request` | Refuse the profile a user saves, on the same ways, as core's `user_profile_update_errors`: the code of an error is the name of its field. Nothing is saved while there is an error; on the profile screen and the registration form the messages join core's errors |
+| `easyq_post_content` | `string $html`, `string $content` (as stored), `string $format` (`''` or `html`), `string $type` (`Q`, `A` or `C`) | The HTML of the content of a question, answer or comment wherever it is shown: the pages, `content.rendered` of the REST API, the feeds and the structured data, as core's `comment_text`. The HTML is already escaped or filtered; what a callback adds is printed as it returns it, and blocked words are censored after it |
+| `easyq_email_templates` | `array $templates` (empty) | Add email templates of a plugin: they are listed and edited on the screen Email Templates, sent in the language of the recipient and pass `easyq_send_email`, `easyq_email_recipients` and `easyq_email_{name}`. Each entry is keyed by its name (lowercase letters, digits, underscores) and holds `subject`, `body`, `label` and optionally `audience` and `placeholders` (what each `###PLACEHOLDER###` of its own stands for). An incomplete entry and one named like a template of easyQ are left out. The plugin sends it with `( new EasyQ\Mail\Mailer() )->send( $name, $recipients, $placeholders )` |
 | `easyq_search_providers` | `EasyQ\Search\Search_Provider[] $providers` | Add search engines; the built-in search is always kept under the ID `basic`, which no other provider can take. What a provider returns that is not an `EasyQ\Search\Search_Result`, and questions the user may not see, are left out |
 | `easyq_classic_template_content` | `string $content`, `string $slug` | Block markup of a Q&A page in classic themes, e.g. `easyq-question`; block themes edit the templates in the Site Editor instead |
 | `easyq_print_seo_meta` | `bool $print` | Whether easyQ prints the canonical address and the JSON-LD `QAPage` data of Q&A pages; false by default when Yoast SEO (`WPSEO_VERSION`) or Rank Math (`RANK_MATH_VERSION`) is active |
@@ -173,6 +175,13 @@ saved (`easyq_{type}_errors`); `{type}` is `question`, `answer` or `comment`.
 | `easyq_question_form`, `easyq_answer_form`, `easyq_comment_form` | Action | `int $post_id`: the question an answer is for, the post a comment is for, 0 for a question | `register_form`, `comment_form` |
 | `easyq_question_errors`, `easyq_answer_errors`, `easyq_comment_errors` | Filter | `WP_Error $errors` (empty), `array $data` (the checked values: `title`, `content`, `format`, `tags`, `category_id` of a question; `question_id`, `content`, `format` of an answer; `parent_id`, `question_id`, `content`, `format` of a comment), `WP_REST_Request $request` | `registration_errors`; `pre_comment_approved`, which may return a `WP_Error` |
 
+| `easyq_pre_question_approved`, `easyq_pre_answer_approved`, `easyq_pre_comment_approved` | Filter | `bool $approved` (what the settings say), `array $data` and `WP_REST_Request $request` as for the errors | `pre_comment_approved` |
+
+A plugin that checks for spam can hold a post for a moderator instead of refusing it:
+`easyq_pre_{type}_approved` runs after `easyq_{type}_errors`, for new and edited posts. False
+makes the post wait for approval, true publishes it at once, whatever the settings say; a value
+that is no boolean changes nothing.
+
 The check runs for every new or edited question, answer and comment, from the
 forms and from the REST API alike: the forms send their request to the REST API, and hand on the text fields a
 plugin added, so that `$request->get_param()` reads them in both cases. It runs after the
@@ -198,6 +207,12 @@ add_filter( 'easyq_answer_errors', static function ( WP_Error $errors, array $da
 Registration is core's own form (`wp-login.php?action=register`), to which easyQ adds its
 fields through `register_form` and checks through `registration_errors`; a captcha plugin
 for core's registration form works there unchanged.
+
+## Points
+
+| Action | Arguments | When |
+| --- | --- | --- |
+| `easyq_updated_user_points` | `int $user_id`, `int $points`, `int $before` | The points of a user changed through a post, a vote, a selected answer or bonus points; for badges and rankings. It does not fire when the totals of all users are calculated again in one statement, after a setting of the points changed |
 
 ## Capabilities
 

@@ -205,22 +205,19 @@ final class Comments_Controller extends Post_Item_Controller {
 			return REST_Errors::invalid( $errors );
 		}
 
-		$refused = self::insert_errors(
-			'comment',
-			array(
-				'parent_id'   => $parent->id,
-				'question_id' => $question->id,
-				'content'     => $input['content'],
-				'format'      => $input['format'],
-			),
-			$request
+		$data    = array(
+			'parent_id'   => $parent->id,
+			'question_id' => $question->id,
+			'content'     => $input['content'],
+			'format'      => $input['format'],
 		);
+		$refused = self::insert_errors( 'comment', $data, $request );
 		if ( null !== $refused ) {
 			return $refused;
 		}
 
 		$actor  = $this->actor();
-		$queued = null !== Services::permissions()->moderation_reason( $actor, $parent );
+		$queued = ! self::approved( 'comment', null === Services::permissions()->moderation_reason( $actor, $parent ), $data, $request );
 		$author = Post_Input::author( $actor, $request );
 
 		$id = Duplicates::create(
@@ -309,22 +306,19 @@ final class Comments_Controller extends Post_Item_Controller {
 		}
 
 		// The checks of other plugins also on edits (F-440).
-		$refused = self::insert_errors(
-			'comment',
-			array(
-				'id'          => $comment->id,
-				'parent_id'   => $parent->id,
-				'question_id' => $question->id,
-				'content'     => $content,
-				'format'      => $format,
-			),
-			$request
+		$data    = array(
+			'id'          => $comment->id,
+			'parent_id'   => $parent->id,
+			'question_id' => $question->id,
+			'content'     => $content,
+			'format'      => $format,
 		);
+		$refused = self::insert_errors( 'comment', $data, $request );
 		if ( null !== $refused ) {
 			return $refused;
 		}
 
-		$remoderate = Options::get_bool( 'spam', 'moderate_edited_again' ) && null !== Services::permissions()->moderation_reason( $actor, $comment );
+		$remoderate = ! self::approved( 'comment', ! ( Options::get_bool( 'spam', 'moderate_edited_again' ) && null !== Services::permissions()->moderation_reason( $actor, $comment ) ), $data, $request );
 		$notify     = $request->has_param( 'notify' ) ? Post_Input::author( $actor, $request )['notify'] : $comment->notify;
 
 		if ( ! Services::post_service()->edit_comment( $actor, $comment, $question, $parent, $content, $format, $notify, Post_Input::edited_name( $request, $comment, $actor ), $remoderate, self::bool_param( $request, 'silent' ) ) ) {
