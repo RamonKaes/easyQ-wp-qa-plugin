@@ -371,6 +371,33 @@ final class Permissions_Test extends Test_Case {
 		$this->assertTrue( Services::permissions()->post_rules( $closed, $this->user( 'editor' ) )['reopenable'] );
 	}
 
+	/**
+	 * A question closed by its selected answer offers no Reopen, which would change nothing
+	 * (F-551): it opens when the selection goes. Closed with a note as well, it offers it.
+	 */
+	public function test_a_question_closed_by_its_selection_alone_offers_no_reopen(): void {
+		Options::update( 'posting', array( 'do_close_on_select' => true ) );
+		$author   = $this->user();
+		$editor   = $this->user( 'editor' );
+		$question = $this->ask( $author );
+		$answer   = $this->answer( $this->user(), $question );
+		Services::post_service()->select_answer( $author, $question, $answer->id );
+		$selected = $this->post( $question->id );
+
+		$this->assertTrue( \EasyQ\Posts\Post_Service::is_closed( $selected ) );
+		foreach ( array( $author, $editor ) as $actor ) {
+			$rules = Services::permissions()->post_rules( $selected, $actor );
+			$this->assertTrue( $rules['closed'] );
+			$this->assertFalse( $rules['reopenable'] );
+		}
+		$this->assertTrue( Services::permissions()->post_rules( $selected, $author )['answer_selectable'], 'Unselecting opens it.' );
+
+		Options::update( 'posting', array( 'do_close_on_select' => false ) );
+		Services::post_service()->close_with_note( $editor, $this->post( $question->id ), 'Closed by the editor.' );
+		Options::update( 'posting', array( 'do_close_on_select' => true ) );
+		$this->assertTrue( Services::permissions()->post_rules( $this->post( $question->id ), $editor )['reopenable'] );
+	}
+
 	public function test_hidden_posts_are_viewable_by_their_author_and_moderators(): void {
 		$author   = $this->user();
 		$question = $this->ask( $author );

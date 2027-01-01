@@ -365,8 +365,10 @@ final class Permissions {
 		$not_closed_by_other = ! ( $closed && null !== $post->closed_by_id && ! $author_last );
 		$not_hidden_by_other = ! ( $hidden && ! $author_last );
 
-		$rules['closeable']  = Options::get_bool( 'posting', 'allow_close_questions' ) && Post::QUESTION === $post->type && ! $closed && null === $close;
-		$rules['reopenable'] = $closed && null === $close && ! $hidden
+		$rules['closeable'] = Options::get_bool( 'posting', 'allow_close_questions' ) && Post::QUESTION === $post->type && ! $closed && null === $close;
+		// Only a question closed with a note or as a duplicate: one closed by its selected answer
+		// opens when the selection goes, and `Post_Service::reopen()` has nothing to reopen (F-551).
+		$rules['reopenable'] = $post->is_closed() && null === $close && ! $hidden
 			&& ( $not_closed_by_other || null === $error( 'permit_close_q' ) );
 
 		$rules['moderatable']    = $queued && null === $moderate;
