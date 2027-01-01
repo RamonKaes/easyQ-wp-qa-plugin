@@ -185,7 +185,19 @@ final class Forms {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The answer a new question follows on from.
 		$follow = Number::id( isset( $_GET['follow'] ) && is_string( $_GET['follow'] ) ? sanitize_text_field( wp_unslash( $_GET['follow'] ) ) : null );
 
-		return self::form( 'ask', 0, $fields, __( 'Ask the question', 'easyq' ), $follow > 0 ? array( 'follow' => $follow ) : array() );
+		// The answer is shown above the fields, as Question2Answer shows it (`ask_follow_from_a`); one
+		// the question cannot follow on from is left out, and the question is then asked on its own.
+		$answer = $follow > 0 ? Services::posts()->find( $follow ) : null;
+		if ( null === $answer || ! Services::permissions()->shows( $answer, Block_Context::viewer() ) || ! Services::permissions()->post_rules( $answer, Block_Context::viewer() )['followable'] ) {
+			return self::form( 'ask', 0, $fields, __( 'Ask the question', 'easyq' ), array() );
+		}
+		$fields = sprintf(
+			'<p>%s</p><blockquote class="wp-block-quote">%s</blockquote>',
+			esc_html__( 'Your question will be related to this answer:', 'easyq' ),
+			Services::content_renderer()->html( (string) $answer->content, $answer->format, $answer->base_type() )
+		) . $fields;
+
+		return self::form( 'ask', 0, $fields, __( 'Ask the question', 'easyq' ), array( 'follow' => $follow ) );
 	}
 
 	/**

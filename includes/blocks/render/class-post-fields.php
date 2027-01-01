@@ -8,8 +8,10 @@
 
 namespace EasyQ\Blocks\Render;
 
+use EasyQ\Admin\Posts_Screen;
 use EasyQ\Blocks\Block_Context;
 use EasyQ\Blocks\Render;
+use EasyQ\Capabilities;
 use EasyQ\Frontend\Routes;
 use EasyQ\Frontend\URLs;
 use EasyQ\Posts\Activity_Item;
@@ -20,6 +22,7 @@ use EasyQ\REST\Post_Input;
 use EasyQ\REST\Post_Formatter;
 use EasyQ\Services;
 use EasyQ\Settings\Options;
+use EasyQ\Util\IP;
 use EasyQ\Util\Text;
 use EasyQ\Util\Number;
 use WP_Block;
@@ -519,6 +522,19 @@ final class Post_Fields {
 
 		$html .= false === $user || ! ( $attributes['isLink'] ?? true ) ? sprintf( '<span>%s</span>', $name ) : sprintf( '<a href="%s"%s>%s</a>', esc_url( URLs::user( $user ) ), Render::link_attributes( array( 'linkTarget' => $attributes['linkTarget'] ?? '_self' ) ), $name );
 
+		// The address an author without an account wrote from, for those who may see addresses, as
+		// Question2Answer links it at the name (`qa_who_to_html()`); a link for those who may open
+		// the posts of the address.
+		$ip     = null === $post->user_id ? IP::from_binary( $post->created_ip ) : null;
+		$viewer = Block_Context::viewer();
+		if ( null !== $ip && null !== $viewer->user_id && user_can( $viewer->user_id, 'easyq_view_ips' ) ) {
+			/* translators: %s: IP address. */
+			$label = esc_html( sprintf( __( 'IP address %s', 'easyq' ), $ip ) );
+			$html .= user_can( $viewer->user_id, Capabilities::MODERATE )
+				? sprintf( '<a href="%s">%s</a>', esc_url( Posts_Screen::url( array( 'ip' => $ip ) ) ), $label )
+				: sprintf( '<span>%s</span>', $label );
+		}
+
 		// The title the user earned with points, as Question2Answer shows it after the name; the level is not shown there (qa-theme-base.php).
 		if ( false !== $user && ( $attributes['showTitle'] ?? true ) && Options::get_bool( 'viewing', 'show_user_titles' ) ) {
 			$title = Services::user_titles()->title( $user->ID );
@@ -731,6 +747,15 @@ final class Post_Fields {
 			}
 		}
 
+		$notes = array_merge( $notes, self::related_notes( $post ) );
+
+		// The number of flags, for those the REST API tells it to (`flags.count`).
+		$viewer = Block_Context::viewer();
+		if ( $post->flag_count > 0 && null !== $viewer->user_id && user_can( $viewer->user_id, Capabilities::MODERATE ) ) {
+			/* translators: %s: number of flags. */
+			$notes[] = esc_html( sprintf( _n( '%s flag', '%s flags', $post->flag_count, 'easyq' ), number_format_i18n( $post->flag_count ) ) );
+		}
+
 		if ( array() === $notes ) {
 			return '';
 		}
@@ -740,6 +765,51 @@ final class Post_Fields {
 			get_block_wrapper_attributes(),
 			implode( '', array_map( static fn ( string $note ): string => '<span>' . $note . '</span>', $notes ) )
 		);
+	}
+
+	/**
+	 * Returns the notes that link a related question and the answer it was asked about, as
+	 * Question2Answer shows them (`follows_a` in `qa-include/pages/question-view.php`, and the
+	 * related questions it lists below an answer): the question names the question of the
+	 * answer, the answer names the questions asked about it.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param Post $post Post.
+	 * @return string[] Notes, escaped.
+	 */
+	private static function related_notes( Post $post ): array {
+		$viewer      = Block_Context::viewer();
+		$permissions = Services::permissions();
+		$renderer    = Services::content_renderer();
+		$notes       = array();
+
+		if ( Post::QUESTION === $post->base_type() && null !== $post->parent_id ) {
+			$answer = Services::posts()->find( $post->parent_id );
+			$about  = null === $answer ? null : Services::post_service()->question_of( $answer );
+			if ( null !== $answer && null !== $about && $permissions->shows( $answer, $viewer ) && $permissions->shows( $about, $viewer ) ) {
+				$notes[] = sprintf(
+					/* translators: %s: link to the question whose answer this question was asked about. */
+					esc_html__( 'Related to an answer for: %s', 'easyq' ),
+					sprintf( '<a href="%s">%s</a>', esc_url( URLs::post( $answer ) ), esc_html( $renderer->text( (string) $about->title ) ) )
+				);
+			}
+		}
+
+		if ( Post::ANSWER === $post->base_type() ) {
+			foreach ( Services::posts()->children( $post->id ) as $child ) {
+				// A hidden or waiting question is not named, also to those who may see it.
+				if ( Post::QUESTION === $child->type && $permissions->shows( $child, $viewer ) ) {
+					$notes[] = sprintf(
+						/* translators: %s: link to a question that was asked about this answer. */
+						esc_html__( 'Related question: %s', 'easyq' ),
+						sprintf( '<a href="%s">%s</a>', esc_url( URLs::question( $child ) ), esc_html( $renderer->text( (string) $child->title ) ) )
+					);
+				}
+			}
+		}
+
+		return $notes;
 	}
 
 	/**

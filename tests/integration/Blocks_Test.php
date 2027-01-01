@@ -1832,4 +1832,110 @@ final class Blocks_Test extends Test_Case {
 		}
 		// phpcs:enable WordPress.WP.GlobalVariablesOverride.Prohibited
 	}
+
+	public function test_a_related_question_and_the_answer_it_was_asked_about_name_each_other(): void {
+		$asker    = $this->user();
+		$question = $this->ask( $asker, 'How do I feed the <walrus>?' );
+		$answer   = $this->answer( $this->user(), $question, 'With a bucket & patience.' );
+		$other    = $this->answer( $this->user(), $question, 'Another answer entirely.' );
+		$related  = $this->post( Services::post_service()->create_question( $asker, 'Which bucket?', 'The answer says bucket.', '', array(), null, null, null, $answer ) );
+		Services::post_service()->create_question( $this->user(), 'A waiting follow-up', 'x', '', array(), null, null, null, $answer, true );
+
+		// The question names the question of the answer and leads to the answer.
+		$status = $this->render_for_post( 'easyq/post-status', $related->id );
+		$this->assertStringContainsString( 'Related to an answer for: <a href="' . esc_url( URLs::post( $answer ) ) . '">How do I feed the &lt;walrus&gt;?</a>', $status );
+		$this->assertStringContainsString( 'easyq_show=' . $answer->id, $status );
+		// The answer names the questions asked about it, not those that wait; another answer names none.
+		$of_answer = $this->render_for_post( 'easyq/post-status', $answer->id );
+		$this->assertStringContainsString( 'Related question: <a href="' . esc_url( URLs::question( $related ) ) . '">Which bucket?</a>', $of_answer );
+		$this->assertSame( 1, substr_count( $of_answer, 'Related question:' ) );
+		$this->assertSame( '', $this->render_for_post( 'easyq/post-status', $other->id ) );
+		$this->assertSame( '', $this->render_for_post( 'easyq/post-status', $question->id ) );
+		wp_set_current_user( $this->administrator() );
+		$this->assertSame( 1, substr_count( $this->render_for_post( 'easyq/post-status', $answer->id ), 'Related question:' ), 'A waiting question is not named, also to a moderator.' );
+		wp_set_current_user( 0 );
+
+		// The form to ask shows the answer above its fields and sends it along.
+		$form = static function ( mixed $follow ): string {
+			$_GET['follow'] = $follow;
+			$html           = do_blocks( '<!-- wp:easyq/ask-form /-->' );
+			unset( $_GET['follow'] );
+
+			return $html;
+		};
+		wp_set_current_user( (int) $asker->user_id );
+		$asked = $form( (string) $answer->id );
+		$this->assertMatchesRegularExpression( '~<p>Your question will be related to this answer:</p><blockquote class="wp-block-quote"><p>With a bucket &amp; patience\.</p>\s*</blockquote>~', $asked );
+		$this->assertStringContainsString( 'name="follow" value="' . $answer->id . '"', $asked );
+		$this->assertLessThan( strpos( $asked, 'name="title"' ), strpos( $asked, 'Your question will be related' ) );
+		// A question, a post that is not there and no number are no answer to follow on from.
+		foreach ( array( (string) $question->id, '999999', 'abc', array( (string) $answer->id ) ) as $wrong ) {
+			$plain = $form( $wrong );
+			$this->assertStringNotContainsString( 'Your question will be related', $plain );
+			$this->assertStringNotContainsString( 'name="follow"', $plain );
+			$this->assertStringContainsString( 'name="title"', $plain );
+		}
+		// Nor is the answer, once questions may not follow on from answers, or once it is hidden.
+		Options::update( 'posting', array( 'follow_on_as' => false ) );
+		$this->assertStringNotContainsString( 'With a bucket', $form( (string) $answer->id ) );
+		Options::update( 'posting', array( 'follow_on_as' => true ) );
+		// A visitor who may ask but not read questions is not shown the answer.
+		Options::update(
+			'permissions',
+			array(
+				'permit_post_q'      => \EasyQ\Users\Permits::ALL,
+				'permit_view_q_page' => \EasyQ\Users\Permits::USERS,
+			)
+		);
+		wp_set_current_user( 0 );
+		$closed = $form( (string) $answer->id );
+		$this->assertStringContainsString( 'name="title"', $closed );
+		$this->assertStringNotContainsString( 'With a bucket', $closed );
+		$this->assertStringNotContainsString( 'name="follow"', $closed );
+		Options::update( 'permissions', array( 'permit_view_q_page' => \EasyQ\Users\Permits::ALL ) );
+		wp_set_current_user( (int) $asker->user_id );
+		Services::post_service()->set_answer_status( Actor::system(), $this->post( $answer->id ), $this->post( $question->id ), Post::STATUS_HIDDEN );
+		$this->assertStringNotContainsString( 'With a bucket', $form( (string) $answer->id ) );
+
+		// With the answer hidden, the related question no longer names it.
+		$this->assertSame( '', $this->render_for_post( 'easyq/post-status', $related->id ) );
+	}
+
+	public function test_moderators_see_the_flags_of_a_post_and_the_address_of_an_author_without_an_account(): void {
+		$question = $this->ask( $this->user() );
+		$guest    = $this->post( Services::post_service()->create_answer( new Actor( null, null, '203.0.113.5' ), $question, 'An answer from a visitor.', '', null, 'Pat <b>' ) );
+		$member   = $this->answer( $this->user(), $question, 'An answer from a member.' );
+		Services::votes()->flag( $this->user(), $guest, $question );
+		Services::votes()->flag( $this->user(), $this->post( $guest->id ), $question );
+		Services::votes()->flag( $this->user(), $question, $question );
+		$status = fn ( Post $post ): string => $this->render_for_post( 'easyq/post-status', $post->id );
+		$author = fn ( Post $post ): string => $this->render_for_post( 'easyq/post-author', $post->id );
+
+		// Visitors and members see neither, as the REST API tells them neither.
+		foreach ( array( 0, (int) $this->user()->user_id ) as $reader ) {
+			wp_set_current_user( $reader );
+			$this->assertStringNotContainsString( 'flag', $status( $guest ) );
+			$this->assertStringNotContainsString( '203.0.113.5', $author( $guest ) );
+			$this->assertStringNotContainsString( 'IP address', $author( $guest ) );
+		}
+
+		// A moderator sees the number of flags and the address, with a link to the posts of the address.
+		wp_set_current_user( (int) $this->user( 'editor' )->user_id );
+		$this->assertStringContainsString( '<span>2 flags</span>', $status( $guest ) );
+		$this->assertStringContainsString( '<span>1 flag</span>', $status( $question ) );
+		$this->assertSame( '', $status( $member ) );
+		$this->assertStringContainsString( '<a href="' . esc_url( \EasyQ\Admin\Posts_Screen::url( array( 'ip' => '203.0.113.5' ) ) ) . '">IP address 203.0.113.5</a>', $author( $guest ) );
+		$this->assertStringContainsString( 'Pat &lt;b&gt;', $author( $guest ) );
+		// The address of a member is told nowhere.
+		$this->assertStringNotContainsString( 'IP address', $author( $member ) );
+
+		// Who may see addresses without moderating reads the address, without a link into the dashboard.
+		Options::update( 'permissions', array( 'permit_anon_view_ips' => \EasyQ\Users\Permits::USERS ) );
+		wp_set_current_user( (int) $this->user()->user_id );
+		$this->assertStringContainsString( '<span>IP address 203.0.113.5</span>', $author( $guest ) );
+		$this->assertStringNotContainsString( 'wp-admin', $author( $guest ) );
+		$this->assertStringNotContainsString( 'flag', $status( $guest ) );
+		wp_set_current_user( 0 );
+		$this->assertStringNotContainsString( 'IP address', $author( $guest ) );
+	}
 }

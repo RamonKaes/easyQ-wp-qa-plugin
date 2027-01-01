@@ -355,7 +355,7 @@ Top-level menu **easyQ**, shown from `easyq_moderate`; moderators only see the P
 | Settings | `admin/general` … `admin/mailing` | Settings API with tabs (5.2–5.12), arranged like the core settings screens: sections with headings and hints, related switches and numbers in one row with a short title and each control before its text, switches never alone without their text, one row per role for the Q&A levels, short titles that fit the title column, permissions in one width, and the points minimum of a permission disabled while its threshold needs no points, as core disables the page selection under Settings → Reading |
 | Newsletter | `admin/mailing` | None since 1.1.0: a newsletter plugin (decision 92) |
 | Tools | `admin/recalc` | Section 5.13: each tool runs in batches through the REST API with a progress bar; without JavaScript, each click runs one batch |
-| IP address (linked) | `ip/{ip}` | The Posts screen filtered by an address, with buttons to block, unblock and hide all its posts; without the host name, which would be a request to a name server |
+| IP address (linked) | `ip/{ip}` | The Posts screen filtered by an address, with buttons to block, unblock and hide all its posts; without the host name, which would be a request to a name server. On the question page the author block links there from the address of an author without an account, for those who may see addresses, and the status block tells moderators the number of flags; a related question and the answer it was asked about name each other in the status block (`follows_a` of Question2Answer), and the form to ask shows that answer |
 
 Integration into core screens:
 

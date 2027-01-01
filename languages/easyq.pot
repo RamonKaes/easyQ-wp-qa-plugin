@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-01T17:24:52+00:00\n"
+"POT-Creation-Date: 2027-01-01T17:35:17+00:00\n"
 "Project-Id-Version: easyQ Questions and Answers 1.0.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/easyq\n"
 "X-Domain: easyq\n"
@@ -118,7 +118,7 @@ msgstr ""
 #: includes/admin/class-user-fields-list-table.php:136
 #: includes/blocks/render/class-messages-render.php:90
 #: includes/blocks/render/class-messages-render.php:208
-#: includes/blocks/render/class-post-fields.php:807
+#: includes/blocks/render/class-post-fields.php:877
 msgid "Delete"
 msgstr ""
 
@@ -146,7 +146,7 @@ msgstr ""
 #: includes/admin/class-categories-list-table.php:311
 #: includes/admin/class-email-templates-list-table.php:132
 #: includes/admin/class-user-fields-list-table.php:187
-#: includes/blocks/render/class-post-fields.php:771
+#: includes/blocks/render/class-post-fields.php:841
 msgid "Edit"
 msgstr ""
 
@@ -312,9 +312,9 @@ msgstr ""
 #: includes/admin/class-posts-screen.php:524
 #: includes/admin/class-user-fields-screen.php:380
 #: includes/admin/class-user-fields-screen.php:398
-#: includes/blocks/render/class-forms.php:753
-#: includes/blocks/render/class-forms.php:853
-#: includes/blocks/render/class-forms.php:883
+#: includes/blocks/render/class-forms.php:765
+#: includes/blocks/render/class-forms.php:865
+#: includes/blocks/render/class-forms.php:895
 msgid "Cancel"
 msgstr ""
 
@@ -643,7 +643,7 @@ msgstr[1] ""
 #. translators: %s: number of answers.
 #: includes/admin/class-dashboard-screen.php:207
 #: includes/blocks/render/class-lists-render.php:292
-#: includes/blocks/render/class-post-fields.php:287
+#: includes/blocks/render/class-post-fields.php:290
 #: includes/blocks/render/class-widgets.php:706
 #, php-format
 msgid "%s answer"
@@ -1468,32 +1468,32 @@ msgid "Delete this post permanently"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:118
-#: includes/blocks/render/class-post-fields.php:799
+#: includes/blocks/render/class-post-fields.php:869
 msgid "Approve"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:119
-#: includes/blocks/render/class-post-fields.php:800
+#: includes/blocks/render/class-post-fields.php:870
 msgid "Reject"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:120
-#: includes/blocks/render/class-post-fields.php:803
+#: includes/blocks/render/class-post-fields.php:873
 msgid "Clear flags"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:121
-#: includes/blocks/render/class-post-fields.php:805
+#: includes/blocks/render/class-post-fields.php:875
 msgid "Hide"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:122
-#: includes/blocks/render/class-post-fields.php:806
+#: includes/blocks/render/class-post-fields.php:876
 msgid "Show again"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:123
-#: includes/blocks/render/class-post-fields.php:804
+#: includes/blocks/render/class-post-fields.php:874
 msgid "Reopen"
 msgstr ""
 
@@ -1540,7 +1540,7 @@ msgid "Post"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:214
-#: includes/blocks/render/class-forms.php:1191
+#: includes/blocks/render/class-forms.php:1203
 #: includes/privacy/class-privacy.php:404
 #: src/editor/edit.js:378
 msgid "Category"
@@ -1682,17 +1682,18 @@ msgid "Pending"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:447
-#: includes/blocks/render/class-post-fields.php:702
+#: includes/blocks/render/class-post-fields.php:718
 msgid "Hidden"
 msgstr ""
 
 #: includes/admin/class-posts-list-table.php:450
-#: includes/blocks/render/class-post-fields.php:723
+#: includes/blocks/render/class-post-fields.php:739
 msgid "Closed"
 msgstr ""
 
 #. translators: %s: number of flags.
 #: includes/admin/class-posts-list-table.php:454
+#: includes/blocks/render/class-post-fields.php:756
 #: includes/mail/class-notifications.php:338
 #: includes/mail/class-templates.php:400
 #, php-format
@@ -1769,7 +1770,7 @@ msgstr ""
 
 #: includes/admin/class-posts-screen.php:478
 #: includes/admin/class-posts-screen.php:523
-#: includes/blocks/render/class-forms.php:878
+#: includes/blocks/render/class-forms.php:890
 msgid "Reject Post"
 msgid_plural "Reject Posts"
 msgstr[0] ""
@@ -1777,7 +1778,7 @@ msgstr[1] ""
 
 #: includes/admin/class-posts-screen.php:478
 #: includes/admin/class-posts-screen.php:523
-#: includes/blocks/render/class-forms.php:878
+#: includes/blocks/render/class-forms.php:890
 msgid "Hide Post"
 msgid_plural "Hide Posts"
 msgstr[0] ""
@@ -1809,17 +1810,17 @@ msgid "%s:"
 msgstr ""
 
 #: includes/admin/class-posts-screen.php:510
-#: includes/blocks/render/class-forms.php:882
+#: includes/blocks/render/class-forms.php:894
 msgid "Reason"
 msgstr ""
 
 #: includes/admin/class-posts-screen.php:516
-#: includes/blocks/render/class-forms.php:880
+#: includes/blocks/render/class-forms.php:892
 msgid "Optional. The author is told the reason by email and sees it on the post."
 msgstr ""
 
 #: includes/admin/class-posts-screen.php:517
-#: includes/blocks/render/class-forms.php:881
+#: includes/blocks/render/class-forms.php:893
 msgid "Optional. The author sees the reason on the post."
 msgstr ""
 
@@ -1909,6 +1910,7 @@ msgstr[1] ""
 
 #. translators: %s: IP address.
 #: includes/admin/class-posts-screen.php:613
+#: includes/blocks/render/class-post-fields.php:532
 #, php-format
 msgid "IP address %s"
 msgstr ""
@@ -3943,8 +3945,8 @@ msgstr ""
 
 #: includes/admin/class-settings-layout.php:189
 #: includes/blocks/class-layouts.php:315
-#: includes/blocks/render/class-forms.php:1116
-#: includes/blocks/render/class-forms.php:1124
+#: includes/blocks/render/class-forms.php:1128
+#: includes/blocks/render/class-forms.php:1136
 #: includes/blocks/render/class-widgets.php:130
 #: includes/frontend/class-navigation.php:77
 #: includes/settings/class-fields.php:622
@@ -4547,285 +4549,290 @@ msgid "Separate tags with spaces; use hyphens to combine words."
 msgstr ""
 
 #: includes/blocks/render/class-forms.php:182
-#: includes/blocks/render/class-forms.php:734
+#: includes/blocks/render/class-forms.php:746
 msgid "Email me if my question is answered or commented on"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:188
+#: includes/blocks/render/class-forms.php:192
+#: includes/blocks/render/class-forms.php:200
 msgid "Ask the question"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:229
+#: includes/blocks/render/class-forms.php:196
+msgid "Your question will be related to this answer:"
+msgstr ""
+
+#: includes/blocks/render/class-forms.php:241
 msgid "Questions that may be the same were found below the title."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:237
+#: includes/blocks/render/class-forms.php:249
 msgid "Before proceeding, please check that your question was not asked already:"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:238
+#: includes/blocks/render/class-forms.php:250
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:248
+#: includes/blocks/render/class-forms.php:260
 msgid "Example tags:"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:295
+#: includes/blocks/render/class-forms.php:307
 msgid "Send me the emails I asked for about my posts"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:302
+#: includes/blocks/render/class-forms.php:314
 msgid "Allow other users to send me private messages"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:309
+#: includes/blocks/render/class-forms.php:321
 msgid "Allow other users to post on my wall"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:316
+#: includes/blocks/render/class-forms.php:328
 msgid "Change your name, email address or password"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:319
+#: includes/blocks/render/class-forms.php:331
 msgid "Save profile"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:341
-#: includes/blocks/render/class-forms.php:365
+#: includes/blocks/render/class-forms.php:353
+#: includes/blocks/render/class-forms.php:377
 msgid "Do you want to stop the emails about this post?"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:341
-#: includes/blocks/render/class-forms.php:366
+#: includes/blocks/render/class-forms.php:353
+#: includes/blocks/render/class-forms.php:378
 msgid "Stop the emails"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:345
+#: includes/blocks/render/class-forms.php:357
 #: includes/rest/class-unsubscribe-controller.php:109
 #: includes/rest/class-unsubscribe-controller.php:125
 msgid "This link is not valid."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:352
+#: includes/blocks/render/class-forms.php:364
 msgid "Do you want emails about the answers and comments to this post?"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:353
+#: includes/blocks/render/class-forms.php:365
 msgid "Confirm the emails"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:425
-#: includes/blocks/render/class-forms.php:433
+#: includes/blocks/render/class-forms.php:437
+#: includes/blocks/render/class-forms.php:445
 msgid "Your answer"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:426
-#: includes/blocks/render/class-forms.php:735
+#: includes/blocks/render/class-forms.php:438
+#: includes/blocks/render/class-forms.php:747
 msgid "Email me if my answer is selected or commented on"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:428
-#: includes/blocks/render/class-forms.php:456
+#: includes/blocks/render/class-forms.php:440
+#: includes/blocks/render/class-forms.php:468
 msgctxt "verb"
 msgid "Answer"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:538
+#: includes/blocks/render/class-forms.php:550
 msgid "Your comment"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:539
-#: includes/blocks/render/class-forms.php:736
+#: includes/blocks/render/class-forms.php:551
+#: includes/blocks/render/class-forms.php:748
 msgid "Email me if a comment is added after mine"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:541
+#: includes/blocks/render/class-forms.php:553
 msgid "Add comment"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:565
+#: includes/blocks/render/class-forms.php:577
 msgid "Add a comment"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:630
+#: includes/blocks/render/class-forms.php:642
 msgctxt "verb"
 msgid "Reply"
 msgstr ""
 
 #. translators: %s: comment author name.
-#: includes/blocks/render/class-forms.php:639
+#: includes/blocks/render/class-forms.php:651
 #, php-format
 msgid "Reply to %s"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:653
+#: includes/blocks/render/class-forms.php:665
 msgid "What is your question?"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:661
+#: includes/blocks/render/class-forms.php:673
 #: includes/blocks/render/class-widgets.php:129
 #: includes/frontend/class-navigation.php:73
 msgid "Ask a question"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:661
+#: includes/blocks/render/class-forms.php:673
 msgid "Ask"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:677
+#: includes/blocks/render/class-forms.php:689
 msgid "Search questions"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:677
+#: includes/blocks/render/class-forms.php:689
 msgctxt "submit button"
 msgid "Search"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:699
+#: includes/blocks/render/class-forms.php:711
 #: includes/privacy/class-post-data.php:92
 msgid "Title"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:708
+#: includes/blocks/render/class-forms.php:720
 msgid "Content"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:722
-#: includes/blocks/render/class-forms.php:1225
+#: includes/blocks/render/class-forms.php:734
+#: includes/blocks/render/class-forms.php:1237
 msgid "Your name (optional)"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:741
-#: includes/blocks/render/class-forms.php:1221
+#: includes/blocks/render/class-forms.php:753
+#: includes/blocks/render/class-forms.php:1233
 #: includes/privacy/class-post-data.php:130
 msgid "Email address for notifications"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:748
+#: includes/blocks/render/class-forms.php:760
 msgid "Do not show that the post was edited"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:762
+#: includes/blocks/render/class-forms.php:774
 msgid "Save changes"
 msgstr ""
 
 #. translators: %s: title of the question.
-#: includes/blocks/render/class-forms.php:789
+#: includes/blocks/render/class-forms.php:801
 #, php-format
 msgid "On question: %s"
 msgstr ""
 
 #. translators: %s: beginning of the answer.
-#: includes/blocks/render/class-forms.php:794
+#: includes/blocks/render/class-forms.php:806
 #, php-format
 msgid "On answer: %s"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:812
+#: includes/blocks/render/class-forms.php:824
 msgid "Convert this answer into a comment on:"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:815
+#: includes/blocks/render/class-forms.php:827
 msgid "This conversion cannot be reversed."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:816
+#: includes/blocks/render/class-forms.php:828
 msgid "This conversion cannot be reversed and will also move the comments of this answer."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:819
+#: includes/blocks/render/class-forms.php:831
 msgid "Convert to comment"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:835
+#: includes/blocks/render/class-forms.php:847
 #: includes/privacy/class-post-data.php:117
 msgid "Extra information"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:851
+#: includes/blocks/render/class-forms.php:863
 #: includes/privacy/class-post-data.php:552
 msgid "Reason for closing"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:852
+#: includes/blocks/render/class-forms.php:864
 msgid "Or: number of the question this one duplicates"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:858
+#: includes/blocks/render/class-forms.php:870
 msgid "Close this question"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:859
+#: includes/blocks/render/class-forms.php:871
 msgid "Close question"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1010
+#: includes/blocks/render/class-forms.php:1022
 msgid "The server did not answer as expected. What you wrote is still in the form; please check the page and try again."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1167
+#: includes/blocks/render/class-forms.php:1179
 msgid "— Select a category —"
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1232
+#: includes/blocks/render/class-forms.php:1244
 msgid "Posting without an account stores a cookie in your browser, so you can edit your post later."
 msgstr ""
 
 #. translators: %s: address of the privacy policy.
-#: includes/blocks/render/class-forms.php:1236
+#: includes/blocks/render/class-forms.php:1248
 #, php-format
 msgid "Posting without an account stores a cookie in your browser, so you can edit your post later. See the <a href=\"%s\">privacy policy</a>."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1250
+#: includes/blocks/render/class-forms.php:1262
 msgid "Remember me in this browser, so I can edit my post later."
 msgstr ""
 
 #. translators: 1: address of the login page, 2: address of the registration page.
-#: includes/blocks/render/class-forms.php:1293
+#: includes/blocks/render/class-forms.php:1305
 #, php-format
 msgid "<a href=\"%1$s\">Log in</a> or <a href=\"%2$s\">register</a> to take part."
 msgstr ""
 
 #. translators: %s: address of the login page.
-#: includes/blocks/render/class-forms.php:1296
+#: includes/blocks/render/class-forms.php:1308
 #, php-format
 msgid "<a href=\"%s\">Log in</a> to take part."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1304
+#: includes/blocks/render/class-forms.php:1316
 msgid "Please confirm your email address to take part."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1305
+#: includes/blocks/render/class-forms.php:1317
 msgid "Your account must be approved by a moderator before you can take part."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1306
+#: includes/blocks/render/class-forms.php:1318
 #: includes/rest/class-rest-errors.php:47
 msgid "Your account is blocked."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1307
+#: includes/blocks/render/class-forms.php:1319
 msgid "Posting is not possible from your IP address."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1308
+#: includes/blocks/render/class-forms.php:1320
 #: includes/messages/class-messages.php:542
 #: includes/rest/class-rest-errors.php:49
 msgid "You have reached the limit for this hour. Please try again later."
 msgstr ""
 
-#: includes/blocks/render/class-forms.php:1309
+#: includes/blocks/render/class-forms.php:1321
 #: includes/messages/class-messages.php:546
 #: includes/rest/class-rest-errors.php:116
 msgid "Sorry, you are not allowed to do that."
 msgstr ""
 
 #. translators: Label of the button that opens a field.
-#: includes/blocks/render/class-forms.php:1425
-#: includes/blocks/render/class-forms.php:1432
+#: includes/blocks/render/class-forms.php:1437
+#: includes/blocks/render/class-forms.php:1444
 msgid "Expand the field"
 msgstr ""
 
@@ -4926,63 +4933,63 @@ msgid "To %s"
 msgstr ""
 
 #. translators: 1: number of upvotes, 2: number of downvotes.
-#: includes/blocks/render/class-post-fields.php:186
+#: includes/blocks/render/class-post-fields.php:189
 #: includes/blocks/render/class-users-render.php:528
 #, php-format
 msgid "%1$s up, %2$s down"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:188
+#: includes/blocks/render/class-post-fields.php:191
 #, php-format
 msgid "%s vote"
 msgid_plural "%s votes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/blocks/render/class-post-fields.php:213
+#: includes/blocks/render/class-post-fields.php:216
 msgid "Vote up"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:214
+#: includes/blocks/render/class-post-fields.php:217
 msgid "Vote down"
 msgstr ""
 
 #. translators: 1: number of upvotes, 2: number of downvotes.
-#: includes/blocks/render/class-post-fields.php:220
+#: includes/blocks/render/class-post-fields.php:223
 #, php-format
 msgid "Upvotes: %1$s, downvotes: %2$s."
 msgstr ""
 
 #. translators: %s: number of votes.
-#: includes/blocks/render/class-post-fields.php:223
+#: includes/blocks/render/class-post-fields.php:226
 #, php-format
 msgid "Votes: %s."
 msgstr ""
 
 #. translators: %l: list of names.
-#: includes/blocks/render/class-post-fields.php:238
+#: includes/blocks/render/class-post-fields.php:241
 msgid "Voted up by %l."
 msgstr ""
 
 #. translators: %l: list of names.
-#: includes/blocks/render/class-post-fields.php:240
+#: includes/blocks/render/class-post-fields.php:243
 msgid "Voted down by %l."
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:255
+#: includes/blocks/render/class-post-fields.php:258
 msgid "Upvotes:"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:255
+#: includes/blocks/render/class-post-fields.php:258
 msgid "Downvotes:"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:256
+#: includes/blocks/render/class-post-fields.php:259
 msgid "Votes:"
 msgstr ""
 
 #. translators: %s: number of answers of a question with a selected answer.
-#: includes/blocks/render/class-post-fields.php:292
+#: includes/blocks/render/class-post-fields.php:295
 #, php-format
 msgid "%s answer (solved)"
 msgid_plural "%s answers (solved)"
@@ -4990,7 +4997,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of views.
-#: includes/blocks/render/class-post-fields.php:317
+#: includes/blocks/render/class-post-fields.php:320
 #, php-format
 msgid "%s view"
 msgid_plural "%s views"
@@ -4998,115 +5005,115 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it.
-#: includes/blocks/render/class-post-fields.php:435
+#: includes/blocks/render/class-post-fields.php:438
 #, php-format
 msgid "moved %1$s by %2$s"
 msgstr ""
 
 #. translators: %s: when it happened, e.g. "5 minutes ago".
-#: includes/blocks/render/class-post-fields.php:437
+#: includes/blocks/render/class-post-fields.php:440
 #, php-format
 msgid "moved %s"
 msgstr ""
 
 #. translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it.
-#: includes/blocks/render/class-post-fields.php:441
+#: includes/blocks/render/class-post-fields.php:444
 #: includes/posts/class-activity-item.php:187
 #, php-format
 msgid "recategorized %1$s by %2$s"
 msgstr ""
 
 #. translators: %s: when it happened, e.g. "5 minutes ago".
-#: includes/blocks/render/class-post-fields.php:443
+#: includes/blocks/render/class-post-fields.php:446
 #: includes/posts/class-activity-item.php:189
 #, php-format
 msgid "recategorized %s"
 msgstr ""
 
 #. translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it.
-#: includes/blocks/render/class-post-fields.php:448
+#: includes/blocks/render/class-post-fields.php:451
 #, php-format
 msgid "hidden %1$s by %2$s"
 msgstr ""
 
 #. translators: %s: when it happened, e.g. "5 minutes ago".
-#: includes/blocks/render/class-post-fields.php:450
+#: includes/blocks/render/class-post-fields.php:453
 #, php-format
 msgid "hidden %s"
 msgstr ""
 
 #. translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it.
-#: includes/blocks/render/class-post-fields.php:454
+#: includes/blocks/render/class-post-fields.php:457
 #: includes/posts/class-activity-item.php:162
 #, php-format
 msgid "reshown %1$s by %2$s"
 msgstr ""
 
 #. translators: %s: when it happened, e.g. "5 minutes ago".
-#: includes/blocks/render/class-post-fields.php:456
+#: includes/blocks/render/class-post-fields.php:459
 #: includes/posts/class-activity-item.php:164
 #, php-format
 msgid "reshown %s"
 msgstr ""
 
 #. translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it.
-#: includes/blocks/render/class-post-fields.php:461
+#: includes/blocks/render/class-post-fields.php:464
 #: includes/posts/class-activity-item.php:169
 #, php-format
 msgid "closed %1$s by %2$s"
 msgstr ""
 
 #. translators: %s: when it happened, e.g. "5 minutes ago".
-#: includes/blocks/render/class-post-fields.php:463
+#: includes/blocks/render/class-post-fields.php:466
 #: includes/posts/class-activity-item.php:171
 #, php-format
 msgid "closed %s"
 msgstr ""
 
 #. translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it.
-#: includes/blocks/render/class-post-fields.php:467
+#: includes/blocks/render/class-post-fields.php:470
 #: includes/posts/class-activity-item.php:175
 #, php-format
 msgid "reopened %1$s by %2$s"
 msgstr ""
 
 #. translators: %s: when it happened, e.g. "5 minutes ago".
-#: includes/blocks/render/class-post-fields.php:469
+#: includes/blocks/render/class-post-fields.php:472
 #: includes/posts/class-activity-item.php:177
 #, php-format
 msgid "reopened %s"
 msgstr ""
 
 #. translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it.
-#: includes/blocks/render/class-post-fields.php:473
+#: includes/blocks/render/class-post-fields.php:476
 #: includes/posts/class-activity-item.php:181
 #, php-format
 msgid "retagged %1$s by %2$s"
 msgstr ""
 
 #. translators: %s: when it happened, e.g. "5 minutes ago".
-#: includes/blocks/render/class-post-fields.php:475
+#: includes/blocks/render/class-post-fields.php:478
 #: includes/posts/class-activity-item.php:183
 #, php-format
 msgid "retagged %s"
 msgstr ""
 
 #. translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it.
-#: includes/blocks/render/class-post-fields.php:479
+#: includes/blocks/render/class-post-fields.php:482
 #: includes/posts/class-activity-item.php:372
 #, php-format
 msgid "edited %1$s by %2$s"
 msgstr ""
 
 #. translators: %s: when it happened, e.g. "5 minutes ago".
-#: includes/blocks/render/class-post-fields.php:481
+#: includes/blocks/render/class-post-fields.php:484
 #: includes/posts/class-activity-item.php:374
 #, php-format
 msgid "edited %s"
 msgstr ""
 
 #. translators: %s: number of points.
-#: includes/blocks/render/class-post-fields.php:533
+#: includes/blocks/render/class-post-fields.php:549
 #: includes/blocks/render/class-users-render.php:216
 #, php-format
 msgid "%s point"
@@ -5115,7 +5122,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of points.
-#: includes/blocks/render/class-post-fields.php:613
+#: includes/blocks/render/class-post-fields.php:629
 #, php-format
 msgid "(%s point)"
 msgid_plural "(%s points)"
@@ -5123,66 +5130,78 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: reason a moderator gave for hiding the post.
-#: includes/blocks/render/class-post-fields.php:705
+#: includes/blocks/render/class-post-fields.php:721
 #, php-format
 msgid "Hidden: %s"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:708
+#: includes/blocks/render/class-post-fields.php:724
 msgid "Waiting for approval"
 msgstr ""
 
 #. translators: %s: link to the original question.
-#: includes/blocks/render/class-post-fields.php:716
+#: includes/blocks/render/class-post-fields.php:732
 #, php-format
 msgid "Closed as a duplicate of %s"
 msgstr ""
 
 #. translators: %s: reason the question was closed.
-#: includes/blocks/render/class-post-fields.php:721
+#: includes/blocks/render/class-post-fields.php:737
 #, php-format
 msgid "Closed: %s"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:730
+#: includes/blocks/render/class-post-fields.php:746
 msgid "Best answer"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:772
+#. translators: %s: link to the question whose answer this question was asked about.
+#: includes/blocks/render/class-post-fields.php:793
+#, php-format
+msgid "Related to an answer for: %s"
+msgstr ""
+
+#. translators: %s: link to a question that was asked about this answer.
+#: includes/blocks/render/class-post-fields.php:805
+#, php-format
+msgid "Related question: %s"
+msgstr ""
+
+#: includes/blocks/render/class-post-fields.php:842
 msgctxt "verb"
 msgid "Recategorize"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:773
+#: includes/blocks/render/class-post-fields.php:843
 msgctxt "verb"
 msgid "Retag"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:782
+#: includes/blocks/render/class-post-fields.php:852
 msgid "Unselect"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:786
+#: includes/blocks/render/class-post-fields.php:856
 msgid "Select as best answer"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:795
+#: includes/blocks/render/class-post-fields.php:865
 msgid "Ask a related question"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:801
+#: includes/blocks/render/class-post-fields.php:871
 msgid "Flag"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:802
+#: includes/blocks/render/class-post-fields.php:872
 msgid "Unflag"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:808
+#: includes/blocks/render/class-post-fields.php:878
 msgid "Claim as mine"
 msgstr ""
 
-#: includes/blocks/render/class-post-fields.php:831
+#: includes/blocks/render/class-post-fields.php:901
 msgid "Close"
 msgstr ""
 
