@@ -328,9 +328,14 @@ final class Votes {
 		$prefix = strtolower( $post->base_type() );
 
 		if ( Post::ANSWER === $post->type && null !== $post->parent_id ) {
+			$before = $this->posts->find( $post->parent_id )?->answer_max_votes;
 			$this->posts->recount_answers( $post->parent_id );
 			$this->posts->update_hotness( $post->parent_id );
-			Counts::invalidate( Counts::UNUPVOTED );
+			// The kept counts go only when the question enters or leaves the questions without an
+			// upvoted answer: a vote changes no other count, and each change counts all again (F-548).
+			if ( ( $before > 0 ) !== ( $this->posts->find( $post->parent_id )?->answer_max_votes > 0 ) ) {
+				Counts::invalidate( Counts::UNUPVOTED );
+			}
 		}
 
 		$columns = array();

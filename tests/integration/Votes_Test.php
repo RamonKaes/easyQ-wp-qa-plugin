@@ -91,6 +91,51 @@ final class Votes_Test extends Test_Case {
 	}
 
 	/**
+	 * A vote throws the kept counts away only when its question enters or leaves the questions
+	 * without an upvoted answer (F-548): each change of the counts counts all of them again.
+	 */
+	public function test_a_vote_keeps_the_counts_unless_the_question_gains_or_loses_its_upvoted_answer(): void {
+		$question = $this->ask( $this->user() );
+		$first    = $this->answer( $this->user(), $question );
+		$second   = $this->answer( $this->user(), $question );
+		$voter    = $this->user();
+		$other    = $this->user();
+		$mark     = static fn (): mixed => get_option( Counts::CHANGED_OPTION );
+		$this->assertSame( 1, Counts::get( Counts::UNUPVOTED ) );
+
+		// The first upvote of an answer: the question leaves the list.
+		$kept = $mark();
+		$this->assertTrue( Services::votes()->vote( $voter, $this->post( $first->id ), 1 ) );
+		$this->assertNotSame( $kept, $mark() );
+		$this->assertSame( 0, Counts::get( Counts::UNUPVOTED ) );
+
+		// Further votes that leave it with an upvoted answer change no count. The first action of
+		// a user does: it adds them to the users with points, so the other voter votes once before.
+		$this->assertTrue( Services::votes()->vote( $other, $this->post( $question->id ), 1 ) );
+		$kept = $mark();
+		$this->assertTrue( Services::votes()->vote( $other, $this->post( $first->id ), 1 ) );
+		$this->assertTrue( Services::votes()->vote( $voter, $this->post( $second->id ), 1 ) );
+		$this->assertTrue( Services::votes()->vote( $other, $this->post( $second->id ), -1 ) );
+		$this->assertTrue( Services::votes()->vote( $other, $this->post( $first->id ), 0 ) );
+		$this->assertTrue( Services::votes()->vote( $voter, $this->post( $question->id ), 1 ) );
+		$this->assertSame( $kept, $mark() );
+		$this->assertSame( 0, Counts::get( Counts::UNUPVOTED ) );
+		$this->assertSame( 0, Counts::calculate( Counts::UNUPVOTED ) );
+
+		// The last upvote goes: the question is back, and the kept count follows.
+		$this->assertTrue( Services::votes()->vote( $voter, $this->post( $first->id ), 0 ) );
+		$this->assertNotSame( $kept, $mark() );
+		$this->assertSame( 1, Counts::get( Counts::UNUPVOTED ) );
+		$this->assertSame( 1, Counts::calculate( Counts::UNUPVOTED ) );
+
+		// A downvote of an answer without upvotes changes no count either.
+		$kept = $mark();
+		$this->assertTrue( Services::votes()->vote( $other, $this->post( $first->id ), -1 ) );
+		$this->assertSame( $kept, $mark() );
+		$this->assertSame( 1, Counts::calculate( Counts::UNUPVOTED ) );
+	}
+
+	/**
 	 * @dataProvider provide_disallowed_votes
 	 *
 	 * @param string $scenario Which rule to test.
