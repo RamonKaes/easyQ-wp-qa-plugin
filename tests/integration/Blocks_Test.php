@@ -1550,6 +1550,134 @@ final class Blocks_Test extends Test_Case {
 		$this->assertMatchesRegularExpression( '/edited <time[^>]*>[^<]*<\/time> by ' . preg_quote( get_userdata( (int) $editor->user_id )->display_name, '/' ) . '/', $this->render_for_post( 'easyq/post-date', $question->id ) );
 	}
 
+	/**
+	 * The date names the kind of the last change, as Question2Answer does (F-550,
+	 * `qa_post_html_fields()` in `qa-include/app/format.php`): retagged, recategorized, moved,
+	 * closed, reopened, hidden, reshown, and edited only for a change of the text; the selection
+	 * of an answer is not told, and a change by the author within five minutes of the post only
+	 * when it hid or closed the post.
+	 */
+	public function test_the_date_names_the_kind_of_the_last_change_as_question2answer(): void {
+		global $wpdb;
+		$author   = $this->user();
+		$editor   = $this->user( 'editor' );
+		$question = $this->ask( $author );
+		$note     = $this->ask( $this->user(), 'A post that stands for the closing note' );
+		wp_set_current_user( (int) $this->user( 'administrator' )->user_id );
+		$created = '2026-06-01 10:00:00';
+
+		$said = function ( array $row ) use ( $wpdb, $question, $created ): string {
+			$row += array(
+				'type'         => 'Q',
+				'closed_by_id' => null,
+				'created'      => $created,
+			);
+			$wpdb->update( \EasyQ\Database\Schema::table( 'posts' ), $row, array( 'id' => $question->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The state of a post, set directly in a test.
+			$this->post( $question->id );
+			$html = $this->render_for_post( 'easyq/post-date', $question->id );
+
+			return 1 === preg_match( '/ · (.*)<\/div>$/s', $html, $match ) ? trim( (string) preg_replace( '/<time[^>]*>[^<]*<\/time>/', '@', $match[1] ) ) : '';
+		};
+
+		// Each kind of change the plugin stores has its word; read from the constants of Post.
+		$words = array(
+			Post::UPDATE_CONTENT  => array( 'edited', array() ),
+			Post::UPDATE_TAGS     => array( 'retagged', array() ),
+			Post::UPDATE_CATEGORY => array( 'recategorized', array() ),
+			Post::UPDATE_TYPE     => array( 'moved', array() ),
+			Post::UPDATE_PARENT   => array( 'moved', array() ),
+			Post::UPDATE_VISIBLE  => array( 'reshown', array() ),
+			Post::UPDATE_CLOSED   => array( 'reopened', array() ),
+			Post::UPDATE_SELECTED => array( '', array() ),
+		);
+		$kinds = array_filter( ( new \ReflectionClass( Post::class ) )->getConstants(), static fn ( string $name ): bool => str_starts_with( $name, 'UPDATE_' ), ARRAY_FILTER_USE_KEY );
+		$this->assertEqualsCanonicalizing( array_values( $kinds ), array_keys( $words ) );
+		$name = get_userdata( (int) $editor->user_id )->display_name;
+		foreach ( $words as $kind => [ $word ] ) {
+			$by_other = array(
+				'update_type'  => $kind,
+				'updated'      => '2026-06-01 10:01:00',
+				'last_user_id' => $editor->user_id,
+			);
+			$this->assertSame( '' === $word ? '' : "$word @ by $name", $said( $by_other ), $kind );
+			$this->assertSame(
+				'' === $word ? '' : "$word @",
+				$said(
+					array(
+						'last_user_id' => $author->user_id,
+						'updated'      => '2026-06-01 10:05:01',
+					) + $by_other
+				),
+				$kind
+			);
+			// The author's own change within five minutes is the post itself.
+			$this->assertSame(
+				'',
+				$said(
+					array(
+						'last_user_id' => $author->user_id,
+						'updated'      => '2026-06-01 10:05:00',
+					) + $by_other
+				),
+				$kind
+			);
+		}
+
+		// Hidden and closed say so, also when the author did it right away.
+		$own = array(
+			'updated'      => '2026-06-01 10:00:30',
+			'last_user_id' => $author->user_id,
+		);
+		$this->assertSame(
+			'hidden @',
+			$said(
+				$own + array(
+					'update_type' => Post::UPDATE_VISIBLE,
+					'type'        => 'Q_HIDDEN',
+				)
+			)
+		);
+		$this->assertSame(
+			'closed @',
+			$said(
+				$own + array(
+					'update_type'  => Post::UPDATE_CLOSED,
+					'closed_by_id' => $note->id,
+				)
+			)
+		);
+		$this->assertSame(
+			"hidden @ by $name",
+			$said(
+				array(
+					'last_user_id' => $editor->user_id,
+					'update_type'  => Post::UPDATE_VISIBLE,
+					'type'         => 'Q_HIDDEN',
+				) + $own
+			)
+		);
+		$this->assertSame(
+			"closed @ by $name",
+			$said(
+				array(
+					'last_user_id' => $editor->user_id,
+					'update_type'  => Post::UPDATE_CLOSED,
+					'closed_by_id' => $note->id,
+				) + $own
+			)
+		);
+		// A closed question edited within five minutes by its author says nothing: the edit is not the closing.
+		$this->assertSame(
+			'',
+			$said(
+				$own + array(
+					'update_type'  => Post::UPDATE_CONTENT,
+					'closed_by_id' => $note->id,
+				)
+			)
+		);
+	}
+
 	public function test_the_fields_of_a_post_show_what_belongs_to_it_and_to_its_author(): void {
 		// F-492: what a field shows depends on the post, its author and the settings, each in turn.
 		Options::update(

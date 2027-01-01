@@ -383,18 +383,106 @@ final class Post_Fields {
 		}
 
 		$show_modified = ( $attributes['showModified'] ?? true ) && Options::get_bool( 'viewing', 'show_post_update_meta' );
-		if ( $show_modified && null !== $post->updated && Post::UPDATE_SELECTED !== $post->update_type ) {
+		if ( $show_modified && self::shows_change( $post ) ) {
 			$editor = null === $post->last_user_id ? false : get_userdata( $post->last_user_id );
-			$time   = sprintf( '<time datetime="%s">%s</time>', esc_attr( mysql_to_rfc3339( $post->updated ) ), esc_html( Render::date( $post->updated, $display, $format ) ) );
+			$time   = sprintf( '<time datetime="%s">%s</time>', esc_attr( mysql_to_rfc3339( (string) $post->updated ) ), esc_html( Render::date( (string) $post->updated, $display, $format ) ) );
+			$others = false !== $editor && $editor->ID !== $post->user_id;
 			// Whole sentences, so that translations can order them.
-			$html .= ' · ' . ( false !== $editor && $editor->ID !== $post->user_id
-				/* translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it. */
-				? sprintf( esc_html__( 'edited %1$s by %2$s', 'easyq' ), $time, esc_html( $editor->display_name ) )
-				/* translators: %s: when it happened, e.g. "5 minutes ago". */
-				: sprintf( esc_html__( 'edited %s', 'easyq' ), $time ) );
+			$html .= ' · ' . ( $others
+				? sprintf( esc_html( self::change_sentence( $post, true ) ), $time, esc_html( $editor->display_name ) )
+				: sprintf( esc_html( self::change_sentence( $post, false ) ), $time ) );
 		}
 
 		return sprintf( '<div %s>%s</div>', get_block_wrapper_attributes(), $html );
+	}
+
+	/**
+	 * Checks whether the last change of a post is told beside its date, as Question2Answer decides
+	 * it (`qa_post_html_fields()` in `qa-include/app/format.php`): not the selection of an answer,
+	 * which the answer shows itself, and a change by the author within five minutes of the post
+	 * only when it hid or closed the post.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param Post $post Post.
+	 * @return bool
+	 */
+	private static function shows_change( Post $post ): bool {
+		if ( null === $post->updated || Post::UPDATE_SELECTED === $post->update_type ) {
+			return false;
+		}
+
+		return ( $post->is_hidden() && Post::UPDATE_VISIBLE === $post->update_type )
+			|| ( $post->is_closed() && Post::UPDATE_CLOSED === $post->update_type )
+			|| abs( (int) strtotime( $post->updated . ' UTC' ) - (int) strtotime( $post->created . ' UTC' ) ) > 5 * MINUTE_IN_SECONDS
+			|| ( null !== $post->last_user_id && $post->last_user_id !== $post->user_id );
+	}
+
+	/**
+	 * Returns the sentence that names the last change of a post by its kind, as Question2Answer
+	 * names it (`main/retagged`, `main/recategorized`, `main/closed` … in `qa_post_html_fields()`).
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param Post $post        Post.
+	 * @param bool $with_author Whether the sentence names who did it.
+	 * @return string Sentence with the placeholders of `sprintf()`.
+	 */
+	private static function change_sentence( Post $post, bool $with_author ): string {
+		$pair = match ( $post->update_type ) {
+			Post::UPDATE_TYPE, Post::UPDATE_PARENT => array(
+				/* translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it. */
+				__( 'moved %1$s by %2$s', 'easyq' ),
+				/* translators: %s: when it happened, e.g. "5 minutes ago". */
+				__( 'moved %s', 'easyq' ),
+			),
+			Post::UPDATE_CATEGORY => array(
+				/* translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it. */
+				__( 'recategorized %1$s by %2$s', 'easyq' ),
+				/* translators: %s: when it happened, e.g. "5 minutes ago". */
+				__( 'recategorized %s', 'easyq' ),
+			),
+			Post::UPDATE_VISIBLE => $post->is_hidden()
+				? array(
+					/* translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it. */
+					__( 'hidden %1$s by %2$s', 'easyq' ),
+					/* translators: %s: when it happened, e.g. "5 minutes ago". */
+					__( 'hidden %s', 'easyq' ),
+				)
+				: array(
+					/* translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it. */
+					__( 'reshown %1$s by %2$s', 'easyq' ),
+					/* translators: %s: when it happened, e.g. "5 minutes ago". */
+					__( 'reshown %s', 'easyq' ),
+				),
+			Post::UPDATE_CLOSED => $post->is_closed()
+				? array(
+					/* translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it. */
+					__( 'closed %1$s by %2$s', 'easyq' ),
+					/* translators: %s: when it happened, e.g. "5 minutes ago". */
+					__( 'closed %s', 'easyq' ),
+				)
+				: array(
+					/* translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it. */
+					__( 'reopened %1$s by %2$s', 'easyq' ),
+					/* translators: %s: when it happened, e.g. "5 minutes ago". */
+					__( 'reopened %s', 'easyq' ),
+				),
+			Post::UPDATE_TAGS => array(
+				/* translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it. */
+				__( 'retagged %1$s by %2$s', 'easyq' ),
+				/* translators: %s: when it happened, e.g. "5 minutes ago". */
+				__( 'retagged %s', 'easyq' ),
+			),
+			default => array(
+				/* translators: 1: when it happened, e.g. "5 minutes ago", 2: who did it. */
+				__( 'edited %1$s by %2$s', 'easyq' ),
+				/* translators: %s: when it happened, e.g. "5 minutes ago". */
+				__( 'edited %s', 'easyq' ),
+			),
+		};
+
+		return $with_author ? $pair[0] : $pair[1];
 	}
 
 	/**
