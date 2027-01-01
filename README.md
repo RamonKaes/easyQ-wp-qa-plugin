@@ -111,9 +111,8 @@ Report security issues privately, not in an issue: see [SECURITY.md](https://git
 
 ## Languages
 
-easyQ speaks English and has translations into German (informal and formal), Dutch,
-French, Italian, Japanese, Polish, Portuguese (Brazil), Russian, Simplified Chinese,
-Spanish (Spain) and Turkish. They are prepared for
+easyQ speaks English and has translations into German (informal and formal), French,
+Italian, Japanese, Portuguese (Brazil) and Spanish (Spain). They are prepared for
 [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/easyq/),
 where native speakers review them; once easyQ is in the plugin directory, WordPress
 installs the translation of the site language by itself. The archive of a release bundles

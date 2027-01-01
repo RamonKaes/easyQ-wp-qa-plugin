@@ -31,12 +31,7 @@ final class Translations_Test extends Test_Case {
 		'fr_FR'        => 'nplurals=2; plural=n > 1;',
 		'it_IT'        => 'nplurals=2; plural=n != 1;',
 		'ja'           => 'nplurals=1; plural=0;',
-		'nl_NL'        => 'nplurals=2; plural=n != 1;',
-		'pl_PL'        => 'nplurals=3; plural=(n == 1) ? 0 : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 1 : 2);',
 		'pt_BR'        => 'nplurals=2; plural=n > 1;',
-		'ru_RU'        => 'nplurals=3; plural=(n % 10 == 1 && n % 100 != 11) ? 0 : ((n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 1 : 2);',
-		'tr_TR'        => 'nplurals=2; plural=n > 1;',
-		'zh_CN'        => 'nplurals=1; plural=0;',
 	);
 
 	/**

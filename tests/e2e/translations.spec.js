@@ -1,8 +1,8 @@
 /**
  * The translations installed as the language packs of translate.wordpress.org would install
  * them: the Q&A pages and admin screens speak the language and stay free of accessibility
- * violations, in every locale the plugin ships, with the longer German texts, the Japanese
- * script and the three plural forms of Russian.
+ * violations, in every locale the plugin has a translation for, with the longer German texts,
+ * the Japanese script and the plural forms of both.
  */
 const { test, expect } = require( './plugin' );
 const { activatePlugin } = require( './plugin' );
@@ -63,7 +63,7 @@ function translation( po, msgid ) {
 	return found[ 1 ];
 }
 
-// The same pages in words written here for four locales, and the form of address of the ask
+// The same pages in words written here for three locales, and the form of address of the ask
 // form, where the locale has two.
 const WRITTEN = {
 	de_DE: {
@@ -87,15 +87,6 @@ const WRITTEN = {
 		address: /\b(Sie|Ihre?\w*)\b/,
 	},
 	ja: { texts: [ '最近の質問', '回答', '質問', '設定', '投稿' ] },
-	ru_RU: {
-		texts: [
-			'Последние вопросы',
-			'0 ответов',
-			'Задать вопрос',
-			'Настройки',
-			'Публикации',
-		],
-	},
 };
 
 // Every locale the plugin ships a translation for, read from the folder.
@@ -116,7 +107,7 @@ const LOCALES = fs
 			address: WRITTEN[ locale ]?.address,
 		};
 	} );
-if ( LOCALES.length < 12 ) {
+if ( LOCALES.length < 7 ) {
 	throw new Error( `Only ${ LOCALES.length } translations found.` );
 }
 for ( const locale of Object.keys( WRITTEN ) ) {
@@ -127,10 +118,10 @@ for ( const locale of Object.keys( WRITTEN ) ) {
 const INSTALLED = LOCALES.map( ( { locale } ) => locale ).join( ' ' );
 
 // The heading of the answers of a question with 1, 3 and 5 answers: one form for every
-// number in Japanese, three forms in Russian (1, 2–4, 5–20).
+// number in Japanese, two forms in German (1, every other number).
 const ANSWER_COUNTS = {
 	ja: [ '1件の回答', '3件の回答', '5件の回答' ],
-	ru_RU: [ '1 ответ', '3 ответа', '5 ответов' ],
+	de_DE: [ '1 Antwort', '3 Antworten', '5 Antworten' ],
 };
 
 test.describe( 'Translations', () => {
@@ -138,7 +129,7 @@ test.describe( 'Translations', () => {
 		await activatePlugin( requestUtils );
 		await requestUtils.activateTheme( 'twentytwentyfive' );
 		// Core accepts a site language only when its files are there (sanitize_option( 'WPLANG' )):
-		// empty core files make both locales available without translating core.
+		// empty core files make the locales available without translating core.
 		cli(
 			`mkdir -p ${ PACKS } && echo '${ MAP }' > /tmp/easyq-map.json && for l in ${ INSTALLED }; do ` +
 				`[ -e wp-content/languages/$l.mo ] || { printf 'msgid ""\\nmsgstr "Language: %s\\\\n"\\n' $l > /tmp/$l.po && wp i18n make-mo /tmp/$l.po wp-content/languages && touch wp-content/languages/.easyq-$l; } && ` +

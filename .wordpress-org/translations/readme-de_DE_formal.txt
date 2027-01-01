@@ -20,7 +20,7 @@ easyQ Fragen und Antworten ergänzt Ihre WordPress-Website um eine Community fü
 
 easyQ bringt den bewährten Funktionsumfang der Open-Source-Plattform [Question2Answer](https://www.question2answer.org/) zu WordPress, neu gebaut auf WordPress-Art: Jede Q&A-Seite ist ein Template, jeder ihrer Teile ein Block, und Ihr Theme bestimmt, wie sie aussieht.
 
-Übersetzungen ins Deutsche (informell und formell), Niederländische, Französische, Italienische, Japanische, Polnische, Portugiesische (Brasilien), Russische, Chinesische (vereinfacht), Spanische und Türkische sind für translate.wordpress.org vorbereitet; dort können Sie sie prüfen oder Ihre Sprache ergänzen.
+Übersetzungen ins Deutsche (informell und formell), Französische, Italienische, Japanische, Portugiesische (Brasilien) und Spanische sind für translate.wordpress.org vorbereitet; dort können Sie sie prüfen oder Ihre Sprache ergänzen.
 
 = Fragen und Antworten =
 

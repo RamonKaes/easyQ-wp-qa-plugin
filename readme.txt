@@ -16,7 +16,7 @@ easyQ Questions and Answers adds a question and answer community to your WordPre
 
 easyQ brings the proven feature set of the open source platform [Question2Answer](https://www.question2answer.org/) to WordPress, rebuilt the WordPress way: every Q&A page is a block template, every part of it a block, and your theme decides how it looks.
 
-Translations into German (informal and formal), Dutch, French, Italian, Japanese, Polish, Portuguese (Brazil), Russian, Simplified Chinese, Spanish and Turkish are prepared for translate.wordpress.org; help review them or add your language there.
+Translations into German (informal and formal), French, Italian, Japanese, Portuguese (Brazil) and Spanish are prepared for translate.wordpress.org; help review them or add your language there.
 
 = Questions and answers =
 

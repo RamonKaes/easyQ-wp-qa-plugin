@@ -493,6 +493,13 @@ Open below blocker: none. F-324 to F-329 are fixed.
 
 ## Translations and readmes on 2026-12-05
 
+Since 2027-01-01 the files are German (informal and formal), Spanish (Spain), French,
+Italian, Japanese and Portuguese (Brazil): on the owner's word of that day Dutch, Polish,
+Russian, Simplified Chinese and Turkish were removed (decision 94). `Translations_Test`
+holds the seven files, and `translations.spec.js` shows the answer count in the one
+Japanese and the two German forms; no file with three plural forms is left. What follows
+is the state of 2026-12-05.
+
 On the owner's choice of the most used WordPress locales: Spanish (Spain), French,
 Portuguese (Brazil), Italian, Japanese, Dutch, Russian, Simplified Chinese, Polish and
 Turkish, beside the two German files, in `.wordpress-org/translations/` as suggestions
