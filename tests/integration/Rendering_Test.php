@@ -209,7 +209,7 @@ final class Rendering_Test extends Test_Case {
 
 	public function test_links_in_html_are_marked_as_core_marks_them(): void {
 		$renderer = Services::content_renderer();
-		$html     = $renderer->html( '<p><a href="https://example.org/" rel="author">Link</a></p>', 'html', Post::ANSWER );
+		$html     = $renderer->html( '<p><a href="https://example.org/" rel="author">Link</a></p>', 'html', Post::ANSWER, true );
 		$this->assertStringContainsString( 'rel="author nofollow ugc"', $html );
 		$this->assertStringNotContainsString( 'target=', $html );
 
@@ -223,10 +223,10 @@ final class Rendering_Test extends Test_Case {
 		Options::update( 'posting', array( 'block_bad_words' => 'darn amp' ) );
 		$renderer = Services::content_renderer();
 
-		$this->assertSame( '<p>Tom &amp; Jerry **** it</p>', $renderer->html( '<p>Tom &amp; Jerry darn it</p>', 'html' ) );
-		$this->assertSame( '<p>**<b></b>** and <em>****</em></p>', $renderer->html( '<p>da<b></b>rn and <em>darn</em></p>', 'html' ) );
-		$this->assertSame( '<p>dar</p><p>n ****</p>', $renderer->html( '<p>dar</p><p>n darn</p>', 'html' ), 'Words do not continue across paragraphs.' );
-		$this->assertSame( '<p>Größe ****</p>', $renderer->html( '<p>Größe darn</p>', 'html' ) );
+		$this->assertSame( '<p>Tom &amp; Jerry **** it</p>', $renderer->html( '<p>Tom &amp; Jerry darn it</p>', 'html', Post::QUESTION, true ) );
+		$this->assertSame( '<p>**<b></b>** and <em>****</em></p>', $renderer->html( '<p>da<b></b>rn and <em>darn</em></p>', 'html', Post::QUESTION, true ) );
+		$this->assertSame( '<p>dar</p><p>n ****</p>', $renderer->html( '<p>dar</p><p>n darn</p>', 'html', Post::QUESTION, true ), 'Words do not continue across paragraphs.' );
+		$this->assertSame( '<p>Größe ****</p>', $renderer->html( '<p>Größe darn</p>', 'html', Post::QUESTION, true ) );
 	}
 
 	public function test_structured_data_is_plain_text_that_closes_no_element(): void {

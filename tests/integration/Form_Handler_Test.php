@@ -1390,4 +1390,75 @@ final class Form_Handler_Test extends REST_Test_Case {
 		$this->assertSame( array( null, null ), $wpdb->get_col( $wpdb->prepare( 'SELECT format FROM %i WHERE type IN (%s, %s)', \EasyQ\Database\Schema::table( 'posts' ), Post::ANSWER, Post::COMMENT ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The posts just sent, in a test.
 		$this->assertSame( 3, Services::question_query()->find( array() )['total'] );
 	}
+
+	public function test_a_form_sends_html_with_the_field_an_editor_adds(): void {
+		$author = $this->user();
+		wp_set_current_user( (int) $author->user_id );
+		$question = $this->ask( $author );
+		$from     = URLs::question( $question );
+		$html     = 'Some <strong>strong</strong> text <span style="position:fixed">over</span> of the post.';
+		global $wpdb;
+		$newest = fn (): Post => $this->post( (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(id) FROM %i', \EasyQ\Database\Schema::table( 'posts' ) ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- The post just sent, in a test.
+
+		// Without the field the text is plain text, as typed; with it, HTML filtered as for its writer.
+		$this->assertNotSame(
+			'',
+			$this->submit(
+				'answer',
+				array(
+					'easyq_post' => (string) $question->id,
+					'content'    => $html,
+				),
+				true,
+				$from
+			)
+		);
+		$this->assertSame( '', $newest()->format );
+		$this->assertSame( $html, $newest()->content );
+
+		$forms = array(
+			'ask'     => array( 'title' => 'A question an editor formats' ),
+			'comment' => array( 'easyq_post' => (string) $newest()->id ),
+		);
+		foreach ( $forms as $form => $fields ) {
+			$sent = $fields + array(
+				'content'      => $html . ' ' . $form,
+				'easyq_format' => 'html',
+			);
+			$this->assertNotSame( '', $this->submit( $form, $sent, true, 'ask' === $form ? '' : $from ), $form );
+			$this->assertSame( 'html', $newest()->format, $form );
+			$this->assertStringContainsString( '<strong>strong</strong>', (string) $newest()->content, $form );
+			$this->assertStringNotContainsString( 'style', (string) $newest()->content, $form );
+		}
+
+		// The edit form changes the format of a stored post as well, and back.
+		$answer = $this->answer( $author, $question, 'An answer written as plain text first.' );
+		$edit   = array(
+			'easyq_post' => (string) $answer->id,
+			'content'    => $html,
+		);
+		$this->assertNotSame( '', $this->submit( 'edit', $edit + array( 'easyq_format' => 'html' ), true, $from ) );
+		$this->assertSame( 'html', $this->post( $answer->id )->format );
+		$this->assertStringNotContainsString( 'style', (string) $this->post( $answer->id )->content );
+		$this->assertNotSame( '', $this->submit( 'edit', $edit + array( 'easyq_format' => '' ), true, $from ) );
+		$this->assertSame( '', $this->post( $answer->id )->format );
+		$this->assertSame( $html, $this->post( $answer->id )->content );
+
+		// A format the REST API does not know is refused, and nothing is stored.
+		$before = $this->count_posts();
+		$this->assertSame(
+			'',
+			$this->submit(
+				'answer',
+				array(
+					'easyq_post'   => (string) $question->id,
+					'content'      => 'Another answer in a format.',
+					'easyq_format' => 'markdown',
+				),
+				true,
+				$from
+			)
+		);
+		$this->assertSame( $before, $this->count_posts() );
+	}
 }

@@ -199,7 +199,7 @@ final class Comments_Controller extends Post_Item_Controller {
 			return REST_Errors::not_found();
 		}
 
-		$input  = Post_Input::content( $request, Post::COMMENT );
+		$input  = Post_Input::content( $request );
 		$errors = Services::validator()->validate_comment( Post_Input::validation_fields( $request, $input ) );
 		if ( $errors->has_errors() ) {
 			return REST_Errors::invalid( $errors );

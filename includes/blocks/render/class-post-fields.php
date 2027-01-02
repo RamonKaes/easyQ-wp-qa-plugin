@@ -91,7 +91,7 @@ final class Post_Fields {
 			'<%1$s %2$s>%3$s%4$s</%1$s>',
 			$tag,
 			get_block_wrapper_attributes(),
-			Services::content_renderer()->html( (string) $post->content, $post->format, $post->base_type() ),
+			Services::content_renderer()->post_html( $post ),
 			( Forms::closing( $post ) && Render::rules( $post )['closeable'] ? Forms::close_form( $post ) : '' ) . self::hide_form( $post )
 		);
 	}

@@ -46,29 +46,52 @@ final class User_HTML_Test extends REST_Test_Case {
 	 * Checks HTML of a post of a type.
 	 *
 	 * @param string $html  HTML.
-	 * @param string $type  Base type.
-	 * @param string $where Where it was read.
+	 * @param bool   $trusted Whether the writer may write unfiltered HTML.
+	 * @param string $where   Where it was read.
 	 */
-	private function assert_filtered( string $html, string $type, string $where ): void {
+	private function assert_filtered( string $html, bool $trusted, string $where ): void {
 		$this->assertStringContainsString( 'Marked text', $html, $where );
 		$this->assertStringNotContainsString( 'data-wp-', $html, $where );
 		$this->assertStringContainsString( '<strong>Strong</strong>', $html, $where );
-		if ( Post::COMMENT === $type ) {
-			// The tags core allows in comments.
+		if ( ! $trusted ) {
+			// The tags core allows in comments, for a question, an answer and a comment (F-542).
 			$this->assertStringNotContainsString( '<ul>', $html, $where );
+			$this->assertStringNotContainsString( '<li>', $html, $where );
 			$this->assertStringNotContainsString( 'style=', $html, $where );
 			$this->assertStringNotContainsString( 'data-note', $html, $where );
 		} else {
-			// The post filter core applies to contributors.
+			// The post filter, which core gives in comments to those with `unfiltered_html`.
 			$this->assertStringContainsString( '<li>Item</li>', $html, $where );
 			$this->assertStringContainsString( 'style="color: red"', $html, $where );
 			$this->assertStringContainsString( 'data-note="kept"', $html, $where );
 		}
 	}
 
-	public function test_every_route_filters_html_as_core(): void {
-		$author = $this->login();
+	/**
+	 * A subscriber, an author, and an administrator, who may write unfiltered HTML on a single site.
+	 *
+	 * @return array<string, array{string}>
+	 */
+	public static function provide_writers(): array {
+		return array(
+			'subscriber'    => array( 'subscriber' ),
+			// Writes posts on the site, which core filters with the post filter, but no unfiltered HTML.
+			'author'        => array( 'author' ),
+			'administrator' => array( 'administrator' ),
+		);
+	}
+
+	/**
+	 * @dataProvider provide_writers
+	 *
+	 * @param string $role Role of the writer.
+	 */
+	public function test_every_route_filters_html_as_core( string $role ): void {
+		$author = $this->login( $role );
 		$this->take_part( $author );
+		// Core asks the capability, which a network gives to its super admins only.
+		$trusted = user_can( $author, 'unfiltered_html' );
+		$this->assertSame( 'administrator' === $role && ! is_multisite(), $trusted );
 		$actor    = new \EasyQ\Actor( $author );
 		$question = $this->ask( $actor );
 		$answer   = $this->answer( $actor, $question );
@@ -101,8 +124,8 @@ final class User_HTML_Test extends REST_Test_Case {
 				$response = $this->request( $method, $path, $params );
 				$this->assertLessThan( 300, $response->get_status(), "$method $route: " . wp_json_encode( $response->get_data() ) );
 				$data = $this->data( $response );
-				$this->assert_filtered( (string) $data['content']['raw'], $type, "$method $route raw" );
-				$this->assert_filtered( (string) $data['content']['rendered'], $type, "$method $route rendered" );
+				$this->assert_filtered( (string) $data['content']['raw'], $trusted, "$method $route raw" );
+				$this->assert_filtered( (string) $data['content']['rendered'], $trusted, "$method $route rendered" );
 				$written[ "$method $route" ] = (int) $data['id'];
 			}
 		}
@@ -110,8 +133,14 @@ final class User_HTML_Test extends REST_Test_Case {
 		$this->assertGreaterThanOrEqual( 6, count( $written ), 'Writing and editing questions, answers and comments.' );
 	}
 
-	public function test_stored_html_is_filtered_when_shown(): void {
-		$author   = $this->user();
+	/**
+	 * @dataProvider provide_writers
+	 *
+	 * @param string $role Role of the author.
+	 */
+	public function test_stored_html_is_filtered_when_shown( string $role ): void {
+		$author   = $this->user( $role );
+		$trusted  = user_can( (int) $author->user_id, 'unfiltered_html' );
 		$question = $this->ask( $author );
 		$answer   = $this->answer( $author, $question );
 		$comment  = $this->comment( $author, $question, $answer );
@@ -135,19 +164,61 @@ final class User_HTML_Test extends REST_Test_Case {
 		);
 
 		foreach ( $posts as $type => $post ) {
-			$this->assert_filtered( Services::content_renderer()->html( (string) $post->content, $post->format, $post->base_type() ), $type, "renderer $type" );
+			$this->assert_filtered( Services::content_renderer()->post_html( $post ), $trusted, "renderer $type" );
 			$binding = ( new \WP_Block( parse_blocks( '<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"easyq/post","args":{"key":"content"}}}}} --><p></p><!-- /wp:paragraph -->' )[0], array( 'easyq/postId' => $post->id ) ) )->render();
-			$this->assert_filtered( $binding, $type, "binding $type" );
+			$this->assert_filtered( $binding, $trusted, "binding $type" );
 			$rest = $this->data( $this->request( 'GET', '/posts/' . $post->id, array( 'context' => 'view' ) ) );
-			$this->assert_filtered( (string) $rest['content']['rendered'], $type, "REST $type" );
+			$this->assert_filtered( (string) $rest['content']['rendered'], $trusted, "REST $type" );
 		}
 
 		Block_Context::router()->set_current( new Route( 'question', $posts[ Post::QUESTION ] ) );
 		$page = do_blocks( '<!-- wp:easyq/question --><!-- wp:easyq/post-content /--><!-- wp:easyq/answer-list --><!-- wp:easyq/answer-template --><!-- wp:easyq/post-content /--><!-- wp:easyq/comment-list --><!-- wp:easyq/comment-template --><!-- wp:easyq/post-content /--><!-- /wp:easyq/comment-template --><!-- /wp:easyq/comment-list --><!-- /wp:easyq/answer-template --><!-- /wp:easyq/answer-list --><!-- /wp:easyq/question -->' );
 		$this->assertSame( 3, substr_count( $page, 'Marked text' ), 'The question, the answer and the comment are shown.' );
-		$this->assertSame( 2, substr_count( $page, '<li>Item</li>' ), 'The comment has the tags of comments.' );
+		$this->assertSame( $trusted ? 3 : 0, substr_count( $page, '<li>Item</li>' ), 'Lists only from those who may write unfiltered HTML.' );
 		$this->assertStringNotContainsString( 'data-wp-text="state.restUrl"', $page );
 		$this->assertStringNotContainsString( 'data-wp-on--click="actions.vote"', $page );
+	}
+
+	public function test_html_is_trusted_for_its_author_or_the_one_who_changed_it_last_and_gets_paragraphs_otherwise(): void {
+		global $wpdb;
+		$renderer = Services::content_renderer();
+		$question = $this->ask( $this->user() );
+		$set      = function ( array $row ) use ( $wpdb, $question ): Post {
+			$wpdb->update( \EasyQ\Database\Schema::table( 'posts' ), $row + array( 'format' => 'html' ), array( 'id' => $question->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			wp_cache_flush();
+
+			return $this->post( $question->id );
+		};
+		$admin    = (int) $this->user( 'administrator' )->user_id;
+		$can      = ! is_multisite();
+
+		// Lines become paragraphs, as core shows a comment; the styles and media of the post filter go.
+		$post = $set( array( 'content' => "One <em>line</em>\n\nTwo <img src=\"https://example.org/x.png\"><span style=\"position:fixed\">over</span>" ) );
+		$this->assertFalse( \EasyQ\Posts\Content_Renderer::trusts( $post ) );
+		$shown = $renderer->post_html( $post );
+		$this->assertStringStartsWith( "<p>One <em>line</em></p>\n<p>Two ", $shown );
+		$this->assertStringNotContainsString( '<img', $shown );
+		$this->assertStringNotContainsString( 'style', $shown );
+		$this->assertStringContainsString( 'over', $shown );
+		// A moderator with the capability changed it last: core asks who saves.
+		$post = $set( array( 'last_user_id' => $admin ) );
+		$this->assertSame( $can, \EasyQ\Posts\Content_Renderer::trusts( $post ) );
+		$this->assertSame( $can, str_contains( $renderer->post_html( $post ), '<img' ) );
+		// An author of the site writes posts, but not unfiltered HTML.
+		$this->assertFalse( \EasyQ\Posts\Content_Renderer::trusts( $set( array( 'last_user_id' => (int) $this->user( 'author' )->user_id ) ) ) );
+		// Plain text is never trusted HTML, and a post without an author is not either.
+		$post = $set(
+			array(
+				'format'       => '',
+				'user_id'      => null,
+				'last_user_id' => null,
+			)
+		);
+		$this->assertFalse( \EasyQ\Posts\Content_Renderer::trusts( $post ) );
+		$this->assertStringContainsString( '&lt;em&gt;', $renderer->post_html( $post ) );
+		// Who saves through the REST API is asked the same.
+		$this->assertSame( 'a<b>c</b>', \EasyQ\Posts\Content_Renderer::kses( '<h2>a</h2><b>c</b>' ) );
+		$this->assertSame( '<h2>a</h2><b>c</b>', \EasyQ\Posts\Content_Renderer::kses( '<h2>a</h2><b>c</b>', true ) );
 	}
 
 	public function test_html_of_others_in_the_region_of_easyq_has_no_directives(): void {
@@ -210,13 +281,13 @@ final class User_HTML_Test extends REST_Test_Case {
 
 		// Comments, also where another plugin lets `data-*` into the tags of comments.
 		$allow = static function ( $tags, $context ) {
-			if ( is_array( $tags ) && 'data' === $context ) {
+			if ( is_array( $tags ) && 'pre_comment_content' === $context ) {
 				$tags['span'] = array( 'data-*' => true );
 			}
 			return $tags;
 		};
 		add_filter( 'wp_kses_allowed_html', $allow, 10, 2 );
-		$comment = \EasyQ\Posts\Content_Renderer::kses( $directive, Post::COMMENT );
+		$comment = \EasyQ\Posts\Content_Renderer::kses( $directive );
 		remove_filter( 'wp_kses_allowed_html', $allow );
 		$this->assertStringContainsString( 'data-note="kept"', $comment );
 		$this->assertStringNotContainsString( 'data-wp-', $comment );
@@ -264,10 +335,10 @@ final class User_HTML_Test extends REST_Test_Case {
 
 	public function test_filtering_stored_html_again_changes_nothing(): void {
 		// kses keeps comments, and filtering a comment with `>` again made its inside markup.
-		foreach ( array( Post::QUESTION, Post::COMMENT ) as $type ) {
-			$stored = \EasyQ\Posts\Content_Renderer::kses( '<!-- a > <p>c</p> --> <p>Text</p>', $type );
-			$this->assertStringNotContainsString( '<!--', $stored, $type );
-			$this->assertSame( $stored, \EasyQ\Posts\Content_Renderer::kses( $stored, $type ), $type );
+		foreach ( array( false, true ) as $trusted ) {
+			$stored = \EasyQ\Posts\Content_Renderer::kses( '<!-- a > <p>c</p> --> <p>Text</p>', $trusted );
+			$this->assertStringNotContainsString( '<!--', $stored );
+			$this->assertSame( $stored, \EasyQ\Posts\Content_Renderer::kses( $stored, $trusted ) );
 		}
 	}
 }

@@ -34,18 +34,56 @@ final class Content_Renderer {
 	private const BLOCK_TAGS = 'address|article|aside|blockquote|br|dd|div|dl|dt|figcaption|figure|footer|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|table|tbody|td|tfoot|th|thead|tr|ul';
 
 	/**
+	 * Returns the HTML of the content of a post, filtered for those who wrote it.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param Post $post Post.
+	 * @return string
+	 */
+	public function post_html( Post $post ): string {
+		return $this->html( (string) $post->content, $post->format, $post->base_type(), 'html' === $post->format && self::trusts( $post ) );
+	}
+
+	/**
+	 * Tells whether the HTML of a post comes from someone who may write unfiltered HTML: its
+	 * author or the one who changed it last. Core asks the one who saves (`kses_init_filters()`);
+	 * easyQ filters on showing as well and asks those the post names.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param Post $post Post.
+	 * @return bool
+	 */
+	public static function trusts( Post $post ): bool {
+		foreach ( array_unique( array_filter( array( $post->user_id, $post->last_user_id ) ) ) as $user_id ) {
+			if ( user_can( $user_id, 'unfiltered_html' ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * Returns the HTML of post content.
 	 *
 	 * @since 1.0.0
+	 * @since 1.1.0 The `$trusted` parameter.
 	 *
 	 * @param string $content Stored content.
 	 * @param string $format  Content format: '' or 'html'.
 	 * @param string $type    Base type of the post, see `Post::base_type()`.
+	 * @param bool   $trusted Whether the HTML comes from a user who may write unfiltered HTML,
+	 *                        see `kses()`.
 	 * @return string
 	 */
-	public function html( string $content, string $format, string $type = Post::QUESTION ): string {
+	public function html( string $content, string $format, string $type = Post::QUESTION, bool $trusted = false ): string {
 		if ( 'html' === $format ) {
-			$html = $this->html_link_attributes( self::kses( $content, $type ) );
+			// The tags of comments have no paragraphs: line breaks become them on showing, as
+			// core shows a comment (`wpautop` on `comment_text`, wp-includes/default-filters.php).
+			$html = self::kses( $content, $trusted );
+			$html = $this->html_link_attributes( $trusted ? $html : wpautop( $html ) );
 		} else {
 			$html = wpautop( esc_html( $content ) );
 
@@ -75,25 +113,28 @@ final class Content_Renderer {
 	}
 
 	/**
-	 * Filters HTML a user wrote, on saving and on showing it.
-	 *
-	 * Comments get the tags core allows in comments (`$allowedtags`); questions and answers
-	 * get the post filter core applies to contributors. Both lose the directives of the
-	 * Interactivity API, see `kses_post()`.
+	 * Filters HTML a user wrote, on saving and on showing it, as core filters a comment
+	 * (`kses_init_filters()` in wp-includes/kses.php, on `pre_comment_content`): the tags core
+	 * allows in comments (`$allowedtags`), and the post filter for those who may write
+	 * unfiltered HTML. Questions, answers and comments are what visitors and members write, as
+	 * comments are; the post filter keeps `style` and media from other hosts, which core gives
+	 * to the roles that write posts (F-542). Both lose the directives of the Interactivity API,
+	 * see `kses_post()`.
 	 *
 	 * @since 1.0.0
+	 * @since 1.1.0 Takes whether the writer is trusted in place of the type of the post.
 	 *
 	 * @param string $content HTML.
-	 * @param string $type    Base type of the post, see `Post::base_type()`.
+	 * @param bool   $trusted Whether the writer may write unfiltered HTML (`unfiltered_html`).
 	 * @return string
 	 */
-	public static function kses( string $content, string $type ): string {
+	public static function kses( string $content, bool $trusted = false ): string {
 		// An HTML comment is text, as Question2Answer treats it (htmLawed with `safe`): kses
 		// keeps comments, but filtering a comment with `>` again turns its inside into markup,
 		// and easyQ filters on saving and on showing.
 		$content = str_replace( '<!--', '&lt;!--', $content );
 
-		return Post::COMMENT === $type ? self::without_directives( wp_kses( $content, 'data' ) ) : self::kses_post( $content );
+		return $trusted ? self::kses_post( $content ) : self::without_directives( wp_kses( $content, 'pre_comment_content' ) );
 	}
 
 	/**

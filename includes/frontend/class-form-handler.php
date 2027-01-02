@@ -48,10 +48,10 @@ final class Form_Handler {
 	 * @var array<string, string[]>
 	 */
 	private const FIELDS = array(
-		'ask'            => array( 'title', 'content', 'tags', 'category', 'notify', 'email', 'easyq_author', 'remember', 'extra', 'follow' ),
-		'answer'         => array( 'content', 'notify', 'email', 'easyq_author', 'remember' ),
-		'comment'        => array( 'content', 'notify', 'email', 'easyq_author', 'remember' ),
-		'edit'           => array( 'title', 'content', 'tags', 'category', 'extra', 'silent', 'easyq_author', 'notify', 'email' ),
+		'ask'            => array( 'title', 'content', 'tags', 'category', 'notify', 'email', 'easyq_author', 'remember', 'extra', 'follow', 'easyq_format' ),
+		'answer'         => array( 'content', 'notify', 'email', 'easyq_author', 'remember', 'easyq_format' ),
+		'comment'        => array( 'content', 'notify', 'email', 'easyq_author', 'remember', 'easyq_format' ),
+		'edit'           => array( 'title', 'content', 'tags', 'category', 'extra', 'silent', 'easyq_author', 'notify', 'email', 'easyq_format' ),
 		'vote'           => array( 'vote' ),
 		'action'         => array( 'answer', 'duplicate_of', 'note', 'parent', 'category', 'reason' ),
 		'account'        => array( 'notifications', 'messages', 'wall' ),
@@ -80,7 +80,10 @@ final class Form_Handler {
 	 *
 	 * @var array<string, string>
 	 */
-	private const PARAMS = array( 'easyq_author' => 'name' );
+	private const PARAMS = array(
+		'easyq_author' => 'name',
+		'easyq_format' => 'format',
+	);
 
 	/**
 	 * Forms to which plugins may add fields through an action (`easyq_{$type}_form`), such as a

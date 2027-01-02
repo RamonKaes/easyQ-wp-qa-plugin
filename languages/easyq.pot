@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-01T17:51:42+00:00\n"
+"POT-Creation-Date: 2027-01-02T07:51:09+00:00\n"
 "Project-Id-Version: easyQ Questions and Answers 1.0.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/easyq\n"
 "X-Domain: easyq\n"
@@ -5787,25 +5787,25 @@ msgid "Thank you! Your post will be published once a moderator approved it."
 msgstr ""
 
 #. translators: %s: largest size of a form, e.g. 8 MB.
-#: includes/frontend/class-form-handler.php:210
+#: includes/frontend/class-form-handler.php:213
 #, php-format
 msgid "The form was too large to be sent. It can be at most %s."
 msgstr ""
 
-#: includes/frontend/class-form-handler.php:264
+#: includes/frontend/class-form-handler.php:267
 msgid "The form could not be sent"
 msgstr ""
 
-#: includes/frontend/class-form-handler.php:305
+#: includes/frontend/class-form-handler.php:308
 msgid "The form has expired. Please try again."
 msgstr ""
 
-#: includes/frontend/class-form-handler.php:387
+#: includes/frontend/class-form-handler.php:390
 #: includes/posts/class-post-validator.php:224
 msgid "Please fill in this field."
 msgstr ""
 
-#: includes/frontend/class-form-handler.php:393
+#: includes/frontend/class-form-handler.php:396
 msgid "Please check the form."
 msgstr ""
 

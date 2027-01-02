@@ -659,7 +659,7 @@ final class Widgets {
 				$items .= sprintf( '<div class="wp-block-latest-posts__post-excerpt">%s%s</div>', $short, Content_Renderer::kses_post( $more ) );
 			}
 			if ( $full ) {
-				$items .= sprintf( '<div class="wp-block-latest-posts__post-full-content">%s</div>', Services::content_renderer()->html( (string) $post->content, $post->format, $post->base_type() ) );
+				$items .= sprintf( '<div class="wp-block-latest-posts__post-full-content">%s</div>', Services::content_renderer()->post_html( $post ) );
 			}
 			$items .= '</li>';
 		}

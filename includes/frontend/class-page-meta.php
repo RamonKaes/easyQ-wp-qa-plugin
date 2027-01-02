@@ -194,7 +194,7 @@ final class Page_Meta {
 
 		$answer_data = static fn ( Post $answer ): array => array(
 			'@type'       => 'Answer',
-			'text'        => self::plain_text( $renderer->html( (string) $answer->content, $answer->format, $answer->base_type() ) ),
+			'text'        => self::plain_text( $renderer->post_html( $answer ) ),
 			'dateCreated' => mysql_to_rfc3339( $answer->created ),
 			'upvoteCount' => $answer->net_votes,
 			'url'         => URLs::post( $answer ),
@@ -207,7 +207,7 @@ final class Page_Meta {
 		$main = array(
 			'@type'       => 'Question',
 			'name'        => $renderer->text( (string) $question->title ),
-			'text'        => self::plain_text( $renderer->html( (string) $question->content, $question->format, $question->base_type() ) ),
+			'text'        => self::plain_text( $renderer->post_html( $question ) ),
 			'answerCount' => $question->answer_count,
 			'upvoteCount' => $question->net_votes,
 			'dateCreated' => mysql_to_rfc3339( $question->created ),

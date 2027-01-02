@@ -194,7 +194,7 @@ final class Forms {
 		$fields = sprintf(
 			'<p>%s</p><blockquote class="wp-block-quote">%s</blockquote>',
 			esc_html__( 'Your question will be related to this answer:', 'easyq' ),
-			Services::content_renderer()->html( (string) $answer->content, $answer->format, $answer->base_type() )
+			Services::content_renderer()->post_html( $answer )
 		) . $fields;
 
 		return self::form( 'ask', 0, $fields, __( 'Ask the question', 'easyq' ), array( 'follow' => $follow ) );
@@ -803,7 +803,7 @@ final class Forms {
 		foreach ( Services::posts()->answers_of( $question->id ) as $other ) {
 			if ( $other->id !== $answer->id && $other->created < $answer->created && ! $other->is_hidden() && Services::permissions()->post_rules( $other, $viewer, $question )['commentable'] ) {
 				/* translators: %s: beginning of the answer. */
-				$targets[ $other->id ] = sprintf( __( 'On answer: %s', 'easyq' ), Text::shorten_line( trim( html_entity_decode( wp_strip_all_tags( $renderer->html( (string) $other->content, $other->format, Post::ANSWER ), true ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ), 80 ) );
+				$targets[ $other->id ] = sprintf( __( 'On answer: %s', 'easyq' ), Text::shorten_line( trim( html_entity_decode( wp_strip_all_tags( $renderer->post_html( $other ), true ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ), 80 ) );
 			}
 		}
 		if ( array() === $targets ) {

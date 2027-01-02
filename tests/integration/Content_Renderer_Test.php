@@ -8,6 +8,7 @@
 namespace EasyQ\Tests\Integration;
 
 use EasyQ\Posts\Content_Renderer;
+use EasyQ\Posts\Post;
 use EasyQ\Settings\Options;
 use EasyQ\Util\IP;
 use EasyQ\Util\Text;
@@ -47,14 +48,17 @@ final class Content_Renderer_Test extends Test_Case {
 	public function test_filters_html(): void {
 		$html = ( new Content_Renderer() )->html( '<p onclick="x()">Text<script>bad()</script></p>', 'html' );
 
-		$this->assertSame( '<p>Text' . self::kept_script_text( 'bad()' ) . '</p>', $html );
+		// The tags of comments have no paragraph: the text gets one on showing, as a comment of core.
+		$this->assertSame( '<p>Text' . self::kept_script_text( 'bad()' ) . "</p>\n", $html );
+		// From someone who may write unfiltered HTML, the post filter keeps the paragraph as written.
+		$this->assertSame( '<p>Text' . self::kept_script_text( 'bad()' ) . '</p>', ( new Content_Renderer() )->html( '<p onclick="x()">Text<script>bad()</script></p>', 'html', Post::QUESTION, true ) );
 	}
 
 	public function test_censors_block_words_outside_of_tags(): void {
 		Options::update( 'posting', array( 'block_bad_words' => 'darn, class' ) );
 		$renderer = new Content_Renderer();
 
-		$this->assertSame( '<p class="x">**** it</p>', $renderer->html( '<p class="x">Darn it</p>', 'html' ) );
+		$this->assertSame( '<p class="x">**** it</p>', $renderer->html( '<p class="x">Darn it</p>', 'html', Post::QUESTION, true ) );
 		$this->assertSame( 'A **** title', $renderer->text( 'A darn title' ) );
 	}
 
@@ -78,8 +82,8 @@ final class Content_Renderer_Test extends Test_Case {
 		$renderer = new Content_Renderer();
 
 		// Turkish `İ` and `Ⱥ` get longer in lower case: the word is found, its neighbors stay.
-		$this->assertSame( '<p>ȺȺȺȺ **** ok</p>', $renderer->html( '<p>ȺȺȺȺ darn ok</p>', 'html' ) );
-		$this->assertSame( '<p>İİİ <b>****</b> ok</p>', $renderer->html( '<p>İİİ <b>darn</b> ok</p>', 'html' ) );
+		$this->assertSame( '<p>ȺȺȺȺ **** ok</p>', $renderer->html( '<p>ȺȺȺȺ darn ok</p>', 'html', Post::QUESTION, true ) );
+		$this->assertSame( '<p>İİİ <b>****</b> ok</p>', $renderer->html( '<p>İİİ <b>darn</b> ok</p>', 'html', Post::QUESTION, true ) );
 		$this->assertSame( "<p>İİİİİİ ****</p>\n", $renderer->html( 'İİİİİİ darn', '' ) );
 		$this->assertSame( 'İstanbul ****', $renderer->text( 'İstanbul darn' ) );
 	}

@@ -156,24 +156,37 @@ final class Post_Input {
 	}
 
 	/**
-	 * Returns the content of a request, filtered for its format.
+	 * Returns the content of a request, filtered for its format and for the user who sends it.
 	 *
 	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
-	 * @param string          $type    Base type of the new post, see `Post::base_type()`.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
 	 * @return array{content: string, format: string}
 	 */
-	public static function content( WP_REST_Request $request, string $type ): array {
+	public static function content( WP_REST_Request $request ): array {
 		$format  = 'html' === $request->get_param( 'format' ) ? 'html' : '';
 		$content = $request->get_param( 'content' );
 		$content = is_string( $content ) ? wp_check_invalid_utf8( $content ) : '';
 
 		return array(
-			'content' => 'html' === $format ? Content_Renderer::kses( $content, $type ) : $content,
+			'content' => self::filtered( $content, $format ),
 			'format'  => $format,
 		);
+	}
+
+	/**
+	 * Filters content for its format and for the user who sends it, as core asks the one who
+	 * saves a comment (`kses_init_filters()` in wp-includes/kses.php).
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param string $content Content.
+	 * @param string $format  Content format: '' or 'html'.
+	 * @return string
+	 */
+	private static function filtered( string $content, string $format ): string {
+		return 'html' === $format ? Content_Renderer::kses( $content, current_user_can( 'unfiltered_html' ) ) : $content;
 	}
 
 	/**
@@ -188,13 +201,12 @@ final class Post_Input {
 	 * @return array{content: string, format: string}
 	 */
 	public static function edited( WP_REST_Request $request, Post $post ): array {
-		$type    = $post->base_type();
 		$format  = $request->has_param( 'format' ) ? ( 'html' === $request->get_param( 'format' ) ? 'html' : '' ) : $post->format;
 		$content = $request->has_param( 'content' ) ? $request->get_param( 'content' ) : (string) $post->content;
 		$content = is_string( $content ) ? wp_check_invalid_utf8( $content ) : '';
 
 		return array(
-			'content' => 'html' === $format ? Content_Renderer::kses( $content, $type ) : $content,
+			'content' => self::filtered( $content, $format ),
 			'format'  => $format,
 		);
 	}

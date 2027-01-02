@@ -213,7 +213,7 @@ final class Questions_Controller extends Post_Item_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function create_item( $request ): WP_REST_Response|WP_Error {
-		$input       = Post_Input::content( $request, Post::QUESTION );
+		$input       = Post_Input::content( $request );
 		$title       = Text::plain_text( (string) self::string_param( $request, 'title' ) );
 		$tags        = Post_Input::uses_tags() ? Post_Input::tags( $request->get_param( 'tags' ) ) : array();
 		$category_id = Post_Input::uses_categories() ? self::int_param( $request, 'category' ) : null;

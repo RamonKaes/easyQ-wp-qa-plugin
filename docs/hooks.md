@@ -192,6 +192,13 @@ typed. Editing a question, answer or comment runs the same check, as Question2An
 edits and core lets `wp_update_comment_data` refuse an edited comment: the edit form has the
 fields of `easyq_{type}_form`, and `$data` then also holds the `id` of the edited post.
 
+A plugin that brings an editor sends HTML from these forms with a field named `easyq_format`
+and the value `html`: the forms hand it to the REST API as `format`, which filters the HTML as
+core filters a comment (the tags of comments, the post filter for users with
+`unfiltered_html`). More tags for everyone are core's to allow, through `wp_kses_allowed_html`
+with the context `pre_comment_content`. Without the field a new post is plain text and an
+edited post keeps its format.
+
 ```php
 add_action( 'easyq_answer_form', static function ( int $question_id ): void {
 	echo '<p><label for="my-captcha">Two plus two</label> <input type="text" id="my-captcha" name="my_captcha" /></p>';

@@ -165,9 +165,12 @@ test.describe( 'HTML of visitors', () => {
 				)
 		).toEqual( [] );
 
-		await article
-			.getByRole( 'button', { name: 'Injected submit' } )
-			.click();
+		// A member gets the tags core allows in comments, which have no form and no button
+		// (F-542): the words stay, and there is nothing to submit.
+		await expect( article.getByText( 'Injected submit' ) ).toBeVisible();
+		await expect(
+			article.getByRole( 'button', { name: 'Injected submit' } )
+		).toHaveCount( 0 );
 		await article.getByRole( 'link', { name: 'Injected click' } ).click();
 		// The text the author wrote shows as written, not the nonce of the reader.
 		await expect( article.getByText( 'Injected text' ) ).toBeVisible();
