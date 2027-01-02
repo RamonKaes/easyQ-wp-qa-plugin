@@ -36,6 +36,8 @@ final class Permissions_Test extends Test_Case {
 		$role  = in_array( $kind, array( 'editor_role', 'admin_role' ), true ) ? ( 'editor_role' === $kind ? 'editor' : 'administrator' ) : 'subscriber';
 		$actor = $this->user( $role );
 		$id    = (int) $actor->user_id;
+		// A member from before users were moderated: an account created while they are waits (F-545).
+		Site_Meta::delete( $id, User_Status::UNAPPROVED_META );
 
 		match ( $kind ) {
 			'unconfirmed' => User_Status::unconfirm( $id ),

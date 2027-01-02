@@ -2,6 +2,7 @@
 
 = 1.0.3 =
 * For add-ons: the filters `easyq_post_content` (the HTML of a post where it is shown), `easyq_pre_question_approved`, `easyq_pre_answer_approved` and `easyq_pre_comment_approved` (hold a post for a moderator, as core's `pre_comment_approved`) and `easyq_email_templates` (email templates of a plugin on the screen Email Templates), and the action `easyq_updated_user_points`.
+* With "Approve new users before they take part", an account another plugin creates (a shop, a membership plugin, a social login) waits for approval as well; before, only the registration form of WordPress counted. Accounts an administrator adds do not wait.
 * A blocked user who has become a moderator, also through their role in WordPress, can be unblocked; before, the level had to be lowered first.
 * HTML in questions and answers is filtered as WordPress filters comments: the tags of comments for everyone, the tags of posts only for users who may write unfiltered HTML. Before, everyone who may post could send the tags of posts through the REST API, with styles and media from other sites. A plugin that brings an editor sends HTML from the forms with a field named `easyq_format`.
 * On the question page, as in Question2Answer: a related question names the question whose answer it was asked about, that answer names the related questions, and the form to ask shows the answer; moderators see the number of flags at a post, and those who may see IP addresses see the address of an author without an account, with a link to the posts from it.

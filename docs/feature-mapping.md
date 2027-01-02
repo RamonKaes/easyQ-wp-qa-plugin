@@ -105,7 +105,7 @@ the sites left (`Admin\Network_Removal_Screen`, `Uninstaller::remove_next_sites(
 | --- | --- |
 | Register, log in, log out, forgot/reset password | **WP** `wp-login.php` / core login block; Q2A pages `login`, `register`, `forgot`, `reset`, `logout` are dropped |
 | Email confirmation (`confirm`) | **WP/P** WP confirms the address when the password is set; status stored as user meta `easyq_confirmed`. An own confirmation link only where the WP flow does not apply |
-| User approval (`moderate_users`) | **P** user meta `easyq_approved`; "Awaiting approval" view and bulk action in the WP users list |
+| User approval (`moderate_users`) | **P** user meta `easyq_approved`; "Awaiting approval" view and bulk action in the WP users list. Every new account waits, also one another plugin creates (`user_register`), except one an administrator adds: on the users screen, through the REST API of core or at the command line |
 | Blocking users | **P** user meta `easyq_blocked`; view and bulk action in the WP users list |
 | Change username (`allow_change_usernames`) | **–** WP logins are immutable; the public name is `display_name`, profile URLs use `user_nicename` |
 | Log in with email (`allow_login_email_only`) | **WP** core feature |

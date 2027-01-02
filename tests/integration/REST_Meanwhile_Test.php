@@ -347,8 +347,9 @@ final class REST_Meanwhile_Test extends REST_Test_Case {
 	}
 
 	public function test_an_approved_user_cannot_be_sent_back_to_wait_for_approval(): void {
-		Options::update( 'spam', array( 'moderate_users' => true ) );
+		// The user is there before users are moderated: an account created after waits (F-545).
 		$user = $this->take_part( (int) $this->user()->user_id );
+		Options::update( 'spam', array( 'moderate_users' => true ) );
 		wp_set_current_user( $this->administrator() );
 
 		$response = $this->request( 'PATCH', '/users/' . $user, array( 'awaiting_approval' => true ) );

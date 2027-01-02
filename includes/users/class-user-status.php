@@ -77,6 +77,8 @@ final class User_Status {
 	 */
 	public function register(): void {
 		add_action( 'register_new_user', array( $this, 'mark_new_registration' ) );
+		// Every other way an account comes to be: a shop, a membership plugin, a social login.
+		add_action( 'user_register', array( $this, 'mark_created_user' ) );
 		add_action( 'after_password_reset', array( $this, 'confirm_after_password_reset' ) );
 		// The sign-up of a network, where core creates the account on its activation and never
 		// fires `register_new_user` (`wpmu_activate_signup()` in `wp-includes/ms-functions.php`).
@@ -120,6 +122,26 @@ final class User_Status {
 	public function mark_activated_site_signup( mixed $blog_id, mixed $user_id ): void {
 		unset( $blog_id );
 		$this->mark_activated_signup( $user_id );
+	}
+
+	/**
+	 * Marks a user whose account was just created as waiting for approval, whoever created it:
+	 * core fires `user_register` for every new account (`wp_insert_user()` in
+	 * wp-includes/user.php), also for those a shop or a membership plugin creates, which
+	 * `register_new_user` never sees (F-545). An account an administrator adds does not wait:
+	 * who may create users on the users screen, through the REST API of core or at the command
+	 * line has looked at the user already.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param mixed $user_id ID of the new user.
+	 */
+	public function mark_created_user( mixed $user_id ): void {
+		if ( ! is_numeric( $user_id ) || ! Options::get_bool( 'spam', 'moderate_users' ) || current_user_can( 'create_users' ) || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+			return;
+		}
+
+		Site_Meta::update( (int) $user_id, self::UNAPPROVED_META, 1 );
 	}
 
 	/**

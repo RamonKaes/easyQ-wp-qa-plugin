@@ -84,6 +84,68 @@ final class User_Status_Test extends Test_Case {
 		$this->assertTrue( User_Status::awaits_approval( $free ) );
 	}
 
+	public function test_an_account_another_plugin_creates_waits_for_approval_and_one_an_administrator_adds_does_not(): void {
+		$create = static fn ( string $login ): int => (int) wp_insert_user(
+			array(
+				'user_login' => $login,
+				'user_pass'  => wp_generate_password(),
+				'user_email' => "$login@example.org",
+			)
+		);
+
+		// Users need no approval: nobody waits.
+		$this->assertFalse( User_Status::awaits_approval( $create( 'shopfree' ) ) );
+
+		Options::update( 'spam', array( 'moderate_users' => true ) );
+		// A shop or a membership plugin creates the account, for a visitor or a member.
+		wp_set_current_user( 0 );
+		$visitor = $create( 'shopvisitor' );
+		$this->assertTrue( User_Status::awaits_approval( $visitor ) );
+		$this->assertTrue( User_Status::is_confirmed( $visitor ), 'Only the form of the site asks to confirm the address.' );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->assertTrue( User_Status::awaits_approval( $create( 'shopmember' ) ), 'An editor may not create users.' );
+
+		// An administrator adds the user: on the users screen, or through the REST API of core.
+		wp_set_current_user( $this->administrator() );
+		if ( is_multisite() ) {
+			grant_super_admin( get_current_user_id() );
+		}
+		$this->assertFalse( User_Status::awaits_approval( $create( 'added' ) ) );
+		$request = new \WP_REST_Request( 'POST', '/wp/v2/users' );
+		$request->set_body_params(
+			array(
+				'username' => 'addedbyrest',
+				'email'    => 'addedbyrest@example.org',
+				'password' => wp_generate_password(),
+			)
+		);
+		$response = rest_get_server()->dispatch( $request );
+		$this->assertSame( 201, $response->get_status() );
+		$this->assertFalse( User_Status::awaits_approval( (int) $response->get_data()['id'] ) );
+
+		// The form of the site still marks its user, whoever is logged in.
+		$form = self::factory()->user->create();
+		do_action( 'register_new_user', $form );
+		$this->assertTrue( User_Status::awaits_approval( $form ) );
+
+		// A value that is no ID, as another plugin may fire the action, ends without an error.
+		wp_set_current_user( 0 );
+		( new User_Status() )->mark_created_user( 'none' );
+		$this->assertTrue( User_Status::awaits_approval( $visitor ) );
+	}
+
+	/**
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_an_account_created_at_the_command_line_does_not_wait(): void {
+		Options::update( 'spam', array( 'moderate_users' => true ) );
+		wp_set_current_user( 0 );
+		define( 'WP_CLI', true );
+
+		$this->assertFalse( User_Status::awaits_approval( self::factory()->user->create() ) );
+	}
+
 	public function test_registrations_need_no_confirmation_if_disabled(): void {
 		Options::update( 'spam', array( 'confirm_user_emails' => false ) );
 		$user = self::factory()->user->create();
