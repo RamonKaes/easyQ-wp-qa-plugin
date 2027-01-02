@@ -79,6 +79,10 @@ final class User_Status_Test extends Test_Case {
 		$this->assertIsArray( $elsewhere );
 		$this->assertTrue( User_Status::awaits_approval( (int) $elsewhere['user_id'] ) );
 
+		// A value that is no ID, as another plugin may fire the action, marks nobody.
+		( new User_Status() )->mark_activated_signup( 'none' );
+		$this->assertFalse( User_Status::awaits_approval( $free ) );
+
 		// With a site of their own core fires `wpmu_activate_blog`.
 		do_action( 'wpmu_activate_blog', $other, $free, 'password', 'Title', array() );
 		$this->assertTrue( User_Status::awaits_approval( $free ) );
