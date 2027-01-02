@@ -338,7 +338,7 @@ final class Users_Screen {
 
 	/**
 	 * Tells whether an action is offered for a user, as the profile offers it: approve not while
-	 * blocked, block and unblock below Moderator.
+	 * blocked, block below Moderator, unblock while blocked.
 	 *
 	 * @since 1.1.0
 	 *
@@ -350,7 +350,7 @@ final class Users_Screen {
 		return match ( $action ) {
 			'easyq_approve' => User_Status::may_be_approved( $user_id ),
 			'easyq_block'   => ! User_Status::is_blocked( $user_id ) && User_Status::may_be_blocked( $user_id ),
-			default         => User_Status::may_be_blocked( $user_id ),
+			default         => User_Status::is_blocked( $user_id ),
 		};
 	}
 

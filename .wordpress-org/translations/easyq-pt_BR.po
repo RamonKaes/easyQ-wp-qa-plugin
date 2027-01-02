@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: easyQ Questions and Answers\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/easyq\n"
-"POT-Creation-Date: 2027-01-01T17:51:42+00:00\n"
+"POT-Creation-Date: 2027-01-02T08:06:21+00:00\n"
 "PO-Revision-Date: 2026-12-05 00:00+0000\n"
 "Last-Translator: easyQ\n"
 "Language-Team: Portuguese (Brazil)\n"
@@ -1123,8 +1123,8 @@ msgid "easyQ adds the columns Q&A level and Points to the list. The level says w
 msgstr "O easyQ adiciona as colunas “Nível de perguntas e respostas” e “Pontos” à lista. O nível indica se um usuário aguarda aprovação ou está bloqueado."
 
 #: includes/admin/class-help.php:490
-msgid "Moderators find the views Awaiting approval and Blocked while there are such users, and the bulk actions Approve for Q&A, Block in Q&A and Unblock in Q&A. Moderators and users above them cannot be blocked."
-msgstr "Os moderadores encontram as visualizações “Aguardando aprovação” e “Bloqueados” enquanto houver usuários assim, e as ações em massa “Aprovar para perguntas e respostas”, “Bloquear nas perguntas e respostas” e “Desbloquear nas perguntas e respostas”. Moderadores e usuários acima deles não podem ser bloqueados."
+msgid "Moderators find the views Awaiting approval and Blocked while there are such users, and the bulk actions Approve for Q&A, Block in Q&A and Unblock in Q&A. Moderators and users above them cannot be blocked; a blocked user of any level can be unblocked."
+msgstr "Os moderadores encontram as visualizações “Aguardando aprovação” e “Bloqueados” enquanto houver usuários assim, e as ações em massa “Aprovar para perguntas e respostas”, “Bloquear nas perguntas e respostas” e “Desbloquear nas perguntas e respostas”. Moderadores e usuários acima deles não podem ser bloqueados; um usuário bloqueado de qualquer nível pode ser desbloqueado."
 
 #: includes/admin/class-help.php:491
 msgid "The row action Q&A Level sets the level of a user, their levels in categories and their bonus points. The section “Questions and answers” of a profile also lets moderators confirm the email address of a user, approve or block them."
@@ -1942,8 +1942,8 @@ msgstr "Impedido de publicar, votar e denunciar"
 
 #: includes/admin/class-profile-screen.php:129
 #: includes/rest/class-users-controller.php:287
-msgid "Moderators and higher levels cannot be blocked or unblocked."
-msgstr "Moderadores e níveis superiores não podem ser bloqueados nem desbloqueados."
+msgid "Moderators and higher levels cannot be blocked."
+msgstr "Moderadores e níveis superiores não podem ser bloqueados."
 
 #: includes/admin/class-profile-screen.php:130
 #: includes/rest/class-users-controller.php:282
@@ -4903,7 +4903,7 @@ msgstr "Para %s"
 
 #. translators: 1: number of upvotes, 2: number of downvotes.
 #: includes/blocks/render/class-post-fields.php:189
-#: includes/blocks/render/class-users-render.php:528
+#: includes/blocks/render/class-users-render.php:529
 #, php-format
 msgid "%1$s up, %2$s down"
 msgstr "%1$s a favor, %2$s contra"
@@ -5281,11 +5281,11 @@ msgstr "Aprovar usuário"
 msgid "Unblock user"
 msgstr "Desbloquear usuário"
 
-#: includes/blocks/render/class-users-render.php:461
+#: includes/blocks/render/class-users-render.php:462
 msgid "Block user"
 msgstr "Bloquear usuário"
 
-#: includes/blocks/render/class-users-render.php:465
+#: includes/blocks/render/class-users-render.php:466
 msgid "Hide all posts"
 msgstr "Ocultar todos os posts"
 
@@ -5747,25 +5747,25 @@ msgid "Thank you! Your post will be published once a moderator approved it."
 msgstr "Obrigado! Seu post será publicado assim que um moderador o aprovar."
 
 #. translators: %s: largest size of a form, e.g. 8 MB.
-#: includes/frontend/class-form-handler.php:210
+#: includes/frontend/class-form-handler.php:213
 #, php-format
 msgid "The form was too large to be sent. It can be at most %s."
 msgstr "O formulário era grande demais para ser enviado. Ele pode ter no máximo %s."
 
-#: includes/frontend/class-form-handler.php:264
+#: includes/frontend/class-form-handler.php:267
 msgid "The form could not be sent"
 msgstr "Não foi possível enviar o formulário"
 
-#: includes/frontend/class-form-handler.php:305
+#: includes/frontend/class-form-handler.php:308
 msgid "The form has expired. Please try again."
 msgstr "O formulário expirou. Tente novamente."
 
-#: includes/frontend/class-form-handler.php:387
+#: includes/frontend/class-form-handler.php:390
 #: includes/posts/class-post-validator.php:224
 msgid "Please fill in this field."
 msgstr "Preencha este campo."
 
-#: includes/frontend/class-form-handler.php:393
+#: includes/frontend/class-form-handler.php:396
 msgid "Please check the form."
 msgstr "Verifique o formulário."
 

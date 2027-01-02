@@ -185,21 +185,37 @@ final class User_Moderation_Test extends REST_Test_Case {
 		// Sending the state the user has changes nothing and is not refused.
 		$this->assertSame( 200, $this->request( 'PATCH', '/users/' . $editor, array( 'blocked' => false ) )->get_status() );
 
-		// Nor are they unblocked, as Question2Answer offers both buttons only below Moderator
-		// (`qa-include/pages/user-profile.php:264`): a block set before the user became a moderator stays.
-		\EasyQ\Users\Site_Meta::update( $editor, User_Status::BLOCKED_META, 1 );
-		$refused = $this->request( 'PATCH', '/users/' . $editor, array( 'blocked' => false ) );
-		$this->assertSame( 403, $refused->get_status() );
-		$this->assertSame( 'easyq_not_blockable', $this->data( $refused )['code'] );
+		// A block set before the user became a moderator is taken away as any other (F-552):
+		// otherwise it stayed until someone lowered the level first, which no screen said.
+		$block = static fn () => \EasyQ\Users\Site_Meta::update( $editor, User_Status::BLOCKED_META, 1 );
+		$block();
 		$this->assertSame( 200, $this->request( 'PATCH', '/users/' . $editor, array( 'blocked' => true ) )->get_status(), 'The state the user has.' );
-		User_Status::unblock( new \EasyQ\Actor( $administrator ), $editor );
-		$this->assertTrue( User_Status::is_blocked( $editor ), 'Nor through the service.' );
-		$this->assertNotContains( 'u_unblock', $this->event_names() );
-		$this->assertSame( 0, ( new \EasyQ\Admin\Users_Screen() )->perform( 'easyq_unblock', array( $editor ), new \EasyQ\Actor( $administrator ) ) );
+		$this->assertTrue( User_Status::is_blocked( $editor ) );
+		$this->assertSame( 200, $this->request( 'PATCH', '/users/' . $editor, array( 'blocked' => false ) )->get_status() );
+		$this->assertFalse( User_Status::is_blocked( $editor ) );
+		$this->assertContains( 'u_unblock', $this->event_names() );
+		// The profile and the users list offer it, and not to block again.
+		$block();
 		$profile = get_userdata( $editor );
 		$this->assertInstanceOf( \WP_User::class, $profile );
 		Block_Context::router()->set_current( new Route( 'user', $profile ) );
-		$this->assertStringNotContainsString( 'value="unblock"', do_blocks( '<!-- wp:easyq/user-navigation /-->' ) );
+		$buttons = do_blocks( '<!-- wp:easyq/user-navigation /-->' );
+		$this->assertStringContainsString( 'value="unblock"', $buttons );
+		$this->assertStringNotContainsString( 'value="block"', $buttons );
+		$screen = new \EasyQ\Admin\Users_Screen();
+		$this->assertSame( 0, $screen->perform( 'easyq_block', array( $editor ), new \EasyQ\Actor( $administrator ) ) );
+		$this->assertSame( 1, $screen->perform( 'easyq_unblock', array( $editor ), new \EasyQ\Actor( $administrator ) ) );
+		$this->assertFalse( User_Status::is_blocked( $editor ) );
+		$this->assertSame( 0, $screen->perform( 'easyq_unblock', array( $editor ), new \EasyQ\Actor( $administrator ) ), 'Not blocked: nothing to unblock.' );
+		$buttons = do_blocks( '<!-- wp:easyq/user-navigation /-->' );
+		$this->assertStringNotContainsString( 'value="block"', $buttons, 'A moderator is not offered to be blocked.' );
+		$this->assertStringNotContainsString( 'value="unblock"', $buttons );
+		// Who may not moderate the user does not unblock them either.
+		$block();
+		wp_set_current_user( (int) $this->user( 'editor' )->user_id );
+		// Refused as for a user the actor may not see (404), since this one has written nothing.
+		$this->assertSame( 404, $this->request( 'PATCH', '/users/' . $editor, array( 'blocked' => false ) )->get_status() );
+		$this->assertTrue( User_Status::is_blocked( $editor ) );
 	}
 
 	public function test_a_blocked_moderator_moderates_nobody(): void {

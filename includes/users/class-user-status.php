@@ -278,8 +278,10 @@ final class User_Status {
 	}
 
 	/**
-	 * Checks whether a user may be blocked or unblocked: only below the level Moderator, counting
-	 * category levels, as Question2Answer offers both buttons (`qa-include/pages/user-profile.php:264`).
+	 * Checks whether a user may be blocked: only below the level Moderator, counting category
+	 * levels, as Question2Answer offers the button (`qa-include/pages/user-profile.php:264`).
+	 * Unblocking has no such limit: a user blocked before they became a moderator, also through
+	 * their role in WordPress, could not be unblocked otherwise (F-552).
 	 *
 	 * @since 1.0.0
 	 *
@@ -338,7 +340,7 @@ final class User_Status {
 	}
 
 	/**
-	 * Unblocks a user.
+	 * Unblocks a user, of any level.
 	 *
 	 * @since 1.0.0
 	 *
@@ -346,7 +348,7 @@ final class User_Status {
 	 * @param int   $user_id User ID.
 	 */
 	public static function unblock( Actor $actor, int $user_id ): void {
-		if ( ! self::is_blocked( $user_id ) || ! self::may_be_blocked( $user_id ) ) {
+		if ( ! self::is_blocked( $user_id ) ) {
 			return;
 		}
 

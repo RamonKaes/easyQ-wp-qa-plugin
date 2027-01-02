@@ -487,7 +487,7 @@ final class Help {
 	private static function users_list(): array {
 		return array(
 			__( 'easyQ adds the columns Q&A level and Points to the list. The level says whether a user awaits approval or is blocked.', 'easyq' ),
-			__( 'Moderators find the views Awaiting approval and Blocked while there are such users, and the bulk actions Approve for Q&A, Block in Q&A and Unblock in Q&A. Moderators and users above them cannot be blocked.', 'easyq' ),
+			__( 'Moderators find the views Awaiting approval and Blocked while there are such users, and the bulk actions Approve for Q&A, Block in Q&A and Unblock in Q&A. Moderators and users above them cannot be blocked; a blocked user of any level can be unblocked.', 'easyq' ),
 			__( 'The row action Q&A Level sets the level of a user, their levels in categories and their bonus points. The section “Questions and answers” of a profile also lets moderators confirm the email address of a user, approve or block them.', 'easyq' ),
 		);
 	}

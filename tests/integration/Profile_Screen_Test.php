@@ -279,17 +279,31 @@ final class Profile_Screen_Test extends Test_Case {
 		$this->assertStringContainsString( 'A blocked user cannot be approved.', $html );
 		$this->assertStringNotContainsString( 'disabled', $checkbox( $html, 'blocked' ) );
 
-		// Neither blocked nor unblocked from Moderator on (`:264`), also while blocked.
+		// Not blocked from Moderator on (`:264`), but unblocked at any level (F-552): while blocked,
+		// the box stays free, and a form saved as shown changes nothing.
 		Services::user_levels()->set_level( new Actor( $moderator ), $user, Levels::MODERATOR );
 		$html = $this->render( $moderator, $user );
-		$this->assertStringContainsString( 'disabled', $checkbox( $html, 'blocked' ) );
-		$this->assertStringContainsString( 'Moderators and higher levels cannot be blocked or unblocked.', $html );
-		$this->screen->save( $user, array( 'easyq_shown' => $this->shown( $user ) ), new Actor( $moderator ) );
+		$this->assertStringNotContainsString( 'disabled', $checkbox( $html, 'blocked' ) );
+		$this->assertStringNotContainsString( 'Moderators and higher levels cannot be blocked.', $html );
+		$this->screen->save(
+			$user,
+			array(
+				'easyq_blocked' => '1',
+				'easyq_shown'   => $this->shown( $user ),
+			),
+			new Actor( $moderator )
+		);
 		$this->assertTrue( User_Status::is_blocked( $user ) );
 		$this->assertTrue( User_Status::awaits_approval( $user ) );
 
+		// Unchecked, the moderator is unblocked; then the box is fixed again, as for every moderator.
+		$this->screen->save( $user, array( 'easyq_shown' => $this->shown( $user ) ), new Actor( $moderator ) );
+		$this->assertFalse( User_Status::is_blocked( $user ) );
+		$html = $this->render( $moderator, $user );
+		$this->assertStringContainsString( 'disabled', $checkbox( $html, 'blocked' ) );
+		$this->assertStringContainsString( 'Moderators and higher levels cannot be blocked.', $html );
+
 		Services::user_levels()->set_level( new Actor( $moderator ), $user, null );
-		User_Status::unblock( new Actor( $moderator ), $user );
 		$html = $this->render( $moderator, $user );
 		$this->assertStringNotContainsString( 'disabled', $checkbox( $html, 'approved' ) );
 		$this->assertStringNotContainsString( 'disabled', $checkbox( $html, 'blocked' ) );

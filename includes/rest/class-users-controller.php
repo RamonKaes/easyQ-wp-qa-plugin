@@ -282,9 +282,9 @@ final class Users_Controller extends Controller {
 				return new WP_Error( 'easyq_not_approvable', __( 'A blocked user cannot be approved.', 'easyq' ), array( 'status' => 403 ) );
 			}
 		}
-		// Blocking and unblocking alike, as Question2Answer offers both only below Moderator.
-		if ( in_array( 'blocked', $sent, true ) && self::bool_param( $request, 'blocked' ) !== User_Status::is_blocked( $user_id ) && ! User_Status::may_be_blocked( $user_id ) ) {
-			return new WP_Error( 'easyq_not_blockable', __( 'Moderators and higher levels cannot be blocked or unblocked.', 'easyq' ), array( 'status' => 403 ) );
+		// Blocking only below Moderator, as in Question2Answer; unblocking at any level (F-552).
+		if ( in_array( 'blocked', $sent, true ) && self::bool_param( $request, 'blocked' ) && ! User_Status::is_blocked( $user_id ) && ! User_Status::may_be_blocked( $user_id ) ) {
+			return new WP_Error( 'easyq_not_blockable', __( 'Moderators and higher levels cannot be blocked.', 'easyq' ), array( 'status' => 403 ) );
 		}
 
 		return true;

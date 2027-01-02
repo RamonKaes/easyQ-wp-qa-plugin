@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: easyQ Questions and Answers\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/easyq\n"
-"POT-Creation-Date: 2027-01-01T17:51:42+00:00\n"
+"POT-Creation-Date: 2027-01-02T08:06:21+00:00\n"
 "PO-Revision-Date: 2026-12-05 00:00+0000\n"
 "Last-Translator: easyQ\n"
 "Language-Team: Japanese\n"
@@ -1109,8 +1109,8 @@ msgid "easyQ adds the columns Q&A level and Points to the list. The level says w
 msgstr "easyQ はユーザー一覧に「Q&A レベル」と「ポイント」の列を追加します。レベルには、ユーザーが承認待ちかブロック中かも表示されます。"
 
 #: includes/admin/class-help.php:490
-msgid "Moderators find the views Awaiting approval and Blocked while there are such users, and the bulk actions Approve for Q&A, Block in Q&A and Unblock in Q&A. Moderators and users above them cannot be blocked."
-msgstr "モデレーターには、該当するユーザーがいる場合に表示「承認待ち」と「ブロック中」が、また一括操作「Q&A で承認」「Q&A でブロック」「Q&A でブロック解除」が表示されます。モデレーターとそれより上位のユーザーはブロックできません。"
+msgid "Moderators find the views Awaiting approval and Blocked while there are such users, and the bulk actions Approve for Q&A, Block in Q&A and Unblock in Q&A. Moderators and users above them cannot be blocked; a blocked user of any level can be unblocked."
+msgstr "モデレーターには、該当するユーザーがいる場合に表示「承認待ち」と「ブロック中」が、また一括操作「Q&A で承認」「Q&A でブロック」「Q&A でブロック解除」が表示されます。モデレーターとそれより上位のユーザーはブロックできません。ブロックされたユーザーは、どのレベルでもブロック解除できます。"
 
 #: includes/admin/class-help.php:491
 msgid "The row action Q&A Level sets the level of a user, their levels in categories and their bonus points. The section “Questions and answers” of a profile also lets moderators confirm the email address of a user, approve or block them."
@@ -1907,8 +1907,8 @@ msgstr "投稿・投票・通報をブロック"
 
 #: includes/admin/class-profile-screen.php:129
 #: includes/rest/class-users-controller.php:287
-msgid "Moderators and higher levels cannot be blocked or unblocked."
-msgstr "モデレーター以上のレベルはブロックもブロック解除もできません。"
+msgid "Moderators and higher levels cannot be blocked."
+msgstr "モデレーター以上のレベルはブロックできません。"
 
 #: includes/admin/class-profile-screen.php:130
 #: includes/rest/class-users-controller.php:282
@@ -4861,7 +4861,7 @@ msgstr "宛先: %s"
 
 #. translators: 1: number of upvotes, 2: number of downvotes.
 #: includes/blocks/render/class-post-fields.php:189
-#: includes/blocks/render/class-users-render.php:528
+#: includes/blocks/render/class-users-render.php:529
 #, php-format
 msgid "%1$s up, %2$s down"
 msgstr "賛成 %1$s、反対 %2$s"
@@ -5233,11 +5233,11 @@ msgstr "ユーザーを承認"
 msgid "Unblock user"
 msgstr "ユーザーのブロックを解除"
 
-#: includes/blocks/render/class-users-render.php:461
+#: includes/blocks/render/class-users-render.php:462
 msgid "Block user"
 msgstr "ユーザーをブロック"
 
-#: includes/blocks/render/class-users-render.php:465
+#: includes/blocks/render/class-users-render.php:466
 msgid "Hide all posts"
 msgstr "すべての投稿を非表示にする"
 
@@ -5697,25 +5697,25 @@ msgid "Thank you! Your post will be published once a moderator approved it."
 msgstr "ありがとうございます ! モデレーターが承認すると投稿が公開されます。"
 
 #. translators: %s: largest size of a form, e.g. 8 MB.
-#: includes/frontend/class-form-handler.php:210
+#: includes/frontend/class-form-handler.php:213
 #, php-format
 msgid "The form was too large to be sent. It can be at most %s."
 msgstr "フォームが大きすぎるため送信できませんでした。最大 %s までです。"
 
-#: includes/frontend/class-form-handler.php:264
+#: includes/frontend/class-form-handler.php:267
 msgid "The form could not be sent"
 msgstr "フォームを送信できませんでした"
 
-#: includes/frontend/class-form-handler.php:305
+#: includes/frontend/class-form-handler.php:308
 msgid "The form has expired. Please try again."
 msgstr "フォームの有効期限が切れました。もう一度お試しください。"
 
-#: includes/frontend/class-form-handler.php:387
+#: includes/frontend/class-form-handler.php:390
 #: includes/posts/class-post-validator.php:224
 msgid "Please fill in this field."
 msgstr "この項目を入力してください。"
 
-#: includes/frontend/class-form-handler.php:393
+#: includes/frontend/class-form-handler.php:396
 msgid "Please check the form."
 msgstr "フォームを確認してください。"
 

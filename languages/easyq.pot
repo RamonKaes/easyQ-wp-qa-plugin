@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2027-01-02T07:51:09+00:00\n"
+"POT-Creation-Date: 2027-01-02T08:06:21+00:00\n"
 "Project-Id-Version: easyQ Questions and Answers 1.0.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/easyq\n"
 "X-Domain: easyq\n"
@@ -1137,7 +1137,7 @@ msgid "easyQ adds the columns Q&A level and Points to the list. The level says w
 msgstr ""
 
 #: includes/admin/class-help.php:490
-msgid "Moderators find the views Awaiting approval and Blocked while there are such users, and the bulk actions Approve for Q&A, Block in Q&A and Unblock in Q&A. Moderators and users above them cannot be blocked."
+msgid "Moderators find the views Awaiting approval and Blocked while there are such users, and the bulk actions Approve for Q&A, Block in Q&A and Unblock in Q&A. Moderators and users above them cannot be blocked; a blocked user of any level can be unblocked."
 msgstr ""
 
 #: includes/admin/class-help.php:491
@@ -1962,7 +1962,7 @@ msgstr ""
 
 #: includes/admin/class-profile-screen.php:129
 #: includes/rest/class-users-controller.php:287
-msgid "Moderators and higher levels cannot be blocked or unblocked."
+msgid "Moderators and higher levels cannot be blocked."
 msgstr ""
 
 #: includes/admin/class-profile-screen.php:130
@@ -4934,7 +4934,7 @@ msgstr ""
 
 #. translators: 1: number of upvotes, 2: number of downvotes.
 #: includes/blocks/render/class-post-fields.php:189
-#: includes/blocks/render/class-users-render.php:528
+#: includes/blocks/render/class-users-render.php:529
 #, php-format
 msgid "%1$s up, %2$s down"
 msgstr ""
@@ -5313,11 +5313,11 @@ msgstr ""
 msgid "Unblock user"
 msgstr ""
 
-#: includes/blocks/render/class-users-render.php:461
+#: includes/blocks/render/class-users-render.php:462
 msgid "Block user"
 msgstr ""
 
-#: includes/blocks/render/class-users-render.php:465
+#: includes/blocks/render/class-users-render.php:466
 msgid "Hide all posts"
 msgstr ""
 

@@ -124,9 +124,9 @@ final class Profile_Screen {
 								?>
 								<?php
 								// As the profile of Question2Answer offers its buttons: approve not while blocked,
-								// block and unblock below Moderator.
+								// block below Moderator, unblock at any level (F-552).
 								$fixed = match ( $status ) {
-									'blocked'  => ! User_Status::may_be_blocked( $user->ID ) ? __( 'Moderators and higher levels cannot be blocked or unblocked.', 'easyq' ) : '',
+									'blocked'  => ! $is_set && ! User_Status::may_be_blocked( $user->ID ) ? __( 'Moderators and higher levels cannot be blocked.', 'easyq' ) : '',
 									'approved' => ! $is_set && ! User_Status::may_be_approved( $user->ID ) ? __( 'A blocked user cannot be approved.', 'easyq' ) : '',
 									default    => '',
 								};
