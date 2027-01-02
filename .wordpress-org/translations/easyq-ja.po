@@ -824,11 +824,11 @@ msgstr "はじめに"
 
 #: includes/admin/class-help.php:191
 msgid "The pages of the Q&A area exist as soon as easyQ is active. To lead visitors to them, edit the navigation of your theme in the Site Editor and add the links to the Q&A pages that the Navigation Link block offers, or insert the pattern “Q&A navigation”."
-msgstr "Q&A エリアのページは、easyQ を有効化するとすぐに存在します。訪問者を案内するには、サイトエディターでテーマのナビゲーションを編集し、ナビゲーションリンクブロックが提供する Q&A ページへのリンクを追加するか、パターン「Q&A ナビゲーション」を挿入してください。"
+msgstr "Q&A エリアのページは、easyQ を有効化するとすぐに利用できます。訪問者を案内するには、サイトエディターでテーマのナビゲーションを編集し、ナビゲーションリンクブロックが提供する Q&A ページへのリンクを追加するか、パターン「Q&A ナビゲーション」を挿入してください。"
 
 #: includes/admin/class-help.php:192
 msgid "The look comes from your block theme. The templates of the Q&A pages are listed with the templates of the Site Editor, where you change them as any other template."
-msgstr "外観はブロックテーマから来ます。Q&A ページのテンプレートはサイトエディターのテンプレート一覧にあり、他のテンプレートと同じように変更できます。"
+msgstr "外観はブロックテーマによって決まります。Q&A ページのテンプレートはサイトエディターのテンプレート一覧にあり、他のテンプレートと同じように変更できます。"
 
 #: includes/admin/class-help.php:193
 msgid "Create categories on the screen Categories if questions should be sorted, and choose on the tab Permissions of the settings who may ask, answer, comment and vote."

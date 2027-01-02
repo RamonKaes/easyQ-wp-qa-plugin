@@ -838,7 +838,7 @@ msgstr "Erste Schritte"
 
 #: includes/admin/class-help.php:191
 msgid "The pages of the Q&A area exist as soon as easyQ is active. To lead visitors to them, edit the navigation of your theme in the Site Editor and add the links to the Q&A pages that the Navigation Link block offers, or insert the pattern “Q&A navigation”."
-msgstr "Die Seiten des Q&A-Bereichs gibt es, sobald easyQ aktiv ist. Um Besucher dorthin zu führen, bearbeite die Navigation deines Themes im Website-Editor und füge die Links zu den Q&A-Seiten hinzu, die der Block Navigationslink anbietet, oder füge die Vorlage „Q&A-Navigation“ ein."
+msgstr "Die Seiten des Q&A-Bereichs gibt es, sobald easyQ aktiv ist. Um Besucher dorthin zu führen, bearbeite die Navigation deines Themes im Website-Editor und füge die Links zu den Q&A-Seiten hinzu, die der Block „Navigationslink“ anbietet, oder füge die Vorlage „Q&A-Navigation“ ein."
 
 #: includes/admin/class-help.php:192
 msgid "The look comes from your block theme. The templates of the Q&A pages are listed with the templates of the Site Editor, where you change them as any other template."
@@ -846,11 +846,11 @@ msgstr "Das Aussehen kommt von deinem Block-Theme. Die Templates der Q&A-Seiten 
 
 #: includes/admin/class-help.php:193
 msgid "Create categories on the screen Categories if questions should be sorted, and choose on the tab Permissions of the settings who may ask, answer, comment and vote."
-msgstr "Lege auf der Seite Kategorien Kategorien an, wenn Fragen sortiert werden sollen, und wähle im Tab Berechtigungen der Einstellungen, wer fragen, antworten, kommentieren und abstimmen darf."
+msgstr "Lege auf der Seite „Kategorien“ Kategorien an, wenn Fragen sortiert werden sollen, und wähle im Tab „Berechtigungen“ der Einstellungen, wer fragen, antworten, kommentieren und abstimmen darf."
 
 #: includes/admin/class-help.php:194
 msgid "If users or posts must be approved, the number of users who wait shows beside the menu item easyQ and the number of posts beside Posts. The users list has the row actions Approve for Q&A, Block in Q&A and Unblock in Q&A."
-msgstr "Wenn Benutzer oder Beiträge freigegeben werden müssen, steht die Zahl der wartenden Benutzer neben dem Menüpunkt easyQ und die Zahl der Beiträge neben Beiträge. Die Benutzerliste hat die Zeilenaktionen Für Q&A freigeben, Für Q&A sperren und Für Q&A entsperren."
+msgstr "Wenn Benutzer oder Beiträge freigegeben werden müssen, steht die Zahl der wartenden Benutzer neben dem Menüpunkt easyQ und die Zahl der Beiträge neben „Beiträge“. Die Benutzerliste hat die Zeilenaktionen „Für Q&A freigeben“, „Für Q&A sperren“ und „Für Q&A entsperren“."
 
 #: includes/admin/class-help.php:212
 msgid "Moderate the questions, answers and comments of the Q&A area: approve or reject what waits, look at flagged posts, hide, show again or delete. The views filter by status, the search finds words in titles and texts."

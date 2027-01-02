@@ -838,11 +838,11 @@ msgstr "Primeiros passos"
 
 #: includes/admin/class-help.php:191
 msgid "The pages of the Q&A area exist as soon as easyQ is active. To lead visitors to them, edit the navigation of your theme in the Site Editor and add the links to the Q&A pages that the Navigation Link block offers, or insert the pattern “Q&A navigation”."
-msgstr "As páginas da área de perguntas e respostas existem assim que o easyQ está ativo. Para levar os visitantes até elas, edite a navegação do seu tema no editor de sites e adicione os links para as páginas de perguntas e respostas que o bloco Link de navegação oferece, ou insira o padrão “Navegação de perguntas e respostas”."
+msgstr "As páginas da área de perguntas e respostas existem assim que o easyQ está ativo. Para levar os visitantes até elas, edite a navegação do seu tema no editor de site e adicione os links para as páginas de perguntas e respostas que o bloco Link de navegação oferece, ou insira o padrão “Navegação de perguntas e respostas”."
 
 #: includes/admin/class-help.php:192
 msgid "The look comes from your block theme. The templates of the Q&A pages are listed with the templates of the Site Editor, where you change them as any other template."
-msgstr "A aparência vem do seu tema de blocos. Os modelos das páginas de perguntas e respostas estão listados com os modelos do editor de sites, onde você os altera como qualquer outro modelo."
+msgstr "A aparência vem do seu tema de blocos. Os modelos das páginas de perguntas e respostas estão listados com os modelos do editor de site, onde você os altera como qualquer outro modelo."
 
 #: includes/admin/class-help.php:193
 msgid "Create categories on the screen Categories if questions should be sorted, and choose on the tab Permissions of the settings who may ask, answer, comment and vote."
