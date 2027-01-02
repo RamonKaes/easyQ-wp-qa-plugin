@@ -39,6 +39,7 @@ test.describe( 'Block patterns', () => {
 
 		expect( results.map( ( result ) => result.name ).sort() ).toEqual( [
 			'easyq/home',
+			'easyq/navigation',
 			'easyq/profile',
 			'easyq/question-page',
 			'easyq/recent-questions',
